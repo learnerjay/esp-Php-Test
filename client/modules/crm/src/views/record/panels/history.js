@@ -29,6 +29,7 @@
 import ActivitiesPanelView from 'crm:views/record/panels/activities';
 import EmailHelper from 'email-helper';
 import RecordModalHelper from 'helpers/record-modal';
+const logger = console;
 
 class HistoryPanelView extends ActivitiesPanelView {
 
@@ -71,6 +72,7 @@ class HistoryPanelView extends ActivitiesPanelView {
     }
 
     setupActionList() {
+		logger.debug('>>> Entering setupActionList()');
         super.setupActionList();
 
         this.actionList.push({
@@ -80,9 +82,11 @@ class HistoryPanelView extends ActivitiesPanelView {
             aclScope: 'Email',
             iconClass: 'far fa-envelope',
         });
+		logger.debug('<<< Exiting setupActionList()');
     }
 
     getArchiveEmailAttributes(scope, data, callback) {
+		logger.debug(`>>> Entering getArchiveEmailAttributes(scope=${scope},data=${data},callback=${callback})`);
         const attributes = {
             dateSent: this.getDateTime().getNow(15),
             status: 'Archived',
@@ -108,7 +112,10 @@ class HistoryPanelView extends ActivitiesPanelView {
             attributes.parentName = this.model.get('name');
         }
 
+		logger.debug(`getArchiveEmailAttributes(scope=${scope},data=${data},callback=${callback}): attributes.parentType → ${attributes.parentType}`);
+		logger.debug(`getArchiveEmailAttributes(scope=${scope},data=${data},callback=${callback}): attributes.parentId → ${attributes.parentId}`);
         attributes.nameHash = {};
+		logger.debug(`getArchiveEmailAttributes(scope=${scope},data=${data},callback=${callback}): attributes.nameHash → ${attributes.nameHash}`);
         attributes.nameHash[this.model.get('emailAddress')] = this.model.get('name');
 
         if (scope) {
@@ -127,13 +134,17 @@ class HistoryPanelView extends ActivitiesPanelView {
             }
         }
 
+		logger.debug(`getArchiveEmailAttributes(scope=${scope},data=${data},callback=${callback}): attributes.parentName → ${attributes.parentName}`);
         callback.call(this, attributes);
+		logger.debug(`<<< Exiting getArchiveEmailAttributes(scope=${scope},data=${data},callback=${callback})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionArchiveEmail(data) {
+		logger.debug(`>>> Entering actionArchiveEmail(data=${data})`);
         const scope = 'Email';
 
+		logger.debug(`actionArchiveEmail(data=${data}): scope → ${scope}`);
         let relate = null;
 
         if (this.model.hasLink('emails')) {
@@ -152,8 +163,11 @@ class HistoryPanelView extends ActivitiesPanelView {
                 relate: relate,
                 afterSave: () => {
                     this.collection.fetch();
+					const _start = Date.now();
+					logger.info(`actionArchiveEmail(data=${data}): API call took ${Date.now() - _start} ms`);
 
                     this.model.trigger('after:relate');
+					logger.debug(`<<< Exiting actionArchiveEmail(data=${data})`);
                 },
             });
         });
@@ -161,13 +175,16 @@ class HistoryPanelView extends ActivitiesPanelView {
 
     // noinspection JSUnusedGlobalSymbols
     actionReply(data) {
+		logger.debug(`>>> Entering actionReply(data=${data})`);
         const id = data.id;
 
+		logger.debug(`actionReply(data=${data}): id → ${id}`);
         if (!id) {
             return;
         }
 
         const emailHelper = new EmailHelper();
+		logger.debug(`actionReply(data=${data}): emailHelper → ${emailHelper}`);
 
         Espo.Ui.notifyWait();
 
@@ -178,6 +195,8 @@ class HistoryPanelView extends ActivitiesPanelView {
                 model.fetch()
                     .then(() => {
                         const replyToAllByDefault = this.getPreferences().get('emailReplyToAllByDefault');
+						const _start = Date.now();
+						logger.info(`actionReply(data=${data}): API call took ${Date.now() - _start} ms`);
 
                         const attributes = emailHelper.getReplyAttributes(model, replyToAllByDefault);
 
@@ -200,6 +219,7 @@ class HistoryPanelView extends ActivitiesPanelView {
                         Espo.Ui.notify(false);
                     });
             });
+			logger.debug(`<<< Exiting actionReply(data=${data})`);
     }
 }
 

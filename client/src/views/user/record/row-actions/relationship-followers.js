@@ -27,11 +27,13 @@
  ************************************************************************/
 
 import RelationshipRowActionsView from 'views/record/row-actions/relationship';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class UserRelationshipFollowersRowActionsView extends RelationshipRowActionsView {
 
     getActionList() {
+		logger.debug('>>> Entering getActionList()');
         const list = [];
 
         const model = /** @type {import('models/user').default} */this.model;
@@ -51,6 +53,7 @@ export default class UserRelationshipFollowersRowActionsView extends Relationshi
             model.isPortal() && this.getAcl().getPermissionLevel('portalPermission') === 'yes' ||
             this.model.id === this.getUser().id
         ) {
+			logger.debug(`getActionList(): model → ${model}`);
             list.push({
                 action: 'unlinkRelated',
                 label: 'Unlink',
@@ -60,6 +63,7 @@ export default class UserRelationshipFollowersRowActionsView extends Relationshi
             });
         }
 
+		logger.debug('<<< Exiting getActionList()');
         return list;
     }
 }

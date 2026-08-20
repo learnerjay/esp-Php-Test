@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ArrayFieldView from 'views/fields/array';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends ArrayFieldView {
@@ -34,24 +35,31 @@ export default class extends ArrayFieldView {
     maxItemLength = 36
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.translatedOptions = {};
 
+		logger.debug(`setup(): this.translatedOptions → ${this.translatedOptions}`);
         const list = this.model.get(this.name) || [];
+		logger.debug(`setup(): list → ${list}`);
 
         list.forEach(value => {
             this.translatedOptions[value] = value;
         });
 
         this.validations.push('uniqueLabel');
+		logger.debug('<<< Exiting setup()');
     }
 
     getItemHtml(value) {
+		logger.debug(`>>> Entering getItemHtml(value=${value})`);
         value = value.toString();
 
+		logger.debug(`getItemHtml(value=${value}): value → ${value}`);
         const translatedValue = this.translatedOptions[value] || value;
 
+		logger.debug(`<<< Exiting getItemHtml(value=${value})`);
         return $('<div>')
             .addClass('list-group-item link-with-role form-inline')
             .attr('data-value', value)

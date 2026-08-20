@@ -27,18 +27,22 @@
  ************************************************************************/
 
 import DefaultRowActionsView from 'views/record/row-actions/default';
+const logger = console;
 
 class EmailDefaultRowActionView extends DefaultRowActionsView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.listenTo(this.model, 'change:isImportant change:inTrash change:groupStatusFolder', () => {
             setTimeout(() => this.reRender(), 10);
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     getActionList() {
+		logger.debug('>>> Entering getActionList()');
         /** @type {import('views/record/list').RowAction[]} */
         let list = [{
             action: 'quickView',
@@ -197,6 +201,7 @@ class EmailDefaultRowActionView extends DefaultRowActionsView {
         }
 
 
+		logger.debug('<<< Exiting getActionList()');
         return list;
     }
 }

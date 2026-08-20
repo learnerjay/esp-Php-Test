@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,7 +28,9 @@
  ************************************************************************/
 
 define('crm:views/email-queue-item/record/list', ['views/record/list'], function (Dep) {
+logger.debug(`>>> Entering define(rowActionsView=${rowActionsView})`);
 
+	logger.debug(`<<< Exiting define(rowActionsView=${rowActionsView})`);
     return Dep.extend({
 
         rowActionsView: 'views/record/row-actions/remove-only',

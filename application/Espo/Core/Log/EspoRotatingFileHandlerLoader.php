@@ -44,10 +44,12 @@ class EspoRotatingFileHandlerLoader implements HandlerLoader
 
     public function load(array $params): HandlerInterface
     {
+		error_log(sprintf('>>> Entering load($params=%s)', is_scalar($params) ? $params : gettype($params)));
         $filename = $params['filename'] ?? 'data/logs/espo.log';
         $levelCode = $params['level'] ?? Level::Notice->value;
         $level = Logger::toMonologLevel($levelCode);
 
+		error_log(sprintf('<<< Exiting load($params=%s)', is_scalar($params) ? $params : gettype($params)));
         return new EspoRotatingFileHandler($this->config, $filename, 0, $level);
     }
 }

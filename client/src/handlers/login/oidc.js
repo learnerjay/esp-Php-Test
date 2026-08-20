@@ -28,11 +28,13 @@
 
 import LoginHandler from 'handlers/login';
 import Base64 from 'js-base64';
+const logger = console;
 
 class OidcLoginHandler extends LoginHandler {
 
     /** @inheritDoc */
     process() {
+		logger.debug('>>> Entering process()');
         const proxy = window.open(
             'about:blank',
             'ConnectWithOAuth',
@@ -41,6 +43,7 @@ class OidcLoginHandler extends LoginHandler {
 
         Espo.Ui.notifyWait();
 
+		logger.debug('<<< Exiting process()');
         return new Promise((resolve, reject) => {
             Espo.Ajax.getRequest('Oidc/authorizationData')
                 .then(data => {
@@ -92,6 +95,7 @@ class OidcLoginHandler extends LoginHandler {
      * @return {Promise<{code: string, nonce: string}>}
      */
     processWithData(data, proxy) {
+		logger.debug(`>>> Entering processWithData(data=${data},proxy=${proxy})`);
         const state = (Math.random() + 1).toString(36).substring(4);
         const nonce = (Math.random() + 1).toString(36).substring(4);
 
@@ -110,21 +114,28 @@ class OidcLoginHandler extends LoginHandler {
             params.code_challenge_method = data.codeChallengeMethod;
         }
 
+		logger.debug(`processWithData(data=${data},proxy=${proxy}): params.code_challenge → ${params.code_challenge}`);
+		logger.debug(`processWithData(data=${data},proxy=${proxy}): params.code_challenge_method → ${params.code_challenge_method}`);
         if (data.maxAge || data.maxAge === 0) {
             params.max_age = data.maxAge;
         }
 
+		logger.debug(`processWithData(data=${data},proxy=${proxy}): params.max_age → ${params.max_age}`);
         if (data.claims) {
             params.claims = data.claims;
         }
 
+		logger.debug(`processWithData(data=${data},proxy=${proxy}): params.claims → ${params.claims}`);
         const partList = Object.entries(params)
             .map(([key, value]) => {
+			logger.debug(`processWithData(data=${data},proxy=${proxy}): partList → ${partList}`);
                 return key + '=' + encodeURIComponent(value);
             });
 
         const url = data.endpoint + '?' + partList.join('&');
+		logger.debug(`processWithData(data=${data},proxy=${proxy}): url → ${url}`);
 
+		logger.debug(`<<< Exiting processWithData(data=${data},proxy=${proxy})`);
         return this.processWindow(url, state, nonce, proxy);
     }
 
@@ -221,6 +232,7 @@ class OidcLoginHandler extends LoginHandler {
      * }}
      */
     parseWindowUrl(url) {
+		logger.debug(`>>> Entering parseWindowUrl(url=${url})`);
         try {
             const params = new URL(url).searchParams;
 
@@ -232,6 +244,8 @@ class OidcLoginHandler extends LoginHandler {
             };
         }
         catch (e) {
+			logger.error(`Exception in parseWindowUrl(url=${url}): ${e.message}`, e);
+			logger.debug(`<<< Exiting parseWindowUrl(url=${url})`);
             return null;
         }
     }

@@ -38,6 +38,9 @@ readonly class Params
 
     public function withSkipCustom(bool $skipCustom): self
     {
+		$level = Logger::toMonologLevel($levelCode);
+		error_log(sprintf('>>> Entering withSkipCustom($skipCustom=%s)', is_scalar($skipCustom) ? $skipCustom : gettype($skipCustom)));
+		error_log(sprintf('<<< Exiting withSkipCustom($skipCustom=%s)', is_scalar($skipCustom) ? $skipCustom : gettype($skipCustom)));
         return new self(
             skipCustom: $skipCustom,
             module: $this->module,

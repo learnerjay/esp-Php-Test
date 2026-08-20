@@ -27,16 +27,19 @@
  ************************************************************************/
 
 import LinkMultipleWithRoleFieldView from 'views/fields/link-multiple-with-role';
+const logger = console;
 
 export default class extends LinkMultipleWithRoleFieldView {
 
     forceRoles = true
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.roleListMap = {};
 
+		logger.debug(`setup(): this.roleListMap → ${this.roleListMap}`);
         this.loadRoleList(() => {
             if (this.isEditMode()) {
                 if (this.isRendered() || this.isBeingRendered()) {
@@ -58,11 +61,13 @@ export default class extends LinkMultipleWithRoleFieldView {
                 this.loadRoleList(() => {
                     this.reRender();
                 });
+				logger.debug('<<< Exiting setup()');
             }
         });
     }
 
     loadRoleList(callback, context) {
+		logger.debug(`>>> Entering loadRoleList(callback=${callback},context=${context})`);
         if (!this.getAcl().checkScope('Team', 'read')) {
             return;
         }
@@ -93,11 +98,14 @@ export default class extends LinkMultipleWithRoleFieldView {
 
             teams.fetch();
         });
+		logger.debug(`<<< Exiting loadRoleList(callback=${callback},context=${context})`);
     }
 
     getDetailLinkHtml(id, name) {
+		logger.debug(`>>> Entering getDetailLinkHtml(id=${id},name=${name})`);
         name = name || this.nameHash[id] || id;
 
+		logger.debug(`getDetailLinkHtml(id=${id},name=${name}): name → ${name}`);
         let role = (this.columns[id] || {})[this.columnName] || '';
 
         const $el = $('<div>')
@@ -119,6 +127,7 @@ export default class extends LinkMultipleWithRoleFieldView {
             )
         }
 
+		logger.debug(`<<< Exiting getDetailLinkHtml(id=${id},name=${name})`);
         return $el.get(0).outerHTML;
     }
 

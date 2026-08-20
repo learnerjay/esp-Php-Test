@@ -34,6 +34,7 @@ import DateTime from 'date-time';
 import {inject} from 'di';
 import DateFieldView from 'views/fields/date';
 import Ui from 'ui';
+const logger = console;
 
 export default class ResetFetchDataModalView extends ModalView<{
     model: Model,
@@ -56,6 +57,7 @@ export default class ResetFetchDataModalView extends ModalView<{
     private dateTime: DateTime
 
     protected setup() {
+		logger.debug('>>> Entering setup()');
         this.buttonList = [
             {
                 name: 'reset',
@@ -96,10 +98,13 @@ export default class ResetFetchDataModalView extends ModalView<{
             ],
         });
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.assignView('record', this.recordView);
+		logger.debug('<<< Exiting setup()');
     }
 
     private async processReset() {
+		logger.debug('>>> Entering processReset()');
         if (this.recordView.validate()) {
             return;
         }
@@ -121,10 +126,12 @@ export default class ResetFetchDataModalView extends ModalView<{
             return;
         }
 
+		logger.error('Exception in processReset():', (e as Error).message, e);
         this.model.setMultiple(response, {sync: true});
 
         Ui.success(this.translate('Done'));
 
         this.close();
+		logger.debug('<<< Exiting processReset()');
     }
 }

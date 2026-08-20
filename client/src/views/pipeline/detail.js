@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import DetailView from 'views/detail';
+const logger = console;
 
 export default class extends DetailView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.rootUrl = '#Admin/pipelines';
 
         super.setup();
+		logger.debug('<<< Exiting setup()');
     }
 }

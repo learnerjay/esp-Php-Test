@@ -40,6 +40,9 @@ trait EntityManagerSetter
 
     public function setEntityManager(EntityManager $entityManager): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->entityManager = $entityManager;
+		error_log(sprintf('>>> Entering setEntityManager($entityManager=%s)', is_scalar($entityManager) ? $entityManager : gettype($entityManager)));
+		error_log(sprintf('<<< Exiting setEntityManager($entityManager=%s)', is_scalar($entityManager) ? $entityManager : gettype($entityManager)));
     }
 }

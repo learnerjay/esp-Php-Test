@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class AdminIndexView extends View {
 
@@ -44,6 +45,8 @@ class AdminIndexView extends View {
     }
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             panelDataList: this.panelDataList,
             iframeUrl: this.iframeUrl,
@@ -53,6 +56,7 @@ class AdminIndexView extends View {
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         const $quickSearch = this.$el.find('input[data-name="quick-search"]');
 
         if (this.quickSearchText) {
@@ -63,15 +67,20 @@ class AdminIndexView extends View {
 
         // noinspection JSUnresolvedReference
         $quickSearch.get(0).focus({preventScroll: true});
+		logger.debug('<<< Exiting afterRender()');
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.panelDataList = [];
 
         const panels = this.getMetadata().get('app.adminPanel') || {};
+		logger.debug(`setup(): panels → ${panels}`);
+		logger.debug(`setup(): this.panelDataList → ${this.panelDataList}`);
 
         for (const name in panels) {
             const panelItem = Espo.Utils.cloneDeep(panels[name]);
+			logger.debug(`setup(): panelItem → ${panelItem}`);
 
             panelItem.name = name;
             panelItem.itemList = panelItem.itemList || [];
@@ -113,6 +122,7 @@ class AdminIndexView extends View {
             this.panelDataList.push(panelItem);
         }
 
+		logger.debug(`setup(): item.keywords → ${item.keywords}`);
         this.panelDataList.sort((v1, v2) => {
             if (!('order' in v1) && ('order' in v2)) {
                 return 0;
@@ -140,6 +150,7 @@ class AdminIndexView extends View {
         }
 
         if (!this.getConfig().get('adminNotificationsDisabled')) {
+			logger.debug('<<< Exiting setup()');
             this.createView('notificationsPanel', 'views/admin/panels/notifications', {
                 selector: '.notifications-panel-container'
             });
@@ -147,10 +158,12 @@ class AdminIndexView extends View {
     }
 
     processQuickSearch(text) {
+		logger.debug(`>>> Entering processQuickSearch(text=${text})`);
         text = text.trim();
 
         this.quickSearchText = text;
 
+		logger.debug(`processQuickSearch(text=${text}): this.quickSearchText → ${this.quickSearchText}`);
         const $noData = this.$noData || this.$el.find('.no-data');
 
         $noData.addClass('hidden');
@@ -164,6 +177,7 @@ class AdminIndexView extends View {
 
         text = text.toLowerCase();
 
+		logger.debug(`processQuickSearch(text=${text}): text → ${text}`);
         this.$el.find('.admin-content-section').addClass('hidden');
         this.$el.find('.admin-content-row').addClass('hidden');
 
@@ -242,20 +256,27 @@ class AdminIndexView extends View {
         if (!anythingMatched) {
             $noData.removeClass('hidden');
         }
+		logger.debug(`<<< Exiting processQuickSearch(text=${text})`);
     }
 
     updatePageTitle() {
+		logger.debug('>>> Entering updatePageTitle()');
         this.setPageTitle(this.getLanguage().translate('Administration'));
+		logger.debug('<<< Exiting updatePageTitle()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionClearCache() {
+		logger.debug('>>> Entering actionClearCache()');
         this.trigger('clear-cache');
+		logger.debug('<<< Exiting actionClearCache()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionRebuild() {
+		logger.debug('>>> Entering actionRebuild()');
         this.trigger('rebuild');
+		logger.debug('<<< Exiting actionRebuild()');
     }
 }
 

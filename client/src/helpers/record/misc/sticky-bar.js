@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import $ from 'jquery';
+const logger = console;
 
 /**
  * @internal
@@ -41,16 +42,24 @@ class StickyBarHelper {
      * @param {string} numId
      */
     constructor(view, stickButtonsFormBottomSelector, stickButtonsContainerAllTheWay, numId) {
+		logger.debug(`>>> Entering constructor(view=${view},stickButtonsFormBottomSelector=${stickButtonsFormBottomSelector},stickButtonsContainerAllTheWay=${stickButtonsContainerAllTheWay},numId=${numId})`);
         this.view = view;
         this.stickButtonsFormBottomSelector = stickButtonsFormBottomSelector;
+		logger.debug(`constructor(view=${view},stickButtonsFormBottomSelector=${stickButtonsFormBottomSelector},stickButtonsContainerAllTheWay=${stickButtonsContainerAllTheWay},numId=${numId}): view → ${view}`);
+		logger.debug(`constructor(view=${view},stickButtonsFormBottomSelector=${stickButtonsFormBottomSelector},stickButtonsContainerAllTheWay=${stickButtonsContainerAllTheWay},numId=${numId}): this.view → ${this.view}`);
+		logger.debug(`constructor(view=${view},stickButtonsFormBottomSelector=${stickButtonsFormBottomSelector},stickButtonsContainerAllTheWay=${stickButtonsContainerAllTheWay},numId=${numId}): stickButtonsFormBottomSelector → ${stickButtonsFormBottomSelector}`);
+		logger.debug(`constructor(view=${view},stickButtonsFormBottomSelector=${stickButtonsFormBottomSelector},stickButtonsContainerAllTheWay=${stickButtonsContainerAllTheWay},numId=${numId}): this.stickButtonsFormBottomSelector → ${this.stickButtonsFormBottomSelector}`);
         this.stickButtonsContainerAllTheWay = stickButtonsContainerAllTheWay;
         this.numId = numId;
 
+		logger.debug(`constructor(view=${view},stickButtonsFormBottomSelector=${stickButtonsFormBottomSelector},stickButtonsContainerAllTheWay=${stickButtonsContainerAllTheWay},numId=${numId}): stickButtonsContainerAllTheWay → ${stickButtonsContainerAllTheWay}`);
         this.themeManager = view.getThemeManager();
         this.$el = view.$el;
+		logger.debug(`<<< Exiting constructor(view=${view},stickButtonsFormBottomSelector=${stickButtonsFormBottomSelector},stickButtonsContainerAllTheWay=${stickButtonsContainerAllTheWay},numId=${numId})`);
     }
 
     init() {
+		logger.debug('>>> Entering init()');
         const $containers = this.$el.find('.detail-button-container');
         const $container = this.$el.find('.detail-button-container.record-buttons');
 
@@ -59,11 +68,15 @@ class StickyBarHelper {
         }
 
         const navbarHeight = this.themeManager.getParam('navbarHeight') * this.themeManager.getFontSizeFactor();
+		logger.debug(`init(): navbarHeight → ${navbarHeight}`);
         const screenWidthXs = this.themeManager.getParam('screenWidthXs');
+		logger.debug(`init(): screenWidthXs → ${screenWidthXs}`);
 
         const isSmallScreen = $(window.document).width() < screenWidthXs;
+		logger.debug(`init(): isSmallScreen → ${isSmallScreen}`);
 
         const getOffsetTop = (/** JQuery */$element) => {
+			logger.debug('>>> Entering getOffsetTop()');
             let element = /** @type {HTMLElement} */$element.get(0);
 
             let value = 0;
@@ -75,6 +88,7 @@ class StickyBarHelper {
             }
 
             if (isSmallScreen) {
+			logger.debug('<<< Exiting getOffsetTop()');
                 return value;
             }
 
@@ -82,7 +96,9 @@ class StickyBarHelper {
         };
 
         let stickTop = getOffsetTop($container);
+		logger.debug(`init(): stickTop → ${stickTop}`);
         const blockHeight = $container.outerHeight();
+		logger.debug(`init(): blockHeight → ${blockHeight}`);
 
         stickTop -= 5; // padding;
 
@@ -143,6 +159,7 @@ class StickyBarHelper {
 
             $containers.show();
         });
+		logger.debug('<<< Exiting init()');
     }
 }
 

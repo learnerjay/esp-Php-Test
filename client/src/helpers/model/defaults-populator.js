@@ -34,6 +34,7 @@ import User from 'models/user';
 import AclManager from 'acl-manager';
 import Preferences from 'models/preferences';
 import PipelinesHelper from 'helpers/misc/pipelines';
+const logger = console;
 
 /**
  * Defaults populator.
@@ -89,6 +90,7 @@ class DefaultsPopulator {
      * @return {Promise}
      */
     populate(model) {
+		logger.debug(`>>> Entering populate(model=${model})`);
         model.populateDefaults();
 
         const defaultHash = {};
@@ -112,8 +114,10 @@ class DefaultsPopulator {
         model.set(defaultHash, {silent: true});
 
         const preparatorClass = this.metadata.get(`clientDefs.${model.entityType}.modelDefaultsPreparator`);
+		logger.debug(`populate(model=${model}): preparatorClass → ${preparatorClass}`);
 
         if (!preparatorClass) {
+		logger.debug(`<<< Exiting populate(model=${model})`);
             return Promise.resolve();
         }
 
@@ -200,6 +204,7 @@ class DefaultsPopulator {
      * @param {string} assignedUserField
      */
     toFillAssignedUser(model, assignedUserField) {
+		logger.debug(`>>> Entering toFillAssignedUser(model=${model},assignedUserField=${assignedUserField})`);
         if (!this.preferences.get('doNotFillAssignedUserIfNotRequired')) {
             return true;
         }
@@ -224,6 +229,7 @@ class DefaultsPopulator {
         }
 
         if (!this.acl.checkField(model.entityType, assignedUserField, 'edit')) {
+		logger.debug(`<<< Exiting toFillAssignedUser(model=${model},assignedUserField=${assignedUserField})`);
             return true;
         }
 
@@ -320,6 +326,7 @@ class DefaultsPopulator {
      */
     prepareFields(model, defaultHash) {
         const set = (attribute, value) => {
+			logger.debug(`>>> Entering set(attribute=${attribute},value=${value})`);
             if (
                 attribute in defaultHash ||
                 model.has(attribute)
@@ -328,6 +335,7 @@ class DefaultsPopulator {
             }
 
             defaultHash[attribute] = value;
+			logger.debug(`<<< Exiting set(attribute=${attribute},value=${value})`);
         };
 
         model.getFieldList().forEach(field => {

@@ -30,6 +30,7 @@
 
 import {inject} from 'di';
 import Settings from 'models/settings';
+const logger = console;
 
 /**
  * A file-upload helper.
@@ -60,11 +61,13 @@ class FileUploadExport {
      * @returns {Promise}
      */
     upload(file, attachment, options) {
+		logger.debug(`>>> Entering upload(file=${file},attachment=${attachment},options=${options})`);
         options = options || {};
 
         options.afterChunkUpload = options.afterChunkUpload || (() => {});
         options.afterAttachmentSave = options.afterAttachmentSave || (() => {});
         options.mediator = options.mediator || {};
+		logger.debug(`upload(file=${file},attachment=${attachment},options=${options}): options.mediator → ${options.mediator}`);
 
         attachment.set('name', file.name);
         attachment.set('type', file.type || 'text/plain');
@@ -76,6 +79,7 @@ class FileUploadExport {
 
         return new Promise((resolve, reject) => {
             const fileReader = new FileReader();
+			logger.debug(`upload(file=${file},attachment=${attachment},options=${options}): fileReader → ${fileReader}`);
 
             fileReader.onload = (e) => {
                 attachment.set('file', e.target.result);
@@ -87,12 +91,15 @@ class FileUploadExport {
 
             fileReader.readAsDataURL(file);
         });
+		logger.debug(`<<< Exiting upload(file=${file},attachment=${attachment},options=${options})`);
     }
 
     /**
      * @private
      */
     _uploadByChunks(file, attachment, options) {
+		logger.debug(`>>> Entering _uploadByChunks(file=${file},attachment=${attachment},options=${options})`);
+		logger.debug(`<<< Exiting _uploadByChunks(file=${file},attachment=${attachment},options=${options})`);
         return new Promise((resolve, reject) => {
             attachment.set('isBeingUploaded', true);
 
@@ -117,6 +124,7 @@ class FileUploadExport {
      * @private
      */
     _uploadChunks(file, attachment, resolve, reject, options, start) {
+		logger.debug(`>>> Entering _uploadChunks(file=${file},attachment=${attachment},resolve=${resolve},reject=${reject},options=${options},start=${start})`);
         start = start || 0;
         let end = start + this._getChunkSize() + 1;
 
@@ -131,8 +139,10 @@ class FileUploadExport {
         }
 
         const blob = file.slice(start, end);
+		logger.debug(`_uploadChunks(file=${file},attachment=${attachment},resolve=${resolve},reject=${reject},options=${options},start=${start}): blob → ${blob}`);
 
         const fileReader = new FileReader();
+		logger.debug(`_uploadChunks(file=${file},attachment=${attachment},resolve=${resolve},reject=${reject},options=${options},start=${start}): fileReader → ${fileReader}`);
 
         fileReader.onloadend = (e) => {
             if (e.target.readyState !== FileReader.DONE) {
@@ -166,20 +176,25 @@ class FileUploadExport {
                 .catch(() => reject());
         };
 
+		logger.error(`Exception in _uploadChunks(file=${file},attachment=${attachment},resolve=${resolve},reject=${reject},options=${options},start=${start}): (no error binding)`);
         fileReader.readAsDataURL(blob);
+		logger.debug(`<<< Exiting _uploadChunks(file=${file},attachment=${attachment},resolve=${resolve},reject=${reject},options=${options},start=${start})`);
     }
 
     /**
      * @private
      */
     _useChunks(file) {
+		logger.debug(`>>> Entering _useChunks(file=${file})`);
         const chunkSize = this._getChunkSize();
 
+		logger.debug(`_useChunks(file=${file}): chunkSize → ${chunkSize}`);
         if (!chunkSize) {
             return false;
         }
 
         if (file.size > chunkSize) {
+		logger.debug(`<<< Exiting _useChunks(file=${file})`);
             return true;
         }
 
@@ -190,6 +205,8 @@ class FileUploadExport {
      * @private
      */
     _getChunkSize() {
+		logger.debug('>>> Entering _getChunkSize()');
+		logger.debug('<<< Exiting _getChunkSize()');
         return (this.config.get('attachmentUploadChunkSize') || 0) * 1024 * 1024;
     }
 }

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 class EmailAddressFieldView extends VarcharFieldView {
 
@@ -41,8 +42,10 @@ class EmailAddressFieldView extends VarcharFieldView {
 
     // noinspection JSUnusedGlobalSymbols
     validateEmailAddress() {
+		logger.debug('>>> Entering validateEmailAddress()');
         const value = this.model.get(this.name);
 
+		logger.debug(`validateEmailAddress(): value → ${value}`);
         if (!value) {
             return false;
         }
@@ -51,8 +54,10 @@ class EmailAddressFieldView extends VarcharFieldView {
             const msg = this.translate('fieldShouldBeEmail', 'messages')
                 .replace('{field}', this.getLabelText());
 
+			logger.debug(`validateEmailAddress(): msg → ${msg}`);
             this.showValidationMessage(msg);
 
+		logger.debug('<<< Exiting validateEmailAddress()');
             return true;
         }
 

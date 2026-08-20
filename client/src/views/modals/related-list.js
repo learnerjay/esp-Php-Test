@@ -34,6 +34,7 @@ import $ from 'jquery';
 import SelectRelatedHelper from 'helpers/record/select-related';
 import CreateRelatedHelper from 'helpers/record/create-related';
 import Utils from 'utils';
+const logger = console;
 
 /**
  * A related-list modal.
@@ -99,8 +100,10 @@ class RelatedListModalView extends ModalView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.primaryFilterName = this.options.primaryFilterName || null;
 
+		logger.debug(`setup(): this.primaryFilterName → ${this.primaryFilterName}`);
         this.buttonList = [
             {
                 name: 'cancel',
@@ -108,33 +111,49 @@ class RelatedListModalView extends ModalView {
             }
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.scope = this.options.scope || this.options.entityType || this.scope;
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.defaultOrderBy = this.options.defaultOrderBy;
         this.defaultOrder = this.options.defaultOrder;
+		logger.debug(`setup(): this.defaultOrderBy → ${this.defaultOrderBy}`);
 
         this.panelName = this.options.panelName;
+		logger.debug(`setup(): this.defaultOrder → ${this.defaultOrder}`);
         this.link = this.options.link;
 
+		logger.debug(`setup(): this.panelName → ${this.panelName}`);
         this.defs = this.options.defs || {};
 
+		logger.debug(`setup(): this.link → ${this.link}`);
         this.filterList = this.options.filterList;
         this.filter = this.options.filter;
+		logger.debug(`setup(): this.defs → ${this.defs}`);
         this.layoutName = this.options.layoutName || this.layoutName;
         this.url = this.options.url;
+		logger.debug(`setup(): this.filterList → ${this.filterList}`);
         this.listViewName = this.options.listViewName;
         this.rowActionsView = this.options.rowActionsView;
+		logger.debug(`setup(): this.filter → ${this.filter}`);
 
         this.createDisabled = this.options.createDisabled || this.createDisabled;
+		logger.debug(`setup(): this.layoutName → ${this.layoutName}`);
         this.selectDisabled = this.options.selectDisabled || this.selectDisabled;
 
+		logger.debug(`setup(): this.url → ${this.url}`);
         this.massUnlinkDisabled = this.options.massUnlinkDisabled || this.massUnlinkDisabled;
 
         this.massActionRemoveDisabled = this.options.massActionRemoveDisabled ||
             this.massActionRemoveDisabled;
+			logger.debug(`setup(): this.listViewName → ${this.listViewName}`);
 
         this.massActionMassUpdateDisabled = this.options.massActionMassUpdateDisabled ||
             this.massActionMassUpdateDisabled;
+			logger.debug(`setup(): this.rowActionsView → ${this.rowActionsView}`);
+			logger.debug(`setup(): this.createDisabled → ${this.createDisabled}`);
+			logger.debug(`setup(): this.selectDisabled → ${this.selectDisabled}`);
+			logger.debug(`setup(): this.massUnlinkDisabled → ${this.massUnlinkDisabled}`);
 
         this.panelCollection = this.options.panelCollection;
 
@@ -142,8 +161,11 @@ class RelatedListModalView extends ModalView {
             this.searchPanel = false;
         }
 
+		logger.debug(`setup(): this.massActionRemoveDisabled → ${this.massActionRemoveDisabled}`);
+		const _start = Date.now();
         if (this.panelCollection) {
             this.listenTo(this.panelCollection, 'sync', (c, r, o) => {
+				logger.debug(`setup(): this.massActionMassUpdateDisabled → ${this.massActionMassUpdateDisabled}`);
                 if (o.skipCollectionSync) {
                     return;
                 }
@@ -151,6 +173,7 @@ class RelatedListModalView extends ModalView {
                 this.collection.fetch();
             });
 
+			logger.info(`setup(): API call took ${Date.now() - _start} ms`);
             // Sync changing models.
             this.listenTo(this.panelCollection, 'change', (m, o) => {
                 // Prevent change after save.
@@ -159,6 +182,7 @@ class RelatedListModalView extends ModalView {
                 }
 
                 const model = this.collection.get(m.id);
+				logger.debug(`setup(): model → ${model}`);
 
                 if (!model) {
                     return;
@@ -177,6 +201,7 @@ class RelatedListModalView extends ModalView {
 
             if (this.model) {
                 this.listenTo(this.model, 'after:unrelate', () => {
+					logger.debug('<<< Exiting setup()');
                     this.panelCollection.fetch({
                         skipCollectionSync: true,
                     });
@@ -487,6 +512,8 @@ class RelatedListModalView extends ModalView {
                 // Timeout to make notify work.
                 /*setTimeout(() => {
                     Espo.Ui.notifyWait();
+					const _start = Date.now();
+					logger.info(`setupList(): API call took ${Date.now() - _start} ms`);
 
                     this.collection.fetch()
                         .then(() => Espo.Ui.notify(false));
@@ -538,6 +565,8 @@ class RelatedListModalView extends ModalView {
                 Espo.Ui.success(this.translate('Unlinked'));
 
                 this.collection.fetch();
+				const _start = Date.now();
+				logger.info(`actionUnlinkRelated(data=${data}): API call took ${Date.now() - _start} ms`);
 
                 this.model.trigger('after:unrelate');
                 this.model.trigger('after:unrelate:' + this.link);
@@ -635,6 +664,8 @@ class RelatedListModalView extends ModalView {
                     Espo.Ui.success(this.translate('Removed'));
 
                     this.collection.fetch();
+					const _start = Date.now();
+					logger.info(`actionRemoveRelated(data=${data}): API call took ${Date.now() - _start} ms`);
 
                     this.model.trigger('after:unrelate');
                     this.model.trigger('after:unrelate:' + this.link);

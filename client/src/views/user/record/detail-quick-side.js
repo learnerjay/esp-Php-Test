@@ -28,11 +28,14 @@
 
 import DetailSideRecordView from 'views/record/detail-side';
 import UserDetailSideRecordView from 'views/user/record/detail-side';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends DetailSideRecordView {
 
     setupPanels () {
+		logger.debug('>>> Entering setupPanels()');
         UserDetailSideRecordView.prototype.setupPanels.call(this);
+		logger.debug('<<< Exiting setupPanels()');
     }
 }

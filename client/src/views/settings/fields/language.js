@@ -27,11 +27,14 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         this.params.options = Espo.Utils.clone(this.getMetadata().get(['app', 'language', 'list']) || []);
         this.translatedOptions = Espo.Utils.clone(this.getLanguage().translate('language', 'options') || {});
+		logger.debug('<<< Exiting setupOptions()');
     }
 }

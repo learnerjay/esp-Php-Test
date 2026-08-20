@@ -30,6 +30,7 @@ import LinkFieldView from 'views/fields/link';
 import Model from 'model';
 import EnumFieldView from 'views/fields/enum';
 import PipelinesHelper from 'helpers/misc/pipelines';
+const logger = console;
 
 export default class PipelineFieldView extends LinkFieldView {
 
@@ -70,42 +71,53 @@ export default class PipelineFieldView extends LinkFieldView {
     pipelines
 
     data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         data.stringValue = data.nameValue;
+		logger.debug(`data(): data.stringValue → ${data.stringValue}`);
 
         const pipeline = this.getPipeline();
+		logger.debug(`data(): pipeline → ${pipeline}`);
 
         data.style = 'default';
+		logger.debug(`data(): data.style → ${data.style}`);
 
         if (pipeline && this.model.attributes[this.idName]) {
             const stage = pipeline.stages.find(it => it.id === this.model.attributes[this.idName]);
+			logger.debug(`data(): stage → ${stage}`);
 
             data.style = stage?.style ?? 'default';
         }
 
         // noinspection JSValidateTypes
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.pipelines = new PipelinesHelper().get(this.entityType);
 
         this.setupSub();
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
      * @private
      */
     setupSub() {
+		logger.debug('>>> Entering setupSub()');
         this.subModel = new Model();
 
         const syncModels = () => {
+			logger.debug('>>> Entering syncModels()');
             this.subModel.setMultiple({
                 stage: this.model.attributes[this.idName],
             });
+			logger.debug('<<< Exiting syncModels()');
         };
 
         syncModels();
@@ -122,6 +134,7 @@ export default class PipelineFieldView extends LinkFieldView {
             await this.onEditModeSet()
             await this.reRender();
         });
+		logger.debug('<<< Exiting setupSub()');
     }
 
     /**
@@ -129,9 +142,11 @@ export default class PipelineFieldView extends LinkFieldView {
      * @return {{id: string, stages: {id: string, name: string, style: string|null}[]}|null}
      */
     getPipeline() {
+		logger.debug('>>> Entering getPipeline()');
         const pipelineId = this.model.attributes.pipelineId;
 
         if (!pipelineId) {
+		logger.debug('<<< Exiting getPipeline()');
             return null;
         }
 
@@ -139,9 +154,12 @@ export default class PipelineFieldView extends LinkFieldView {
     }
 
     onEditModeSet() {
+		logger.debug('>>> Entering onEditModeSet()');
         const pipeline = this.getPipeline();
 
+		logger.debug(`onEditModeSet(): pipeline → ${pipeline}`);
         const options = pipeline ? pipeline.stages.map(it => it.id) : [];
+		logger.debug(`onEditModeSet(): options → ${options}`);
 
         const currentId = this.model.attributes[this.idName];
 
@@ -178,20 +196,27 @@ export default class PipelineFieldView extends LinkFieldView {
             },
         });
 
+		logger.debug('<<< Exiting onEditModeSet()');
         return this.assignView('stageField', this.enumView, '[data-sub-field="stage"]');
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const id = this.subModel.attributes.stage;
         let name = null;
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
+		logger.debug(`fetch(): id → ${id}`);
+		logger.debug(`fetch(): name → ${name}`);
 
         const pipeline = this.getPipeline();
 
+		logger.debug(`fetch(): pipeline → ${pipeline}`);
         if (id && pipeline) {
             name = pipeline.stages.find(it => it.id === id)?.name ?? null;
         }
 
         // noinspection JSValidateTypes
+		logger.debug('<<< Exiting fetch()');
         return {
             [this.idName]: id,
             [this.nameName]: name ?? id,

@@ -39,16 +39,20 @@ readonly class Invitee
 
     public function getEntityType(): string
     {
+		$level = Logger::toMonologLevel($levelCode);
+		error_log(sprintf('>>> Entering getEntityType()'));
         return $this->entityType;
     }
 
     public function getId(): string
     {
+		error_log(sprintf('>>> Entering getId()'));
         return $this->id;
     }
 
     public function getEmailAddress(): ?string
     {
+		error_log(sprintf('>>> Entering getEmailAddress()'));
         return $this->emailAddress;
     }
 }

@@ -28,6 +28,7 @@
 
 import MultiEnumFieldView from 'views/fields/multi-enum';
 import LayoutsIndex from 'views/admin/layouts/index';
+const logger = console;
 
 export default class extends MultiEnumFieldView {
 
@@ -47,9 +48,11 @@ export default class extends MultiEnumFieldView {
     ]
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         this.params.options = [];
         this.translatedOptions = {};
 
+		logger.debug(`setupOptions(): this.translatedOptions → ${this.translatedOptions}`);
         this.scopeList = Object.keys(this.getMetadata().get('scopes'))
             .filter(item => this.getMetadata().get(['scopes', item, 'layouts']))
             .sort((v1, v2) => {
@@ -58,6 +61,7 @@ export default class extends MultiEnumFieldView {
             });
 
         const dataList = LayoutsIndex.prototype.getLayoutScopeDataList.call(this);
+		logger.debug(`setupOptions(): dataList → ${dataList}`);
 
         dataList.forEach(item1 => {
             item1.typeList.forEach(type => {
@@ -73,10 +77,13 @@ export default class extends MultiEnumFieldView {
                     this.translate(type, 'layouts', 'Admin');
             });
         });
+		logger.debug('<<< Exiting setupOptions()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     translateLayoutName(type, scope) {
+		logger.debug(`>>> Entering translateLayoutName(type=${type},scope=${scope})`);
+		logger.debug(`<<< Exiting translateLayoutName(type=${type},scope=${scope})`);
         return LayoutsIndex.prototype.translateLayoutName.call(this, type, scope);
     }
 }

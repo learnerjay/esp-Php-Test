@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,7 +28,9 @@
  ************************************************************************/
 
 define('crm:views/meeting/record/panels/scheduler', ['views/record/panels/bottom'], function (Dep) {
+logger.debug(`>>> Entering define(templateContent=${templateContent})`);
 
+	logger.debug(`<<< Exiting define(templateContent=${templateContent})`);
     return Dep.extend({
 
         templateContent: '<div class="scheduler-container no-margin">{{{scheduler}}}</div>',

@@ -33,6 +33,7 @@ import RecordModal from 'helpers/record-modal';
 import KanbanPipelineDropdownView from 'views/record/kanban/pipeline-dropdown';
 import PipelinesHelper from 'helpers/misc/pipelines';
 import _ from 'underscore';
+const logger = console;
 
 /**
  * A kanban record view.
@@ -172,15 +173,20 @@ class KanbanRecordView extends ListRecordView {
      */
     constructor(options) {
         super(options);
+		logger.debug(`>>> Entering constructor(options=${options})`);
 
         /** @private */
         this.onGroupOrder = options.onGroupOrder;
         /** @private */
         this.getCreateAttributes = options.getCreateAttributes;
+		logger.debug(`constructor(options=${options}): this.onGroupOrder → ${this.onGroupOrder}`);
         /** @private */
         this.createActionHandler = options.createActionHandler;
+		logger.debug(`constructor(options=${options}): this.getCreateAttributes → ${this.getCreateAttributes}`);
         /** @private */
         this.groupChangeSaveHandler = options.groupChangeSaveHandler;
+		logger.debug(`constructor(options=${options}): this.groupChangeSaveHandler → ${this.groupChangeSaveHandler}`);
+		logger.debug(`<<< Exiting constructor(options=${options})`);
     }
 
     // @todo Move to `setupEventHandlers`.
@@ -297,6 +303,7 @@ class KanbanRecordView extends ListRecordView {
 
     // noinspection JSCheckFunctionSignatures
     data() {
+		logger.debug('>>> Entering data()');
         const topBar = !this.options.topBarDisabled && (
             this.displayTotalCount ||
             this.buttonList.length &&
@@ -306,6 +313,7 @@ class KanbanRecordView extends ListRecordView {
         );
 
         // noinspection JSValidateTypes
+		logger.debug('<<< Exiting data()');
         return {
             scope: this.scope,
             header: this.header,
@@ -324,11 +332,14 @@ class KanbanRecordView extends ListRecordView {
     }
 
     init() {
+		logger.debug('>>> Entering init()');
         /** @type {import('views/record/detail').ColumnDefs[]|null} */
         this.listLayout = this.options.listLayout || this.listLayout;
         this.type = this.options.type || this.type;
+		logger.debug(`init(): this.listLayout → ${this.listLayout}`);
 
         this.layoutName = this.options.layoutName || this.layoutName || this.type;
+		logger.debug(`init(): this.type → ${this.type}`);
 
         this.rowActionsView = _.isUndefined(this.options.rowActionsView) ?
             this.rowActionsView :
@@ -338,19 +349,25 @@ class KanbanRecordView extends ListRecordView {
             this.checkboxes = false;
         }
 
+		logger.debug(`init(): this.checkboxes → ${this.checkboxes}`);
         this.rowActionsDisabled = this.options.rowActionsDisabled || this.rowActionsDisabled;
 
+		logger.debug(`init(): this.rowActionsDisabled → ${this.rowActionsDisabled}`);
         if ('buttonsDisabled' in this.options) {
             this.buttonsDisabled = this.options.buttonsDisabled;
+			logger.debug('<<< Exiting init()');
         }
     }
 
     /** @inheritDoc */
     getModelScope(id) {
+		logger.debug(`>>> Entering getModelScope(id=${id})`);
+		logger.debug(`<<< Exiting getModelScope(id=${id})`);
         return this.scope;
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         if (typeof this.collection === 'undefined') {
             throw new Error('Collection has not been injected into Record.List view.');
         }
@@ -366,17 +383,23 @@ class KanbanRecordView extends ListRecordView {
             },
         });
 
+		logger.debug(`setup(): this.subCollectionList → ${this.subCollectionList}`);
+		logger.debug(`setup(): this.groupRawDataList → ${this.groupRawDataList}`);
         this.layoutLoadCallbackList = [];
+		logger.debug(`setup(): this.layoutLoadCallbackList → ${this.layoutLoadCallbackList}`);
 
         this.entityType = this.collection.entityType || null;
         this.scope = this.options.scope || this.entityType;
+		logger.debug(`setup(): this.entityType → ${this.entityType}`);
 
         this.buttonList = Espo.Utils.clone(this.buttonList);
+		logger.debug(`setup(): this.scope → ${this.scope}`);
 
         if ('showCount' in this.options) {
             this.showCount = this.options.showCount;
         }
 
+		logger.debug(`setup(): this.showCount → ${this.showCount}`);
         this.displayTotalCount = this.showCount && this.getConfig().get('displayListViewRecordCount');
 
         this.minColumnWidthPx = this.getConfig().get('kanbanMinColumnWidth') || this.minColumnWidthPx;
@@ -390,6 +413,7 @@ class KanbanRecordView extends ListRecordView {
             !this.portalLayoutDisabled &&
             this.getMetadata().get(['clientDefs', this.scope, 'additionalLayouts', this.layoutName + 'Portal'])
         ) {
+			logger.debug(`setup(): this.displayTotalCount → ${this.displayTotalCount}`);
             this.layoutName += 'Portal';
         }
 
@@ -403,10 +427,12 @@ class KanbanRecordView extends ListRecordView {
             }
         }
 
+		logger.debug(`setup(): this.orderDisabled → ${this.orderDisabled}`);
         if (!this.options.statusField && this.getMetadata().get(`scopes.${this.scope}.pipelines`)) {
             this.usePipeline = true;
         }
 
+		logger.debug(`setup(): this.usePipeline → ${this.usePipeline}`);
         this.setupStatusField();
 
         if (this.usePipeline) {
@@ -433,6 +459,7 @@ class KanbanRecordView extends ListRecordView {
             },
         });
 
+		logger.debug(`setup(): this._renderEmpty → ${this._renderEmpty}`);
         this.listenTo(this.collection, `change:${this.statusField}`, (m, v, o) => {
             this.onChangeGroup(m, v, o);
         });
@@ -455,6 +482,7 @@ class KanbanRecordView extends ListRecordView {
                 !this.getMetadata().get(`entityDefs.${this.entityType}.fields.${this.statusField}.readOnly`);
         }
 
+		logger.debug(`setup(): this.statusFieldIsEditable → ${this.statusFieldIsEditable}`);
         if ('canCreate' in this.options) {
             this.isCreatable = this.options.canCreate;
         } else {
@@ -463,9 +491,11 @@ class KanbanRecordView extends ListRecordView {
                 !this.getMetadata().get(`clientDefs.${this.scope}.createDisabled`);
         }
 
+		logger.debug(`setup(): this.isCreatable → ${this.isCreatable}`);
         /** @private */
         this.moveOverRowAction = true;
 
+		logger.debug(`setup(): this.moveOverRowAction → ${this.moveOverRowAction}`);
         if ('moveOverRowAction' in this.options) {
             this.moveOverRowAction = this.options.moveOverRowAction;
         }
@@ -481,6 +511,7 @@ class KanbanRecordView extends ListRecordView {
          * @type {boolean}
          */
         this.hasStars = this.getMetadata().get(`scopes.${this.entityType}.stars`) || false;
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
@@ -492,6 +523,7 @@ class KanbanRecordView extends ListRecordView {
      * @private
      */
     setupPipeline() {
+		logger.debug('>>> Entering setupPipeline()');
         this.pipelines = new PipelinesHelper().get(this.entityType);
 
         this.currentPipelineId = this.getStorage().get('state', this.buildPipelineIdStorageKey());
@@ -500,18 +532,21 @@ class KanbanRecordView extends ListRecordView {
             this.currentPipelineId = null;
         }
 
+		logger.debug(`setupPipeline(): this.currentPipelineId → ${this.currentPipelineId}`);
         if (!this.currentPipelineId) {
             this.currentPipelineId = this.pipelines[0]?.id ?? null;
         }
 
         this.setPipelineWhere();
         this.setupPipelineDropdown();
+		logger.debug('<<< Exiting setupPipeline()');
     }
 
     /**
      * @private
      */
     setPipelineWhere() {
+		logger.debug('>>> Entering setPipelineWhere()');
         if (!this.currentPipelineId) {
             this.collection.whereFunction = null;
 
@@ -536,17 +571,20 @@ class KanbanRecordView extends ListRecordView {
 
             this.collection.whereFunction = null;
         });
+		logger.debug('<<< Exiting setPipelineWhere()');
     }
 
     /**
      * @private
      */
     setupPipelineDropdown() {
+		logger.debug('>>> Entering setupPipelineDropdown()');
         const state = {
             pipelineId: this.currentPipelineId,
             pipelines: this.pipelines,
         };
 
+		const _start = Date.now();
         const view = new KanbanPipelineDropdownView({
             state: state,
             onChange: async id => {
@@ -566,20 +604,25 @@ class KanbanRecordView extends ListRecordView {
                 Espo.Ui.notify();
             },
         });
+		logger.info(`setupPipelineDropdown(): API call took ${Date.now() - _start} ms`);
+		logger.debug(`setupPipelineDropdown(): view → ${view}`);
 
         this.assignView('pipelineDropdown', view);
+		logger.debug('<<< Exiting setupPipelineDropdown()');
     }
 
     /**
      * @private
      */
     setupStatusField() {
+		logger.debug('>>> Entering setupStatusField()');
         this.statusField = this.options.statusField || this.getMetadata().get(['scopes', this.scope, 'statusField']);
 
         if (this.usePipeline) {
             this.statusField = 'pipelineStageId';
         }
 
+		logger.debug(`setupStatusField(): this.statusField → ${this.statusField}`);
         if (!this.statusField) {
             throw new Error(`No status field for entity type '${this.scope}'.`);
         }
@@ -587,6 +630,7 @@ class KanbanRecordView extends ListRecordView {
         // @todo Use options-provider.
         this.styleMap = /** @type {Record.<string, string>} */
             this.getMetadata().get(`entityDefs.${this.scope}.fields.${this.statusField}.style`) ?? {};
+			logger.debug(`setupStatusField(): this.styleMap → ${this.styleMap}`);
 
         const optionsReference =
             this.getMetadata().get(`entityDefs.${this.scope}.fields.${this.statusField}.optionsReference`);
@@ -596,10 +640,12 @@ class KanbanRecordView extends ListRecordView {
 
             this.styleMap = /** @type {Record.<string, string>} */
                 this.getMetadata().get(`entityDefs.${entityType}.fields.${field}.style`) ?? {};
+				logger.debug('<<< Exiting setupStatusField()');
         }
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         const $window = $(window);
 
         this.$listKanban = this.$el.find('.list-kanban');
@@ -626,22 +672,28 @@ class KanbanRecordView extends ListRecordView {
 
         this.plusElementMap = {};
 
+		logger.debug(`afterRender(): this.plusElementMap → ${this.plusElementMap}`);
         this.groupDataList.forEach(item => {
             const value = CSS.escape(item.name);
+			logger.debug(`afterRender(): value → ${value}`);
 
             this.plusElementMap[item.name] = this.$el.find(`.kanban-head .create-button[data-group="${value}"]`);
         });
+		logger.debug('<<< Exiting afterRender()');
     }
 
     /**
      * @private
      */
     initStickableHeader() {
+		logger.debug('>>> Entering initStickableHeader()');
         const $container = this.$headContainer = this.$el.find('.kanban-head-container');
         const topBarHeight = (this.getThemeManager().getParam('navbarHeight') || 30) *
             this.getThemeManager().getFontSizeFactor();
+			logger.debug(`initStickableHeader(): topBarHeight → ${topBarHeight}`);
 
         const screenWidthXs = this.getThemeManager().getParam('screenWidthXs');
+		logger.debug(`initStickableHeader(): screenWidthXs → ${screenWidthXs}`);
 
         const $middle = this.$el.find('.kanban-columns-container');
         const $window = $(window);
@@ -715,6 +767,7 @@ class KanbanRecordView extends ListRecordView {
 
             $container.get(0).scrollLeft = 0;
             $container.children().css('width', '');
+			logger.debug('<<< Exiting initStickableHeader()');
         };
     }
 
@@ -1478,6 +1531,8 @@ class KanbanRecordView extends ListRecordView {
             afterSave: async model => {
                 if (this.orderDisabled) {
                     await this.collection.fetch({maxSize: this.collection.maxSize});
+					const _start = Date.now();
+					logger.info(`actionCreateInGroup(group=${group}): API call took ${Date.now() - _start} ms`);
 
                     return;
                 }

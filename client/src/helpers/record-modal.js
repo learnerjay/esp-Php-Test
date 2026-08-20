@@ -33,6 +33,7 @@ import Router from 'router';
 import ModalBarProvider from 'helpers/site/modal-bar-provider';
 import EditModalView from 'views/modals/edit';
 import Language from 'language';
+const logger = console;
 
 /**
  * A record-modal helper. Use to render the quick view and quick edit modals.
@@ -99,9 +100,11 @@ class RecordModalHelper {
      * @return {Promise<import('views/modals/detail').default>}
      */
     async showDetail(view, params) {
+		logger.debug(`>>> Entering showDetail(view=${view},params=${params})`);
         const id = params.id;
         // noinspection JSUnresolvedReference
         const entityType = params.entityType || params.scope;
+		logger.debug(`showDetail(view=${view},params=${params}): id → ${id}`);
         const model = params.model;
 
         if (!id || !entityType) {
@@ -117,6 +120,7 @@ class RecordModalHelper {
         const viewName = this.metadata.get(`clientDefs.${entityType}.modalViews.detail`) ||
             'views/modals/detail';
 
+		logger.debug(`showDetail(view=${view},params=${params}): viewName → ${viewName}`);
         Espo.Ui.notifyWait();
 
         /** @type {module:views/modals/detail~options & module:views/modal~Options} */
@@ -137,6 +141,7 @@ class RecordModalHelper {
 
         const modalView = /** @type {import('views/modals/detail').default} */
             await view.createView('modal', viewName, options);
+			logger.debug(`showDetail(view=${view},params=${params}): modalView → ${modalView}`);
 
         // @todo Revise.
         view.listenToOnce(modalView, 'remove', () => view.clearView('modal'));
@@ -173,6 +178,7 @@ class RecordModalHelper {
 
         Espo.Ui.notify();
 
+		logger.debug(`<<< Exiting showDetail(view=${view},params=${params})`);
         return modalView;
     }
 
@@ -204,20 +210,25 @@ class RecordModalHelper {
      * @since 9.1.0
      */
     async showEdit(view, params) {
+		logger.debug(`>>> Entering showEdit(view=${view},params=${params})`);
         const id = params.id;
         const entityType = params.entityType;
+		logger.debug(`showEdit(view=${view},params=${params}): id → ${id}`);
         const model = params.model;
 
         if (this.modalBarProvider.get()) {
             const barView = this.modalBarProvider.get();
+			logger.debug(`showEdit(view=${view},params=${params}): barView → ${barView}`);
 
             const foundModalView = barView.getModalViewList().find(view => {
                 return view instanceof EditModalView &&
                     view.id === id && view.entityType === entityType;
             });
 
+			logger.debug(`showEdit(view=${view},params=${params}): foundModalView → ${foundModalView}`);
             if (foundModalView) {
                 const message = this.language.translate('sameRecordIsAlreadyBeingEdited', 'messages');
+				logger.debug(`showEdit(view=${view},params=${params}): message → ${message}`);
 
                 Espo.Ui.warning(message);
 
@@ -228,6 +239,7 @@ class RecordModalHelper {
         const viewName = this.metadata.get(`clientDefs.${entityType}.modalViews.edit`) ||
             'views/modals/edit';
 
+		logger.debug(`showEdit(view=${view},params=${params}): viewName → ${viewName}`);
         /** @type {module:views/modals/edit~options & module:views/modal~Options} */
         const options = {
             entityType: entityType,
@@ -245,11 +257,13 @@ class RecordModalHelper {
             options.rootUrl = params.rootUrl;
         }
 
+		logger.debug(`showEdit(view=${view},params=${params}): options.rootUrl → ${options.rootUrl}`);
         Espo.Ui.notifyWait();
 
         const modalView = /** @type {import('views/modals/edit').default} */
             await view.createView('modal', viewName, options)
 
+			logger.debug(`showEdit(view=${view},params=${params}): modalView → ${modalView}`);
         // @todo Revise.
         modalView.listenToOnce(modalView, 'remove', () => view.clearView('modal'));
 
@@ -277,6 +291,7 @@ class RecordModalHelper {
 
         Espo.Ui.notify();
 
+		logger.debug(`<<< Exiting showEdit(view=${view},params=${params})`);
         return modalView;
     }
 
@@ -308,11 +323,13 @@ class RecordModalHelper {
      * @since 9.1.0
      */
     async showCreate(view, params) {
+		logger.debug(`>>> Entering showCreate(view=${view},params=${params})`);
         const entityType = params.entityType;
 
         const viewName = this.metadata.get(`clientDefs.${entityType}.modalViews.edit`) ||
             'views/modals/edit';
 
+		logger.debug(`showCreate(view=${view},params=${params}): viewName → ${viewName}`);
         /** @type {module:views/modals/edit~options & module:views/modal~Options} */
         const options = {
             entityType: entityType,
@@ -331,10 +348,12 @@ class RecordModalHelper {
             options.rootUrl = params.rootUrl;
         }
 
+		logger.debug(`showCreate(view=${view},params=${params}): options.rootUrl → ${options.rootUrl}`);
         Espo.Ui.notifyWait();
 
         const modalView = /** @type {import('views/modals/edit').default} */
             await view.createView('modal', viewName, options);
+			logger.debug(`showCreate(view=${view},params=${params}): modalView → ${modalView}`);
 
         // @todo Revise.
         modalView.listenToOnce(modalView, 'remove', () => view.clearView('modal'));
@@ -357,6 +376,7 @@ class RecordModalHelper {
 
         Espo.Ui.notify();
 
+		logger.debug(`<<< Exiting showCreate(view=${view},params=${params})`);
         return modalView;
     }
 }

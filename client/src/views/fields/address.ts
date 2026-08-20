@@ -31,6 +31,7 @@
 import BaseFieldView, {BaseOptions, BaseParams, BaseViewSchema, FieldValidator} from 'views/fields/base';
 import Varchar from 'views/fields/varchar';
 import Autocomplete from 'ui/autocomplete';
+const logger = console;
 
 /**
  * Parameters.
@@ -103,8 +104,10 @@ class AddressFieldView<
         data.ucName = Espo.Utils.upperCaseFirst(this.name);
 
         this.addressPartList.forEach(item => {
+			logger.debug('>>> Entering data()');
             const field = this.subFieldMap[item] as string;
 
+			logger.debug('<<< Exiting data()');
             data[`${item}Value`] = this.model.get(field);
         });
 
@@ -138,14 +141,19 @@ class AddressFieldView<
 
     protected setupSearch() {
         this.searchData.value = this.getSearchParamsData().value ?? this.searchParams?.additionalValue;
+		logger.debug('>>> Entering setupSearch()');
+		logger.debug('<<< Exiting setupSearch()');
     }
 
     protected canBeDisplayedOnMap() {
+		logger.debug('>>> Entering canBeDisplayedOnMap()');
+		logger.debug('<<< Exiting canBeDisplayedOnMap()');
         return !!this.model.get(this.name + 'City') || !!this.model.get(this.name + 'PostalCode');
     }
 
     private getFormattedAddress(): string | null | -1 {
         let isNotEmpty = false;
+		logger.debug(`getFormattedAddress(): isNotEmpty → ${isNotEmpty}`);
         let isSet = false;
 
         this.addressAttributeList.forEach(attribute => {
@@ -190,14 +198,22 @@ class AddressFieldView<
 
     private getFormattedAddress1(): string {
         const postalCodeValue = this.model.get(this.postalCodeField);
+		logger.debug(`getFormattedAddress1(): postalCodeValue → ${postalCodeValue}`);
         const streetValue = this.model.get(this.streetField);
+		logger.debug(`getFormattedAddress1(): streetValue → ${streetValue}`);
         const cityValue = this.model.get(this.cityField);
+		logger.debug(`getFormattedAddress1(): cityValue → ${cityValue}`);
         const stateValue = this.model.get(this.stateField);
+		logger.debug(`getFormattedAddress1(): stateValue → ${stateValue}`);
         const countryValue = this.model.get(this.countryField);
+		logger.debug(`getFormattedAddress1(): countryValue → ${countryValue}`);
 
         let html = '';
+		logger.debug(`getFormattedAddress1(): html → ${html}`);
 
         if (streetValue) {
+			logger.debug('>>> Entering getFormattedAddress1()');
+			logger.debug('<<< Exiting getFormattedAddress1()');
             html += streetValue;
         }
 
@@ -237,14 +253,22 @@ class AddressFieldView<
 
     private getFormattedAddress2(): string {
         const postalCodeValue = this.model.get(this.postalCodeField);
+		logger.debug(`getFormattedAddress2(): postalCodeValue → ${postalCodeValue}`);
         const streetValue = this.model.get(this.streetField);
+		logger.debug(`getFormattedAddress2(): streetValue → ${streetValue}`);
         const cityValue = this.model.get(this.cityField);
+		logger.debug(`getFormattedAddress2(): cityValue → ${cityValue}`);
         const stateValue = this.model.get(this.stateField);
+		logger.debug(`getFormattedAddress2(): stateValue → ${stateValue}`);
         const countryValue = this.model.get(this.countryField);
+		logger.debug(`getFormattedAddress2(): countryValue → ${countryValue}`);
 
         let html = '';
+		logger.debug(`getFormattedAddress2(): html → ${html}`);
 
         if (streetValue) {
+			logger.debug('>>> Entering getFormattedAddress2()');
+			logger.debug('<<< Exiting getFormattedAddress2()');
             html += streetValue;
         }
 
@@ -289,14 +313,22 @@ class AddressFieldView<
 
     private getFormattedAddress3(): string {
         const postalCodeValue = this.model.get(this.postalCodeField);
+		logger.debug(`getFormattedAddress3(): postalCodeValue → ${postalCodeValue}`);
         const streetValue = this.model.get(this.streetField);
+		logger.debug(`getFormattedAddress3(): streetValue → ${streetValue}`);
         const cityValue = this.model.get(this.cityField);
+		logger.debug(`getFormattedAddress3(): cityValue → ${cityValue}`);
         const stateValue = this.model.get(this.stateField);
+		logger.debug(`getFormattedAddress3(): stateValue → ${stateValue}`);
         const countryValue = this.model.get(this.countryField);
+		logger.debug(`getFormattedAddress3(): countryValue → ${countryValue}`);
 
         let html = '';
+		logger.debug(`getFormattedAddress3(): html → ${html}`);
 
         if (countryValue) {
+			logger.debug('>>> Entering getFormattedAddress3()');
+			logger.debug('<<< Exiting getFormattedAddress3()');
             html += countryValue;
         }
 
@@ -336,14 +368,22 @@ class AddressFieldView<
 
     private getFormattedAddress4(): string {
         const postalCodeValue = this.model.get(this.postalCodeField);
+		logger.debug(`getFormattedAddress4(): postalCodeValue → ${postalCodeValue}`);
         const streetValue = this.model.get(this.streetField);
+		logger.debug(`getFormattedAddress4(): streetValue → ${streetValue}`);
         const cityValue = this.model.get(this.cityField);
+		logger.debug(`getFormattedAddress4(): cityValue → ${cityValue}`);
         const stateValue = this.model.get(this.stateField);
+		logger.debug(`getFormattedAddress4(): stateValue → ${stateValue}`);
         const countryValue = this.model.get(this.countryField);
+		logger.debug(`getFormattedAddress4(): countryValue → ${countryValue}`);
 
         let html = '';
+		logger.debug(`getFormattedAddress4(): html → ${html}`);
 
         if (streetValue) {
+			logger.debug('>>> Entering getFormattedAddress4()');
+			logger.debug('<<< Exiting getFormattedAddress4()');
             html += streetValue;
         }
 
@@ -389,9 +429,12 @@ class AddressFieldView<
      */
     protected _getTemplateName(): string | null {
         if (this.mode === this.MODE_EDIT) {
+			logger.debug('>>> Entering _getTemplateName()');
             const prop = 'editTemplate' + this.getAddressFormat().toString();
 
+			logger.debug(`_getTemplateName(): prop → ${prop}`);
             if (prop in this) {
+			logger.debug('<<< Exiting _getTemplateName()');
                 return (this as any)[prop];
             }
         }
@@ -401,10 +444,13 @@ class AddressFieldView<
     }
 
     protected getAddressFormat(): number {
+		logger.debug('>>> Entering getAddressFormat()');
+		logger.debug('<<< Exiting getAddressFormat()');
         return this.getConfig().get('addressFormat') || 1;
     }
 
     protected afterRender() {
+		logger.debug('>>> Entering afterRender()');
         if (this.mode === this.MODE_EDIT) {
             this.$street = this.$el.find(`[data-name="${this.streetField}"]`);
             this.$postalCode = this.$el.find(`[data-name="${this.postalCodeField}"]`);
@@ -419,8 +465,11 @@ class AddressFieldView<
             this.$country.on('change', () => this.trigger('change'));
 
             const countryList = this.getCountryList();
+			logger.debug(`afterRender(): countryList → ${countryList}`);
             const cityList = this.getConfig().get('addressCityList') || [];
+			logger.debug(`afterRender(): cityList → ${cityList}`);
             const stateList = this.getConfig().get('addressStateList') || [];
+			logger.debug(`afterRender(): stateList → ${stateList}`);
 
             if (countryList.length) {
                 const autocomplete = new Autocomplete(this.$country.get(0) as HTMLInputElement, {
@@ -462,17 +511,22 @@ class AddressFieldView<
                     onSelect: () => this.trigger('change'),
                 });
 
+				logger.debug(`afterRender(): autocomplete → ${autocomplete}`);
                 this.once('render remove', () => autocomplete.dispose());
             }
 
             this.controlStreetTextareaHeight();
             this.$street.on('input', () => this.controlStreetTextareaHeight());
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
     private controlStreetTextareaHeight(lastHeight?: number) {
+		logger.debug(`>>> Entering controlStreetTextareaHeight(lastHeight=${lastHeight})`);
         const scrollHeight = this.$street.prop('scrollHeight');
         const clientHeight = this.$street.prop('clientHeight');
+		logger.debug(`controlStreetTextareaHeight(lastHeight=${lastHeight}): scrollHeight → ${scrollHeight}`);
+		logger.debug(`controlStreetTextareaHeight(lastHeight=${lastHeight}): clientHeight → ${clientHeight}`);
 
         if (typeof lastHeight === 'undefined' && clientHeight === 0) {
             setTimeout(this.controlStreetTextareaHeight.bind(this), 10);
@@ -484,6 +538,7 @@ class AddressFieldView<
 
         if (scrollHeight > clientHeight + 1) {
             const rows = this.$street.prop('rows');
+			logger.debug(`controlStreetTextareaHeight(lastHeight=${lastHeight}): rows → ${rows}`);
             this.$street.attr('rows', rows + 1);
 
             this.controlStreetTextareaHeight(clientHeight);
@@ -492,15 +547,18 @@ class AddressFieldView<
         if (((this.$street.val() ?? '') as string).length === 0) {
             this.$street.attr('rows', 1);
         }
+		logger.debug(`<<< Exiting controlStreetTextareaHeight(lastHeight=${lastHeight})`);
     }
 
     protected setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.addActionHandler('viewMap', (e) => this.viewMapHandler(e));
 
         this.maxLengthMap = {};
 
+		logger.debug(`setup(): this.maxLengthMap → ${this.maxLengthMap}`);
         const actualAttributePartList: string[] = this.getMetadata().get(['fields', this.type, 'actualFields']) ??
             [
                 'street',
@@ -512,10 +570,13 @@ class AddressFieldView<
 
         this.addressAttributeList = [];
         this.addressPartList = [];
+		logger.debug(`setup(): this.addressAttributeList → ${this.addressAttributeList}`);
         this.subFieldMap = {};
 
+		logger.debug(`setup(): this.addressPartList → ${this.addressPartList}`);
         actualAttributePartList.forEach(item => {
             const attribute = this.name + Espo.Utils.upperCaseFirst(item);
+			logger.debug(`setup(): attribute → ${attribute}`);
 
             this.addressAttributeList.push(attribute);
             this.addressPartList.push(item);
@@ -528,19 +589,23 @@ class AddressFieldView<
             if (this.entityType) {
                 this.maxLengthMap[item] =
                     this.getMetadata().get(['entityDefs', this.entityType, 'fields', attribute, 'maxLength']);
+					logger.debug('<<< Exiting setup()');
             }
         });
     }
 
     private viewMapHandler(e: MouseEvent) {
+		logger.debug(`>>> Entering viewMapHandler(e=${e})`);
         e.preventDefault();
         e.stopPropagation();
 
         this.viewMapAction();
+		logger.debug(`<<< Exiting viewMapHandler(e=${e})`);
     }
 
     validateRequired(): boolean {
         const validate = (name: string) => {
+			logger.debug('>>> Entering validateRequired()');
             if (!this.model.isRequired(name)) {
                 return false;
             }
@@ -554,6 +619,7 @@ class AddressFieldView<
 
             this.showValidationMessage(msg, `[data-name="${name}"]`);
 
+			logger.debug('<<< Exiting validateRequired()');
             return true;
         };
 
@@ -563,6 +629,9 @@ class AddressFieldView<
             result = validate(item.field) || result;
         });
 
+		logger.debug(`validateRequired(): result → ${result}`);
+		logger.debug('>>> Entering getSubItems()');
+		logger.debug('<<< Exiting getSubItems()');
         return result;
     }
 
@@ -577,7 +646,9 @@ class AddressFieldView<
 
     isRequired(): boolean {
         for (const item of this.getSubItems()) {
+			logger.debug('>>> Entering isRequired()');
             if (this.model.getFieldParam(item.field, 'required')) {
+			logger.debug('<<< Exiting isRequired()');
                 return true;
             }
         }
@@ -587,6 +658,7 @@ class AddressFieldView<
 
     // noinspection JSUnusedGlobalSymbols
     protected validatePattern() {
+		logger.debug('>>> Entering validatePattern()');
         const fieldList = [
             this.postalCodeField,
             this.stateField,
@@ -595,17 +667,20 @@ class AddressFieldView<
         ];
 
         let result = false;
+		logger.debug(`validatePattern(): result → ${result}`);
 
         for (const field of fieldList) {
             result = Varchar.prototype.fieldValidatePattern.call(this, field) || result;
         }
 
+		logger.debug('<<< Exiting validatePattern()');
         return result;
     }
 
     fetch(): Record<string, unknown> {
         const data = {} as any;
 
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
         data[this.postalCodeField] = this.$postalCode.val()?.toString().trim();
         data[this.streetField] = this.$street.val()?.toString().trim();
         data[this.stateField] = this.$state.val()?.toString().trim();
@@ -621,8 +696,10 @@ class AddressFieldView<
         ];
 
         attributeList.forEach(attribute => {
+			logger.debug('>>> Entering fetch()');
             if (data[attribute] === '') {
                 data[attribute] = null;
+			logger.debug('<<< Exiting fetch()');
             }
         });
 
@@ -635,7 +712,10 @@ class AddressFieldView<
             .toString()
             .trim();
 
+		logger.debug(`fetchSearch(): value → ${value}`);
+		logger.debug('>>> Entering fetchSearch()');
         if (!value) {
+		logger.debug('<<< Exiting fetchSearch()');
             return null;
         }
 
@@ -675,18 +755,23 @@ class AddressFieldView<
     }
 
     private async viewMapAction() {
+		logger.debug('>>> Entering viewMapAction()');
         const view = await this.createView('mapDialog', 'views/modals/view-map', {
             model: this.model,
             field: this.name,
         });
 
         await view.render();
+		logger.debug('<<< Exiting viewMapAction()');
     }
 
     private getCountryList(): string[] {
         const list = (this.getHelper().getAppParam('addressCountryData') || {}).list || [];
+		logger.debug(`getCountryList(): list → ${list}`);
 
         if (list.length) {
+			logger.debug('>>> Entering getCountryList()');
+		logger.debug('<<< Exiting getCountryList()');
             return list;
         }
 
@@ -696,6 +781,7 @@ class AddressFieldView<
     private getCountryAutocompleteLookupFunction(
         fullList: string[]
     ): ((query: string) => Promise<{value: string}[]>) | undefined {
+		logger.debug(`>>> Entering getCountryAutocompleteLookupFunction(fullList=${fullList})`);
         const list: string[] = (this.getHelper().getAppParam('addressCountryData') || {}).preferredList || [];
 
         if (!list.length) {
@@ -719,6 +805,7 @@ class AddressFieldView<
                 })
                 .map(item => ({value: item}));
 
+		logger.debug(`<<< Exiting getCountryAutocompleteLookupFunction(fullList=${fullList})`);
             return Promise.resolve(result);
         };
     }

@@ -35,6 +35,7 @@ import Model from 'model';
 import Ajax from 'ajax';
 import Ui from 'ui';
 import Utils from 'utils';
+const logger = console;
 import {AjaxPromise} from 'util/ajax';
 
 /**
@@ -181,8 +182,11 @@ class LinkParentFieldView<
 
     protected data(): Record<string, any> {
         let nameValue = this.model.get(this.nameName);
+		logger.debug(`data(): nameValue → ${nameValue}`);
 
         if (!nameValue && this.model.get(this.idName) && this.model.get(this.typeName)) {
+			logger.debug('>>> Entering data()');
+			logger.debug('<<< Exiting data()');
             nameValue = this.translate(this.model.get(this.typeName), 'scopeNames');
         }
 
@@ -196,9 +200,11 @@ class LinkParentFieldView<
             this.foreignScope
         ) {
             iconHtml = this.getHelper().getScopeColorIconHtml(this.foreignScope);
+			logger.debug(`data(): iconHtml → ${iconHtml}`);
         }
 
         let linkClass = null;
+		logger.debug(`data(): linkClass → ${linkClass}`);
 
         if (this.isDetailMode()) {
             linkClass = 'text-record';
@@ -228,6 +234,8 @@ class LinkParentFieldView<
      * Can be extended.
      */
     protected getSelectFilters(): Record<string, AdvancedFilter> | null  {
+		logger.debug('>>> Entering getSelectFilters()');
+		logger.debug('<<< Exiting getSelectFilters()');
         return null;
     }
 
@@ -236,6 +244,8 @@ class LinkParentFieldView<
      * Can be extended.
      */
     protected getSelectBoolFilterList(): string[] | null {
+		logger.debug('>>> Entering getSelectBoolFilterList()');
+		logger.debug('<<< Exiting getSelectBoolFilterList()');
         return this.selectBoolFilterList;
     }
 
@@ -244,6 +254,8 @@ class LinkParentFieldView<
      * Can be extended.
      */
     protected getSelectPrimaryFilterName(): string | null {
+		logger.debug('>>> Entering getSelectPrimaryFilterName()');
+		logger.debug('<<< Exiting getSelectPrimaryFilterName()');
         return this.selectPrimaryFilterName;
     }
 
@@ -252,10 +264,13 @@ class LinkParentFieldView<
      * Can be extended.
      */
     protected getCreateAttributes(): Record<string, unknown> | null {
+		logger.debug('>>> Entering getCreateAttributes()');
+		logger.debug('<<< Exiting getCreateAttributes()');
         return null;
     }
 
     protected setup() {
+		logger.debug('>>> Entering setup()');
         this.addHandler('auxclick', 'a[href]:not([role="button"])', (e) => {
             this.onAuxClickLink(e as MouseEvent);
         });
@@ -265,17 +280,21 @@ class LinkParentFieldView<
         this.idName = this.name + 'Id';
 
         this.foreignScopeList = this.options.foreignScopeList || this.foreignScopeList;
+		logger.debug(`setup(): this.nameName → ${this.nameName}`);
 
         this.foreignScopeList = this.foreignScopeList ||
             this.params.entityList ||
             this.model.getLinkParam(this.name, 'entityList') || [];
 
+		logger.debug(`setup(): this.typeName → ${this.typeName}`);
+		logger.debug(`setup(): this.idName → ${this.idName}`);
         this.foreignScopeList = Utils.clone(this.foreignScopeList).filter(item => {
             if (!this.getMetadata().get(['scopes', item, 'disabled'])) {
                 return true;
             }
         });
 
+		logger.debug(`setup(): this.foreignScopeList → ${this.foreignScopeList}`);
         this.foreignScope = this.model.get(this.typeName) || this.foreignScopeList[0];
 
         if (this.foreignScope && !~this.foreignScopeList.indexOf(this.foreignScope)) {
@@ -288,10 +307,12 @@ class LinkParentFieldView<
 
         this.autocompleteOnEmpty = this.params.autocompleteOnEmpty || this.autocompleteOnEmpty;
 
+		logger.debug(`setup(): this.autocompleteOnEmpty → ${this.autocompleteOnEmpty}`);
         if ('createDisabled' in this.options) {
             this.createDisabled = this.options.createDisabled as boolean;
         }
 
+		logger.debug(`setup(): this.createDisabled → ${this.createDisabled}`);
         if (!this.isListMode()) {
             this.addActionHandler('selectLink', () => this.actionSelect());
             this.addActionHandler('clearLink', () => this.actionClearLink());
@@ -302,27 +323,34 @@ class LinkParentFieldView<
                 this.$elementName?.val('');
                 this.$elementId?.val('');
             });
+			logger.debug('<<< Exiting setup()');
         }
     }
 
     protected actionClearLink() {
+		logger.debug('>>> Entering actionClearLink()');
         if (this.foreignScopeList.length) {
             this.foreignScope = this.foreignScopeList[0];
 
             Select.setValue(this.$elementType, this.foreignScope);
         }
 
+		logger.debug(`actionClearLink(): this.foreignScope → ${this.foreignScope}`);
         this.$elementName.val('');
         this.$elementId.val('');
 
         this.trigger('change');
+		logger.debug('<<< Exiting actionClearLink()');
     }
 
     protected async actionSelect() {
+		logger.debug('>>> Entering actionSelect()');
         const viewName = this.getMetadata().get(`clientDefs.${this.foreignScope}.modalViews.select`) ||
             this.selectRecordsView;
 
+		logger.debug(`actionSelect(): viewName → ${viewName}`);
         const createButton = !this.createDisabled && this.isEditMode();
+		logger.debug(`actionSelect(): createButton → ${createButton}`);
 
         const options = {
             scope: this.foreignScope,
@@ -342,15 +370,19 @@ class LinkParentFieldView<
         Ui.notifyWait();
 
         const view = await this.createView('modal', viewName, options);
+		logger.debug(`actionSelect(): view → ${view}`);
 
         await view.render();
 
         Ui.notify();
+		logger.debug('<<< Exiting actionSelect()');
     }
 
     protected setupSearch() {
+		logger.debug('>>> Entering setupSearch()');
         const type = this.getSearchParamsData().type;
 
+		logger.debug(`setupSearch(): type → ${type}`);
         if (type === 'is' || !type) {
             this.searchData.idValue = this.getSearchParamsData().idValue ??
                 this.searchParams?.valueId;
@@ -363,6 +395,7 @@ class LinkParentFieldView<
         this.addHandler('change', 'select.search-type', (_, target) => {
             this.handleSearchType((target as HTMLSelectElement).value);
         });
+		logger.debug('<<< Exiting setupSearch()');
     }
 
     /**
@@ -371,10 +404,12 @@ class LinkParentFieldView<
      * @param type A type.
      */
     protected handleSearchType(type: string) {
+		logger.debug(`>>> Entering handleSearchType(type=${type})`);
         if (['is'].includes(type)) {
             this.$el.find('div.primary').removeClass('hidden');
         } else {
             this.$el.find('div.primary').addClass('hidden');
+			logger.debug(`<<< Exiting handleSearchType(type=${type})`);
         }
     }
 
@@ -384,10 +419,12 @@ class LinkParentFieldView<
      * {module:model} model A model.
      */
     protected select(model: Model) {
+		logger.debug(`>>> Entering select(model=${model})`);
         this.$elementName?.val(model.get('name') ?? model.id);
         this.$elementId?.val(model.id as string);
 
         this.trigger('change');
+		logger.debug(`<<< Exiting select(model=${model})`);
     }
 
     /**
@@ -395,6 +432,8 @@ class LinkParentFieldView<
      * Can be extended.
      */
     protected getMandatorySelectAttributeList(): string[] | null {
+		logger.debug('>>> Entering getMandatorySelectAttributeList()');
+		logger.debug('<<< Exiting getMandatorySelectAttributeList()');
         return this.mandatorySelectAttributeList;
     }
 
@@ -402,6 +441,8 @@ class LinkParentFieldView<
      * Select all attributes. Can be extended.
      */
     protected isForceSelectAllAttributes(): boolean {
+		logger.debug('>>> Entering isForceSelectAllAttributes()');
+		logger.debug('<<< Exiting isForceSelectAllAttributes()');
         return this.forceSelectAllAttributes;
     }
 
@@ -410,6 +451,8 @@ class LinkParentFieldView<
      */
     protected getAutocompleteMaxCount(): number {
         if (this.autocompleteMaxCount) {
+			logger.debug('>>> Entering getAutocompleteMaxCount()');
+		logger.debug('<<< Exiting getAutocompleteMaxCount()');
             return this.autocompleteMaxCount;
         }
 
@@ -426,32 +469,39 @@ class LinkParentFieldView<
         q;
 
         let url = this.foreignScope + '?maxSize=' + this.getAutocompleteMaxCount();
+		logger.debug(`getAutocompleteUrl(q=${q}): url → ${url}`);
 
         if (!this.isForceSelectAllAttributes()) {
+			logger.debug(`>>> Entering getAutocompleteUrl(q=${q})`);
             let select = ['id', 'name'];
 
             const mandatory = this.getMandatorySelectAttributeList();
+			logger.debug(`getAutocompleteUrl(q=${q}): mandatory → ${mandatory}`);
 
             if (mandatory) {
                 select = select.concat(mandatory);
             }
 
+			logger.debug(`<<< Exiting getAutocompleteUrl(q=${q})`);
             url += '&select=' + select.join(',');
         }
 
         const boolList = this.getSelectBoolFilterList();
+		logger.debug(`getAutocompleteUrl(q=${q}): boolList → ${boolList}`);
 
         if (boolList) {
             url += '&' + $.param({'boolFilterList': boolList});
         }
 
         const primary = this.getSelectPrimaryFilterName();
+		logger.debug(`getAutocompleteUrl(q=${q}): primary → ${primary}`);
 
         if (primary) {
             url += '&' + $.param({'primaryFilter': primary});
         }
 
         const advanced = this.getSelectFilters();
+		logger.debug(`getAutocompleteUrl(q=${q}): advanced → ${advanced}`);
 
         if (advanced && Object.keys(advanced).length) {
             url += '&' + $.param({'where': advanced});
@@ -461,6 +511,7 @@ class LinkParentFieldView<
     }
 
     protected afterRender() {
+		logger.debug('>>> Entering afterRender()');
         if (this.isEditMode() || this.isSearchMode()) {
             this.$elementId = this.$el.find(`input[data-name="${this.idName}"]`);
             this.$elementName = this.$el.find(`input[data-name="${this.nameName}"]`);
@@ -509,6 +560,7 @@ class LinkParentFieldView<
                         }
 
                         const model = await this.getModelFactory().create(entityType);
+						logger.debug(`afterRender(): model → ${model}`);
                         model.setMultiple(item.attributes);
 
                         this.select(model);
@@ -516,6 +568,7 @@ class LinkParentFieldView<
                     },
                     lookupFunction: async (query: string) => {
                         const url = await this.getAutocompleteUrl(query);
+						logger.debug(`afterRender(): url → ${url}`);
 
                         if (lastAjaxPromise && lastAjaxPromise.getReadyState() < 4) {
                             lastAjaxPromise.abort();
@@ -532,6 +585,7 @@ class LinkParentFieldView<
                     },
                 });
 
+				logger.debug(`afterRender(): autocomplete → ${autocomplete}`);
                 this.once('render remove', () => autocomplete.dispose());
 
                 Select.init(this.$elementType, {});
@@ -542,42 +596,52 @@ class LinkParentFieldView<
 
         if (this.isSearchMode()) {
             const type = this.$el.find('select.search-type').val();
+			logger.debug(`afterRender(): type → ${type}`);
 
             this.handleSearchType(type);
 
             this.$el.find('select.search-type').on('change', () => {
                 this.trigger('change');
             });
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
     protected getValueForDisplay(): any {
+		logger.debug('>>> Entering getValueForDisplay()');
+		logger.debug('<<< Exiting getValueForDisplay()');
         return this.model.get(this.nameName);
     }
 
     validateRequired() {
+		logger.debug('>>> Entering validateRequired()');
         if (this.isRequired()) {
             if (this.model.get(this.idName) === null || !this.model.get(this.typeName)) {
                 const msg = this.translate('fieldIsRequired', 'messages')
                     .replace('{field}', this.getLabelText());
 
+				logger.debug(`validateRequired(): msg → ${msg}`);
                 this.showValidationMessage(msg);
 
                 return true;
             }
         }
 
+		logger.debug('<<< Exiting validateRequired()');
         return false;
     }
 
     fetch(): Record<string, unknown> {
         const data = {} as Record<string, unknown>;
 
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
         data[this.typeName] = this.$elementType.val() || null;
         data[this.nameName] = this.$elementName.val() || null;
         data[this.idName] = this.$elementId.val() || null;
 
         if (data[this.idName] === null) {
+			logger.debug('>>> Entering fetch()');
+			logger.debug('<<< Exiting fetch()');
             data[this.typeName] = null;
         }
 
@@ -586,8 +650,10 @@ class LinkParentFieldView<
 
     fetchSearch(): Record<string, unknown> | null {
         const type = this.$el.find('select.search-type').val();
+		logger.debug(`fetchSearch(): type → ${type}`);
 
         if (type === 'isEmpty') {
+			logger.debug('>>> Entering fetchSearch()');
             return {
                 type: 'isNull',
                 field: this.idName,
@@ -608,8 +674,11 @@ class LinkParentFieldView<
         }
 
         const entityType = this.$elementType.val();
+		logger.debug(`fetchSearch(): entityType → ${entityType}`);
         const entityName = this.$elementName.val();
+		logger.debug(`fetchSearch(): entityName → ${entityName}`);
         const entityId = this.$elementId.val();
+		logger.debug(`fetchSearch(): entityId → ${entityId}`);
 
         if (!entityType) {
             return null;
@@ -662,12 +731,17 @@ class LinkParentFieldView<
     }
 
     protected getSearchType(): string | null {
+		logger.debug('>>> Entering getSearchType()');
+		logger.debug('<<< Exiting getSearchType()');
         return this.getSearchParamsData().type ?? this.searchParams?.typeFront ?? null;
     }
 
     protected quickView() {
+		logger.debug('>>> Entering quickView()');
         const id = this.model.get(this.idName);
         const entityType = this.model.get(this.typeName);
+		logger.debug(`quickView(): id → ${id}`);
+		logger.debug(`quickView(): entityType → ${entityType}`);
 
         if (!id || !entityType) {
             return;
@@ -679,21 +753,26 @@ class LinkParentFieldView<
             id: id,
             entityType: entityType,
         });
+		logger.debug('<<< Exiting quickView()');
     }
 
     /**
      * @since 9.1.0
      */
     protected getSelectLayout(): string | undefined {
+		logger.debug('>>> Entering getSelectLayout()');
+		logger.debug('<<< Exiting getSelectLayout()');
         return undefined;
     }
 
     private onAuxClickLink(e: MouseEvent) {
+		logger.debug(`>>> Entering onAuxClickLink(e=${e})`);
         if (!this.isReadMode()) {
             return;
         }
 
         const isCombination = e.button === 1 && (e.ctrlKey || e.metaKey);
+		logger.debug(`onAuxClickLink(e=${e}): isCombination → ${isCombination}`);
 
         if (!isCombination) {
             return;
@@ -703,6 +782,7 @@ class LinkParentFieldView<
         e.stopPropagation();
 
         this.quickView();
+		logger.debug(`<<< Exiting onAuxClickLink(e=${e})`);
     }
 }
 

@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,14 +28,18 @@
  ************************************************************************/
 
 define('crm:views/dashlets/options/sales-pipeline/fields/team', ['views/fields/link'], function (Dep) {
+logger.debug(`>>> Entering define(getSelectBoolFilterList=${getSelectBoolFilterList})`);
 
     return Dep.extend({
 
         getSelectBoolFilterList: function () {
+			logger.debug('>>> Entering getSelectBoolFilterList()');
             if (this.getAcl().getLevel('Opportunity', 'read') === 'team') {
+				logger.debug('<<< Exiting getSelectBoolFilterList()');
                 return ['onlyMy'];
             }
         },
     });
 
+logger.debug(`<<< Exiting define(getSelectBoolFilterList=${getSelectBoolFilterList})`);
 });

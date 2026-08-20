@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -28,6 +29,7 @@
 
 define('crm:views/target-list/record/panels/opted-out',  ['views/record/panels/relationship', 'multi-collection'],
 function (Dep, MultiCollection) {
+logger.debug(`>>> Entering function(Dep=${Dep},MultiCollection=${MultiCollection})`);
 
     return Dep.extend({
 
@@ -38,17 +40,22 @@ function (Dep, MultiCollection) {
         scopeList: ['Contact', 'Lead', 'User', 'Account'],
 
         data: function () {
+			logger.debug('>>> Entering data()');
             return {
                 currentTab: this.currentTab,
                 scopeList: this.scopeList,
             };
+			logger.debug('<<< Exiting data()');
         },
 
         getStorageKey: function () {
+			logger.debug('>>> Entering getStorageKey()');
+			logger.debug('<<< Exiting getStorageKey()');
             return 'target-list-opted-out-' + this.model.entityType + '-' + this.name;
         },
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             this.seeds = {};
 
             let linkList = this.getMetadata().get(['scopes', 'TargetList', 'targetLinkList']) || [];
@@ -103,9 +110,11 @@ function (Dep, MultiCollection) {
             this.listenTo(this.model, 'cancel-opt-out', () => {
                 this.actionRefresh();
             });
+			logger.debug('<<< Exiting setup()');
         },
 
         afterRender: function () {
+			logger.debug('>>> Entering afterRender()'); const _start = Date.now();
             var url = 'TargetList/' + this.model.id + '/' + this.name;
 
             this.collection = new MultiCollection();
@@ -129,14 +138,21 @@ function (Dep, MultiCollection) {
             });
 
             this.collection.fetch();
+			logger.debug('<<< Exiting afterRender()');
         },
 
         actionRefresh: function () {
+			logger.debug('>>> Entering actionRefresh()'); const _start = Date.now();
             this.collection.fetch();
+			const _startApi = Date.now();
+			logger.info(`function(Dep=${Dep}, MultiCollection=${MultiCollection}): API call took ${Date.now() - _startApi} ms`);
+			logger.debug('<<< Exiting actionRefresh()');
         },
 
         actionCancelOptOut: function (data) {
+			logger.debug(`>>> Entering actionCancelOptOut(data=${data})`);
             this.confirm(this.translate('confirmation', 'messages'), () => {
+				logger.debug(`<<< Exiting function(Dep=${Dep},MultiCollection=${MultiCollection})`);
                 Espo.Ajax.postRequest('TargetList/action/cancelOptOut', {
                     id: this.model.id,
                     targetId: data.id,
@@ -145,6 +161,7 @@ function (Dep, MultiCollection) {
                     this.collection.fetch();
                 });
             });
+			logger.debug(`<<< Exiting actionCancelOptOut(data=${data})`);
         },
     });
 });

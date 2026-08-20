@@ -28,6 +28,7 @@
 
 import ListBaseRecordView, {ListBaseRecordViewOptions, ListBaseRecordViewSchema} from 'views/record/list-base';
 import Model from 'model';
+const logger = console;
 
 /**
  * Mass-action definitions.
@@ -261,7 +262,9 @@ class ListRecordView<
 > extends ListBaseRecordView<ColumnDefs[], S> {
 
     protected setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
@@ -270,9 +273,11 @@ class ListRecordView<
     protected _convertLayout(listLayout: ColumnDefs[], model?: Model): any {
         model = model || this.collection.prepareModel();
 
+		logger.debug(`_convertLayout(listLayout=${listLayout},model=${model}): model → ${model}`);
         const layout = [];
 
         if (this.checkboxes) {
+			logger.debug(`>>> Entering _convertLayout(listLayout=${listLayout},model=${model})`);
             layout.push({
                 name: 'r-checkboxField',
                 columnName: 'r-checkbox',
@@ -282,6 +287,7 @@ class ListRecordView<
 
         for (const col of listLayout) {
             const type = col.type || model.getFieldType(col.name) || 'base';
+			logger.debug(`_convertLayout(listLayout=${listLayout},model=${model}): type → ${type}`);
 
             if (!col.name) {
                 continue;

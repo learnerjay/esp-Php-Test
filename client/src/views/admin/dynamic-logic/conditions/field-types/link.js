@@ -27,12 +27,16 @@
  ************************************************************************/
 
 import DynamicLogicConditionFieldTypeBaseView from 'views/admin/dynamic-logic/conditions/field-types/base';
+const logger = console;
 
 export default class extends DynamicLogicConditionFieldTypeBaseView {
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         /** @type {import('views/fields/base').default} */
         const valueView = this.getView('value');
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
+		logger.debug(`fetch(): valueView → ${valueView}`);
 
         const item = {
             type: this.type,
@@ -54,6 +58,7 @@ export default class extends DynamicLogicConditionFieldTypeBaseView {
             item.data.values = values;
         }
 
+		logger.debug('<<< Exiting fetch()');
         return item;
     }
 }

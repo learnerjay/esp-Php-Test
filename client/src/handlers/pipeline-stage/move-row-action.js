@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import RowActionHandler from 'handlers/row-action';
+const logger = console;
 
 export default class PipelineStageMoveRowActionHandler extends RowActionHandler
 {
     isAvailable(model, action) {
+		logger.debug(`>>> Entering isAvailable(model=${model},action=${action})`);
         const collection = model.collection;
 
         if (!collection) {
@@ -45,6 +47,7 @@ export default class PipelineStageMoveRowActionHandler extends RowActionHandler
             const index = collection.models.findIndex(m => m === model);
 
             const prevModel = this.collection.at(index - 1);
+			logger.debug(`isAvailable(model=${model},action=${action}): prevModel → ${prevModel}`);
 
             if (!prevModel || prevModel.attributes.mappedStatus !== model.attributes.mappedStatus) {
                 return false;
@@ -59,16 +62,19 @@ export default class PipelineStageMoveRowActionHandler extends RowActionHandler
             const index = collection.models.findIndex(m => m === model);
 
             const nextModel = this.collection.at(index + 1);
+			logger.debug(`isAvailable(model=${model},action=${action}): nextModel → ${nextModel}`);
 
             if (!nextModel || nextModel.attributes.mappedStatus !== model.attributes.mappedStatus) {
                 return false;
             }
         }
 
+		logger.debug(`<<< Exiting isAvailable(model=${model},action=${action})`);
         return collection.orderBy === 'order' && collection.order === 'asc';
     }
 
     async process(model, action) {
+		logger.debug(`>>> Entering process(model=${model},action=${action})`); const _start = Date.now();
         let type;
 
         if (action === 'moveUp') {
@@ -76,6 +82,7 @@ export default class PipelineStageMoveRowActionHandler extends RowActionHandler
         } else if (action === 'moveDown') {
             type = 'down';
         } else {
+			logger.debug(`process(model=${model},action=${action}): type → ${type}`);
             throw new Error();
         }
 
@@ -87,6 +94,8 @@ export default class PipelineStageMoveRowActionHandler extends RowActionHandler
 
         await this.collection.fetch();
 
+		logger.info(`process(model=${model}, action=${action}): API call took ${Date.now() - _start} ms`);
         Espo.Ui.notify();
+		logger.debug(`<<< Exiting process(model=${model},action=${action})`);
     }
 }

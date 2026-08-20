@@ -29,6 +29,7 @@
 import {inject} from 'di';
 import Metadata from 'metadata';
 import RecordModal from 'helpers/record-modal';
+const logger = console;
 
 /**
  * @internal
@@ -46,8 +47,11 @@ class CreateRelatedHelper {
      * @param {import('view').default} view
      */
     constructor(view) {
+		logger.debug(`>>> Entering constructor(view=${view})`);
         /** @private */
         this.view = view;
+		logger.debug(`constructor(view=${view}): this.view → ${this.view}`);
+		logger.debug(`<<< Exiting constructor(view=${view})`);
     }
 
     /**
@@ -60,11 +64,15 @@ class CreateRelatedHelper {
      * @return {Promise<import('views/modals/edit').default>}
      */
     async process(model, link, options = {}) {
+		logger.debug(`>>> Entering process(model=${model},link=${link},options=${options})`);
         const scope = model.defs['links'][link].entity;
         const foreignLink = model.defs['links'][link].foreign;
+		logger.debug(`process(model=${model},link=${link},options=${options}): scope → ${scope}`);
+		logger.debug(`process(model=${model},link=${link},options=${options}): foreignLink → ${foreignLink}`);
 
         /** @type {Record} */
         const panelDefs = this.metadata.get(`clientDefs.${model.entityType}.relationshipPanels.${link}`) || {};
+		logger.debug(`process(model=${model},link=${link},options=${options}): panelDefs → ${panelDefs}`);
 
         const attributeMap = panelDefs.createAttributeMap || {};
         const handler = panelDefs.createHandler;
@@ -75,16 +83,21 @@ class CreateRelatedHelper {
 
         if (handler) {
             const Handler = await Espo.loader.requirePromise(handler);
+			logger.debug(`process(model=${model},link=${link},options=${options}): Handler → ${Handler}`);
             /** @type {import('contracts/relation').CreateRelatedHandler} */
             const handlerObj = new Handler(this.view.getHelper(), {link: link});
+			logger.debug(`process(model=${model},link=${link},options=${options}): handlerObj → ${handlerObj}`);
 
             const additionalAttributes = await handlerObj.getAttributes(model, link);
+			logger.debug(`process(model=${model},link=${link},options=${options}): additionalAttributes → ${additionalAttributes}`);
 
             attributes = {...attributes, ...additionalAttributes};
         }
 
         const helper = new RecordModal();
 
+		logger.debug(`process(model=${model},link=${link},options=${options}): helper → ${helper}`);
+		logger.debug(`<<< Exiting process(model=${model},link=${link},options=${options})`);
         return await helper.showCreate(this.view, {
             entityType: scope,
             relate: {

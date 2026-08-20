@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import NoteStreamView from 'views/stream/note';
+const logger = console;
 
 /** @module views/stream/notes/create */
 
@@ -38,6 +39,8 @@ class CreateNoteStreamView extends NoteStreamView {
     isRemovable = false
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             statusText: this.statusText,
@@ -47,11 +50,13 @@ class CreateNoteStreamView extends NoteStreamView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         if (this.model.get('data')) {
             this.setupData();
         }
 
         this.createMessage();
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
@@ -66,6 +71,7 @@ class CreateNoteStreamView extends NoteStreamView {
      */
 
     setupData() {
+		logger.debug('>>> Entering setupData()');
         /** @type {module:views/stream/notes/create~data} */
         const data = this.model.get('data') || {};
 
@@ -75,25 +81,30 @@ class CreateNoteStreamView extends NoteStreamView {
 
         if (data.statusValue != null) {
             const statusField = this.statusField = this.getMetadata().get(`scopes.${parentType}.statusField`) ?? '';
+			logger.debug(`setupData(): statusField → ${statusField}`);
             const statusValue = data.statusValue;
 
             this.statusStyle = this.getMetadata()
                 .get(`entityDefs.${parentType}.fields.${statusField}.style.${statusValue}`) ||
                 'default';
 
+			logger.debug('<<< Exiting setupData()');
             this.statusText = this.getLanguage()
                 .translateOption(statusValue, statusField, parentType);
         }
     }
 
     setupUsersData() {
+		logger.debug('>>> Entering setupUsersData()');
         /** @type {module:views/stream/notes/create~data} */
         const data = this.model.get('data') || {};
 
         this.assignedUserId = data.assignedUserId || null;
         this.assignedUserName = data.assignedUserName || data.assignedUserId || null;
+		logger.debug(`setupUsersData(): this.assignedUserId → ${this.assignedUserId}`);
 
         if (data.assignedUsers) {
+			logger.debug(`setupUsersData(): this.assignedUserName → ${this.assignedUserName}`);
             if (data.assignedUsers.length === 1) {
                 this.assignedUserId = data.assignedUsers[0].id;
                 this.assignedUserName = data.assignedUsers[0].name;
@@ -145,6 +156,7 @@ class CreateNoteStreamView extends NoteStreamView {
                 }
             }
         }
+		logger.debug('<<< Exiting setupUsersData()');
     }
 
     setupUsersDataMulti() {

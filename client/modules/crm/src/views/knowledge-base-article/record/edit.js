@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,7 +28,9 @@
  ************************************************************************/
 
 define('crm:views/knowledge-base-article/record/edit', ['views/record/edit'], function (Dep) {
+logger.debug(`>>> Entering define(saveAndContinueEditingAction=${saveAndContinueEditingAction})`);
 
+	logger.debug(`<<< Exiting define(saveAndContinueEditingAction=${saveAndContinueEditingAction})`);
     return Dep.extend({
 
         saveAndContinueEditingAction: true,

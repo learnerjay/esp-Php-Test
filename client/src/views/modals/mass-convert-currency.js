@@ -29,6 +29,7 @@
 import ModalView from 'views/modal';
 import Model from 'model';
 import Helper from 'helpers/mass-action';
+const logger = console;
 
 class MassConvertCurrencyModalView extends ModalView {
 
@@ -44,6 +45,8 @@ class MassConvertCurrencyModalView extends ModalView {
     ]
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {};
     }
 

@@ -55,8 +55,11 @@ trait SelectingBuilderTrait
      */
     public function where($clause, $value = null): self
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->applyWhereClause('whereClause', $clause, $value);
+		error_log(sprintf('>>> Entering where($clause=%s,$value=%s)', is_scalar($clause) ? $clause : gettype($clause), is_scalar($value) ? $value : gettype($value)));
 
+		error_log(sprintf('<<< Exiting where($clause=%s,$value=%s)', is_scalar($clause) ? $clause : gettype($clause), is_scalar($value) ? $value : gettype($value)));
         return $this;
     }
 
@@ -66,6 +69,7 @@ trait SelectingBuilderTrait
      */
     private function applyWhereClause(string $type, $clause, $value): void
     {
+		error_log(sprintf('>>> Entering applyWhereClause($type=%s,$clause=%s,$value=%s)', is_scalar($type) ? $type : gettype($type), is_scalar($clause) ? $clause : gettype($clause), is_scalar($value) ? $value : gettype($value)));
         if ($clause instanceof WhereItem) {
             $clause = $clause->getRaw();
         }
@@ -75,6 +79,7 @@ trait SelectingBuilderTrait
         $original = $this->params[$type];
 
         if (!is_string($clause) && !is_array($clause)) {
+			error_log(sprintf('Throwing InvalidArgumentException from applyWhereClause($type=%s,$clause=%s,$value=%s)', is_scalar($type) ? $type : gettype($type), is_scalar($clause) ? $clause : gettype($clause), is_scalar($value) ? $value : gettype($value)));
             throw new InvalidArgumentException("Bad where clause.");
         }
 
@@ -100,6 +105,7 @@ trait SelectingBuilderTrait
         }
 
         $this->params[$type] = $new + $original;
+		error_log(sprintf('<<< Exiting applyWhereClause($type=%s,$clause=%s,$value=%s)', is_scalar($type) ? $type : gettype($type), is_scalar($clause) ? $clause : gettype($clause), is_scalar($value) ? $value : gettype($value)));
     }
 
     /**

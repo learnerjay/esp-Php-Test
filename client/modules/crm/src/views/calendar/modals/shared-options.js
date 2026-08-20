@@ -30,6 +30,7 @@ import ModalView from 'views/modal';
 import Model from 'model';
 import EditForModalRecordView from 'views/record/edit-for-modal';
 import CalendarUsersFieldView from 'crm:views/calendar/fields/users';
+const logger = console;
 
 export default class TimelineSharedOptionsModalView extends ModalView {
 
@@ -56,11 +57,15 @@ export default class TimelineSharedOptionsModalView extends ModalView {
      */
     constructor(options) {
         super(options);
+		logger.debug(`>>> Entering constructor(options=${options})`);
 
         this.options = options;
+		logger.debug(`constructor(options=${options}): this.options → ${this.options}`);
+		logger.debug(`<<< Exiting constructor(options=${options})`);
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.buttonList = [
             {
                 name: 'save',
@@ -75,6 +80,7 @@ export default class TimelineSharedOptionsModalView extends ModalView {
             },
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.headerText = this.translate('timeline', 'modes', 'Calendar') + ' · ' +
             this.translate('Shared Mode Options', 'labels', 'Calendar')
 
@@ -113,14 +119,17 @@ export default class TimelineSharedOptionsModalView extends ModalView {
         });
 
         this.assignView('record', this.recordView);
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
      * @private
      */
     actionSave() {
+		logger.debug('>>> Entering actionSave()');
         const data = this.recordView.processFetch();
 
+		logger.debug(`actionSave(): data → ${data}`);
         if (this.recordView.validate()) {
             return;
         }
@@ -140,5 +149,6 @@ export default class TimelineSharedOptionsModalView extends ModalView {
         this.options.onApply({users: users})
 
         this.close();
+		logger.debug('<<< Exiting actionSave()');
     }
 }

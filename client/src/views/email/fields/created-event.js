@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import LinkParentFieldView from 'views/fields/link-parent';
+const logger = console;
 
 export default class extends LinkParentFieldView {
 
     data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         /** @type {Record} */
@@ -41,19 +43,25 @@ export default class extends LinkParentFieldView {
             !data.idValue &&
             icsEventData.createdEvent
         ) {
+			logger.debug(`data(): icsEventData → ${icsEventData}`);
             data.idValue = icsEventData.createdEvent.id;
             data.typeValue = icsEventData.createdEvent.entityType;
             data.nameValue = icsEventData.createdEvent.name;
         }
 
+		logger.debug(`data(): data.idValue → ${data.idValue}`);
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     getAttributeList() {
+		logger.debug('>>> Entering getAttributeList()');
         const list = super.getAttributeList();
 
+		logger.debug(`getAttributeList(): list → ${list}`);
         list.push('icsEventData');
 
+		logger.debug('<<< Exiting getAttributeList()');
         return list;
     }
 }

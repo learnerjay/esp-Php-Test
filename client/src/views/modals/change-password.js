@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 class ChangePasswordModalView extends ModalView {
 
@@ -36,6 +37,7 @@ class ChangePasswordModalView extends ModalView {
     className = 'dialog dialog-record'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.buttonList = [
             {
                 name: 'change',
@@ -48,6 +50,7 @@ class ChangePasswordModalView extends ModalView {
             },
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.headerText = this.translate('Change Password', 'labels', 'User');
 
         const promise = this.getModelFactory().create('User', user => {
@@ -90,7 +93,9 @@ class ChangePasswordModalView extends ModalView {
             });
         });
 
+		logger.debug(`setup(): this.model → ${this.model}`);
         this.wait(promise);
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
@@ -98,11 +103,14 @@ class ChangePasswordModalView extends ModalView {
      * @return {module:views/fields/base}
      */
     getFieldView(field) {
+		logger.debug(`>>> Entering getFieldView(field=${field})`);
+		logger.debug(`<<< Exiting getFieldView(field=${field})`);
         return this.getView(field);
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionChange() {
+		logger.debug('>>> Entering actionChange()');
         this.getFieldView('currentPassword').fetchToModel();
         this.getFieldView('password').fetchToModel();
         this.getFieldView('passwordConfirm').fetchToModel();
@@ -132,6 +140,7 @@ class ChangePasswordModalView extends ModalView {
             .catch(() => {
                 this.$el.find('button[data-name="change"]').removeClass('disabled');
             });
+			logger.debug('<<< Exiting actionChange()');
     }
 }
 

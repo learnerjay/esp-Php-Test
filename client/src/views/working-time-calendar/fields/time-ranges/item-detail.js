@@ -28,6 +28,7 @@
 
 import View from 'view';
 import moment from 'moment';
+const logger = console;
 
 export default class extends View {
 
@@ -38,6 +39,8 @@ export default class extends View {
     `
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             start: this.convertTimeToDisplay(this.value[0]),
             end: this.convertTimeToDisplay(this.value[1]),
@@ -45,17 +48,22 @@ export default class extends View {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.value = this.options.value;
+		logger.debug('<<< Exiting setup()');
     }
 
     convertTimeToDisplay(value) {
+		logger.debug(`>>> Entering convertTimeToDisplay(value=${value})`);
         if (!value) {
             return '';
         }
 
         const m = moment(value, 'HH:mm');
+		logger.debug(`convertTimeToDisplay(value=${value}): m → ${m}`);
 
         if (!m.isValid()) {
+		logger.debug(`<<< Exiting convertTimeToDisplay(value=${value})`);
             return '';
         }
 

@@ -28,20 +28,25 @@
 
 import BoolFieldView from 'views/fields/bool';
 import Helper from 'helpers/misc/foreign-field';
+const logger = console;
 
 class ForeignBoolFieldView extends BoolFieldView {
 
     type = 'foreign'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         const helper = new Helper(this);
         const foreignParams = helper.getForeignParams();
+		logger.debug(`setup(): helper → ${helper}`);
+		logger.debug(`setup(): foreignParams → ${foreignParams}`);
 
         for (const param in foreignParams) {
             this.params[param] = foreignParams[param];
         }
 
         super.setup();
+		logger.debug('<<< Exiting setup()');
     }
 }
 

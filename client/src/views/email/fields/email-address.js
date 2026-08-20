@@ -28,11 +28,14 @@
 
 import BaseFieldView from 'views/fields/base';
 import Autocomplete from 'ui/autocomplete';
+const logger = console;
 
 class EmailEmailAddressFieldView extends BaseFieldView {
 
     getAutocompleteMaxCount() {
+		logger.debug('>>> Entering getAutocompleteMaxCount()');
         if (this.autocompleteMaxCount) {
+		logger.debug('<<< Exiting getAutocompleteMaxCount()');
             return this.autocompleteMaxCount;
         }
 
@@ -40,6 +43,7 @@ class EmailEmailAddressFieldView extends BaseFieldView {
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         this.$input = this.$el.find('input');
@@ -52,10 +56,12 @@ class EmailEmailAddressFieldView extends BaseFieldView {
             this.$input.on('input', () => {
                 this.trigger('change');
             });
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
     initSearchAutocomplete() {
+		logger.debug('>>> Entering initSearchAutocomplete()');
         this.$input = this.$input || this.$el.find('input');
 
         /** @type {module:ajax.AjaxPromise & Promise<any>} */
@@ -112,12 +118,16 @@ class EmailEmailAddressFieldView extends BaseFieldView {
             },
         });
 
+		logger.debug(`initSearchAutocomplete(): autocomplete → ${autocomplete}`);
         this.once('render remove', () => autocomplete.dispose());
+		logger.debug('<<< Exiting initSearchAutocomplete()');
     }
 
     fetchSearch() {
+		logger.debug('>>> Entering fetchSearch()');
         let value = this.$element.val();
 
+		logger.debug(`fetchSearch(): value → ${value}`);
         if (typeof value.trim === 'function') {
             value = value.trim();
         }
@@ -129,6 +139,7 @@ class EmailEmailAddressFieldView extends BaseFieldView {
             };
         }
 
+		logger.debug('<<< Exiting fetchSearch()');
         return null;
     }
 }

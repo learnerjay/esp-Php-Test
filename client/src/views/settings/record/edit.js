@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import EditRecordView from 'views/record/edit';
+const logger = console;
 
 class SettingsEditRecordView extends EditRecordView {
 
@@ -37,16 +38,20 @@ class SettingsEditRecordView extends EditRecordView {
     layoutName = 'settings'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.listenTo(this.model, 'after:save', () => {
             this.getConfig().set(this.model.getClonedAttributes());
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     exit(after) {
+		logger.debug(`>>> Entering exit(after=${after})`);
         if (after === 'cancel') {
             this.getRouter().navigate('#Admin', {trigger: true});
+			logger.debug(`<<< Exiting exit(after=${after})`);
         }
     }
 }

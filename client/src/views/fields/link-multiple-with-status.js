@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import LinkMultipleFieldView from 'views/fields/link-multiple';
+const logger = console;
 
 class LinkMultipleWithStatusFieldView extends LinkMultipleFieldView {
 
@@ -37,11 +38,13 @@ class LinkMultipleWithStatusFieldView extends LinkMultipleFieldView {
     canceledStatusList
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.columnsName = this.name + 'Columns';
         this.columns = Espo.Utils.cloneDeep(this.model.get(this.columnsName) || {});
 
+		logger.debug(`setup(): this.columnsName → ${this.columnsName}`);
         this.listenTo(this.model, 'change:' + this.columnsName, () => {
             this.columns = Espo.Utils.cloneDeep(this.model.get(this.columnsName) || {});
         });
@@ -53,19 +56,26 @@ class LinkMultipleWithStatusFieldView extends LinkMultipleFieldView {
             .get(['entityDefs', this.foreignScope, 'fields', this.statusField, 'style']) || {};
 
         this.canceledStatusList = [];
+		logger.debug(`setup(): this.canceledStatusList → ${this.canceledStatusList}`);
+		logger.debug('<<< Exiting setup()');
     }
 
     getAttributeList() {
+		logger.debug('>>> Entering getAttributeList()');
         const list = super.getAttributeList();
 
+		logger.debug(`getAttributeList(): list → ${list}`);
         list.push(this.name + 'Columns');
 
+		logger.debug('<<< Exiting getAttributeList()');
         return list;
     }
 
     getDetailLinkHtml(id, name) {
+		logger.debug(`>>> Entering getDetailLinkHtml(id=${id},name=${name})`);
         const status = (this.columns[id] || {}).status;
 
+		logger.debug(`getDetailLinkHtml(id=${id},name=${name}): status → ${status}`);
         if (!status) {
             return super.getDetailLinkHtml(id, name);
         }
@@ -73,6 +83,7 @@ class LinkMultipleWithStatusFieldView extends LinkMultipleFieldView {
         const style = this.styleMap[status];
 
         const targetStyleList = ['success', 'info', 'danger', 'warning'];
+		logger.debug(`getDetailLinkHtml(id=${id},name=${name}): targetStyleList → ${targetStyleList}`);
 
         if (!style || !~targetStyleList.indexOf(style)) {
             return super.getDetailLinkHtml(id, name);
@@ -88,6 +99,7 @@ class LinkMultipleWithStatusFieldView extends LinkMultipleFieldView {
 
         const space = '<span style="user-select: none;">&nbsp;</span>'
 
+		logger.debug(`<<< Exiting getDetailLinkHtml(id=${id},name=${name})`);
         return `<span class="${iconStyle}" style="display: inline-block; min-width: var(--12px);"></span>` +
             space +
             super.getDetailLinkHtml(id, name);

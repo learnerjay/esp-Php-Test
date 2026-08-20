@@ -27,18 +27,23 @@
  ************************************************************************/
 
 import ActionHandler from 'action-handler';
+const logger = console;
 
 export default class CurrencyRecordMenuActionSettingsHandler extends ActionHandler {
 
     process() {
+		logger.debug('>>> Entering process()');
         document.location.href = '#Admin/currency';
+		logger.debug('<<< Exiting process()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     isVisible() {
+		logger.debug('>>> Entering isVisible()');
         /** @type {Record} */
         const params = this.view.options?.params ?? {};
 
+		logger.debug('<<< Exiting isVisible()');
         return params.fromSettings ?? false;
     }
 }

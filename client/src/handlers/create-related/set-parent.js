@@ -29,6 +29,7 @@
 import CreateRelatedHandler from 'handlers/create-related';
 import {inject} from 'di';
 import ModelFactory from 'model-factory';
+const logger = console;
 
 export default class SetParentHandler extends CreateRelatedHandler {
 
@@ -40,16 +41,20 @@ export default class SetParentHandler extends CreateRelatedHandler {
     modelFactory
 
     async getAttributes(model, link) {
+		logger.debug(`>>> Entering getAttributes(model=${model},link=${link})`);
         const entityType = model.getLinkParam(link, 'entity');
 
+		logger.debug(`getAttributes(model=${model},link=${link}): entityType → ${entityType}`);
         if (!entityType) {
             return {};
         }
 
         const seed = await this.modelFactory.create(entityType);
+		logger.debug(`getAttributes(model=${model},link=${link}): seed → ${seed}`);
 
         /** @type {string[]} */
         const parentEntityTypeList = seed.getFieldParam('parent', 'entityList') ?? [];
+		logger.debug(`getAttributes(model=${model},link=${link}): parentEntityTypeList → ${parentEntityTypeList}`);
 
         if (!parentEntityTypeList.includes(model.entityType)) {
             return {};
@@ -60,6 +65,7 @@ export default class SetParentHandler extends CreateRelatedHandler {
             parentName: model.attributes.name,
             parentType: model.entityType,
         }
+		logger.debug(`<<< Exiting getAttributes(model=${model},link=${link})`);
     }
 }
 

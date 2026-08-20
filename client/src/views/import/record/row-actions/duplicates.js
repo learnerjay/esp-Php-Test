@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import DefaultRowActionsView from 'views/record/row-actions/default';
+const logger = console;
 
 class ImportDuplicatesRowActionsView extends DefaultRowActionsView {
 
     getActionList() {
+		logger.debug('>>> Entering getActionList()');
         const list = super.getActionList();
 
         list.push({
@@ -42,6 +44,8 @@ class ImportDuplicatesRowActionsView extends DefaultRowActionsView {
             },
         });
 
+		logger.debug(`getActionList(): list → ${list}`);
+		logger.debug('<<< Exiting getActionList()');
         return list;
     }
 }

@@ -30,6 +30,7 @@ import ActionHandler from 'action-handler';
 import {inject} from 'di';
 import AclManager from 'acl-manager';
 import Metadata from 'metadata';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class LockActionHandler extends ActionHandler {
@@ -47,8 +48,10 @@ export default class LockActionHandler extends ActionHandler {
     metadata
 
     async actionLock() {
+		logger.debug('>>> Entering actionLock()');
         const model = this.view.model;
 
+		logger.debug(`actionLock(): model → ${model}`);
         Espo.Ui.notifyWait();
 
         let attributes;
@@ -63,15 +66,19 @@ export default class LockActionHandler extends ActionHandler {
             return;
         }
 
+		logger.error('Exception in actionLock():', e.message, e);
         model.setMultiple(attributes, {sync: true});
         model.trigger('sync', this.model, null, {});
 
         Espo.Ui.success(this.view.translate('locked', 'messages'));
+		logger.debug('<<< Exiting actionLock()');
     }
 
     async actionUnlock() {
+		logger.debug('>>> Entering actionUnlock()');
         const model = this.view.model;
 
+		logger.debug(`actionUnlock(): model → ${model}`);
         Espo.Ui.notifyWait();
 
         let attributes;
@@ -86,10 +93,12 @@ export default class LockActionHandler extends ActionHandler {
             return;
         }
 
+		logger.error('Exception in actionUnlock():', e.message, e);
         model.setMultiple(attributes, {sync: true});
         model.trigger('sync', this.model, null, {});
 
         Espo.Ui.success(this.view.translate('unlocked', 'messages'));
+		logger.debug('<<< Exiting actionUnlock()');
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -97,6 +106,7 @@ export default class LockActionHandler extends ActionHandler {
      * @return {boolean}
      */
     canBeLocked() {
+		logger.debug('>>> Entering canBeLocked()');
         const model = this.view.model;
 
         if (!this.isEnabled(model.entityType)) {
@@ -108,6 +118,7 @@ export default class LockActionHandler extends ActionHandler {
         }
 
         if (model.attributes.isLocked) {
+		logger.debug('<<< Exiting canBeLocked()');
             return false;
         }
 
@@ -119,6 +130,7 @@ export default class LockActionHandler extends ActionHandler {
      * @return {boolean}
      */
     canBeUnlocked() {
+		logger.debug('>>> Entering canBeUnlocked()');
         const model = this.view.model;
 
         if (!this.isEnabled(model.entityType)) {
@@ -130,6 +142,7 @@ export default class LockActionHandler extends ActionHandler {
         }
 
         if (!model.attributes.isLocked) {
+		logger.debug('<<< Exiting canBeUnlocked()');
             return false;
         }
 
@@ -142,6 +155,8 @@ export default class LockActionHandler extends ActionHandler {
      * @return {boolean}
      */
     isEnabled(entityType) {
+		logger.debug(`>>> Entering isEnabled(entityType=${entityType})`);
+		logger.debug(`<<< Exiting isEnabled(entityType=${entityType})`);
         return this.metadata.get(`scopes.${entityType}.lockable`) === true;
     }
 }

@@ -32,6 +32,7 @@ import DateFieldView from 'views/fields/date';
 import moment from 'moment';
 import {BaseOptions as BaseOptions, BaseViewSchema, FieldValidator} from 'views/fields/base';
 import JQuery from 'jquery'
+const logger = console;
 
 const $ = JQuery;
 
@@ -133,19 +134,25 @@ class DatetimeFieldView<
     protected noneOption: string
 
     protected data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         data.date = data.time = '';
+		logger.debug(`data(): data.date → ${data.date}`);
 
         const value = this.getDateTime().toDisplay(this.model.get(this.name));
+		logger.debug(`data(): value → ${value}`);
 
         if (value) {
             const pair = this.splitDatetime(value);
+			logger.debug(`data(): pair → ${pair}`);
 
             data.date = pair[0];
             data.time = pair[1];
         }
 
+		logger.debug(`data(): data.time → ${data.time}`);
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
@@ -220,9 +227,11 @@ class DatetimeFieldView<
     }
 
     protected initTimepicker() {
+		logger.debug('>>> Entering initTimepicker()');
         const $time = this.$time;
 
         const modalBodyElement = this.element.closest('.modal-body');
+		logger.debug(`initTimepicker(): modalBodyElement → ${modalBodyElement}`);
 
         // @ts-ignore
         $time.timepicker({
@@ -239,42 +248,57 @@ class DatetimeFieldView<
                 // @ts-ignore
                 $time.timepicker('show');
             });
+			logger.debug('<<< Exiting initTimepicker()');
     }
 
     protected setDefaultTime() {
+		logger.debug('>>> Entering setDefaultTime()');
         const dtString = moment('2014-01-01 00:00').format(this.getDateTime().getDateTimeFormat()) || '';
 
+		logger.debug(`setDefaultTime(): dtString → ${dtString}`);
         const pair = this.splitDatetime(dtString);
+		logger.debug(`setDefaultTime(): pair → ${pair}`);
 
         if (pair.length === 2) {
             this.$time?.val(pair[1]);
+			logger.debug('<<< Exiting setDefaultTime()');
         }
     }
 
     protected splitDatetime(value: string): [string, string] {
+		logger.debug(`>>> Entering splitDatetime(value=${value})`);
         const m = moment(value, this.getDateTime().getDateTimeFormat());
+		logger.debug(`splitDatetime(value=${value}): m → ${m}`);
 
         const dateValue = m.format(this.getDateTime().getDateFormat());
+		logger.debug(`splitDatetime(value=${value}): dateValue → ${dateValue}`);
         const timeValue = value.substring(dateValue.length + 1);
+		logger.debug(`splitDatetime(value=${value}): timeValue → ${timeValue}`);
 
+		logger.debug(`<<< Exiting splitDatetime(value=${value})`);
         return [dateValue, timeValue];
     }
 
     protected setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.on('remove', () => this.destroyTimepicker());
         this.on('mode-changed', () => this.destroyTimepicker());
+		logger.debug('<<< Exiting setup()');
     }
 
     protected destroyTimepicker() {
+		logger.debug('>>> Entering destroyTimepicker()');
         if (this.$time && this.$time[0]) {
             // @ts-ignore
             this.$time.timepicker('remove');
+			logger.debug('<<< Exiting destroyTimepicker()');
         }
     }
 
     protected afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.mode !== this.MODE_EDIT) {
@@ -294,8 +318,10 @@ class DatetimeFieldView<
         });
 
         let timeout = false;
+		logger.debug(`afterRender(): timeout → ${timeout}`);
         let isTimeFormatError = false;
         let previousValue = $time.val();
+		logger.debug(`afterRender(): previousValue → ${previousValue}`);
 
         $time.on('change', () => {
             if (!timeout) {
@@ -326,6 +352,7 @@ class DatetimeFieldView<
 
             setTimeout(() => isTimeFormatError = false, 50);
         });
+		logger.debug('<<< Exiting afterRender()');
     }
 
     protected parse(string: string): string| -1| null {
@@ -337,12 +364,17 @@ class DatetimeFieldView<
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const data = {} as Record<string, any>;
 
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
         const date = this.$date?.val();
+		logger.debug(`fetch(): date → ${date}`);
         const time = this.$time?.val();
+		logger.debug(`fetch(): time → ${time}`);
 
         let value = null;
+		logger.debug(`fetch(): value → ${value}`);
 
         if (date !== '' && time !== '') {
             value = this.parse(date + ' ' + time);
@@ -350,17 +382,21 @@ class DatetimeFieldView<
 
         data[this.name] = value;
 
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 
     // noinspection JSUnusedGlobalSymbols
     validateDatetime() {
+		logger.debug('>>> Entering validateDatetime()');
         if (this.model.get(this.name) === -1) {
             const msg = this.translate('fieldShouldBeDatetime', 'messages')
                 .replace('{field}', this.getLabelText());
 
+			logger.debug(`validateDatetime(): msg → ${msg}`);
             this.showValidationMessage(msg);
 
+		logger.debug('<<< Exiting validateDatetime()');
             return true;
         }
 
@@ -371,7 +407,9 @@ class DatetimeFieldView<
         const data = super.fetchSearch();
 
         if (data) {
+			logger.debug('>>> Entering fetchSearch()');
             data.dateTime = true;
+			logger.debug('<<< Exiting fetchSearch()');
             delete data.date;
         }
 

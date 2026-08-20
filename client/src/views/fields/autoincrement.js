@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import IntFieldView from 'views/fields/int';
+const logger = console;
 
 class AutoincrementFieldView extends IntFieldView {
 
@@ -39,6 +40,7 @@ class AutoincrementFieldView extends IntFieldView {
     disableFormatting = true
 
     parse(value) {
+		logger.debug(`>>> Entering parse(value=${value})`);
         value = (value !== '') ? value : null;
 
         if (value !== null) {
@@ -47,10 +49,13 @@ class AutoincrementFieldView extends IntFieldView {
                 parseInt(value);
         }
 
+		logger.debug(`<<< Exiting parse(value=${value})`);
         return value;
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
+		logger.debug('<<< Exiting fetch()');
         return {};
     }
 }

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -35,6 +36,8 @@ export default class extends ModalView {
     createButton = true
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             version: this.options.version,
             name: this.options.name,
@@ -45,6 +48,7 @@ export default class extends ModalView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.on('remove', () => {
             window.location.reload();
         });
@@ -56,6 +60,8 @@ export default class extends ModalView {
             }
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.headerText = this.getLanguage().translate('Installed successfully', 'labels', 'Admin');
+		logger.debug('<<< Exiting setup()');
     }
 }

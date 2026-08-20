@@ -32,6 +32,7 @@ import ModalView from 'views/modal';
 import Backbone from 'backbone';
 import DefaultsPopulator from 'helpers/model/defaults-populator';
 import ActionItemSetup from 'helpers/action-item-setup';
+const logger = console;
 
 /**
  * A quick edit modal.
@@ -168,15 +169,20 @@ class EditModalView extends ModalView {
      */
     constructor(options) {
         super(options);
+		logger.debug(`>>> Entering constructor(options=${options})`);
+		logger.debug(`<<< Exiting constructor(options=${options})`);
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.buttonList = [];
 
         if ('saveDisabled' in this.options) {
+			logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
             this.saveDisabled = this.options.saveDisabled;
         }
 
+		logger.debug(`setup(): this.saveDisabled → ${this.saveDisabled}`);
         if (!this.saveDisabled) {
             this.buttonList.push({
                 name: 'save',
@@ -189,8 +195,10 @@ class EditModalView extends ModalView {
 
         this.fullFormDisabled = this.options.fullFormDisabled || this.fullFormDisabled;
 
+		logger.debug(`setup(): this.fullFormDisabled → ${this.fullFormDisabled}`);
         this.layoutName = this.options.layoutName || this.layoutName;
 
+		logger.debug(`setup(): this.layoutName → ${this.layoutName}`);
         if (!this.fullFormDisabled) {
             this.buttonList.push({
                 name: 'fullForm',
@@ -207,18 +215,24 @@ class EditModalView extends ModalView {
 
         this.scope = this.scope || this.options.scope || this.options.entityType;
         this.entityType = this.options.entityType || this.scope;
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.id = this.options.id;
 
         this.nameAttribute = this.getMetadata().get(`clientDefs.${this.entityType}.nameAttribute`) || 'name';
+		logger.debug(`setup(): this.entityType → ${this.entityType}`);
 
         if (this.options.headerText !== undefined) {
             this.headerHtml = undefined;
             this.headerText = this.options.headerText;
         }
 
+		logger.debug(`setup(): this.id → ${this.id}`);
+		logger.debug(`setup(): this.headerHtml → ${this.headerHtml}`);
         this.sourceModel = this.model;
 
         this.waitForView('edit');
+		logger.debug(`setup(): this.headerText → ${this.headerText}`);
+		logger.debug(`setup(): this.sourceModel → ${this.sourceModel}`);
 
         this.getModelFactory().create(this.entityType, async model => {
             if (this.id) {
@@ -233,6 +247,8 @@ class EditModalView extends ModalView {
                 await this.setupLate();
 
                 await model.fetch();
+				const _start = Date.now();
+				logger.info(`setup(): API call took ${Date.now() - _start} ms`);
 
                 if (!this.headerText) {
                     this.headerHtml = this.composeHeaderHtml();
@@ -266,9 +282,12 @@ class EditModalView extends ModalView {
             this.createRecordView(model);
         });
 
+		logger.debug(`setup(): this.model → ${this.model}`);
+		logger.debug(`setup(): model.id → ${model.id}`);
         this.listenTo(this.model, 'change', (m, o) => {
             if (o.ui) {
                 this.wasModified = true;
+				logger.debug('<<< Exiting setup()');
             }
         });
     }
@@ -286,6 +305,7 @@ class EditModalView extends ModalView {
      * @param {function} [callback]
      */
     createRecordView(model, callback) {
+		logger.debug(`>>> Entering createRecordView(model=${model},callback=${callback})`);
         const viewName =
             this.editView ||
             this.getMetadata().get(['clientDefs', model.entityType, 'recordViews', 'editSmall']) ||
@@ -320,6 +340,7 @@ class EditModalView extends ModalView {
                         ['link'].includes(model.getFieldType(link))
                     ) {
                         view.setFieldReadOnly(link);
+						logger.debug(`<<< Exiting createRecordView(model=${model},callback=${callback})`);
                     }
                 }
             });
@@ -331,15 +352,19 @@ class EditModalView extends ModalView {
      * @return {import('views/record/edit').default}
      */
     getRecordView() {
+		logger.debug('>>> Entering getRecordView()');
+		logger.debug('<<< Exiting getRecordView()');
         return /** @type {import('views/record/edit').default} */this.getView('edit');
     }
 
     onBackdropClick() {
+		logger.debug('>>> Entering onBackdropClick()');
         if (this.getRecordView().hasChanged()) {
             return;
         }
 
         this.close();
+		logger.debug('<<< Exiting onBackdropClick()');
     }
 
     /**
@@ -347,6 +372,7 @@ class EditModalView extends ModalView {
      * @return {string}
      */
     composeHeaderHtml() {
+		logger.debug('>>> Entering composeHeaderHtml()');
         let html;
 
         if (!this.id) {
@@ -398,6 +424,7 @@ class EditModalView extends ModalView {
 
         html = this.getHelper().getScopeColorIconHtml(this.scope) + html;
 
+		logger.debug('<<< Exiting composeHeaderHtml()');
         return html;
     }
 

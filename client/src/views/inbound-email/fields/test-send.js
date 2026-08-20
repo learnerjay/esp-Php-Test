@@ -27,10 +27,13 @@
  ************************************************************************/
 
 import TestSendView from 'views/email-account/fields/test-send';
+const logger = console;
 
 export default class extends TestSendView {
 
     getSmtpData() {
+		logger.debug('>>> Entering getSmtpData()');
+		logger.debug('<<< Exiting getSmtpData()');
         return {
             server: this.model.get('smtpHost'),
             port: this.model.get('smtpPort'),

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import SelectRecordsModal from 'views/modals/select-records';
+const logger = console;
 
 class SelectRecordsWithCategoriesModalView extends SelectRecordsModal {
 
@@ -63,6 +64,8 @@ class SelectRecordsWithCategoriesModalView extends SelectRecordsModal {
     isCategoryMultiple
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             categoriesDisabled: this.categoriesDisabled,
@@ -70,9 +73,11 @@ class SelectRecordsWithCategoriesModalView extends SelectRecordsModal {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         // noinspection JSUnresolvedReference
         this.scope = this.entityType = this.options.scope || this.scope || this.options.entityType;
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.categoryScope = this.categoryScope || this.scope + 'Category';
         this.categoryField = this.getMetadata().get(`scopes.${this.categoryScope}.categoryField`) || this.categoryField;
 
@@ -82,27 +87,34 @@ class SelectRecordsWithCategoriesModalView extends SelectRecordsModal {
         this.categoriesDisabled = this.categoriesDisabled ||
            this.getMetadata().get(['scopes',  this.categoryScope, 'disabled']) ||
            !this.getAcl().checkScope(this.categoryScope);
+		logger.debug(`setup(): this.categoryScope → ${this.categoryScope}`);
+		logger.debug(`setup(): this.categoriesDisabled → ${this.categoriesDisabled}`);
 
         super.setup();
 
         this.addActionHandler('toggleExpandedFromNavigation', () => this.actionToggleExpandedFromNavigation());
+		logger.debug('<<< Exiting setup()');
     }
 
     setupList() {
+		logger.debug('>>> Entering setupList()');
         if (!this.categoriesDisabled) {
             this.setupCategories();
         }
 
         super.setupList();
+		logger.debug('<<< Exiting setupList()');
     }
 
     setupCategories() {
+		logger.debug('>>> Entering setupCategories()');
         this.getCollectionFactory().create(this.categoryScope, collection => {
             this.treeCollection = collection;
 
             collection.url = collection.entityType + '/action/listTree';
             collection.data.onlyNotEmpty = true;
 
+			logger.debug('<<< Exiting setupCategories()');
             collection.fetch()
                 .then(() => this.createCategoriesView());
         });
@@ -113,10 +125,13 @@ class SelectRecordsWithCategoriesModalView extends SelectRecordsModal {
      * @return {import('views/record/list-tree').default}
      */
     getCategoriesView() {
+		logger.debug('>>> Entering getCategoriesView()');
+		logger.debug('<<< Exiting getCategoriesView()');
         return this.getView('categories');
     }
 
     createCategoriesView() {
+		logger.debug('>>> Entering createCategoriesView()');
         this.createView('categories', 'views/record/list-tree', {
             collection: this.treeCollection,
             selector: '.categories-container',
@@ -146,6 +161,7 @@ class SelectRecordsWithCategoriesModalView extends SelectRecordsModal {
 
                 Espo.Ui.notifyWait();
 
+				logger.debug('<<< Exiting createCategoriesView()');
                 this.collection.fetch()
                     .then(() => Espo.Ui.notify(false));
             });
@@ -156,12 +172,15 @@ class SelectRecordsWithCategoriesModalView extends SelectRecordsModal {
      * @private
      */
     async actionToggleExpandedFromNavigation() {
+		logger.debug('>>> Entering actionToggleExpandedFromNavigation()'); const _start = Date.now();
         this.isExpanded = !this.isExpanded;
 
         /** @type {HTMLAnchorElement} */
         const a = this.element.querySelector('a[data-role="expandButtonContainer"]');
+		logger.debug(`actionToggleExpandedFromNavigation(): a → ${a}`);
 
         if (a) {
+			logger.debug(`actionToggleExpandedFromNavigation(): this.isExpanded → ${this.isExpanded}`);
             a.classList.add('disabled');
         }
 
@@ -172,9 +191,11 @@ class SelectRecordsWithCategoriesModalView extends SelectRecordsModal {
 
         await this.collection.fetch();
 
+		logger.info(`actionToggleExpandedFromNavigation(): API call took ${Date.now() - _start} ms`);
         this.getCategoriesView().reRender().then(() => {});
 
         Espo.Ui.notify();
+		logger.debug('<<< Exiting actionToggleExpandedFromNavigation()');
     }
 
     /**
@@ -182,6 +203,7 @@ class SelectRecordsWithCategoriesModalView extends SelectRecordsModal {
      * @todo Move to helper. Together with list view.
      */
     applyCategoryToCollection() {
+		logger.debug('>>> Entering applyCategoryToCollection()');
         this.collection.whereFunction = () => {
             let filter;
             const isExpanded = this.isExpanded;
@@ -229,6 +251,7 @@ class SelectRecordsWithCategoriesModalView extends SelectRecordsModal {
             }
 
             if (filter) {
+				logger.debug('<<< Exiting applyCategoryToCollection()');
                 return [filter];
             }
         };
@@ -239,6 +262,8 @@ class SelectRecordsWithCategoriesModalView extends SelectRecordsModal {
      * @return {boolean}
      */
     hasTextFilter() {
+		logger.debug('>>> Entering hasTextFilter()');
+		logger.debug('<<< Exiting hasTextFilter()');
         return !!this.collection.data.textFilter ||
             (
                 this.collection.where &&

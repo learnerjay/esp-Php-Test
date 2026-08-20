@@ -27,14 +27,18 @@
  ************************************************************************/
 
 import LayoutIndexView from 'views/admin/layouts/index';
+const logger = console;
 
 class LayoutsView extends LayoutIndexView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         const setId = this.setId = this.options.layoutSetId;
 
+		logger.debug(`setup(): setId → ${setId}`);
         this.baseUrl = `#LayoutSet/editLayouts/id=${setId}`;
 
+		logger.debug(`setup(): this.baseUrl → ${this.baseUrl}`);
         super.setup();
 
         this.wait(
@@ -44,19 +48,24 @@ class LayoutsView extends LayoutIndexView {
                     this.sModel = m;
                     m.id = setId;
 
+					logger.debug('<<< Exiting setup()');
                     return m.fetch();
                 })
         );
     }
 
     getLayoutScopeDataList() {
+		logger.debug('>>> Entering getLayoutScopeDataList()');
         const dataList = [];
         const list = this.sModel.get('layoutList') || [];
+		logger.debug(`getLayoutScopeDataList(): dataList → ${dataList}`);
+		logger.debug(`getLayoutScopeDataList(): list → ${list}`);
 
         const scopeList = [];
 
         list.forEach(item => {
             const arr = item.split('.');
+			logger.debug(`getLayoutScopeDataList(): arr → ${arr}`);
             const scope = arr[0];
 
             if (scopeList.includes(scope)) {
@@ -98,6 +107,7 @@ class LayoutsView extends LayoutIndexView {
             dataList.push(o);
         });
 
+		logger.debug('<<< Exiting getLayoutScopeDataList()');
         return dataList;
     }
 

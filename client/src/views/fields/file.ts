@@ -32,6 +32,7 @@ import AttachmentInsertSourceFromHelper from 'helpers/misc/attachment-insert-fro
 import {BaseViewSchema, FieldValidator} from 'views/fields/base';
 import View from 'view';
 import Model from 'model';
+const logger = console;
 
 export interface FileParams extends LinkParams {
     /**
@@ -138,6 +139,7 @@ class FileFieldView<
         } as any;
 
         if (this.mode === this.MODE_EDIT) {
+			logger.debug('>>> Entering data()');
             data.sourceList = this.sourceList;
         }
 
@@ -147,19 +149,24 @@ class FileFieldView<
     }
 
     showValidationMessage(msg: string, selector: string, view?: View) {
+		logger.debug(`>>> Entering showValidationMessage(msg=${msg},selector=${selector},view=${view})`);
         const $label = this.$el.find('label');
 
         const title = $label.attr('title');
+		logger.debug(`showValidationMessage(msg=${msg},selector=${selector},view=${view}): title → ${title}`);
 
         $label.attr('title', '');
 
         super.showValidationMessage(msg, selector, view);
 
         $label.attr('title', title);
+		logger.debug(`<<< Exiting showValidationMessage(msg=${msg},selector=${selector},view=${view})`);
     }
 
     validateRequired(): boolean {
         if (!this.isRequired()) {
+			logger.debug('>>> Entering validateRequired()');
+			logger.debug('<<< Exiting validateRequired()');
             return false;
         }
 
@@ -167,6 +174,7 @@ class FileFieldView<
             const msg = this.translate('fieldIsRequired', 'messages')
                 .replace('{field}', this.getLabelText());
 
+			logger.debug(`validateRequired(): msg → ${msg}`);
             let $target: any;
 
             if (this.isUploading) {
@@ -186,11 +194,14 @@ class FileFieldView<
     // noinspection JSUnusedGlobalSymbols
     validateReady(): boolean {
         if (this.isUploading) {
+			logger.debug('>>> Entering validateReady()');
             const $target = this.$el.find('.gray-box');
 
             const msg = this.translate('fieldIsUploading', 'messages')
                 .replace('{field}', this.getLabelText());
 
+			logger.debug(`validateReady(): msg → ${msg}`);
+			logger.debug('<<< Exiting validateReady()');
             this.showValidationMessage(msg, $target);
 
             return true;
@@ -200,6 +211,7 @@ class FileFieldView<
     }
 
     protected setup() {
+		logger.debug('>>> Entering setup()');
         this.addHandler('click', 'a.remove-attachment', (_e, target) => this.removeAttachmentHandler(target));
         this.addHandler('change', 'input.file', (_e, target) => this.handeInputChange(target as HTMLInputElement));
         this.addActionHandler('showImagePreview', (e) => this.showPreviewHandler(e))
@@ -212,13 +224,17 @@ class FileFieldView<
         this.foreignScope = 'Attachment';
 
         this.previewSize = this.options.previewSize || this.params.previewSize || this.previewSize;
+		logger.debug(`setup(): this.nameName → ${this.nameName}`);
 
         this.previewTypeList = this.getMetadata().get(['app', 'image', 'previewFileTypeList']) || [];
+		logger.debug(`setup(): this.idName → ${this.idName}`);
         this.imageSizes = this.getMetadata().get(['app', 'image', 'sizes']) || {};
 
         const sourceDefs = this.getMetadata().get(['clientDefs', 'Attachment', 'sourceDefs']) || {};
+		logger.debug(`setup(): sourceDefs → ${sourceDefs}`);
 
         this.sourceList = Espo.Utils.clone(this.params.sourceList || []);
+		logger.debug(`setup(): this.typeName → ${this.typeName}`);
 
         this.sourceList = this.sourceList
             .concat(
@@ -242,12 +258,16 @@ class FileFieldView<
 
                 if (defs.configCheck) {
                     const arr = defs.configCheck.split('.');
+					logger.debug(`setup(): arr → ${arr}`);
 
                     if (!this.getConfig().getByPath(arr)) {
                         return false;
                     }
                 }
 
+		logger.debug(`setup(): this.foreignScope → ${this.foreignScope}`);
+		logger.debug(`setup(): this.previewSize → ${this.previewSize}`);
+		logger.debug(`setup(): this.sourceList → ${this.sourceList}`);
                 return true;
             });
 
@@ -255,10 +275,12 @@ class FileFieldView<
             this.showPreview = this.params.showPreview as boolean;
         }
 
+		logger.debug(`setup(): this.showPreview → ${this.showPreview}`);
         if ('accept' in this.params) {
             this.accept = this.params.accept as string[];
         }
 
+		logger.debug(`setup(): this.accept → ${this.accept}`);
         if (this.accept && this.accept.length) {
             this.acceptAttribute = this.accept.join(', ');
         }
@@ -272,19 +294,25 @@ class FileFieldView<
         this.on('inline-edit-off', () => {
             this.isUploading = false;
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     private keydownAttachFileLabelHandler(e: Event) {
+		logger.debug(`>>> Entering keydownAttachFileLabelHandler(e=${e})`);
         const key = Espo.Utils.getKeyFromKeyEvent(e as KeyboardEvent);
 
+		logger.warn(`keydownAttachFileLabelHandler(e=${e}): key → ${key}`);
         if (key === 'Enter') {
             const input = this.element.querySelector<HTMLInputElement>('input.file');
+			logger.debug(`keydownAttachFileLabelHandler(e=${e}): input → ${input}`);
 
             input?.click();
+			logger.debug(`<<< Exiting keydownAttachFileLabelHandler(e=${e})`);
         }
     }
 
     private showPreviewHandler(e: MouseEvent) {
+		logger.debug(`>>> Entering showPreviewHandler(e=${e})`);
         e.preventDefault();
 
         const id = this.model.get(this.idName);
@@ -296,9 +324,12 @@ class FileFieldView<
         }).then(view => {
             view.render();
         });
+		logger.debug(`showPreviewHandler(e=${e}): id → ${id}`);
+		logger.debug(`<<< Exiting showPreviewHandler(e=${e})`);
     }
 
     private handeInputChange(input: HTMLInputElement) {
+		logger.debug(`>>> Entering handeInputChange(input=${input})`);
         const files = input.files;
 
         if (!files?.length) {
@@ -308,6 +339,7 @@ class FileFieldView<
         this.uploadFile(files[0]);
 
         input.value = '';
+		logger.debug(`handeInputChange(input=${input}): input.value → ${input.value}`);
 
         // @todo Test.
         // @todo The same in multiple.
@@ -315,9 +347,12 @@ class FileFieldView<
         // Note: Event listeners are not cloned.
         const newInput = input.cloneNode(true);
         input.replaceWith(newInput);
+		logger.debug(`handeInputChange(input=${input}): newInput → ${newInput}`);
+		logger.debug(`<<< Exiting handeInputChange(input=${input})`);
     }
 
     private removeAttachmentHandler(target: HTMLElement) {
+		logger.debug(`>>> Entering removeAttachmentHandler(target=${target})`);
         const div = target.parentElement;
 
         this.deleteAttachment();
@@ -325,21 +360,27 @@ class FileFieldView<
         div?.parentElement?.remove();
 
         const input = this.element.querySelector<HTMLInputElement>('input.file');
+		logger.debug(`removeAttachmentHandler(target=${target}): input → ${input}`);
 
         if (input) {
             input.value = '';
         }
 
+		logger.debug(`removeAttachmentHandler(target=${target}): input.value → ${input.value}`);
         setTimeout(() => this.focusOnUploadButton(), 10);
+		logger.debug(`<<< Exiting removeAttachmentHandler(target=${target})`);
     }
 
     protected afterRender() {
+		logger.debug('>>> Entering afterRender()');
         if (this.mode === this.MODE_EDIT) {
             this.$attachment = this.$el.find('div.attachment');
 
             const name = this.model.get(this.nameName);
+			logger.debug(`afterRender(): name → ${name}`);
             const type = this.model.get(this.typeName) || this.defaultType;
             const id = this.model.get(this.idName);
+			logger.debug(`afterRender(): id → ${id}`);
 
             if (id) {
                 this.addAttachmentBox(name, type, id);
@@ -375,6 +416,7 @@ class FileFieldView<
 
         if (this.mode === this.MODE_SEARCH) {
             const type = this.$el.find('select.search-type').val();
+			logger.debug(`afterRender(): type → ${type}`);
 
             this.handleSearchType(type);
         }
@@ -387,40 +429,52 @@ class FileFieldView<
                 $(window).on('resize.' + this.cid, () => {
                     this.handleResize();
                 });
+				logger.debug('<<< Exiting afterRender()');
             }
         }
     }
 
     focusOnInlineEdit() {
+		logger.debug('>>> Entering focusOnInlineEdit()');
         this.focusOnUploadButton();
+		logger.debug('<<< Exiting focusOnInlineEdit()');
     }
 
     focusOnUploadButton() {
+		logger.debug('>>> Entering focusOnUploadButton()');
         const $element = this.$el.find('.attach-file-label');
 
         if ($element.length) {
             $element.focus();
+			logger.debug('<<< Exiting focusOnUploadButton()');
         }
     }
 
     handleResize() {
+		logger.debug('>>> Entering handleResize()');
         const width = this.$el.width();
 
+		logger.debug(`handleResize(): width → ${width}`);
         this.$el.find('img.image-preview').css('maxWidth', width + 'px');
+		logger.debug('<<< Exiting handleResize()');
     }
 
     protected getDetailPreview(name: string, type: string, id: string): string {
         if (!this.previewTypeList.includes(type)) {
+			logger.debug(`>>> Entering getDetailPreview(name=${name},type=${type},id=${id})`);
+			logger.debug(`<<< Exiting getDetailPreview(name=${name},type=${type},id=${id})`);
             return name;
         }
 
         let previewSize = this.previewSize;
+		logger.debug(`getDetailPreview(name=${name},type=${type},id=${id}): previewSize → ${previewSize}`);
 
         if (this.isListMode()) {
             previewSize = this.params.listPreviewSize || 'small';
         }
 
         const src = this.getBasePath() + '?entryPoint=image&size=' + previewSize + '&id=' + id;
+		logger.debug(`getDetailPreview(name=${name},type=${type},id=${id}): src → ${src}`);
 
         let maxHeight: number | string = (this.imageSizes[previewSize] || {})[1];
 
@@ -819,6 +873,7 @@ class FileFieldView<
     fetch(): Record<string, unknown> {
         const data = {} as any;
 
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
         data[this.idName] = this.model.get(this.idName);
 
         return data;

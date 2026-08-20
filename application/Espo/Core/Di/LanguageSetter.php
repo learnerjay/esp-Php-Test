@@ -43,6 +43,9 @@ trait LanguageSetter
 
     public function setLanguage(Language $language): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->language = $language;
+		error_log(sprintf('>>> Entering setLanguage($language=%s)', is_scalar($language) ? $language : gettype($language)));
+		error_log(sprintf('<<< Exiting setLanguage($language=%s)', is_scalar($language) ? $language : gettype($language)));
     }
 }

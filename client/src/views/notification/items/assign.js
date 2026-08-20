@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseNotificationItemView from 'views/notification/items/base';
+const logger = console;
 
 class AssignNotificationItemView extends BaseNotificationItemView {
 
@@ -35,11 +36,14 @@ class AssignNotificationItemView extends BaseNotificationItemView {
     template = 'notification/items/assign'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         const data = this.model.get('data') || {};
 
+		logger.debug(`setup(): data → ${data}`);
         this.userId = data.userId;
 
         this.messageData['entityType'] = this.translateEntityType(data.entityType);
+		logger.debug(`setup(): this.userId → ${this.userId}`);
 
         this.messageData['entity'] = 'field:related';
 
@@ -51,6 +55,7 @@ class AssignNotificationItemView extends BaseNotificationItemView {
                 .text(data.userName);
 
         this.createMessage();
+		logger.debug('<<< Exiting setup()');
     }
 }
 

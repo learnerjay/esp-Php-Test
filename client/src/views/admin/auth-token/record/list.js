@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ListRecordView from 'views/record/list';
+const logger = console;
 
 export default class extends ListRecordView {
 
@@ -36,6 +37,7 @@ export default class extends ListRecordView {
 
     // noinspection JSUnusedGlobalSymbols
     massActionSetInactive() {
+		logger.debug('>>> Entering massActionSetInactive()');
         let ids = null;
         const allResultIsChecked = this.allResultIsChecked;
 
@@ -63,11 +65,14 @@ export default class extends ListRecordView {
                     .fetch()
                     .then(() => {
                         Espo.Ui.success(this.translate('Done'));
+						const _start = Date.now();
+						logger.info(`massActionSetInactive(): API call took ${Date.now() - _start} ms`);
 
                         if (ids) {
                             ids.forEach(id => {
                                 this.checkRecord(id);
                             });
+							logger.debug('<<< Exiting massActionSetInactive()');
                         }
                     });
             });
@@ -78,11 +83,13 @@ export default class extends ListRecordView {
      * @param {Record} data
      */
     actionSetInactive(data) {
+		logger.debug(`>>> Entering actionSetInactive(data=${data})`);
         if (!data.id) {
             return;
         }
 
         const model = this.collection.get(data.id);
+		logger.debug(`actionSetInactive(data=${data}): model → ${model}`);
 
         if (!model) {
             return;
@@ -95,5 +102,6 @@ export default class extends ListRecordView {
             .then(() => {
                 Espo.Ui.notify(false);
             });
+			logger.debug(`<<< Exiting actionSetInactive(data=${data})`);
     }
 }

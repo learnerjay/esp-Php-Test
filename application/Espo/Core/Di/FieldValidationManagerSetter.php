@@ -40,6 +40,9 @@ trait FieldValidationManagerSetter
 
     public function setFieldValidationManager(FieldValidationManager $fieldValidationManager): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->fieldValidationManager = $fieldValidationManager;
+		error_log(sprintf('>>> Entering setFieldValidationManager($fieldValidationManager=%s)', is_scalar($fieldValidationManager) ? $fieldValidationManager : gettype($fieldValidationManager)));
+		error_log(sprintf('<<< Exiting setFieldValidationManager($fieldValidationManager=%s)', is_scalar($fieldValidationManager) ? $fieldValidationManager : gettype($fieldValidationManager)));
     }
 }

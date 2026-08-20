@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ListView from 'views/list';
+const logger = console;
 
 class PortalUserListView extends ListView {
 
@@ -34,6 +35,7 @@ class PortalUserListView extends ListView {
     defaultOrder = 'desc'
 
     async actionCreate(data) {
+		logger.debug(`>>> Entering actionCreate(data=${data})`);
         /**
          * @type {
          *     module:views/modals/select-records~Options &
@@ -64,6 +66,8 @@ class PortalUserListView extends ListView {
                 attributes.contactName = model.attributes.name;
 
                 if (model.attributes.accountId) {
+					logger.debug(`actionCreate(data=${data}): attributes.contactName → ${attributes.contactName}`);
+					logger.debug(`actionCreate(data=${data}): attributes.contactId → ${attributes.contactId}`);
                     const names = {};
                     names[model.attributes.accountId] = model.attributes.accountName;
 
@@ -84,7 +88,10 @@ class PortalUserListView extends ListView {
                 attributes.userName = attributes.emailAddress;
 
                 if (attributes.userName) {
+					logger.debug(`actionCreate(data=${data}): attributes.accountsNames → ${attributes.accountsNames}`);
+					logger.debug(`actionCreate(data=${data}): attributes.accountsIds → ${attributes.accountsIds}`);
                     attributes.userName = attributes.userName.toLowerCase();
+					logger.debug(`actionCreate(data=${data}): attributes.userName → ${attributes.userName}`);
                 }
 
                 attributes.type = 'portal';
@@ -112,10 +119,12 @@ class PortalUserListView extends ListView {
             await Espo.loader.requirePromise('modules/crm/views/contact/modals/select-for-portal-user');
 
         const view = new SelectForPortalUserModalView(options);
+		logger.debug(`actionCreate(data=${data}): view → ${view}`);
 
         await this.assignView('modal', view);
 
         await view.render();
+		logger.debug(`<<< Exiting actionCreate(data=${data})`);
     }
 }
 

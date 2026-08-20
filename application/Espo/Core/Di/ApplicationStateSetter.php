@@ -40,6 +40,9 @@ trait ApplicationStateSetter
 
     public function setApplicationState(ApplicationState $applicationState): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->applicationState = $applicationState;
+		error_log(sprintf('>>> Entering setApplicationState($applicationState=%s)', is_scalar($applicationState) ? $applicationState : gettype($applicationState)));
+		error_log(sprintf('<<< Exiting setApplicationState($applicationState=%s)', is_scalar($applicationState) ? $applicationState : gettype($applicationState)));
     }
 }

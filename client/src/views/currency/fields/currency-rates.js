@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 export default class extends BaseFieldView {
 
@@ -49,8 +50,11 @@ export default class extends BaseFieldView {
     `
 
     data() {
+		logger.debug('>>> Entering data()');
         const baseCurrency = this.model.get('baseCurrency');
         const currencyRates = this.model.get('currencyRates') || {};
+		logger.debug(`data(): baseCurrency → ${baseCurrency}`);
+		logger.debug(`data(): currencyRates → ${currencyRates}`);
 
         const rateValues = {};
 
@@ -70,6 +74,7 @@ export default class extends BaseFieldView {
             }
         });
 
+		logger.debug('<<< Exiting data()');
         return {
             rateValues: rateValues,
             baseCurrency: baseCurrency,
@@ -77,16 +82,21 @@ export default class extends BaseFieldView {
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const data = {};
         const currencyRates = {};
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
 
         const baseCurrency = this.model.get('baseCurrency');
+		logger.debug(`fetch(): baseCurrency → ${baseCurrency}`);
 
         const currencyList = this.model.get('currencyList') || [];
+		logger.debug(`fetch(): currencyList → ${currencyList}`);
 
         currencyList.forEach(currency => {
             if (currency !== baseCurrency) {
                 const value = this.$el.find(`input[data-currency="${currency}"]`).val() || '1';
+				logger.debug(`fetch(): value → ${value}`);
 
                 currencyRates[currency] = parseFloat(value);
             }
@@ -102,6 +112,7 @@ export default class extends BaseFieldView {
 
         data[this.name] = currencyRates;
 
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 }

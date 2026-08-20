@@ -29,6 +29,7 @@
 import ActionHandler from 'action-handler';
 import {inject} from 'di';
 import Router from 'router';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends ActionHandler {
@@ -41,6 +42,8 @@ export default class extends ActionHandler {
     router
 
     process() {
+		logger.debug('>>> Entering process()');
         window.open('api/v1/OpenApi', '_blank');
+		logger.debug('<<< Exiting process()');
     }
 }

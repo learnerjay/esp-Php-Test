@@ -28,6 +28,7 @@
 
 import BaseFieldView from 'views/fields/base';
 import Select from 'ui/select';
+const logger = console;
 
 export default class extends BaseFieldView {
 
@@ -35,6 +36,7 @@ export default class extends BaseFieldView {
     editTemplate = 'email/fields/compose-from-address/edit'
 
     data() {
+		logger.debug('>>> Entering data()');
         let noSmtpMessage = this.translate('noSmtpSetup', 'messages', 'Email');
 
         const linkHtml = $('<a>')
@@ -44,6 +46,7 @@ export default class extends BaseFieldView {
 
         noSmtpMessage = noSmtpMessage.replace('{link}', linkHtml);
 
+		logger.debug('<<< Exiting data()');
         return {
             list: this.list,
             noSmtpMessage: noSmtpMessage,

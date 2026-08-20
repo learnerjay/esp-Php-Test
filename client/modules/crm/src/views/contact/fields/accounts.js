@@ -27,20 +27,25 @@
  ************************************************************************/
 
 import LinkMultipleWithColumnsFieldView from 'views/fields/link-multiple-with-columns';
+const logger = console;
 
 class AccountsFieldView extends LinkMultipleWithColumnsFieldView {
 
     getAttributeList() {
+		logger.debug('>>> Entering getAttributeList()');
         const list = super.getAttributeList();
 
+		logger.debug(`getAttributeList(): list → ${list}`);
         list.push('accountId');
         list.push('accountName');
         list.push('title');
 
+		logger.debug('<<< Exiting getAttributeList()');
         return list;
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.events['click [data-action="switchPrimary"]'] = e => {
@@ -66,6 +71,7 @@ class AccountsFieldView extends LinkMultipleWithColumnsFieldView {
         this.primaryRoleFieldName = 'title';
 
         this.primaryId = this.model.get(this.primaryIdFieldName);
+		logger.debug(`setup(): this.primaryIdFieldName → ${this.primaryIdFieldName}`);
         this.primaryName = this.model.get(this.primaryNameFieldName);
 
         this.listenTo(this.model, 'change:' + this.primaryIdFieldName, () => {
@@ -73,29 +79,38 @@ class AccountsFieldView extends LinkMultipleWithColumnsFieldView {
             this.primaryName = this.model.get(this.primaryNameFieldName);
         });
 
+		logger.debug(`setup(): this.primaryNameFieldName → ${this.primaryNameFieldName}`);
+		logger.debug(`setup(): this.primaryRoleFieldName → ${this.primaryRoleFieldName}`);
         if (this.isEditMode() || this.isDetailMode()) {
             this.events['click a[data-action="setPrimary"]'] = (e) => {
                 const id = $(e.currentTarget).data('id');
+				logger.debug(`setup(): id → ${id}`);
 
                 this.setPrimaryId(id);
                 this.reRender();
+				logger.debug('<<< Exiting setup()');
             }
         }
     }
 
     setPrimaryId(id) {
+		logger.debug(`>>> Entering setPrimaryId(id=${id})`);
         this.primaryId = id;
 
         if (id) {
+			logger.debug(`setPrimaryId(id=${id}): this.primaryId → ${this.primaryId}`);
             this.primaryName = this.nameHash[id];
         } else {
             this.primaryName = null;
         }
 
+		logger.debug(`setPrimaryId(id=${id}): this.primaryName → ${this.primaryName}`);
         this.trigger('change');
+		logger.debug(`<<< Exiting setPrimaryId(id=${id})`);
     }
 
     renderLinks() {
+		logger.debug('>>> Entering renderLinks()');
         if (this.primaryId) {
             this.addLinkHtml(this.primaryId, this.primaryName);
         }
@@ -103,11 +118,13 @@ class AccountsFieldView extends LinkMultipleWithColumnsFieldView {
         this.ids.forEach(id => {
             if (id !== this.primaryId) {
                 this.addLinkHtml(id, this.nameHash[id]);
+				logger.debug('<<< Exiting renderLinks()');
             }
         });
     }
 
     getValueForDisplay() {
+		logger.debug('>>> Entering getValueForDisplay()');
         if (this.isDetailMode() || this.isListMode()) {
             const itemList = [];
 
@@ -121,6 +138,7 @@ class AccountsFieldView extends LinkMultipleWithColumnsFieldView {
                 }
             });
 
+			logger.debug('<<< Exiting getValueForDisplay()');
             return itemList
                 .map(item => {
                     return $('<div>')

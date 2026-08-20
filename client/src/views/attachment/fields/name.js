@@ -27,18 +27,23 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 export default class extends VarcharFieldView {
 
     detailTemplate = 'attachment/fields/name/detail'
 
     data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         let url = this.getBasePath() + '?entryPoint=download&id=' + this.model.id;
+		logger.debug(`data(): url → ${url}`);
 
         if (this.getUser().get('portalId')) {
             url += '&portalId=' + this.getUser().get('portalId');
+			logger.debug(`data(): data.url → ${data.url}`);
+			logger.debug('<<< Exiting data()');
         }
 
         data.url = url;

@@ -29,6 +29,7 @@
 /** @module views/fields/decimal */
 
 import IntFieldView from 'views/fields/int';
+const logger = console;
 import {BaseOptions, BaseParams, BaseViewSchema, FieldValidator} from 'views/fields/base';
 
 export interface DecimalParams extends BaseParams {
@@ -80,6 +81,7 @@ class DecimalFieldView<
     ]
 
     protected setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         if (this.getPreferences().has('decimalMark')) {
@@ -92,14 +94,19 @@ class DecimalFieldView<
             this.decimalMark = '.';
         }
 
+		logger.debug(`setup(): this.decimalMark → ${this.decimalMark}`);
         if (this.decimalMark === this.thousandSeparator) {
             this.thousandSeparator = '';
         }
 
+		logger.debug(`setup(): this.thousandSeparator → ${this.thousandSeparator}`);
         this.decimalPlaces = this.params.decimalPlaces ?? null;
+		logger.debug(`setup(): this.decimalPlaces → ${this.decimalPlaces}`);
+		logger.debug('<<< Exiting setup()');
     }
 
     protected setupAutoNumericOptions() {
+		logger.debug('>>> Entering setupAutoNumericOptions()');
         // noinspection JSValidateTypes
         this.autoNumericOptions = {
             digitGroupSeparator: this.thousandSeparator || '',
@@ -114,21 +121,28 @@ class DecimalFieldView<
             formulaMode: true,
         };
 
+		logger.debug(`setupAutoNumericOptions(): this.autoNumericOptions → ${this.autoNumericOptions}`);
         if (this.decimalPlaces === null) {
             this.autoNumericOptions.decimalPlaces = this.decimalPlacesRawValue;
             this.autoNumericOptions.decimalPlacesRawValue = this.decimalPlacesRawValue;
             this.autoNumericOptions.allowDecimalPadding = false;
+			logger.debug('<<< Exiting setupAutoNumericOptions()');
         }
     }
 
     protected getValueForDisplay(): string | null {
+		logger.debug('>>> Entering getValueForDisplay()');
         const value = isNaN(this.model.get(this.name)) ? null : this.model.get(this.name);
+		logger.debug(`getValueForDisplay(): value → ${value}`);
 
+		logger.debug('<<< Exiting getValueForDisplay()');
         return this.formatNumber(value);
     }
 
     protected formatNumber(value: string | null): string | null {
         if (this.disableFormatting) {
+			logger.debug(`>>> Entering formatNumber(value=${value})`);
+		logger.debug(`<<< Exiting formatNumber(value=${value})`);
             return value?.toString() ?? null;
         }
 
@@ -137,12 +151,15 @@ class DecimalFieldView<
 
     protected formatNumberDetail(value: string | null): string {
         if (value === null) {
+			logger.debug(`>>> Entering formatNumberDetail(value=${value})`);
+			logger.debug(`<<< Exiting formatNumberDetail(value=${value})`);
             return '';
         }
 
         const decimalPlaces = this.decimalPlaces;
 
         const parts = value.toString().split('.');
+		logger.debug(`formatNumberDetail(value=${value}): parts → ${parts}`);
 
         parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, this.thousandSeparator);
 
@@ -152,6 +169,7 @@ class DecimalFieldView<
 
         if (decimalPlaces) {
             let decimalPartLength = 0;
+			logger.debug(`formatNumberDetail(value=${value}): decimalPartLength → ${decimalPartLength}`);
 
             if (parts.length > 1) {
                 parts[1] = parts[1].replace(/0+$/, '');
@@ -175,8 +193,11 @@ class DecimalFieldView<
 
     protected parse(input: string | null): string | null {
         let value = (input !== '') ? input : null;
+		logger.debug(`parse(input=${input}): value → ${value}`);
 
         if (value === null) {
+			logger.debug(`>>> Entering parse(input=${input})`);
+			logger.debug(`<<< Exiting parse(input=${input})`);
             return null;
         }
 
@@ -190,17 +211,24 @@ class DecimalFieldView<
     }
 
     fetch(): Record<string, any> {
+		logger.debug('>>> Entering fetch()');
+		const _start = Date.now();
         const rawValue = this.mainInputElement?.value ?? null;
 
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
         const value = this.parse(rawValue);
+		logger.debug(`fetch(): value → ${value}`);
 
+		logger.debug('<<< Exiting fetch()');
         return {[this.name]: value};
     }
 
     // noinspection JSUnusedGlobalSymbols
     validateRange() {
+		logger.debug('>>> Entering validateRange()');
         const value = this.model.get(this.name);
 
+		logger.debug(`validateRange(): value → ${value}`);
         if (value === null) {
             return false;
         }
@@ -239,12 +267,14 @@ class DecimalFieldView<
                     .replace('{field}', this.getLabelText())
                     .replace('{value}', maxValue.toString());
 
+				logger.debug(`validateRange(): msg → ${msg}`);
                 this.showValidationMessage(msg);
 
                 return true;
             }
         }
 
+		logger.debug('<<< Exiting validateRange()');
         return false;
     }
 }

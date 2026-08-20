@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ListRecordView from 'views/record/list';
+const logger = console;
 
 export default class UserListRecordView extends ListRecordView {
 
@@ -37,6 +38,7 @@ export default class UserListRecordView extends ListRecordView {
     checkAllResultMassActionList = ['massUpdate', 'export']
 
     setupMassActionItems() {
+		logger.debug('>>> Entering setupMassActionItems()');
         super.setupMassActionItems();
 
         if (this.scope === 'ApiUser') {
@@ -46,6 +48,7 @@ export default class UserListRecordView extends ListRecordView {
             this.layoutName = 'listApi';
         }
 
+		logger.debug(`setupMassActionItems(): this.layoutName → ${this.layoutName}`);
         if (this.scope === 'PortalUser') {
             this.layoutName = 'listPortal';
         }
@@ -53,14 +56,18 @@ export default class UserListRecordView extends ListRecordView {
         if (!this.getUser().isAdmin()) {
             this.removeMassAction('massUpdate');
             this.removeMassAction('export');
+			logger.debug('<<< Exiting setupMassActionItems()');
         }
     }
 
     getModelScope(id) {
+		logger.debug(`>>> Entering getModelScope(id=${id})`);
         const model = /** @type {import('models/user').default} */
             this.collection.get(id);
+			logger.debug(`getModelScope(id=${id}): model → ${model}`);
 
         if (model.isPortal()) {
+		logger.debug(`<<< Exiting getModelScope(id=${id})`);
             return 'PortalUser';
         }
 

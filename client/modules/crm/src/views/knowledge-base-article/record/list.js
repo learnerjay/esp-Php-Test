@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,6 +28,8 @@
  ************************************************************************/
 
 define('crm:views/knowledge-base-article/record/list', ['views/record/list'], function (Dep) {
+logger.debug('>>> Entering define()');
 
+	logger.debug('<<< Exiting define()');
     return Dep.extend({});
 });

@@ -30,6 +30,7 @@ import {inject} from 'di';
 import Language from 'language';
 import ViewHelper from 'view-helper';
 import FieldManager from 'field-manager';
+const logger = console;
 
 /**
  * @internal
@@ -84,8 +85,10 @@ class LayoutConverter {
      * @return {Record<string, any>[]}
      */
     convert(simplifiedLayout, options) {
+		logger.debug(`>>> Entering convert(simplifiedLayout=${simplifiedLayout},options=${options})`);
         const layout = [];
         const el = options.selector || '#' + options.id;
+		logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): el → ${el}`);
 
         const panelFieldListMap = options.panelFieldListMap;
         const middlePanelDefs = options.middlePanelDefs;
@@ -136,6 +139,7 @@ class LayoutConverter {
             if (panel.noteText) {
                 if (panel.noteText.startsWith('$') && !panel.noteText.includes(' ')) {
                     const label = panel.noteText.substring(1);
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): label → ${label}`);
 
                     panel.noteText = this.language.translate(label, 'panelNotes', entityType);
                 }
@@ -173,6 +177,7 @@ class LayoutConverter {
             }
 
             let lType = 'rows';
+			logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): lType → ${lType}`);
 
             if (item.columns) {
                 lType = 'columns';
@@ -195,7 +200,9 @@ class LayoutConverter {
                     }
 
                     let view = cellDefs.view;
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): view → ${view}`);
                     let name = cellDefs.name;
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): name → ${name}`);
 
                     if (!name && view && typeof view === 'object') {
                         name = view.name;
@@ -220,11 +227,13 @@ class LayoutConverter {
                         selector = `.field[data-name="${name}"]`;
                     }
 
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): selector → ${selector}`);
                     if (panel.name) {
                         panelFieldListMap[panel.name].push(name);
                     }
 
                     const type = cellDefs.type || options.model.getFieldType(name) || 'base';
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): type → ${type}`);
 
                     view = view ||
                         options.model.getFieldParam(name, 'view') ||
@@ -369,6 +378,7 @@ class LayoutConverter {
             layout.push(panel);
         }
 
+		logger.debug(`<<< Exiting convert(simplifiedLayout=${simplifiedLayout},options=${options})`);
         return layout;
     }
 }

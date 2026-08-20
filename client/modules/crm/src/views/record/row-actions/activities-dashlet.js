@@ -27,16 +27,20 @@
  ************************************************************************/
 
 import DefaultRowActionsView from 'views/record/row-actions/default';
+const logger = console;
 
 export default class ActivitiesDashletRowActionsView extends DefaultRowActionsView {
 
     getActionList() {
+		logger.debug('>>> Entering getActionList()');
         const actionList =  super.getActionList();
 
+		logger.debug(`getActionList(): actionList → ${actionList}`);
         const entityType = this.model.entityType;
 
         /** @type {string[]} */
         const options = this.model.getFieldParam('status', 'options') ?? [];
+		logger.debug(`getActionList(): options → ${options}`);
 
         const notActualStatuses = [
             ...this.getMetadata().get(`scopes.${this.model.entityType}.completedStatusList`, []),
@@ -89,6 +93,7 @@ export default class ActivitiesDashletRowActionsView extends DefaultRowActionsVi
             }
         }
 
+		logger.debug('<<< Exiting getActionList()');
         return actionList;
     }
 }

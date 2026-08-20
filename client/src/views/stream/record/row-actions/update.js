@@ -27,18 +27,23 @@
  ************************************************************************/
 
 import StreamDefaultNoteRowActionsView from 'views/stream/record/row-actions/default';
+const logger = console;
 
 class StreamUpdateNoteRowActionsView extends StreamDefaultNoteRowActionsView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.addActionHandler('restore', () => this.actionRestore());
+		logger.debug('<<< Exiting setup()');
     }
 
     getActionList() {
+		logger.debug('>>> Entering getActionList()');
         const list = super.getActionList();
 
+		logger.debug(`getActionList(): list → ${list}`);
         if (this.hasRestore()) {
             list.unshift({
                 label: 'Restore',
@@ -47,15 +52,18 @@ class StreamUpdateNoteRowActionsView extends StreamDefaultNoteRowActionsView {
             });
         }
 
+		logger.debug('<<< Exiting getActionList()');
         return list;
     }
 
     hasRestore() {
+		logger.debug('>>> Entering hasRestore()');
         if (this.options.listType !== 'listAuditLog') {
             return false;
         }
 
         const entityType = this.model.get('parentType');
+		logger.debug(`hasRestore(): entityType → ${entityType}`);
 
         if (this.getMetadata().get(`clientDefs.${entityType}.editDisabled`)) {
             return false;
@@ -66,6 +74,7 @@ class StreamUpdateNoteRowActionsView extends StreamDefaultNoteRowActionsView {
         }
 
         const fieldList = this.getFieldList();
+		logger.debug(`hasRestore(): fieldList → ${fieldList}`);
 
         if (!fieldList.length) {
             return false;
@@ -77,16 +86,19 @@ class StreamUpdateNoteRowActionsView extends StreamDefaultNoteRowActionsView {
             }
         }
 
+		logger.debug('<<< Exiting hasRestore()');
         return true;
     }
 
     async actionRestore() {
+		logger.debug('>>> Entering actionRestore()');
         await this.confirm({
             message: this.translate('confirmRestoreFromAudit', 'messages'),
             confirmText: this.translate('Proceed'),
         });
 
         const entityType = this.model.get('parentType');
+		logger.debug(`actionRestore(): entityType → ${entityType}`);
         const entityId = this.model.get('parentId');
 
         this.getRouter().dispatch(entityType, 'edit', {
@@ -95,15 +107,20 @@ class StreamUpdateNoteRowActionsView extends StreamDefaultNoteRowActionsView {
             highlightFieldList: this.getFieldList(),
         });
 
+		logger.debug(`actionRestore(): entityId → ${entityId}`);
         this.getRouter().navigate(`#${entityType}/edit/${entityId}`, {trigger: false});
+		logger.debug('<<< Exiting actionRestore()');
     }
 
     /**
      * @return {string[]}
      */
     getFieldList() {
+		logger.debug('>>> Entering getFieldList()');
         const data = /** @type {Record} */ this.model.get('data') || {};
 
+		logger.debug(`getFieldList(): data → ${data}`);
+		logger.debug('<<< Exiting getFieldList()');
         return /** @type {string[]} */data.fields || [];
     }
 
@@ -111,9 +128,12 @@ class StreamUpdateNoteRowActionsView extends StreamDefaultNoteRowActionsView {
      * @return {Record}
      */
     getPreviousAttributes() {
+		logger.debug('>>> Entering getPreviousAttributes()');
         const data = /** @type {Record} */ this.model.get('data') || {};
         const attributes = /** @type {Record} */data.attributes || {};
+		logger.debug(`getPreviousAttributes(): data → ${data}`);
 
+		logger.debug('<<< Exiting getPreviousAttributes()');
         return attributes.was || {};
     }
 }

@@ -29,6 +29,7 @@
 import {Draggable} from '@shopify/draggable';
 import {inject} from 'di';
 import Language from 'language';
+const logger = console;
 
 /**
  * @internal
@@ -57,16 +58,21 @@ export default class ListTreeDraggableHelper {
      * @param {import('views/record/list-tree').default} view
      */
     constructor(view) {
+		logger.debug(`>>> Entering constructor(view=${view})`);
         this.view = view;
+		logger.debug(`<<< Exiting constructor(view=${view})`);
     }
 
     destroy() {
+		logger.debug('>>> Entering destroy()');
         if (this.draggable) {
             this.draggable.destroy();
+			logger.debug('<<< Exiting destroy()');
         }
     }
 
     init() {
+		logger.debug('>>> Entering init()');
         if (this.draggable) {
             this.draggable.destroy();
         }
@@ -81,6 +87,7 @@ export default class ListTreeDraggableHelper {
             },
         });
 
+		logger.debug(`init(): draggable → ${draggable}`);
         /** @type {HTMLElement[]} */
         let rows;
         /** @type {Map<HTMLElement, number>} */
@@ -89,6 +96,7 @@ export default class ListTreeDraggableHelper {
         let movedHandle = null;
         /** @type {HTMLElement|null} */
         let movedLink = null;
+		logger.debug(`init(): movedLink → ${movedLink}`);
         /** @type {HTMLElement|null} */
         let movedFromLi = null;
 
@@ -162,6 +170,7 @@ export default class ListTreeDraggableHelper {
 
             for (const row of rows) {
                 const rect = row.getBoundingClientRect();
+				logger.debug(`init(): rect → ${rect}`);
 
                 const isIn =
                     rect.left < event.sensorEvent.clientX &&
@@ -174,6 +183,7 @@ export default class ListTreeDraggableHelper {
                 }
 
                 let itemId = row.dataset.id ?? null;
+				logger.debug(`init(): itemId → ${itemId}`);
                 let itemParentId = null;
 
                 if (!itemId) {
@@ -205,10 +215,12 @@ export default class ListTreeDraggableHelper {
 
                 if (itemParentId) {
                     const parent = row.closest(`.list-group-item[data-id]`);
+					logger.debug(`init(): parent → ${parent}`);
 
                     if (parent) {
                         /** @type {NodeListOf<HTMLElement>} */
                         const items = parent.querySelectorAll(':scope > .children > .list > .list-group > [data-id]');
+						logger.debug(`init(): items → ${items}`);
 
                         if (items.length) {
                             itemId = Array.from(items).pop().dataset.id;
@@ -245,6 +257,7 @@ export default class ListTreeDraggableHelper {
 
         draggable.on('drag:stop', async () => {
             const finalize = () => {
+				logger.debug('>>> Entering finalize()');
                 if (movedLink) {
                     movedLink.classList.remove('text-info');
                 }
@@ -255,8 +268,10 @@ export default class ListTreeDraggableHelper {
                 });
 
                 rows = undefined;
+				logger.debug('<<< Exiting finalize()');
             };
 
+			logger.debug(`init(): rows → ${rows}`);
             let moveType;
             let referenceId = overId;
 
@@ -271,6 +286,7 @@ export default class ListTreeDraggableHelper {
                 }
             }
 
+			logger.debug(`init(): moveType → ${moveType}`);
             if (moveType) {
                 this.blockDraggable = true;
 
@@ -317,10 +333,12 @@ export default class ListTreeDraggableHelper {
             movedFromLi = null;
             levelMap = undefined;
             overParentId = null;
+			logger.debug(`init(): levelMap → ${levelMap}`);
             overId = null;
             isAfter = false;
             wasOutOfSelf = false;
         });
+		logger.debug('<<< Exiting init()');
     }
 
     /**
@@ -330,17 +348,20 @@ export default class ListTreeDraggableHelper {
      * @return {Promise}
      */
     async updateAfter(view, movedId) {
+		logger.debug(`>>> Entering updateAfter(view=${view},movedId=${movedId})`); const _start = Date.now();
         if (view.collection.has(movedId)) {
             const unfoldedIds = view.getItemViews()
                 .filter(view => view.isUnfolded && view.model)
                 .map(view => view.model.id);
 
+			logger.debug(`updateAfter(view=${view},movedId=${movedId}): unfoldedIds → ${unfoldedIds}`);
             await view.collection.fetch({noRebuild: false});
 
             view.getItemViews()
                 .filter(view => view && view.model && unfoldedIds.includes(view.model.id))
                 .forEach(view => view.unfold());
 
+			logger.info(`updateAfter(view=${view}, movedId=${movedId}): API call took ${Date.now() - _start} ms`);
             return;
         }
 
@@ -351,6 +372,7 @@ export default class ListTreeDraggableHelper {
 
             await this.updateAfter(subView.getChildrenView(), movedId);
         }
+		logger.debug(`<<< Exiting updateAfter(view=${view},movedId=${movedId})`);
     }
 }
 

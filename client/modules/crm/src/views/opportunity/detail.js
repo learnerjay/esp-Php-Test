@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,7 +28,9 @@
  ************************************************************************/
 
 define('crm:views/opportunity/detail', ['views/detail'], function (Dep) {
+logger.debug('>>> Entering define()');
 
     /** Left for bc. */
+	logger.debug('<<< Exiting define()');
     return Dep.extend({});
 });

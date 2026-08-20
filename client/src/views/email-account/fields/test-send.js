@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 export default class EmailAccountTestSendFieldView extends BaseFieldView {
 
@@ -38,24 +39,31 @@ export default class EmailAccountTestSendFieldView extends BaseFieldView {
     `
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.addActionHandler('sendTestEmail', () => this.send());
+		logger.debug('<<< Exiting setup()');
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
+		logger.debug('<<< Exiting fetch()');
         return {};
     }
 
     checkAvailability() {
+		logger.debug('>>> Entering checkAvailability()');
         if (this.model.get('smtpHost')) {
             this.$el.find('button').removeClass('hidden');
         } else {
             this.$el.find('button').addClass('hidden');
+			logger.debug('<<< Exiting checkAvailability()');
         }
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.checkAvailability();
 
         this.stopListening(this.model, 'change:smtpHost');
@@ -63,26 +71,32 @@ export default class EmailAccountTestSendFieldView extends BaseFieldView {
         this.listenTo(this.model, 'change:smtpHost', () => {
             this.checkAvailability();
         });
+		logger.debug('<<< Exiting afterRender()');
     }
 
     /**
      * @protected
      */
     enableButton() {
+		logger.debug('>>> Entering enableButton()');
         this.$el.find('button').removeClass('disabled').removeAttr('disabled');
+		logger.debug('<<< Exiting enableButton()');
     }
 
     /**
      * @protected
      */
     disabledButton() {
+		logger.debug('>>> Entering disabledButton()');
         this.$el.find('button').addClass('disabled').attr('disabled', 'disabled');
+		logger.debug('<<< Exiting disabledButton()');
     }
 
     /**
      * @private
      */
     send() {
+		logger.debug('>>> Entering send()');
         const data = this.getSmtpData();
 
         this.createView('popup', 'views/outbound-email/modals/test-send', {
@@ -149,6 +163,7 @@ export default class EmailAccountTestSendFieldView extends BaseFieldView {
                             xhr.errorIsHandled = true;
 
                             this.enableButton();
+							logger.debug('<<< Exiting send()');
                         }
                     );
             });
@@ -156,6 +171,8 @@ export default class EmailAccountTestSendFieldView extends BaseFieldView {
     }
 
     getSmtpData() {
+		logger.debug('>>> Entering getSmtpData()');
+		logger.debug('<<< Exiting getSmtpData()');
         return {
             'server': this.model.get('smtpHost'),
             'port': this.model.get('smtpPort'),

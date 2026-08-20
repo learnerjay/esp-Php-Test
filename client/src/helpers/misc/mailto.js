@@ -30,6 +30,7 @@ import {inject} from 'di';
 import Settings from 'models/settings';
 import Preferences from 'models/preferences';
 import AclManager from 'acl-manager';
+const logger = console;
 
 class MailtoHelper {
 
@@ -57,6 +58,8 @@ class MailtoHelper {
      * @return {boolean}
      */
     toUse() {
+		logger.debug('>>> Entering toUse()');
+		logger.debug('<<< Exiting toUse()');
         return this.config.get('emailForceUseExternalClient') ||
             this.preferences.get('emailUseExternalClient') ||
             !this.acl.checkScope('Email', 'create');
@@ -69,8 +72,10 @@ class MailtoHelper {
      * @return {string}
      */
     composeLink(attributes) {
+		logger.debug(`>>> Entering composeLink(attributes=${attributes})`);
         let link = 'mailto:';
 
+		logger.debug(`composeLink(attributes=${attributes}): link → ${link}`);
         link += (attributes.to || '').split(';').join(',');
 
         const params = {};
@@ -80,6 +85,7 @@ class MailtoHelper {
         }
 
         let bcc = this.config.get('outboundEmailBccAddress');
+		logger.debug(`composeLink(attributes=${attributes}): bcc → ${bcc}`);
 
         if (attributes.bcc) {
             if (!bcc) {
@@ -99,6 +105,7 @@ class MailtoHelper {
             params.subject = attributes.name;
         }
 
+		logger.debug(`composeLink(attributes=${attributes}): params.subject → ${params.subject}`);
         if (attributes.body) {
             params.body = /** @type {string} */attributes.body;
 
@@ -111,11 +118,13 @@ class MailtoHelper {
             }
         }
 
+		logger.debug(`composeLink(attributes=${attributes}): params.body → ${params.body}`);
         if (attributes.inReplyTo) {
             params['In-Reply-To'] = attributes.inReplyTo;
         }
 
         let part = '';
+		logger.debug(`composeLink(attributes=${attributes}): part → ${part}`);
 
         for (const key in params) {
             if (part !== '') {
@@ -130,6 +139,7 @@ class MailtoHelper {
 
         link += part;
 
+		logger.debug(`<<< Exiting composeLink(attributes=${attributes})`);
         return link;
     }
 
@@ -139,8 +149,10 @@ class MailtoHelper {
      * @returns {string}
      */
     htmlToPlain(text) {
+		logger.debug(`>>> Entering htmlToPlain(text=${text})`);
         text = text || '';
 
+		logger.debug(`htmlToPlain(text=${text}): text → ${text}`);
         let value = text.replace(/<br\s*\/?>/mg, '\n');
 
         value = value.replace(/<\/p\s*\/?>/mg, '\n\n');
@@ -152,6 +164,7 @@ class MailtoHelper {
 
         value =  $div.text();
 
+		logger.debug(`<<< Exiting htmlToPlain(text=${text})`);
         return value;
     }
 }

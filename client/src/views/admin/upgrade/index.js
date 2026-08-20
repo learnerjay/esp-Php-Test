@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 export default class UpgradeIndexView extends View {
 
@@ -35,6 +36,7 @@ export default class UpgradeIndexView extends View {
     packageContents = null
 
     data() {
+		logger.debug('>>> Entering data()');
         return {
             versionMsg: this.translate('Current version') + ': ' + this.getConfig().get('version'),
             infoMsg: this.translate('upgradeInfo', 'messages', 'Admin')
@@ -47,7 +49,9 @@ export default class UpgradeIndexView extends View {
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.$el.find('.panel-body a').attr('target', '_BLANK');
+		logger.debug('<<< Exiting afterRender()');
     }
 
     events = {
@@ -72,26 +76,34 @@ export default class UpgradeIndexView extends View {
     }
 
     selectFile(file) {
+		logger.debug(`>>> Entering selectFile(file=${file})`);
         const fileReader = new FileReader();
 
+		logger.debug(`selectFile(file=${file}): fileReader → ${fileReader}`);
         fileReader.onload = (e) => {
             this.packageContents = e.target.result;
 
+			logger.debug(`selectFile(file=${file}): this.packageContents → ${this.packageContents}`);
             this.$el.find('button[data-action="upload"]')
                 .removeClass('disabled')
                 .removeAttr('disabled');
         };
 
         fileReader.readAsDataURL(file);
+		logger.debug(`<<< Exiting selectFile(file=${file})`);
     }
 
     showError(msg) {
+		logger.debug(`>>> Entering showError(msg=${msg})`);
         msg = this.translate(msg, 'errors', 'Admin');
 
+		logger.debug(`showError(msg=${msg}): msg → ${msg}`);
         this.$el.find('.message-container').html(msg);
+		logger.debug(`<<< Exiting showError(msg=${msg})`);
     }
 
     upload() {
+		logger.debug('>>> Entering upload()');
         this.$el.find('button[data-action="upload"]')
             .addClass('disabled')
             .attr('disabled', 'disabled');
@@ -135,13 +147,17 @@ export default class UpgradeIndexView extends View {
 
                 Espo.Ui.notify(false);
             });
+			logger.debug('<<< Exiting upload()');
     }
 
     textNotification(text) {
+		logger.debug(`>>> Entering textNotification(text=${text})`);
         this.$el.find('.notify-text').html(text);
+		logger.debug(`<<< Exiting textNotification(text=${text})`);
     }
 
     run(id, version) {
+		logger.debug(`>>> Entering run(id=${id},version=${version})`);
         const msg = this.translate('Upgrading...', 'labels', 'Admin');
 
         Espo.Ui.notify(this.translate('pleaseWait', 'messages'));
@@ -152,6 +168,7 @@ export default class UpgradeIndexView extends View {
             .postRequest('Admin/action/runUpgrade', {id: id}, {timeout: 0, bypassAppReload: true})
             .then(() => {
                 const cache = this.getCache();
+				logger.debug(`run(id=${id},version=${version}): cache → ${cache}`);
 
                 if (cache) {
                     cache.clear();
@@ -169,8 +186,10 @@ export default class UpgradeIndexView extends View {
                 this.$el.find('.panel.upload').removeClass('hidden');
 
                 const msg = xhr.getResponseHeader('X-Status-Reason');
+				logger.debug(`run(id=${id},version=${version}): msg → ${msg}`);
 
                 this.textNotification(this.translate('Error') + ': ' + msg);
             });
+			logger.debug(`<<< Exiting run(id=${id},version=${version})`);
     }
 }

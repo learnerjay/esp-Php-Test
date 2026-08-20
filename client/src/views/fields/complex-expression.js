@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import TextFieldView from 'views/fields/text';
+const logger = console;
 
 /**
  * @type {{
@@ -58,15 +59,18 @@ class ComplexExpressionFieldView extends TextFieldView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.height = this.options.height || this.params.height || this.height;
         this.smallFont = this.options.smallFont || this.params.smallFont || this.smallFont;
+		logger.debug(`setup(): this.height → ${this.height}`);
 
         this.maxLineDetailCount =
             this.options.maxLineDetailCount ||
             this.params.maxLineDetailCount ||
             this.maxLineDetailCount;
+			logger.debug(`setup(): this.smallFont → ${this.smallFont}`);
 
         this.maxLineEditCount =
             this.options.maxLineEditCount ||
@@ -89,11 +93,14 @@ class ComplexExpressionFieldView extends TextFieldView {
         this.on('remove', () => {
             if (this.editor) {
                 this.editor.destroy();
+				logger.debug('<<< Exiting setup()');
             }
         });
     }
 
     requireAce() {
+		logger.debug('>>> Entering requireAce()');
+		logger.debug('<<< Exiting requireAce()');
         return Espo.loader.requirePromise('lib!ace')
             .then(lib => {
                 ace = lib;
@@ -113,16 +120,22 @@ class ComplexExpressionFieldView extends TextFieldView {
     }
 
     data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         data.containerId = this.containerId;
+		logger.debug(`data(): data.containerId → ${data.containerId}`);
+		logger.debug(`data(): data.hasInsert → ${data.hasInsert}`);
         data.targetEntityType = this.targetEntityType;
+		logger.debug(`data(): data.targetEntityType → ${data.targetEntityType}`);
         data.hasInsert = true;
 
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         this.$editor = this.$el.find('#' + this.containerId);
@@ -150,6 +163,7 @@ class ComplexExpressionFieldView extends TextFieldView {
             }
 
             const editor = this.editor = ace.edit(this.containerId);
+			logger.debug(`afterRender(): editor → ${editor}`);
 
             editor.setOptions({fontFamily: 'var(--font-family-monospace)'});
             editor.setFontSize(fontSize);
@@ -192,28 +206,36 @@ class ComplexExpressionFieldView extends TextFieldView {
 
             if (!this.isReadMode()) {
                 this.initAutocomplete();
+				logger.debug('<<< Exiting afterRender()');
             }
         }
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const data = {};
 
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
         data[this.name] = this.editor.getValue();
 
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 
     getFunctionDataList() {
+		logger.debug('>>> Entering getFunctionDataList()');
+		logger.debug('<<< Exiting getFunctionDataList()');
         return this.getMetadata().get(['app', 'complexExpression', 'functionList']) || [];
     }
 
     initAutocomplete() {
+		logger.debug('>>> Entering initAutocomplete()');
         const functionItemList =
             this.getFunctionDataList()
                 .filter(item => item.insertText);
 
         const attributeList = this.getFormulaAttributeList();
+		logger.debug(`initAutocomplete(): attributeList → ${attributeList}`);
 
         ace.require('ace/ext/language_tools');
 
@@ -265,6 +287,7 @@ class ComplexExpressionFieldView extends TextFieldView {
                 itemList = itemList.concat(itemAttributeList);
 
                 callback(null, itemList);
+				logger.debug(`<<< Exiting getCompletions(editor=${editor},session=${session},pos=${pos},prefix=${prefix},callback=${callback})`);
             }
         };
 
@@ -272,6 +295,7 @@ class ComplexExpressionFieldView extends TextFieldView {
     }
 
     getFormulaAttributeList() {
+		logger.debug('>>> Entering getFormulaAttributeList()');
         if (!this.targetEntityType) {
             return [];
         }
@@ -283,11 +307,13 @@ class ComplexExpressionFieldView extends TextFieldView {
             })
             .sort();
 
+		logger.debug(`getFormulaAttributeList(): attributeList → ${attributeList}`);
         attributeList.unshift('id');
 
         // @todo Skip not storable attributes.
 
         const links = this.getMetadata().get(['entityDefs', this.targetEntityType, 'links']) || {};
+		logger.debug(`getFormulaAttributeList(): links → ${links}`);
 
         const linkList = [];
 
@@ -327,13 +353,16 @@ class ComplexExpressionFieldView extends TextFieldView {
                 })
                 .sort();
 
+			logger.debug(`getFormulaAttributeList(): linkAttributeList → ${linkAttributeList}`);
             linkAttributeList.forEach(item => attributeList.push(link + '.' + item));
         });
 
+		logger.debug('<<< Exiting getFormulaAttributeList()');
         return attributeList;
     }
 
     addAttribute() {
+		logger.debug('>>> Entering addAttribute()');
         this.createView('dialog', 'views/admin/formula/modals/add-attribute', {
             scope: this.targetEntityType,
             attributeList: this.getFormulaAttributeList(),
@@ -346,9 +375,11 @@ class ComplexExpressionFieldView extends TextFieldView {
                 this.clearView('dialog');
             });
         });
+		logger.debug('<<< Exiting addAttribute()');
     }
 
     addFunction() {
+		logger.debug('>>> Entering addFunction()');
         this.createView('dialog', 'views/admin/complex-expression/modals/add-function', {
             scope: this.targetEntityType,
             functionDataList: this.getFunctionDataList(),
@@ -361,6 +392,7 @@ class ComplexExpressionFieldView extends TextFieldView {
                 this.clearView('dialog');
             });
         });
+		logger.debug('<<< Exiting addFunction()');
     }
 }
 

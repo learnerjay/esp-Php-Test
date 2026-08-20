@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -40,15 +41,23 @@ export default class LinkFieldIconHelper {
      * }} options
      */
     constructor(view, options) {
+		logger.debug(`>>> Entering constructor(view=${view},options=${options})`);
         this.view = view;
+		logger.debug('>>> Entering getColor()');
         this.options = options;
 
+		logger.debug(`getColor(): this.view → ${this.view}`);
         view.listenTo(view, 'after:render', () => {
+			logger.debug(`constructor(view=${view},options=${options}): view → ${view}`);
+			logger.debug(`constructor(view=${view},options=${options}): this.view → ${this.view}`);
             if (view.isEditMode()) {
                 this.control();
+				logger.debug(`getColor(): this.options → ${this.options}`);
             }
         });
 
+		logger.debug(`constructor(view=${view},options=${options}): options → ${options}`);
+		logger.debug(`constructor(view=${view},options=${options}): this.options → ${this.options}`);
         view.addHandler('keydown', `input[data-name="${view.nameName}"]`, (/** KeyboardEvent */e, target) => {
             if (e.code === 'Enter') {
                 return;
@@ -71,6 +80,7 @@ export default class LinkFieldIconHelper {
             }
 
             const span = view.element.querySelector('span.icon-in-input');
+			logger.debug(`constructor(view=${view},options=${options}): span → ${span}`);
 
             if (span) {
                 span.parentNode.removeChild(span);
@@ -78,22 +88,28 @@ export default class LinkFieldIconHelper {
 
             setTimeout(() => this.control(), 0);
         });
+		logger.debug('<<< Exiting getColor()');
     }
 
     /**
      * @private
      */
     control() {
+		logger.debug('>>> Entering control()');
         const view = this.view;
 
         const nameElement = view.element.querySelector(`input[data-name="${view.nameName}"]`);
+		logger.debug(`control(): nameElement → ${nameElement}`);
         nameElement.classList.remove('being-typed');
 
         const icon = document.createElement('span');
+		logger.debug(`control(): icon → ${icon}`);
         icon.className = 'icon-in-input ' + this.options.iconClass;
         icon.style.color = this.options.getColor();
+		logger.debug(`control(): icon.className → ${icon.className}`);
 
         const iconClass = this.options.getIconClass();
+		logger.debug(`control(): iconClass → ${iconClass}`);
 
         if (!iconClass) {
             return;
@@ -102,11 +118,13 @@ export default class LinkFieldIconHelper {
         icon.className += ' ' + iconClass;
 
         const input = view.element.querySelector('.input-group > input');
+		logger.debug(`control(): input → ${input}`);
 
         if (!input) {
             return;
         }
 
         input.after(icon);
+		logger.debug('<<< Exiting control()');
     }
 }

@@ -32,6 +32,7 @@ import EditForModalRecordView from 'views/record/edit-for-modal';
 import EnumFieldView from 'views/fields/enum';
 import VarcharFieldView from 'views/fields/varchar';
 import CalendarSharedViewTeamsFieldView from 'crm:views/calendar/fields/teams';
+const logger = console;
 
 export default class CalendarEditViewModal extends ModalView {
 
@@ -57,13 +58,18 @@ export default class CalendarEditViewModal extends ModalView {
      */
     constructor(options) {
         super();
+		logger.debug(`>>> Entering constructor(options=${options})`);
 
         this.options = options;
+		logger.debug(`constructor(options=${options}): this.options → ${this.options}`);
+		logger.debug(`<<< Exiting constructor(options=${options})`);
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         const id = this.options.id;
 
+		logger.debug(`setup(): id → ${id}`);
         this.buttonList = [
             {
                 name: 'cancel',
@@ -72,9 +78,12 @@ export default class CalendarEditViewModal extends ModalView {
             },
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.isNew = !id;
 
+		logger.debug(`setup(): this.isNew → ${this.isNew}`);
         const calendarViewDataList = this.getPreferences().get('calendarViewDataList') || [];
+		logger.debug(`setup(): calendarViewDataList → ${calendarViewDataList}`);
 
         if (this.isNew) {
             this.buttonList.unshift({
@@ -99,8 +108,10 @@ export default class CalendarEditViewModal extends ModalView {
         }
 
         const model = new Model();
+		logger.debug(`setup(): model → ${model}`);
 
         model.name = 'CalendarView';
+		logger.debug(`setup(): model.name → ${model.name}`);
 
         const modelData = {};
 
@@ -135,6 +146,7 @@ export default class CalendarEditViewModal extends ModalView {
             modelData.teamsNames = this.getUser().get('teamsNames') || {};
         }
 
+		logger.debug(`setup(): modelData.teamsIds → ${modelData.teamsIds}`);
         model.set(modelData);
 
         this.recordView = new EditForModalRecordView({
@@ -180,6 +192,10 @@ export default class CalendarEditViewModal extends ModalView {
             ]
         });
 
+		logger.debug(`setup(): modelData.teamsNames → ${modelData.teamsNames}`);
+		logger.debug(`setup(): modelData.id → ${modelData.id}`);
+		logger.debug(`setup(): modelData.name → ${modelData.name}`);
+		logger.debug(`setup(): modelData.mode → ${modelData.mode}`);
         this.assignView('record', this.recordView);
 
         if (this.isNew) {
@@ -187,18 +203,24 @@ export default class CalendarEditViewModal extends ModalView {
         } else {
             this.headerText = this.translate('Edit Shared View', 'labels', 'Calendar') + ' · ' +
                 modelData.name;
+				logger.debug('<<< Exiting setup()');
         }
     }
 
     async actionSave() {
+		logger.debug('>>> Entering actionSave()');
         if (this.recordView.validate()) {
             return;
         }
 
         const modelData = this.recordView.fetch();
+		const _startApi = Date.now();
+		logger.info(`actionSave(): API call took ${Date.now() - _startApi} ms`);
+		logger.debug(`actionSave(): modelData → ${modelData}`);
 
         const calendarViewDataList = this.getPreferences().get('calendarViewDataList') || [];
 
+		logger.debug(`actionSave(): calendarViewDataList → ${calendarViewDataList}`);
         const data = {
             name: modelData.name,
             teamIdList: modelData.teamsIds,
@@ -207,6 +229,7 @@ export default class CalendarEditViewModal extends ModalView {
             id: undefined,
         };
 
+		logger.debug(`actionSave(): data → ${data}`);
         if (this.isNew) {
             data.id = Math.random().toString(36).substring(2, 12);
 
@@ -240,6 +263,7 @@ export default class CalendarEditViewModal extends ModalView {
             return;
         }
 
+		logger.error('Exception in actionSave():', e.message, e);
         Espo.Ui.notify();
 
         this.trigger('after:save', data);
@@ -249,15 +273,18 @@ export default class CalendarEditViewModal extends ModalView {
         }
 
         this.close();
+		logger.debug('<<< Exiting actionSave()');
     }
 
     async actionRemove() {
+		logger.debug('>>> Entering actionRemove()');
         await this.confirm(this.translate('confirmation', 'messages'));
 
         this.disableButton('save');
         this.disableButton('remove');
 
         const id = this.options.id;
+		logger.debug(`actionRemove(): id → ${id}`);
 
         if (!id) {
             return;
@@ -266,6 +293,7 @@ export default class CalendarEditViewModal extends ModalView {
         const newCalendarViewDataList = [];
 
         const calendarViewDataList = this.getPreferences().get('calendarViewDataList') || [];
+		logger.debug(`actionRemove(): calendarViewDataList → ${calendarViewDataList}`);
 
         calendarViewDataList.forEach(item => {
             if (item.id !== id) {
@@ -286,6 +314,7 @@ export default class CalendarEditViewModal extends ModalView {
             return;
         }
 
+		logger.error('Exception in actionRemove():', e.message, e);
         Espo.Ui.notify();
 
         this.trigger('after:remove');
@@ -295,5 +324,6 @@ export default class CalendarEditViewModal extends ModalView {
         }
 
         this.close();
+		logger.debug('<<< Exiting actionRemove()');
     }
 }

@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         if (!this.model.isNew()) {
@@ -42,21 +44,26 @@ export default class extends EnumFieldView {
         });
 
         this.viewValue = this.model.get('view');
+		logger.debug('<<< Exiting setup()');
     }
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         this.listenTo(this.model, 'change:link', () => {
             this.setupOptionsByLink();
             this.reRender();
         });
 
         this.setupOptionsByLink();
+		logger.debug('<<< Exiting setupOptions()');
     }
 
     setupOptionsByLink() {
+		logger.debug('>>> Entering setupOptionsByLink()');
         this.typeList = this.getMetadata().get(['fields', 'foreign', 'fieldTypeList']);
 
         const link = this.model.get('link');
+		logger.debug(`setupOptionsByLink(): link → ${link}`);
 
         if (!link) {
             this.params.options = [''];
@@ -65,6 +72,7 @@ export default class extends EnumFieldView {
         }
 
         const scope = this.getMetadata().get(['entityDefs', this.options.scope, 'links', link, 'entity']);
+		logger.debug(`setupOptionsByLink(): scope → ${scope}`);
 
         if (!scope) {
             this.params.options = [''];
@@ -74,6 +82,7 @@ export default class extends EnumFieldView {
 
         /** @type {Record<string, Record>} */
         const fields = this.getMetadata().get(['entityDefs', scope, 'fields']) || {};
+		logger.debug(`setupOptionsByLink(): fields → ${fields}`);
 
         this.params.options = Object.keys(Espo.Utils.clone(fields)).filter(item => {
             const type = fields[item].type;
@@ -96,6 +105,7 @@ export default class extends EnumFieldView {
 
         this.translatedOptions = {};
 
+		logger.debug(`setupOptionsByLink(): this.translatedOptions → ${this.translatedOptions}`);
         this.params.options.forEach(item => {
             this.translatedOptions[item] = this.translate(item, 'fields', scope);
         });
@@ -105,40 +115,51 @@ export default class extends EnumFieldView {
         });
 
         this.params.options.unshift('');
+		logger.debug('<<< Exiting setupOptionsByLink()');
     }
 
     manageField() {
+		logger.debug('>>> Entering manageField()');
         if (!this.model.isNew()) {
             return;
         }
 
         const link = this.model.get('link');
+		logger.debug(`manageField(): link → ${link}`);
         const field = this.model.get('field');
+		logger.debug(`manageField(): field → ${field}`);
 
         if (!link || !field) {
             return;
         }
 
         const scope = this.getMetadata().get(['entityDefs', this.options.scope, 'links', link, 'entity']);
+		logger.debug(`manageField(): scope → ${scope}`);
 
         if (!scope) {
             return;
         }
 
         const type = this.getMetadata().get(['entityDefs', scope, 'fields', field, 'type']);
+		logger.debug(`manageField(): type → ${type}`);
 
         this.viewValue = this.getMetadata().get(['fields', 'foreign', 'fieldTypeViewMap', type]);
+		logger.debug('<<< Exiting manageField()');
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()'); const _start = Date.now();
         const data = super.fetch();
 
+		logger.debug(`fetch(): data → ${data}`);
         if (this.model.isNew()) {
             if (this.viewValue) {
                 data['view'] = this.viewValue;
             }
         }
 
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 }

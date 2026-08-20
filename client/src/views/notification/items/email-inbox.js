@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseNotificationItemView from 'views/notification/items/base';
+const logger = console;
 
 class EmailInboxNotificationItemView extends BaseNotificationItemView {
 
@@ -53,29 +54,39 @@ class EmailInboxNotificationItemView extends BaseNotificationItemView {
     `
 
     setup() {
+		logger.debug('>>> Entering setup()');
         /** @type {{userId: string, userName: string, emailName: string}} */
         const data = this.model.attributes.data || {};
+		logger.debug(`setup(): data → ${data}`);
 
         this.userId = data.userId;
 
         this.messageData['entityType'] = this.translateEntityType('Email');
+		logger.debug(`setup(): this.userId → ${this.userId}`);
 
         const entity = document.createElement('a');
+		logger.debug(`setup(): entity → ${entity}`);
         entity.href = `#Email/view/${this.model.attributes.relatedId}`;
         entity.dataset.id = this.model.attributes.relatedId;
+		logger.debug(`setup(): entity.href → ${entity.href}`);
         entity.dataset.scope = 'Email';
         entity.innerText = data.emailName;
+		logger.debug(`setup(): entity.innerText → ${entity.innerText}`);
 
         const user = document.createElement('a');
+		logger.debug(`setup(): user → ${user}`);
         user.href = `#User/view/${data.userId}`;
         user.dataset.id = data.userId;
+		logger.debug(`setup(): user.href → ${user.href}`);
         user.dataset.scope = 'User';
         user.innerText = data.userName;
+		logger.debug(`setup(): user.innerText → ${user.innerText}`);
 
         this.messageData['entity'] = entity;
         this.messageData['user'] = user;
 
         this.createMessage();
+		logger.debug('<<< Exiting setup()');
     }
 }
 

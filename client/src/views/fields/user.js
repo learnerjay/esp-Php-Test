@@ -28,21 +28,25 @@
 
 import LinkFieldView from 'views/fields/link';
 import Autocomplete from 'ui/autocomplete';
+const logger = console;
 
 class UserFieldView extends LinkFieldView {
 
     searchTemplate = 'fields/user/search'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         // noinspection JSUnresolvedReference
         if (this.options.isInComplexField) {
             this.linkClass = 'text-default';
+			logger.debug('<<< Exiting setup()');
         }
     }
 
     setupSearch() {
+		logger.debug('>>> Entering setupSearch()');
         super.setupSearch();
 
         this.searchTypeList = Espo.Utils.clone(this.searchTypeList);
@@ -66,9 +70,12 @@ class UserFieldView extends LinkFieldView {
 
             this.deleteLinkTeams(id);
         };
+		logger.debug('<<< Exiting setupSearch()');
     }
 
     getSelectPrimaryFilterName() {
+		logger.debug('>>> Entering getSelectPrimaryFilterName()');
+		logger.debug('<<< Exiting getSelectPrimaryFilterName()');
         return 'active';
     }
 
@@ -76,9 +83,11 @@ class UserFieldView extends LinkFieldView {
      * @protected
      */
     async actionSelectLinkTeams() {
+		logger.debug('>>> Entering actionSelectLinkTeams()');
         const viewName = this.getMetadata().get('clientDefs.Team.modalViews.select') ||
             'views/modals/select-records';
 
+		logger.debug(`actionSelectLinkTeams(): viewName → ${viewName}`);
         /** @type {module:views/modals/select-records~Options} */
         const options = {
             entityType: 'Team',
@@ -92,21 +101,26 @@ class UserFieldView extends LinkFieldView {
         Espo.Ui.notifyWait();
 
         const view = await this.createView('modal', viewName, options);
+		logger.debug(`actionSelectLinkTeams(): view → ${view}`);
 
         await view.render();
+		logger.debug('<<< Exiting actionSelectLinkTeams()');
     }
 
     handleSearchType(type) {
+		logger.debug(`>>> Entering handleSearchType(type=${type})`);
         super.handleSearchType(type);
 
         if (type === 'isFromTeams') {
             this.$el.find('div.teams-container').removeClass('hidden');
         } else {
             this.$el.find('div.teams-container').addClass('hidden');
+			logger.debug(`<<< Exiting handleSearchType(type=${type})`);
         }
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.mode === this.MODE_SEARCH) {
@@ -149,19 +163,23 @@ class UserFieldView extends LinkFieldView {
                 },
             });
 
+			logger.debug(`afterRender(): autocomplete → ${autocomplete}`);
             this.once('render remove', () => autocomplete.dispose());
 
             const type = this.$el.find('select.search-type').val();
+			logger.debug(`afterRender(): type → ${type}`);
 
             if (type === 'isFromTeams') {
                 this.searchData.teamIdList.forEach(id => {
                     this.addLinkTeamsHtml(id, this.searchData.teamNameHash[id]);
                 });
+				logger.debug('<<< Exiting afterRender()');
             }
         }
     }
 
     deleteLinkTeams(id) {
+		logger.debug(`>>> Entering deleteLinkTeams(id=${id})`);
         this.deleteLinkTeamsHtml(id);
 
         const index = this.searchData.teamIdList.indexOf(id);
@@ -173,9 +191,11 @@ class UserFieldView extends LinkFieldView {
         delete this.searchData.teamNameHash[id];
 
         this.trigger('change');
+		logger.debug(`<<< Exiting deleteLinkTeams(id=${id})`);
     }
 
     addLinkTeams(id, name) {
+		logger.debug(`>>> Entering addLinkTeams(id=${id},name=${name})`);
         this.searchData.teamIdList = this.searchData.teamIdList || [];
 
         if (!~this.searchData.teamIdList.indexOf(id)) {
@@ -184,16 +204,22 @@ class UserFieldView extends LinkFieldView {
             this.addLinkTeamsHtml(id, name);
 
             this.trigger('change');
+			logger.debug(`<<< Exiting addLinkTeams(id=${id},name=${name})`);
         }
     }
 
     deleteLinkTeamsHtml(id) {
+		logger.debug(`>>> Entering deleteLinkTeamsHtml(id=${id})`);
         this.$el.find('.link-teams-container .link-' + id).remove();
+		logger.debug(`<<< Exiting deleteLinkTeamsHtml(id=${id})`);
     }
 
     addLinkTeamsHtml(id, name) {
+		logger.debug(`>>> Entering addLinkTeamsHtml(id=${id},name=${name})`);
         id = this.getHelper().escapeString(id);
         name = this.getHelper().escapeString(name);
+		logger.debug(`addLinkTeamsHtml(id=${id},name=${name}): id → ${id}`);
+		logger.debug(`addLinkTeamsHtml(id=${id},name=${name}): name → ${name}`);
 
         const $container = this.$el.find('.link-teams-container');
 
@@ -210,6 +236,7 @@ class UserFieldView extends LinkFieldView {
 
         $container.append($el);
 
+		logger.debug(`<<< Exiting addLinkTeamsHtml(id=${id},name=${name})`);
         return $el;
     }
 

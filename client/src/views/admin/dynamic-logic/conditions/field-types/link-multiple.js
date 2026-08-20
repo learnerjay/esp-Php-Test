@@ -27,28 +27,38 @@
  ************************************************************************/
 
 import DynamicLogicConditionFieldTypeBaseView from 'views/admin/dynamic-logic/conditions/field-types/base';
+const logger = console;
 
 export default class DynamicLogicConditionFieldTypeLinkMultipleView extends DynamicLogicConditionFieldTypeBaseView {
 
     getValueFieldName() {
+		logger.debug('>>> Entering getValueFieldName()');
+		logger.debug('<<< Exiting getValueFieldName()');
         return this.name;
     }
 
     getValueViewName() {
+		logger.debug('>>> Entering getValueViewName()');
+		logger.debug('<<< Exiting getValueViewName()');
         return 'views/fields/link';
     }
 
     // noinspection JSUnusedGlobalSymbols
     createValueViewContains() {
+		logger.debug('>>> Entering createValueViewContains()');
         this.createLinkValueField();
+		logger.debug('<<< Exiting createValueViewContains()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     createValueViewNotContains() {
+		logger.debug('>>> Entering createValueViewNotContains()');
         this.createLinkValueField();
+		logger.debug('<<< Exiting createValueViewNotContains()');
     }
 
     createLinkValueField() {
+		logger.debug('>>> Entering createLinkValueField()');
         const viewName = 'views/fields/link';
         const fieldName = 'link';
 
@@ -62,14 +72,19 @@ export default class DynamicLogicConditionFieldTypeLinkMultipleView extends Dyna
                 this.getMetadata().get(['entityDefs', this.scope, 'links', this.field, 'entity']),
         }, view => {
             if (this.isRendered()) {
+				logger.debug(`createLinkValueField(): viewName → ${viewName}`);
                 view.render();
+				logger.debug('<<< Exiting createLinkValueField()');
             }
         });
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         /** @type {import('views/fields/base').default} */
         const valueView = this.getView('value');
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
+		logger.debug(`fetch(): valueView → ${valueView}`);
 
         const item = {
             type: this.type,
@@ -92,6 +107,7 @@ export default class DynamicLogicConditionFieldTypeLinkMultipleView extends Dyna
             item.data.values = values;
         }
 
+		logger.debug('<<< Exiting fetch()');
         return item;
     }
 }

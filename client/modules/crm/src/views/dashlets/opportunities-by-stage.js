@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,27 +28,33 @@
  ************************************************************************/
 
 define('crm:views/dashlets/opportunities-by-stage', ['crm:views/dashlets/abstract/chart'], function (Dep) {
+logger.debug(`>>> Entering define(name=${name})`);
 
     return Dep.extend({
 
         name: 'OpportunitiesByStage',
 
         setupDefaultOptions: function () {
+			logger.debug('>>> Entering setupDefaultOptions()');
             this.defaultOptions['dateFrom'] = this.defaultOptions['dateFrom'] || moment().format('YYYY') + '-01-01';
             this.defaultOptions['dateTo'] = this.defaultOptions['dateTo'] || moment().format('YYYY') + '-12-31';
+			logger.debug('<<< Exiting setupDefaultOptions()');
         },
 
         url: function () {
+			logger.debug('>>> Entering url()');
             var url = 'Opportunity/action/reportByStage?dateFilter='+ this.getDateFilter();
 
             if (this.getDateFilter() === 'between') {
                 url += '&dateFrom=' + this.getOption('dateFrom') + '&dateTo=' + this.getOption('dateTo');
             }
 
+			logger.debug('<<< Exiting url()');
             return url;
         },
 
         prepareData: function (response) {
+			logger.debug(`>>> Entering prepareData(response=${response})`);
             let d = [];
 
             for (let label in response) {
@@ -85,6 +92,7 @@ define('crm:views/dashlets/opportunities-by-stage', ['crm:views/dashlets/abstrac
                 this.stageList.push(this.getLanguage().translateOption(item.stage, 'stage', 'Opportunity'));
                 i++;
             });
+			logger.debug(`<<< Exiting prepareData(response=${response})`);
 
             let max = 0;
 
@@ -102,15 +110,20 @@ define('crm:views/dashlets/opportunities-by-stage', ['crm:views/dashlets/abstrac
         },
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             this.currency = this.getConfig().get('defaultCurrency');
             this.currencySymbol = this.getMetadata().get(['app', 'currency', 'symbolMap', this.currency]) || '';
+			logger.debug('<<< Exiting setup()');
         },
 
         isNoData: function () {
+			logger.debug('>>> Entering isNoData()');
+			logger.debug('<<< Exiting isNoData()');
             return this.isEmpty;
         },
 
         draw: function () {
+			logger.debug('>>> Entering draw()');
             this.flotr.draw(this.$container.get(0), this.chartData, {
                 colors: this.colorList,
                 shadowSize: false,
@@ -183,8 +196,10 @@ define('crm:views/dashlets/opportunities-by-stage', ['crm:views/dashlets/abstrac
                     backgroundOpacity: 0,
                 },
             });
+			logger.debug(`<<< Exiting define(name=${name})`);
 
             this.adjustLegend();
+			logger.debug('<<< Exiting draw()');
         },
     });
 });

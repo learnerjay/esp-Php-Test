@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import LayoutRowsView from 'views/admin/layouts/rows';
+const logger = console;
 
 class LayoutMassUpdateView extends LayoutRowsView {
 
@@ -42,6 +43,7 @@ class LayoutMassUpdateView extends LayoutRowsView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.wait(true);
@@ -49,9 +51,11 @@ class LayoutMassUpdateView extends LayoutRowsView {
         this.loadLayout(() => {
             this.wait(false);
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     loadLayout(callback) {
+		logger.debug(`>>> Entering loadLayout(callback=${callback})`);
         this.getModelFactory().create(this.scope).then(model => {
             this.getHelper().layoutManager.getOriginal(this.scope, this.type, this.setId, (layout) => {
                 const allFields = [];
@@ -108,15 +112,19 @@ class LayoutMassUpdateView extends LayoutRowsView {
                 callback();
             });
         });
+		logger.debug(`<<< Exiting loadLayout(callback=${callback})`);
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const layout = [];
 
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
         $("#layout ul.enabled > li").each((i, el) => {
             layout.push($(el).data('name'));
         });
 
+		logger.debug('<<< Exiting fetch()');
         return layout;
     }
 
@@ -125,6 +133,7 @@ class LayoutMassUpdateView extends LayoutRowsView {
     }
 
     isFieldEnabled(model, name) {
+		logger.debug(`>>> Entering isFieldEnabled(model=${model},name=${name})`);
         if (this.ignoreList.indexOf(name) !== -1) {
             return false;
         }
@@ -134,12 +143,14 @@ class LayoutMassUpdateView extends LayoutRowsView {
         }
 
         const layoutList = model.getFieldParam(name, 'layoutAvailabilityList');
+		logger.debug(`isFieldEnabled(model=${model},name=${name}): layoutList → ${layoutList}`);
 
         if (layoutList && !layoutList.includes(this.type)) {
             return;
         }
 
         const layoutIgnoreList = model.getFieldParam(name, 'layoutIgnoreList') || [];
+		logger.debug(`isFieldEnabled(model=${model},name=${name}): layoutIgnoreList → ${layoutIgnoreList}`);
 
         if (layoutIgnoreList.includes(this.type)) {
             return false;
@@ -149,6 +160,7 @@ class LayoutMassUpdateView extends LayoutRowsView {
             !model.getFieldParam(name, 'utility') &&
             !model.getFieldParam(name, 'layoutMassUpdateDisabled') &&
             !model.getFieldParam(name, 'readOnly');
+			logger.debug(`<<< Exiting isFieldEnabled(model=${model},name=${name})`);
     }
 }
 

@@ -32,6 +32,7 @@ import Exceptions from 'exceptions';
 import {Events, View as BullView} from 'bullbone';
 import {inject} from 'di';
 import ModalBarProvider from 'helpers/site/modal-bar-provider';
+const logger = console;
 
 /**
  * @callback module:controller~viewCallback
@@ -57,28 +58,39 @@ class Controller {
      * @param {Object} injections
      */
     constructor(params, injections) {
+		logger.debug(`>>> Entering constructor(params=${params},injections=${injections})`);
         this.params = params || {};
 
+		logger.debug(`constructor(params=${params},injections=${injections}): this.params → ${this.params}`);
         /** @type {module:controllers/base} */
         this.baseController = injections.baseController;
         this.viewFactory = injections.viewFactory;
+		logger.debug(`constructor(params=${params},injections=${injections}): this.baseController → ${this.baseController}`);
         /** @type {import('model-factory').default} */
         this.modelFactory = injections.modelFactory;
+		logger.debug(`constructor(params=${params},injections=${injections}): this.viewFactory → ${this.viewFactory}`);
         /** @type {import('collection-factory').default} */
         this.collectionFactory = injections.collectionFactory;
+		logger.debug(`constructor(params=${params},injections=${injections}): this.modelFactory → ${this.modelFactory}`);
 
         this._settings = injections.settings || null;
+		logger.debug(`constructor(params=${params},injections=${injections}): this.collectionFactory → ${this.collectionFactory}`);
         this._user = injections.user || null;
         this._preferences = injections.preferences || null;
+		logger.debug(`constructor(params=${params},injections=${injections}): this._settings → ${this._settings}`);
         this._acl = injections.acl || null;
         this._cache = injections.cache || null;
+		logger.debug(`constructor(params=${params},injections=${injections}): this._user → ${this._user}`);
         this._router = injections.router || null;
         this._storage = injections.storage || null;
+		logger.debug(`constructor(params=${params},injections=${injections}): this._preferences → ${this._preferences}`);
         this._metadata = injections.metadata || null;
         this._dateTime = injections.dateTime || null;
         this._broadcastChannel = injections.broadcastChannel || null;
+		logger.debug(`constructor(params=${params},injections=${injections}): this._acl → ${this._acl}`);
 
         this.setMasterRendered(false);
+		logger.debug(`<<< Exiting constructor(params=${params},injections=${injections})`);
     }
 
     /**
@@ -141,9 +153,11 @@ class Controller {
      * @param {import(router).default} router
      */
     setRouter(router) {
+		logger.debug(`>>> Entering setRouter(router=${router})`);
         this._router = router;
 
         this.trigger('router-set', router);
+		logger.debug(`<<< Exiting setRouter(router=${router})`);
     }
 
     /**
@@ -151,6 +165,8 @@ class Controller {
      * @returns {module:models/settings}
      */
     getConfig() {
+		logger.debug('>>> Entering getConfig()');
+		logger.debug('<<< Exiting getConfig()');
         return this._settings;
     }
 
@@ -159,6 +175,8 @@ class Controller {
      * @returns {module:models/user}
      */
     getUser() {
+		logger.debug('>>> Entering getUser()');
+		logger.debug('<<< Exiting getUser()');
         return this._user;
     }
 
@@ -167,6 +185,8 @@ class Controller {
      * @returns {module:models/preferences}
      */
     getPreferences() {
+		logger.debug('>>> Entering getPreferences()');
+		logger.debug('<<< Exiting getPreferences()');
         return this._preferences;
     }
 
@@ -175,6 +195,8 @@ class Controller {
      * @returns {module:acl-manager}
      */
     getAcl() {
+		logger.debug('>>> Entering getAcl()');
+		logger.debug('<<< Exiting getAcl()');
         return this._acl;
     }
 
@@ -183,6 +205,8 @@ class Controller {
      * @returns {module:cache}
      */
     getCache() {
+		logger.debug('>>> Entering getCache()');
+		logger.debug('<<< Exiting getCache()');
         return this._cache;
     }
 
@@ -191,6 +215,8 @@ class Controller {
      * @returns {import('router').default}
      */
     getRouter() {
+		logger.debug('>>> Entering getRouter()');
+		logger.debug('<<< Exiting getRouter()');
         return this._router;
     }
 
@@ -199,6 +225,8 @@ class Controller {
      * @returns {module:storage}
      */
     getStorage() {
+		logger.debug('>>> Entering getStorage()');
+		logger.debug('<<< Exiting getStorage()');
         return this._storage;
     }
 
@@ -207,6 +235,8 @@ class Controller {
      * @returns {module:metadata}
      */
     getMetadata() {
+		logger.debug('>>> Entering getMetadata()');
+		logger.debug('<<< Exiting getMetadata()');
         return this._metadata;
     }
 
@@ -215,6 +245,8 @@ class Controller {
      * @returns {module:date-time}
      */
     getDateTime() {
+		logger.debug('>>> Entering getDateTime()');
+		logger.debug('<<< Exiting getDateTime()');
         return this._dateTime;
     }
 
@@ -225,7 +257,9 @@ class Controller {
      * @return {*} Null if a key doesn't exist.
      */
     get(key) {
+		logger.debug(`>>> Entering get(key=${key})`);
         if (key in this.params) {
+		logger.debug(`<<< Exiting get(key=${key})`);
             return this.params[key];
         }
 
@@ -239,7 +273,9 @@ class Controller {
      * @param {*} value
      */
     set(key, value) {
+		logger.debug(`>>> Entering set(key=${key},value=${value})`);
         this.params[key] = value;
+		logger.debug(`<<< Exiting set(key=${key},value=${value})`);
     }
 
     /**
@@ -248,7 +284,9 @@ class Controller {
      * @param {string} key A key.
      */
     unset(key) {
+		logger.debug(`>>> Entering unset(key=${key})`);
         delete this.params[key];
+		logger.debug(`<<< Exiting unset(key=${key})`);
     }
 
     /**
@@ -258,6 +296,8 @@ class Controller {
      * @returns {boolean}
      */
     has(key) {
+		logger.debug(`>>> Entering has(key=${key})`);
+		logger.debug(`<<< Exiting has(key=${key})`);
         return key in this.params;
     }
 
@@ -268,8 +308,11 @@ class Controller {
      * @private
      */
     _composeScrollKey(key, name) {
+		logger.debug(`>>> Entering _composeScrollKey(key=${key},name=${name})`);
         name = name || this.name;
 
+		logger.debug(`_composeScrollKey(key=${key},name=${name}): name → ${name}`);
+		logger.debug(`<<< Exiting _composeScrollKey(key=${key},name=${name})`);
         return `scrollTop-${name}-${key}`;
     }
 
@@ -279,6 +322,8 @@ class Controller {
      * @private
      */
     _composeMainViewKey(key) {
+		logger.debug(`>>> Entering _composeMainViewKey(key=${key})`);
+		logger.debug(`<<< Exiting _composeMainViewKey(key=${key})`);
         return `mainView-${this.name}-${key}`;
     }
 
@@ -289,6 +334,8 @@ class Controller {
      * @returns {import('view').default|null}
      */
     getStoredMainView(key) {
+		logger.debug(`>>> Entering getStoredMainView(key=${key})`);
+		logger.debug(`<<< Exiting getStoredMainView(key=${key})`);
         return this.get(this._composeMainViewKey(key));
     }
 
@@ -298,6 +345,8 @@ class Controller {
      * @returns {boolean}
      */
     hasStoredMainView(key) {
+		logger.debug(`>>> Entering hasStoredMainView(key=${key})`);
+		logger.debug(`<<< Exiting hasStoredMainView(key=${key})`);
         return this.has(this._composeMainViewKey(key));
     }
 
@@ -306,14 +355,17 @@ class Controller {
      * @param {string} key
      */
     clearStoredMainView(key) {
+		logger.debug(`>>> Entering clearStoredMainView(key=${key})`);
         const view = this.getStoredMainView(key);
 
+		logger.debug(`clearStoredMainView(key=${key}): view → ${view}`);
         if (view) {
             view.remove(true);
         }
 
         this.unset(this._composeScrollKey(key));
         this.unset(this._composeMainViewKey(key));
+		logger.debug(`<<< Exiting clearStoredMainView(key=${key})`);
     }
 
     /**
@@ -323,6 +375,7 @@ class Controller {
      * @param {import('view').default} view A view.
      */
     storeMainView(key, view) {
+		logger.debug(`>>> Entering storeMainView(key=${key},view=${view})`);
         this.set(this._composeMainViewKey(key), view);
 
         this.listenTo(view, 'remove', (o) => {
@@ -336,6 +389,7 @@ class Controller {
 
             this.clearStoredMainView(key);
         });
+		logger.debug(`<<< Exiting storeMainView(key=${key},view=${view})`);
     }
 
     /**
@@ -345,6 +399,8 @@ class Controller {
      * @returns {boolean}
      */
     checkAccess(action) {
+		logger.debug(`>>> Entering checkAccess(action=${action})`);
+		logger.debug(`<<< Exiting checkAccess(action=${action})`);
         return true;
     }
 
@@ -352,7 +408,9 @@ class Controller {
      * Process access check to the controller.
      */
     handleAccessGlobal() {
+		logger.debug('>>> Entering handleAccessGlobal()');
         if (!this.checkAccessGlobal()) {
+			logger.debug('<<< Exiting handleAccessGlobal()');
             throw new Exceptions.AccessDenied("Denied access to '" + this.name + "'");
         }
     }
@@ -363,6 +421,8 @@ class Controller {
      * @returns {boolean}
      */
     checkAccessGlobal() {
+		logger.debug('>>> Entering checkAccessGlobal()');
+		logger.debug('<<< Exiting checkAccessGlobal()');
         return true;
     }
 
@@ -372,6 +432,7 @@ class Controller {
      * @param {string} action An action.
      */
     handleCheckAccess(action) {
+		logger.debug(`>>> Entering handleCheckAccess(action=${action})`);
         if (this.checkAccess(action)) {
             return;
         }
@@ -380,6 +441,7 @@ class Controller {
             "Denied access to action '" + this.name + "#" + action + "'" :
             "Denied access to scope '" + this.name + "'";
 
+		logger.debug(`<<< Exiting handleCheckAccess(action=${action})`);
         throw new Exceptions.AccessDenied(msg);
     }
 
@@ -390,18 +452,22 @@ class Controller {
      * @param {Object} options
      */
     doAction(action, options) {
+		logger.debug(`>>> Entering doAction(action=${action},options=${options})`);
         this.handleAccessGlobal();
 
         action = action || this.defaultAction;
 
         const method = 'action' + Espo.Utils.upperCaseFirst(action);
+		logger.debug(`doAction(action=${action},options=${options}): method → ${method}`);
 
         if (!(method in this)) {
             throw new Exceptions.NotFound("Action '" + this.name + "#" + action + "' is not found");
         }
 
         const preMethod = 'before' + Espo.Utils.upperCaseFirst(action);
+		logger.debug(`doAction(action=${action},options=${options}): preMethod → ${preMethod}`);
         const postMethod = 'after' + Espo.Utils.upperCaseFirst(action);
+		logger.debug(`doAction(action=${action},options=${options}): postMethod → ${postMethod}`);
 
         if (preMethod in this) {
             this[preMethod].call(this, options || {});
@@ -411,6 +477,7 @@ class Controller {
 
         if (postMethod in this) {
             this[postMethod].call(this, options || {});
+			logger.debug(`<<< Exiting doAction(action=${action},options=${options})`);
         }
     }
 
@@ -421,8 +488,10 @@ class Controller {
      * @private
      */
     master(callback) {
+		logger.debug(`>>> Entering master(callback=${callback})`);
         const entireView = this.getEntireView();
 
+		logger.debug(`master(callback=${callback}): entireView → ${entireView}`);
         if (entireView) {
             entireView.remove();
 
@@ -430,6 +499,7 @@ class Controller {
         }
 
         const masterView = this.getMasterView();
+		logger.debug(`master(callback=${callback}): masterView → ${masterView}`);
 
         if (masterView) {
             callback.call(this, masterView);
@@ -438,6 +508,7 @@ class Controller {
         }
 
         const viewName = this.masterView || 'views/site/master';
+		logger.debug(`master(callback=${callback}): viewName → ${viewName}`);
 
         this.viewFactory.create(viewName, {fullSelector: 'body'},
             async /** import('views/site/master').default */masterView => {
@@ -456,6 +527,7 @@ class Controller {
                 this.setMasterRendered(true);
 
                 callback.call(this, masterView);
+		logger.debug(`<<< Exiting master(callback=${callback})`);
             });
     }
 
@@ -464,6 +536,8 @@ class Controller {
      * @return {import('view').default|null}
      */
     getEntireView() {
+		logger.debug('>>> Entering getEntireView()');
+		logger.debug('<<< Exiting getEntireView()');
         return this.get('entire');
     }
 
@@ -472,7 +546,9 @@ class Controller {
      * @param {import('view').default|null} view
      */
     setEntireView(view) {
+		logger.debug(`>>> Entering setEntireView(view=${view})`);
         this.set('entire', view);
+		logger.debug(`<<< Exiting setEntireView(view=${view})`);
     }
 
     /**
@@ -480,6 +556,8 @@ class Controller {
      * @return {import('views/site/master').default|null}
      */
     getMasterView() {
+		logger.debug('>>> Entering getMasterView()');
+		logger.debug('<<< Exiting getMasterView()');
         return this.get('master');
     }
 
@@ -488,11 +566,13 @@ class Controller {
      * @param {import('views/site/master').default|null} view
      */
     setMasterView(view) {
+		logger.debug(`>>> Entering setMasterView(view=${view})`);
         if (!view) {
             this.modalBarProvider.set(null);
         }
 
         this.set('master', view);
+		logger.debug(`<<< Exiting setMasterView(view=${view})`);
     }
 
     /**
@@ -500,7 +580,9 @@ class Controller {
      * @param {boolean} value
      */
     setMasterRendered(value) {
+		logger.debug(`>>> Entering setMasterRendered(value=${value})`);
         this.set('masterRendered', value);
+		logger.debug(`<<< Exiting setMasterRendered(value=${value})`);
     }
 
     /**
@@ -508,6 +590,8 @@ class Controller {
      * @return {boolean}
      */
     isMasterRendered() {
+		logger.debug('>>> Entering isMasterRendered()');
+		logger.debug('<<< Exiting isMasterRendered()');
         return !!this.get('masterRendered');
     }
 
@@ -516,6 +600,7 @@ class Controller {
      * @private
      */
     _unchainMainView(masterView) {
+		logger.debug(`>>> Entering _unchainMainView(masterView=${masterView})`);
         if (
             !masterView.currentViewKey /*||
             !this.hasStoredMainView(masterView.currentViewKey)*/
@@ -524,6 +609,7 @@ class Controller {
         }
 
         const currentMainView = masterView.getMainView();
+		logger.debug(`_unchainMainView(masterView=${masterView}): currentMainView → ${currentMainView}`);
 
         if (!currentMainView) {
             return;
@@ -531,6 +617,7 @@ class Controller {
 
         currentMainView.propagateEvent('remove', {ignoreCleaning: true});
         masterView.unchainView('main');
+		logger.debug(`<<< Exiting _unchainMainView(masterView=${masterView})`);
     }
 
     /**
@@ -548,6 +635,7 @@ class Controller {
      * @param {module:controller~mainParams} [params] Parameters.
      */
     main(view, options, callback, params = {}) {
+		logger.debug(`>>> Entering main(view=${view},options=${options},callback=${callback},params=${params})`);
         const dto = {
             isCanceled: false,
             key: params.key,
@@ -556,9 +644,11 @@ class Controller {
         };
 
         const selector = '#main';
+		logger.debug(`main(view=${view},options=${options},callback=${callback},params=${params}): selector → ${selector}`);
 
         const useStored = params.useStored || false;
         const key = params.key;
+		logger.warn(`main(view=${view},options=${options},callback=${callback},params=${params}): key → ${key}`);
 
         this.listenToOnce(this.baseController, 'action', () => dto.isCanceled = true);
 
@@ -578,6 +668,7 @@ class Controller {
 
             if (useStored && this.hasStoredMainView(key)) {
                 const mainView = this.getStoredMainView(key);
+				logger.debug(`main(view=${view},options=${options},callback=${callback},params=${params}): mainView → ${mainView}`);
 
                 let isActual = true;
 
@@ -587,6 +678,7 @@ class Controller {
                     typeof mainView.isActualForReuse === 'function'
                 ) {
                     isActual = mainView.isActualForReuse();
+					logger.debug(`main(view=${view},options=${options},callback=${callback},params=${params}): isActual → ${isActual}`);
                 }
 
                 const lastUrl = (mainView && 'lastUrl' in mainView) ? mainView.lastUrl : null;
@@ -595,6 +687,7 @@ class Controller {
                     isActual &&
                     (!lastUrl || lastUrl === this.getRouter().getCurrentUrl())
                 ) {
+					logger.debug(`main(view=${view},options=${options},callback=${callback},params=${params}): lastUrl → ${lastUrl}`);
                     this._processMain(mainView, masterView, dto);
 
                     if (
@@ -626,6 +719,7 @@ class Controller {
                 this._processMain(view, masterView, dto);
             });
         });
+		logger.debug(`<<< Exiting main(view=${view},options=${options},callback=${callback},params=${params})`);
     }
 
     /**
@@ -641,21 +735,26 @@ class Controller {
      * @private
      */
     _processMain(mainView, masterView, dto) {
+		logger.debug(`>>> Entering _processMain(mainView=${mainView},masterView=${masterView},dto=${dto})`);
         if (dto.isCanceled) {
             return;
         }
 
         const key = dto.key;
+		logger.warn(`_processMain(mainView=${mainView},masterView=${masterView},dto=${dto}): key → ${key}`);
 
         if (key) {
             this.storeMainView(key, mainView);
         }
 
         const onAction = () => {
+			logger.debug('>>> Entering onAction()');
             mainView.cancelRender();
             dto.isCanceled = true;
+			logger.debug('<<< Exiting onAction()');
         };
 
+		logger.debug(`_processMain(mainView=${mainView},masterView=${masterView},dto=${dto}): dto.isCanceled → ${dto.isCanceled}`);
         mainView.listenToOnce(this.baseController, 'action', onAction);
 
         if (masterView.currentViewKey) {
@@ -669,18 +768,22 @@ class Controller {
         }
 
         masterView.currentViewKey = key;
+		logger.debug(`_processMain(mainView=${mainView},masterView=${masterView},dto=${dto}): masterView.currentViewKey → ${masterView.currentViewKey}`);
         masterView.currentName = this.name;
+		logger.debug(`_processMain(mainView=${mainView},masterView=${masterView},dto=${dto}): masterView.currentName → ${masterView.currentName}`);
 
         if (!dto.isSet) {
             masterView.setView('main', mainView);
         }
 
         const afterRender = () => {
+			logger.debug('>>> Entering afterRender()');
             setTimeout(() => mainView.stopListening(this.baseController, 'action', onAction), 500);
 
             mainView.updatePageTitle();
 
             const scrollKey = this._composeScrollKey(key);
+			logger.debug(`afterRender(): scrollKey → ${scrollKey}`);
 
             if (dto.useStored && this.has(scrollKey)) {
                 window.scrollTo({top: this.get(scrollKey)})
@@ -689,6 +792,7 @@ class Controller {
             }
 
             window.scrollTo({top: 0})
+			logger.debug('<<< Exiting afterRender()');
         };
 
         if (dto.callback) {
@@ -701,12 +805,14 @@ class Controller {
 
         mainView.render()
             .then(afterRender);
+			logger.debug(`<<< Exiting _processMain(mainView=${mainView},masterView=${masterView},dto=${dto})`);
     }
 
     /**
      * Show a loading notify-message.
      */
     showLoadingNotification() {
+		logger.debug('>>> Entering showLoadingNotification()');
         const master = this.getMasterView();
 
         if (!master) {
@@ -714,12 +820,14 @@ class Controller {
         }
 
         master.showLoadingNotification();
+		logger.debug('<<< Exiting showLoadingNotification()');
     }
 
     /**
      * Hide a loading notify-message.
      */
     hideLoadingNotification() {
+		logger.debug('>>> Entering hideLoadingNotification()');
         const master = this.getMasterView();
 
         if (!master) {
@@ -727,6 +835,7 @@ class Controller {
         }
 
         master.hideLoadingNotification();
+		logger.debug('<<< Exiting hideLoadingNotification()');
     }
 
     /**
@@ -738,8 +847,10 @@ class Controller {
      * @param {module:controller~viewCallback} [callback] A callback with a created view.
      */
     entire(view, options, callback) {
+		logger.debug(`>>> Entering entire(view=${view},options=${options},callback=${callback})`);
         const masterView = this.getMasterView();
 
+		logger.debug(`entire(view=${view},options=${options},callback=${callback}): masterView → ${masterView}`);
         if (masterView) {
             masterView.remove();
         }
@@ -760,11 +871,13 @@ class Controller {
                 callback(view);
             });
 
+		logger.debug(`entire(view=${view},options=${options},callback=${callback}): view → ${view}`);
             return;
         }
 
         options = options || {};
         options.fullSelector = 'body';
+		logger.debug(`entire(view=${view},options=${options},callback=${callback}): options.fullSelector → ${options.fullSelector}`);
 
         this.viewFactory.create(view, options, view => {
             this.setEntireView(view);
@@ -777,6 +890,7 @@ class Controller {
 
             callback(view);
         });
+		logger.debug(`<<< Exiting entire(view=${view},options=${options},callback=${callback})`);
     }
 }
 

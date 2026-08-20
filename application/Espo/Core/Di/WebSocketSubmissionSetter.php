@@ -43,6 +43,9 @@ trait WebSocketSubmissionSetter
 
     public function setWebSocketSubmission(Submission $webSocketSubmission): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->webSocketSubmission = $webSocketSubmission;
+		error_log(sprintf('>>> Entering setWebSocketSubmission($webSocketSubmission=%s)', is_scalar($webSocketSubmission) ? $webSocketSubmission : gettype($webSocketSubmission)));
+		error_log(sprintf('<<< Exiting setWebSocketSubmission($webSocketSubmission=%s)', is_scalar($webSocketSubmission) ? $webSocketSubmission : gettype($webSocketSubmission)));
     }
 }

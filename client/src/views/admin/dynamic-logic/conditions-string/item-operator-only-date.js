@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ItemOperatorOnlyBase from 'views/admin/dynamic-logic/conditions-string/item-operator-only-base';
+const logger = console;
 
 export default class extends ItemOperatorOnlyBase {
 
@@ -35,9 +36,12 @@ export default class extends ItemOperatorOnlyBase {
     dateValue
 
     data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
         data.dateValue = this.dateValue;
+		logger.debug(`data(): data.dateValue → ${data.dateValue}`);
 
+		logger.debug('<<< Exiting data()');
         return data;
     }
 }

@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import DefaultRowActionsView from 'views/record/row-actions/default';
+const logger = console;
 
 export default class TaskDefaultRowActionsView extends DefaultRowActionsView {
 
     getActionList() {
+		logger.debug('>>> Entering getActionList()');
         const actionList =  super.getActionList();
 
+		logger.debug(`getActionList(): actionList → ${actionList}`);
         const historyStatusList = [
             ...this.getMetadata().get(`scopes.${this.model.entityType}.completedStatusList`, []),
             ...this.getMetadata().get(`scopes.${this.model.entityType}.canceledStatusList`, []),
@@ -46,6 +49,7 @@ export default class TaskDefaultRowActionsView extends DefaultRowActionsView {
             options.includes('Completed') &&
             !historyStatusList.includes(this.model.attributes.status)
         ) {
+			logger.debug(`getActionList(): options → ${options}`);
             actionList.push({
                 action: 'setCompleted',
                 label: 'Complete',
@@ -57,6 +61,7 @@ export default class TaskDefaultRowActionsView extends DefaultRowActionsView {
             });
         }
 
+		logger.debug('<<< Exiting getActionList()');
         return actionList;
     }
 }

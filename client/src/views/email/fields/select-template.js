@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import LinkFieldView from 'views/fields/link';
+const logger = console;
 
 export default class extends LinkFieldView {
 
@@ -35,26 +36,34 @@ export default class extends LinkFieldView {
     foreignScope = 'EmailTemplate'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.on('change', () => {
             const id = this.model.get(this.idName);
+			logger.debug(`setup(): id → ${id}`);
 
             if (id) {
                 this.loadTemplate(id);
+				logger.debug('<<< Exiting setup()');
             }
         });
     }
 
     getSelectPrimaryFilterName() {
+		logger.debug('>>> Entering getSelectPrimaryFilterName()');
+		logger.debug('<<< Exiting getSelectPrimaryFilterName()');
         return 'actual';
     }
 
     loadTemplate(id) {
+		logger.debug(`>>> Entering loadTemplate(id=${id})`);
         let to = this.model.get('to') || '';
         let emailAddress = null;
+		logger.debug(`loadTemplate(id=${id}): emailAddress → ${emailAddress}`);
 
         to = to.trim();
+		logger.debug(`loadTemplate(id=${id}): to → ${to}`);
 
         if (to) {
             emailAddress = to.split(';')[0].trim();
@@ -76,13 +85,16 @@ export default class extends LinkFieldView {
             .catch(() => {
                 this.emptyField();
             });
+			logger.debug(`<<< Exiting loadTemplate(id=${id})`);
     }
 
     /**
      * @private
      */
     emptyField() {
+		logger.debug('>>> Entering emptyField()');
         this.model.set(this.idName, null);
         this.model.set(this.nameName, null);
+		logger.debug('<<< Exiting emptyField()');
     }
 }

@@ -27,11 +27,14 @@
  ************************************************************************/
 
 import LinkFieldView from 'views/fields/link';
+const logger = console;
 
 export default class extends LinkFieldView {
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
+		logger.debug('<<< Exiting afterRender()');
 
         if (this.mode === this.MODE_DETAIL) {
             const $a = this.$el.find('a');

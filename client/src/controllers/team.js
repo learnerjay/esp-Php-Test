@@ -27,15 +27,18 @@
  ************************************************************************/
 
 import RecordController from 'controllers/record';
+const logger = console;
 
 class TeamController extends RecordController {
 
     checkAccess(action) {
+		logger.debug(`>>> Entering checkAccess(action=${action})`);
         if (action === 'read') {
             return true;
         }
 
         if (this.getUser().isAdmin()) {
+		logger.debug(`<<< Exiting checkAccess(action=${action})`);
             return true;
         }
 

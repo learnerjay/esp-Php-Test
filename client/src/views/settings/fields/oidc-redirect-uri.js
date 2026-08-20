@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends VarcharFieldView {
@@ -52,9 +53,11 @@ export default class extends VarcharFieldView {
     portalCollection = null
 
     data() {
+		logger.debug('>>> Entering data()');
         const isNotEmpty = this.model.entityType !== 'AuthenticationProvider' ||
             (this.portalCollection && this.portalCollection.length);
 
+		logger.debug('<<< Exiting data()');
         return {
             value: this.getValueForDisplay(),
             isNotEmpty: isNotEmpty,
@@ -65,14 +68,18 @@ export default class extends VarcharFieldView {
      * @protected
      */
     copyToClipboard() {
+		logger.debug('>>> Entering copyToClipboard()');
         const value = this.getValueForDisplay();
 
+		logger.debug(`copyToClipboard(): value → ${value}`);
         navigator.clipboard.writeText(value).then(() => {
             Espo.Ui.success(this.translate('Copied to clipboard'));
         });
+		logger.debug('<<< Exiting copyToClipboard()');
     }
 
     getValueForDisplay() {
+		logger.debug('>>> Entering getValueForDisplay()');
         if (this.model.entityType === 'AuthenticationProvider') {
             if (!this.portalCollection) {
                 return null;
@@ -81,7 +88,9 @@ export default class extends VarcharFieldView {
             return this.portalCollection.models
                 .map(model => {
                     const file = 'oauth-callback.php'
+					logger.debug(`getValueForDisplay(): file → ${file}`);
                     const url = (model.get('url') || '').replace(/\/+$/, '') + `/${file}`;
+					logger.debug(`getValueForDisplay(): url → ${url}`);
 
                     const checkPart = `/portal/${model.id}/${file}`;
 
@@ -95,11 +104,14 @@ export default class extends VarcharFieldView {
         }
 
         const siteUrl = (this.getConfig().get('siteUrl') || '').replace(/\/+$/, '');
+		logger.debug(`getValueForDisplay(): siteUrl → ${siteUrl}`);
 
+		logger.debug('<<< Exiting getValueForDisplay()');
         return siteUrl + '/oauth-callback.php';
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         if (this.model.entityType === 'AuthenticationProvider') {
@@ -108,11 +120,14 @@ export default class extends VarcharFieldView {
                     collection.data.select = ['url', 'isDefault'].join(',');
 
                     collection.fetch().then(() => {
+						const _start = Date.now();
+						logger.info(`setup(): API call took ${Date.now() - _start} ms`);
                         this.portalCollection = collection;
 
                         this.reRender();
                     })
                 });
+				logger.debug('<<< Exiting setup()');
         }
     }
 }
