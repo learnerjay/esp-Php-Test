@@ -30,6 +30,7 @@ import BaseFieldView from 'views/fields/base';
 import EmailEmailAddressFieldView from 'views/email/fields/email-address';
 import RecordModal from 'helpers/record-modal';
 import EmailHelper from 'email-helper';
+const logger = console;
 
 class EmailFromAddressVarchar extends BaseFieldView {
 
@@ -49,10 +50,12 @@ class EmailFromAddressVarchar extends BaseFieldView {
     )
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.erasedPlaceholder = 'ERASED:';
 
+		logger.debug(`setup(): this.erasedPlaceholder → ${this.erasedPlaceholder}`);
         this.on('render', () => {
             if (this.mode === this.MODE_SEARCH) {
                 return;
@@ -60,6 +63,7 @@ class EmailFromAddressVarchar extends BaseFieldView {
 
             this.initAddressList();
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     events = {
@@ -112,14 +116,18 @@ class EmailFromAddressVarchar extends BaseFieldView {
 
     // noinspection JSCheckFunctionSignatures
     data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         const address = this.model.get(this.name);
+		logger.debug(`data(): address → ${address}`);
 
         if (address && !(address in this.idHash) && this.model.get('parentId')) {
             if (this.getAcl().check('Contact', 'edit')) {
                 data.showCreate = true;
             }
+			logger.debug(`data(): data.showCreate → ${data.showCreate}`);
+			logger.debug('<<< Exiting data()');
         }
 
         data.valueIsSet = this.model.has(this.name);
@@ -128,6 +136,7 @@ class EmailFromAddressVarchar extends BaseFieldView {
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.mode === this.MODE_SEARCH && this.getAcl().check('Email', 'create')) {
@@ -142,36 +151,47 @@ class EmailFromAddressVarchar extends BaseFieldView {
             this.$input.on('input', () => {
                 this.trigger('change');
             });
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
     // noinspection JSUnusedGlobalSymbols
     getAutocompleteMaxCount() {
+		logger.debug('>>> Entering getAutocompleteMaxCount()');
+		logger.debug('<<< Exiting getAutocompleteMaxCount()');
         return EmailEmailAddressFieldView.prototype.getAutocompleteMaxCount.call(this);
     }
 
     initAddressList() {
+		logger.debug('>>> Entering initAddressList()');
         this.nameHash = {};
         this.typeHash = this.model.get('typeHash') || {};
         this.idHash = this.model.get('idHash') || {};
 
         _.extend(this.nameHash, this.model.get('nameHash') || {});
+		logger.debug('<<< Exiting initAddressList()');
     }
 
     getAttributeList() {
+		logger.debug('>>> Entering getAttributeList()');
         const list = super.getAttributeList();
 
+		logger.debug(`getAttributeList(): list → ${list}`);
         list.push('nameHash');
         list.push('idHash');
         list.push('accountId');
 
+		logger.debug('<<< Exiting getAttributeList()');
         return list;
     }
 
     getValueForDisplay() {
+		logger.debug('>>> Entering getValueForDisplay()');
         if (this.mode === this.MODE_DETAIL || this.mode === this.MODE_LIST) {
             const address = this.model.get(this.name);
+			logger.debug(`getValueForDisplay(): address → ${address}`);
 
+		logger.debug('<<< Exiting getValueForDisplay()');
             return this.getDetailAddressHtml(address);
         }
 
@@ -184,16 +204,20 @@ class EmailFromAddressVarchar extends BaseFieldView {
      * @return {string}
      */
     getDetailAddressHtml(address) {
+		logger.debug(`>>> Entering getDetailAddressHtml(address=${address})`);
         if (!address) {
             return '';
         }
 
         const fromString = this.model.get('fromString') || this.model.get('fromName');
+		logger.debug(`getDetailAddressHtml(address=${address}): fromString → ${fromString}`);
 
         const name = this.nameHash[address] || this.parseNameFromStringAddress(fromString) || null;
+		logger.debug(`getDetailAddressHtml(address=${address}): name → ${name}`);
 
         const entityType = this.typeHash[address] || null;
         const id = this.idHash[address] || null;
+		logger.debug(`getDetailAddressHtml(address=${address}): id → ${id}`);
 
         if (id) {
             let avatarHtml = '';
@@ -270,6 +294,7 @@ class EmailFromAddressVarchar extends BaseFieldView {
                 .text(address)
         )
 
+		logger.debug(`<<< Exiting getDetailAddressHtml(address=${address})`);
         return $div.get(0).outerHTML;
     }
 
@@ -491,6 +516,7 @@ class EmailFromAddressVarchar extends BaseFieldView {
 
         const helper = new RecordModal();
 
+		const _start = Date.now();
         helper.showCreate(this, {
             entityType: scope,
             attributes: attributes,
@@ -522,6 +548,7 @@ class EmailFromAddressVarchar extends BaseFieldView {
                 }, 50);
             },
         });
+		logger.info(`createPerson(scope=${scope}, address=${address}): API call took ${Date.now() - _start} ms`);
     }
 
     /**
@@ -581,6 +608,7 @@ class EmailFromAddressVarchar extends BaseFieldView {
                 typeHash: typeHash,
             };
 
+			const _start = Date.now();
             setTimeout(() => {
                 this.model.set(attributes);
 
@@ -588,6 +616,7 @@ class EmailFromAddressVarchar extends BaseFieldView {
                     this.model.fetch();
                 }
             }, 50);
+			logger.info(`addToPerson(scope=${scope}, address=${address}): API call took ${Date.now() - _start} ms`);
         };
 
         const viewName = this.getMetadata().get(`clientDefs.${scope}.modalViews.select`) ||

@@ -28,6 +28,7 @@
 
 import Model from 'model';
 import View from 'view';
+const logger = console;
 
 export default class extends View {
 
@@ -37,6 +38,7 @@ export default class extends View {
     storageKey = 'formulaSandbox'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         const entityTypeList = [''].concat(
             this.getMetadata()
                 .getScopeEntityList()
@@ -52,8 +54,10 @@ export default class extends View {
             output: null,
         };
 
+		logger.debug(`setup(): data → ${data}`);
         if (this.getSessionStorage().has(this.storageKey)) {
             const storedData = this.getSessionStorage().get(this.storageKey);
+			logger.debug(`setup(): storedData → ${storedData}`);
 
             data.script = storedData.script || null;
             data.targetId = storedData.targetId || null;
@@ -61,6 +65,8 @@ export default class extends View {
             data.targetType = storedData.targetType || null;
         }
 
+		logger.debug(`setup(): data.script → ${data.script}`);
+		logger.debug(`setup(): data.targetId → ${data.targetId}`);
         const model = this.model = new Model();
 
         model.name = 'Formula';
@@ -95,6 +101,10 @@ export default class extends View {
             }
         });
 
+		logger.debug(`setup(): data.targetName → ${data.targetName}`);
+		logger.debug(`setup(): data.targetType → ${data.targetType}`);
+		logger.debug(`setup(): model → ${model}`);
+		logger.debug(`setup(): model.name → ${model.name}`);
         model.set(data);
 
         this.createRecordView();
@@ -138,18 +148,24 @@ export default class extends View {
                 targetName: this.model.get('targetName'),
             };
 
+			logger.debug(`setup(): dataToStore → ${dataToStore}`);
             this.getSessionStorage().set(this.storageKey, dataToStore);
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
      * @return {import('views/record/detail').default}
      */
     getRecordView() {
+		logger.debug('>>> Entering getRecordView()');
+		logger.debug('<<< Exiting getRecordView()');
         return this.getView('record');
     }
 
     createRecordView() {
+		logger.debug('>>> Entering createRecordView()');
+		logger.debug('<<< Exiting createRecordView()');
         return this.createView('record', 'views/admin/formula-sandbox/record/edit', {
             selector: '.record',
             model: this.model,
@@ -160,10 +176,13 @@ export default class extends View {
     }
 
     updatePageTitle() {
+		logger.debug('>>> Entering updatePageTitle()');
         this.setPageTitle(this.getLanguage().translate('Formula Sandbox', 'labels', 'Admin'));
+		logger.debug('<<< Exiting updatePageTitle()');
     }
 
     async run() {
+		logger.debug('>>> Entering run()');
         const script = this.model.get('script');
 
         this.model.set({
@@ -171,6 +190,7 @@ export default class extends View {
             errorMessage: null,
         });
 
+		logger.debug(`run(): script → ${script}`);
         if (script === '' || script === null) {
             this.model.set('output', null);
 
@@ -199,6 +219,7 @@ export default class extends View {
             return;
         }
 
+		logger.error('Exception in run():', e.message, e);
         this.getRecordView().enableActionItems();
 
         this.model.set('output', response.output || null);
@@ -232,11 +253,13 @@ export default class extends View {
         }
 
         let msg = this.translate('runError', 'messages', 'Formula');
+		logger.debug(`run(): msg → ${msg}`);
 
         if (response.message) {
             msg += ' ' + response.message;
         }
 
         Espo.Ui.error(msg);
+		logger.debug('<<< Exiting run()');
     }
 }

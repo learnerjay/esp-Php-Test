@@ -30,10 +30,12 @@ import DetailModalView from 'views/modals/detail';
 import EmailHelper from 'email-helper';
 import MultiCollection from 'multi-collection';
 import Ui from 'ui';
+const logger = console;
 
 export default class EmailDetailModalView extends DetailModalView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.addButton({
@@ -50,10 +52,12 @@ export default class EmailDetailModalView extends DetailModalView {
                     this.model.set('isRead', true);
                 }, 50);
             });
+			logger.debug('<<< Exiting setup()');
         }
     }
 
     controlRecordButtonsVisibility() {
+		logger.debug('>>> Entering controlRecordButtonsVisibility()');
         super.controlRecordButtonsVisibility();
 
         if (this.model.get('status') === 'Draft' || !this.getAcl().check('Email', 'create')) {
@@ -63,15 +67,20 @@ export default class EmailDetailModalView extends DetailModalView {
         }
 
         this.showActionItem('reply');
+		logger.debug('<<< Exiting controlRecordButtonsVisibility()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     async actionReply() {
+		logger.debug('>>> Entering actionReply()');
         const replyByDefault = this.getPreferences().get('emailReplyToAllByDefault');
 
+		logger.debug(`actionReply(): replyByDefault → ${replyByDefault}`);
         const emailHelper = new EmailHelper();
+		logger.debug(`actionReply(): emailHelper → ${emailHelper}`);
 
         const attributes = emailHelper.getReplyAttributes(this.model, replyByDefault);
+		logger.debug(`actionReply(): attributes → ${attributes}`);
 
         Ui.notifyWait();
 
@@ -83,10 +92,13 @@ export default class EmailDetailModalView extends DetailModalView {
             focusForCreate: true,
         });
 
+		logger.debug(`actionReply(): viewName → ${viewName}`);
+		const _start = Date.now();
         this.listenTo(view, 'after:save', () => {
             this.model.fetch();
         });
 
+		logger.info(`actionReply(): API call took ${Date.now() - _start} ms`);
         await view.render();
 
         Ui.notify();
@@ -99,5 +111,6 @@ export default class EmailDetailModalView extends DetailModalView {
             // Fetch history.
             this.sourceModel.collection.fetch();
         });
+		logger.debug('<<< Exiting actionReply()');
     }
 }

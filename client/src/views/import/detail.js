@@ -27,12 +27,16 @@
  ************************************************************************/
 
 import DetailView from 'views/detail';
+const logger = console;
 
 class ImportDetailView extends DetailView {
 
     getHeader() {
+		logger.debug('>>> Entering getHeader()');
         let name = this.getDateTime().toDisplay(this.model.get('createdAt'));
 
+		logger.debug(`getHeader(): name → ${name}`);
+		logger.debug('<<< Exiting getHeader()');
         return this.buildHeaderHtml([
             $('<a>')
                 .attr('href', '#' + this.model.entityType + '/list')
@@ -170,6 +174,8 @@ class ImportDetailView extends DetailView {
                     this.removeMenuItem('removeDuplicates', true);
 
                     this.model.fetch();
+					const _start = Date.now();
+					logger.info(`actionRemoveDuplicates(): API call took ${Date.now() - _start} ms`);
                     this.model.trigger('update-all');
 
                     Espo.Ui.success(this.translate('duplicatesRemoved', 'messages', 'Import'));

@@ -40,6 +40,9 @@ trait AclManagerSetter
 
     public function setAclManager(AclManager $aclManager): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->aclManager = $aclManager;
+		error_log(sprintf('>>> Entering setAclManager($aclManager=%s)', is_scalar($aclManager) ? $aclManager : gettype($aclManager)));
+		error_log(sprintf('<<< Exiting setAclManager($aclManager=%s)', is_scalar($aclManager) ? $aclManager : gettype($aclManager)));
     }
 }

@@ -29,6 +29,7 @@
 import ModalView from 'views/modal';
 import MassActionHelper from 'helpers/mass-action';
 import Select from 'ui/select';
+const logger = console;
 
 class MassUpdateModalView extends ModalView {
 
@@ -46,6 +47,8 @@ class MassUpdateModalView extends ModalView {
     fieldList
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             scope: this.scope,
             fieldList: this.fieldList,
@@ -54,6 +57,7 @@ class MassUpdateModalView extends ModalView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('addField', (e, target) => this.addField(target.dataset.name));
         this.addActionHandler('reset', () => this.reset());
 
@@ -71,21 +75,29 @@ class MassUpdateModalView extends ModalView {
             }
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.entityType = this.options.entityType || this.options.scope;
         this.scope = this.options.scope || this.entityType;
+		logger.debug(`setup(): this.entityType → ${this.entityType}`);
 
         this.ids = this.options.ids;
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.where = this.options.where;
         this.searchParams = this.options.searchParams;
+		logger.debug(`setup(): this.ids → ${this.ids}`);
         this.byWhere = this.options.byWhere;
 
+		logger.debug(`setup(): this.where → ${this.where}`);
         this.hasActionMap = {};
 
+		logger.debug(`setup(): this.searchParams → ${this.searchParams}`);
         const totalCount = this.options.totalCount;
 
+		logger.debug(`setup(): this.byWhere → ${this.byWhere}`);
         this.helper = new MassActionHelper(this);
 
         this.idle = this.byWhere && this.helper.checkIsIdle(totalCount);
+		logger.debug(`setup(): this.hasActionMap → ${this.hasActionMap}`);
 
         this.headerText = this.translate('Mass Update') + ' · ' + this.translate(this.scope, 'scopeNamesPlural');
 
@@ -93,18 +105,23 @@ class MassUpdateModalView extends ModalView {
 
         /** @type {string[]} */
         this.addedFieldList = [];
+		logger.debug(`setup(): this.addedFieldList → ${this.addedFieldList}`);
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
      * @private
      */
     async load() {
+		logger.debug('>>> Entering load()');
         this.model = await this.getModelFactory().create(this.entityType);
 
         const forbiddenList = this.getAcl().getScopeForbiddenFieldList(this.entityType, 'edit') || [];
+		logger.debug(`load(): forbiddenList → ${forbiddenList}`);
 
         return new Promise(resolve => {
             this.getHelper().layoutManager.get(this.entityType, this.layoutName, layout => {
+				logger.debug('<<< Exiting load()');
                 layout = layout || [];
 
                 this.fieldList = [];
@@ -132,6 +149,7 @@ class MassUpdateModalView extends ModalView {
      * @param {string} name
      */
     addField(name) {
+		logger.debug(`>>> Entering addField(name=${name})`);
         this.$el.find('[data-action="reset"]').removeClass('hidden');
 
         this.$el.find(`ul.filter-list li[data-name="${name}"]`).addClass('hidden');
@@ -227,6 +245,7 @@ class MassUpdateModalView extends ModalView {
             $row.append($cellAction);
 
             Select.init($select.get(0));
+			logger.debug(`<<< Exiting addField(name=${name})`);
         }
     }
 
@@ -255,6 +274,8 @@ class MassUpdateModalView extends ModalView {
         this.addedFieldList.forEach(field => {
             const action = this.fetchAction(field);
             const itemAttributes = this.getFieldView(field).fetch();
+			const _start = Date.now();
+			logger.info(`actionUpdate(): API call took ${Date.now() - _start} ms`);
 
             const itemActualAttributes = {};
 

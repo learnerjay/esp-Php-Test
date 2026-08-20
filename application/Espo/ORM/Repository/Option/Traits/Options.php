@@ -39,7 +39,9 @@ trait Options
      */
     private function __construct(array $options)
     {
+		error_log(sprintf('>>> Entering __construct($options=%s)', is_scalar($options) ? $options : gettype($options)));
         $this->options = $options;
+		error_log(sprintf('<<< Exiting __construct($options=%s)', is_scalar($options) ? $options : gettype($options)));
     }
 
     /**
@@ -49,6 +51,7 @@ trait Options
      */
     public static function fromAssoc(array $options): self
     {
+		error_log(sprintf('>>> Entering fromAssoc($options=%s)', is_scalar($options) ? $options : gettype($options)));
         return new self($options);
     }
 
@@ -57,6 +60,8 @@ trait Options
      */
     public function get(string $option): mixed
     {
+		$level = Logger::toMonologLevel($levelCode);
+		error_log(sprintf('>>> Entering get($option=%s)', is_scalar($option) ? $option : gettype($option)));
         return $this->options[$option] ?? null;
     }
 
@@ -65,6 +70,7 @@ trait Options
      */
     public function has(string $option): bool
     {
+		error_log(sprintf('>>> Entering has($option=%s)', is_scalar($option) ? $option : gettype($option)));
         return array_key_exists($option, $this->options);
     }
 
@@ -73,9 +79,11 @@ trait Options
      */
     public function with(string $option, mixed $value): self
     {
+		error_log(sprintf('>>> Entering with($option=%s,$value=%s)', is_scalar($option) ? $option : gettype($option), is_scalar($value) ? $value : gettype($value)));
         $obj = clone $this;
         $obj->options[$option] = $value;
 
+		error_log(sprintf('<<< Exiting with($option=%s,$value=%s)', is_scalar($option) ? $option : gettype($option), is_scalar($value) ? $value : gettype($value)));
         return $obj;
     }
 
@@ -84,9 +92,11 @@ trait Options
      */
     public function without(string $option): self
     {
+		error_log(sprintf('>>> Entering without($option=%s)', is_scalar($option) ? $option : gettype($option)));
         $obj = clone $this;
         unset($obj->options[$option]);
 
+		error_log(sprintf('<<< Exiting without($option=%s)', is_scalar($option) ? $option : gettype($option)));
         return $obj;
     }
 
@@ -95,6 +105,7 @@ trait Options
      */
     public function toAssoc(): array
     {
+		error_log(sprintf('>>> Entering toAssoc()'));
         return $this->options;
     }
 }

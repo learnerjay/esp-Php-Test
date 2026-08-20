@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import LinkFieldView from 'views/fields/link';
+const logger = console;
 
 export default class extends LinkFieldView {
 
     select(model) {
+		logger.debug(`>>> Entering select(model=${model})`);
         super.select(model);
 
         const attributes = {};
@@ -43,6 +45,7 @@ export default class extends LinkFieldView {
             attributes.accountsNames = names;
         }
 
+		logger.debug(`select(model=${model}): attributes.accountsNames → ${attributes.accountsNames}`);
         attributes.firstName = model.get('firstName');
         attributes.lastName = model.get('lastName');
         attributes.salutationName = model.get('salutationName');
@@ -57,6 +60,8 @@ export default class extends LinkFieldView {
             attributes.userName = attributes.emailAddress;
         }
 
+		logger.debug(`select(model=${model}): attributes.userName → ${attributes.userName}`);
         this.model.set(attributes);
+		logger.debug(`<<< Exiting select(model=${model})`);
     }
 }

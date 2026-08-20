@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,7 +28,9 @@
  ************************************************************************/
 
 define('crm:views/document/modals/select-records', ['views/modals/select-records-with-categories'], function (Dep) {
+logger.debug(`>>> Entering define(categoryScope=${categoryScope})`);
 
+	logger.debug(`<<< Exiting define(categoryScope=${categoryScope})`);
     return Dep.extend({
 
         categoryScope: 'DocumentFolder',

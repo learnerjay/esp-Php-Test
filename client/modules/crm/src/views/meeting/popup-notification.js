@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import PopupNotificationView from 'views/popup-notification';
+const logger = console;
 
 class MeetingPopupNotificationView extends PopupNotificationView {
 
@@ -38,6 +39,7 @@ class MeetingPopupNotificationView extends PopupNotificationView {
     collapseButton = true
 
     setup() {
+		logger.debug('>>> Entering setup()');
         if (!this.notificationData.entityType) {
             return;
         }
@@ -45,7 +47,9 @@ class MeetingPopupNotificationView extends PopupNotificationView {
         const promise = this.getModelFactory().create(this.notificationData.entityType, model => {
             const field = this.notificationData.dateField;
             const fieldType = model.getFieldParam(field, 'type') || 'base';
+			logger.debug(`setup(): fieldType → ${fieldType}`);
             const viewName = this.getFieldManager().getViewName(fieldType);
+			logger.debug(`setup(): viewName → ${viewName}`);
 
             model.set(this.notificationData.attributes);
 
@@ -58,10 +62,14 @@ class MeetingPopupNotificationView extends PopupNotificationView {
             });
         });
 
+		logger.debug(`setup(): promise → ${promise}`);
         this.wait(promise);
+		logger.debug('<<< Exiting setup()');
     }
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             header: this.translate(this.notificationData.entityType, 'scopeNames'),
             dateField: this.notificationData.dateField,
@@ -70,10 +78,14 @@ class MeetingPopupNotificationView extends PopupNotificationView {
     }
 
     onCancel() {
+		logger.debug('>>> Entering onCancel()');
         Espo.Ajax.postRequest('Activities/action/removePopupNotification', {id: this.notificationId});
+		logger.debug('<<< Exiting onCancel()');
     }
 
     getTitle() {
+		logger.debug('>>> Entering getTitle()');
+		logger.debug('<<< Exiting getTitle()');
         return this.notificationData.name ??
             this.translate(this.notificationData.entityType, 'scopeNames');
     }

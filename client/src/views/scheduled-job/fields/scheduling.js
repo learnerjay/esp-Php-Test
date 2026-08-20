@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 export default class extends VarcharFieldView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         if (this.isEditMode() || this.isDetailMode()) {
@@ -42,10 +44,12 @@ export default class extends VarcharFieldView {
                         this.listenTo(this.model, 'change:' + this.name, () => this.showText());
                     })
             );
+			logger.debug('<<< Exiting setup()');
         }
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.isEditMode() || this.isDetailMode()) {
@@ -53,6 +57,7 @@ export default class extends VarcharFieldView {
 
             this.$el.append($text);
             this.showText();
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
@@ -60,6 +65,7 @@ export default class extends VarcharFieldView {
      * @private
      */
     showText() {
+		logger.debug('>>> Entering showText()');
         let text;
         if (!this.$text || !this.$text.length) {
             return;
@@ -70,6 +76,7 @@ export default class extends VarcharFieldView {
         }
 
         const exp = this.model.get(this.name);
+		logger.debug(`showText(): exp → ${exp}`);
 
         if (!exp) {
             this.$text.text('');
@@ -84,8 +91,11 @@ export default class extends VarcharFieldView {
         }
 
         let locale = 'en';
+		logger.debug(`showText(): locale → ${locale}`);
         const localeList = Object.keys(this.Cronstrue.default.locales);
+		logger.debug(`showText(): localeList → ${localeList}`);
         const language = this.getLanguage().name;
+		logger.debug(`showText(): language → ${language}`);
 
         if (~localeList.indexOf(language)) {
             locale = language;
@@ -102,6 +112,8 @@ export default class extends VarcharFieldView {
             text = this.translate('Not valid');
         }
 
+		logger.error('Exception in showText():', e.message, e);
         this.$text.text(text);
+		logger.debug('<<< Exiting showText()');
     }
 }

@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,19 +28,26 @@
  ************************************************************************/
 
 define('crm:views/target-list/record/detail', ['views/record/detail'], function (Dep) {
+logger.debug(`>>> Entering define(setup=${setup})`);
 
     return Dep.extend({
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
+			const _start = Date.now();
             this.listenTo(this.model, 'after:relate', () => {
                 this.model.fetch();
             });
 
+			logger.info(`define(setup=${setup}): API call took ${Date.now() - _start} ms`);
             this.listenTo(this.model, 'after:unrelate', () => {
+				const _start = Date.now();
                 this.model.fetch();
             });
+			logger.info(`setup(): API call took ${Date.now() - _start} ms`);
         },
     });
+	logger.debug(`<<< Exiting define(setup=${setup})`);
 });

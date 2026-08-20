@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,10 +28,13 @@
  ************************************************************************/
 
 define('crm:views/document/fields/file', ['views/fields/file'], function (Dep) {
+logger.debug(`>>> Entering define(getValueForDisplay=${getValueForDisplay})`);
 
+	logger.debug(`<<< Exiting define(getValueForDisplay=${getValueForDisplay})`);
     return Dep.extend({
 
         getValueForDisplay: function () {
+			logger.debug('>>> Entering getValueForDisplay()');
             if (this.isListMode()) {
                 let name = this.model.get(this.nameName);
                 let id = this.model.get(this.idName);
@@ -49,6 +53,7 @@ define('crm:views/document/fields/file', ['views/fields/file'], function (Dep) {
                     .get(0).outerHTML;
             }
 
+			logger.debug('<<< Exiting getValueForDisplay()');
             return Dep.prototype.getValueForDisplay.call(this);
         },
     });

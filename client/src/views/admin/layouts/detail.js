@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import LayoutGridView from 'views/admin/layouts/grid';
+const logger = console;
 
 class LayoutDetailView extends LayoutGridView {
 
@@ -184,6 +185,7 @@ class LayoutDetailView extends LayoutGridView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.panelDataAttributesDefs = Espo.Utils.cloneDeep(this.panelDataAttributesDefs);
@@ -197,9 +199,11 @@ class LayoutDetailView extends LayoutGridView {
             this.setupPanels();
             this.wait(false);
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     loadLayout(callback) {
+		logger.debug(`>>> Entering loadLayout(callback=${callback})`);
         let layout;
         let model;
 
@@ -213,11 +217,13 @@ class LayoutDetailView extends LayoutGridView {
                         .getOriginal(this.scope, this.type, this.setId, (layoutLoaded) => {
                             layout = layoutLoaded;
                             model = m;
+							logger.debug(`loadLayout(callback=${callback}): layout → ${layout}`);
                             resolve();
                         });
                 });
             })
         );
+		logger.debug(`loadLayout(callback=${callback}): model → ${model}`);
 
         if (['detail', 'detailSmall'].includes(this.type)) {
             promiseList.push(
@@ -238,6 +244,7 @@ class LayoutDetailView extends LayoutGridView {
         promiseList.push(
             new Promise(resolve => {
                 if (this.getMetadata().get(['clientDefs', this.scope, 'layoutDefaultSidePanelDisabled'])) {
+					logger.debug(`loadLayout(callback=${callback}): this.sidePanelsLayout → ${this.sidePanelsLayout}`);
                     resolve();
 
                     return;
@@ -283,11 +290,13 @@ class LayoutDetailView extends LayoutGridView {
 
             if (callback) {
                 callback();
+				logger.debug(`<<< Exiting loadLayout(callback=${callback})`);
             }
         });
     }
 
     readDataFromLayout(model, layout) {
+		logger.debug(`>>> Entering readDataFromLayout(model=${model},layout=${layout})`);
         const allFields = [];
 
         for (const field in model.defs.fields) {
@@ -298,8 +307,11 @@ class LayoutDetailView extends LayoutGridView {
 
         this.enabledFields = [];
         this.disabledFields = [];
+		logger.debug(`readDataFromLayout(model=${model},layout=${layout}): this.enabledFields → ${this.enabledFields}`);
 
         this.panels = layout;
+		logger.debug(`readDataFromLayout(model=${model},layout=${layout}): this.disabledFields → ${this.disabledFields}`);
+		logger.debug(`readDataFromLayout(model=${model},layout=${layout}): this.panels → ${this.panels}`);
 
         layout.forEach((panel) => {
             panel.rows.forEach((row) => {
@@ -317,11 +329,13 @@ class LayoutDetailView extends LayoutGridView {
         for (const i in allFields) {
             if (!_.contains(this.enabledFields, allFields[i])) {
                 this.disabledFields.push(allFields[i]);
+				logger.debug(`<<< Exiting readDataFromLayout(model=${model},layout=${layout})`);
             }
         }
     }
 
     isFieldEnabled(model, name) {
+		logger.debug(`>>> Entering isFieldEnabled(model=${model},name=${name})`);
         if (this.hasDefaultPanel()) {
             if (this.defaultPanelFieldList.includes(name)) {
                 return false;
@@ -329,8 +343,10 @@ class LayoutDetailView extends LayoutGridView {
         }
 
         const layoutList = model.getFieldParam(name, 'layoutAvailabilityList');
+		logger.debug(`isFieldEnabled(model=${model},name=${name}): layoutList → ${layoutList}`);
 
         let realType = this.realType;
+		logger.debug(`isFieldEnabled(model=${model},name=${name}): realType → ${realType}`);
 
         if (realType === 'detailSmall') {
             realType = 'detail';
@@ -345,8 +361,10 @@ class LayoutDetailView extends LayoutGridView {
         }
 
         const layoutIgnoreList = model.getFieldParam(name, 'layoutIgnoreList') || [];
+		logger.debug(`isFieldEnabled(model=${model},name=${name}): layoutIgnoreList → ${layoutIgnoreList}`);
 
         if (layoutIgnoreList.includes(realType) || layoutIgnoreList.includes(this.type)) {
+		logger.debug(`<<< Exiting isFieldEnabled(model=${model},name=${name})`);
             return false;
         }
 
@@ -356,6 +374,7 @@ class LayoutDetailView extends LayoutGridView {
     }
 
     hasDefaultPanel() {
+		logger.debug('>>> Entering hasDefaultPanel()');
         if (this.getMetadata().get(['clientDefs', this.scope, 'defaultSidePanel', this.viewType]) === false) {
             return false;
         }
@@ -372,6 +391,7 @@ class LayoutDetailView extends LayoutGridView {
             }
         }
 
+		logger.debug('<<< Exiting hasDefaultPanel()');
         return true;
     }
 

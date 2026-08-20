@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 class PasswordChangeRequestModalView extends ModalView {
 
@@ -38,6 +39,7 @@ class PasswordChangeRequestModalView extends ModalView {
     footerAtTheTop = false
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.buttonList = [
             {
                 name: 'submit',
@@ -53,6 +55,7 @@ class PasswordChangeRequestModalView extends ModalView {
             }
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.headerText = this.translate('Password Change Request', 'labels', 'User');
 
         this.once('close remove', () => {
@@ -62,22 +65,28 @@ class PasswordChangeRequestModalView extends ModalView {
 
             if (this.$emailAddress) {
                 this.$emailAddress.popover('destroy');
+				logger.debug('<<< Exiting setup()');
             }
         });
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.$userName = this.$el.find('input[name="username"]');
         this.$emailAddress = this.$el.find('input[name="emailAddress"]');
+		logger.debug('<<< Exiting afterRender()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionSubmit() {
+		logger.debug('>>> Entering actionSubmit()');
         const $userName = this.$userName;
         const $emailAddress = this.$emailAddress;
 
         const userName = $userName.val();
+		logger.debug(`actionSubmit(): userName → ${userName}`);
         const emailAddress = $emailAddress.val();
+		logger.debug(`actionSubmit(): emailAddress → ${emailAddress}`);
 
         let isValid = true;
 
@@ -111,10 +120,12 @@ class PasswordChangeRequestModalView extends ModalView {
             });
         }
 
+		logger.debug(`actionSubmit(): this.isPopoverUserNameDestroyed → ${this.isPopoverUserNameDestroyed}`);
         if (emailAddress === '') {
             isValid = false;
 
             const message = this.getLanguage().translate('emailAddressCantBeEmpty', 'messages', 'User');
+			logger.debug(`actionSubmit(): message → ${message}`);
 
             this.isPopoverEmailAddressDestroyed = false;
 
@@ -142,6 +153,7 @@ class PasswordChangeRequestModalView extends ModalView {
             });
         }
 
+		logger.debug(`actionSubmit(): this.isPopoverEmailAddressDestroyed → ${this.isPopoverEmailAddressDestroyed}`);
         if (!isValid) {
             return;
         }
@@ -188,6 +200,7 @@ class PasswordChangeRequestModalView extends ModalView {
 
                 $submit.removeClass('disabled');
             });
+			logger.debug('<<< Exiting actionSubmit()');
     }
 }
 

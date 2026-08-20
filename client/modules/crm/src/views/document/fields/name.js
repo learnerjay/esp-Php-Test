@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,17 +28,21 @@
  ************************************************************************/
 
 define('crm:views/document/fields/name', ['views/fields/varchar'], function (Dep) {
+logger.debug(`>>> Entering define(setup=${setup})`);
 
     return Dep.extend({
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
             if (this.model.isNew()) {
                 this.listenTo(this.model, 'change:fileName', () => {
                     this.model.set('name', this.model.get('fileName'));
                 });
+				logger.debug('<<< Exiting setup()');
             }
         },
     });
+	logger.debug(`<<< Exiting define(setup=${setup})`);
 });

@@ -27,37 +27,47 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.validations.push(() => this.validateExisting());
+		logger.debug('<<< Exiting setup()');
     }
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         this.params.options = Espo.Utils.clone(this.getConfig().get('currencyList') || []);
+		logger.debug('<<< Exiting setupOptions()');
     }
 
     validateExisting() {
+		logger.debug('>>> Entering validateExisting()');
         /** @type {string[]} */
         const currencyList = this.model.get('currencyList');
+		logger.debug(`validateExisting(): currencyList → ${currencyList}`);
 
         if (!currencyList) {
             return false;
         }
 
         const value = this.model.get(this.name);
+		logger.debug(`validateExisting(): value → ${value}`);
 
         if (currencyList.includes(value)) {
             return false;
         }
 
         const msg = this.translate('fieldInvalid', 'messages').replace('{field}', this.getLabelText());
+		logger.debug(`validateExisting(): msg → ${msg}`);
 
         this.showValidationMessage(msg);
 
+		logger.debug('<<< Exiting validateExisting()');
         return true;
     }
 }

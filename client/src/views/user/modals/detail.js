@@ -27,15 +27,19 @@
  ************************************************************************/
 
 import DetailModalView from 'views/modals/detail';
+const logger = console;
 
 export default class extends DetailModalView {
 
     editDisabled = true
 
     getScope() {
+		logger.debug('>>> Entering getScope()');
         const model = /** @type {import('models/user').default} */this.model;
 
+		logger.debug(`getScope(): model → ${model}`);
         if (model.isPortal()) {
+		logger.debug('<<< Exiting getScope()');
             return 'PortalUser';
         }
 

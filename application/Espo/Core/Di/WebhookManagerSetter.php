@@ -41,6 +41,9 @@ trait WebhookManagerSetter
 
     public function setWebhookManager(Manager $webhookManager): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->webhookManager = $webhookManager;
+		error_log(sprintf('>>> Entering setWebhookManager($webhookManager=%s)', is_scalar($webhookManager) ? $webhookManager : gettype($webhookManager)));
+		error_log(sprintf('<<< Exiting setWebhookManager($webhookManager=%s)', is_scalar($webhookManager) ? $webhookManager : gettype($webhookManager)));
     }
 }

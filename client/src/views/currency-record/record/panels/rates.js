@@ -27,14 +27,17 @@
  ************************************************************************/
 
 import RelationshipPanelView from 'views/record/panels/relationship';
+const logger = console;
 
 export default class RatesPanelView extends RelationshipPanelView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         if (this.model.attributes.code === this.getConfig().get('baseCurrency')) {
             this.defs.createDisabled = true;
         }
 
         super.setup();
+		logger.debug('<<< Exiting setup()');
     }
 }

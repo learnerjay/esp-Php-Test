@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,12 +28,15 @@
  ************************************************************************/
 
 define('crm:views/campaign-log-record/fields/data', ['views/fields/base'], function (Dep) {
+logger.debug(`>>> Entering define(listTemplate=${listTemplate})`);
 
+	logger.debug(`<<< Exiting define(listTemplate=${listTemplate})`);
     return Dep.extend({
 
         listTemplate: 'crm:campaign-log-record/fields/data/detail',
 
     	getValueForDisplay: function () {
+			logger.debug('>>> Entering getValueForDisplay()');
     		let action = this.model.get('action');
 
     		switch (action) {
@@ -96,6 +100,7 @@ define('crm:views/campaign-log-record/fields/data', ['views/fields/base'], funct
                         .get(0).outerHTML;
     		}
 
+			logger.debug('<<< Exiting getValueForDisplay()');
     		return '';
     	},
     });

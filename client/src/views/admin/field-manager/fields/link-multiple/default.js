@@ -27,24 +27,31 @@
  ************************************************************************/
 
 import LinkMultipleFieldView from 'views/fields/link-multiple';
+const logger = console;
 
 export default class extends LinkMultipleFieldView {
 
     data() {
+		logger.debug('>>> Entering data()');
         const defaultAttributes = this.model.get('defaultAttributes') || {};
 
+		logger.debug(`data(): defaultAttributes → ${defaultAttributes}`);
         const nameHash = defaultAttributes[this.options.field + 'Names'] || {};
         const idValues = defaultAttributes[this.options.field + 'Ids'] || [];
+		logger.debug(`data(): idValues → ${idValues}`);
 
         const data = super.data();
 
         data.nameHash = nameHash;
+		logger.debug(`data(): data.nameHash → ${data.nameHash}`);
         data.idValues = idValues;
 
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         const entityType = this.options.scope;
@@ -52,9 +59,11 @@ export default class extends LinkMultipleFieldView {
 
         this.foreignScope = this.getMetadata().get(['entityDefs', entityType, 'links', field, 'entity']) ??
             this.getMetadata().get(`entityDefs.${entityType}.fields.${field}.entity`);
+			logger.debug('<<< Exiting setup()');
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()'); const _start = Date.now();
         const data = super.fetch();
 
         let defaultAttributes = {};
@@ -66,18 +75,24 @@ export default class extends LinkMultipleFieldView {
             defaultAttributes = null;
         }
 
+		logger.debug('<<< Exiting fetch()');
         return {
             defaultAttributes: defaultAttributes,
         };
     }
 
     copyValuesFromModel() {
+		logger.debug('>>> Entering copyValuesFromModel()');
         const defaultAttributes = this.model.get('defaultAttributes') || {};
 
+		logger.debug(`copyValuesFromModel(): defaultAttributes → ${defaultAttributes}`);
         const idValues = defaultAttributes[this.options.field + 'Ids'] || [];
+		logger.debug(`copyValuesFromModel(): idValues → ${idValues}`);
         const nameHash = defaultAttributes[this.options.field + 'Names'] || {};
 
         this.ids = idValues;
         this.nameHash = nameHash;
+		logger.debug(`copyValuesFromModel(): this.nameHash → ${this.nameHash}`);
+		logger.debug('<<< Exiting copyValuesFromModel()');
     }
 }

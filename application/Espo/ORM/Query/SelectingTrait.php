@@ -44,8 +44,10 @@ trait SelectingTrait
      */
     public function getOrder(): array
     {
+		$level = Logger::toMonologLevel($levelCode);
         return array_map(
             function ($item) {
+		error_log(sprintf('>>> Entering getOrder()'));
                 if (is_array($item) && count($item)) {
                     $itemValue = is_int($item[0]) ? (string) $item[0] : $item[0];
 
@@ -54,9 +56,11 @@ trait SelectingTrait
                 }
 
                 if (is_string($item)) {
+				error_log(sprintf('Throwing RuntimeException from getOrder()'));
                     return Order::fromString($item);
                 }
 
+		error_log(sprintf('<<< Exiting getOrder()'));
                 throw new RuntimeException("Bad order item.");
             },
             $this->params['orderBy'] ?? []
@@ -68,6 +72,7 @@ trait SelectingTrait
      */
     public function getWhere(): ?WhereClause
     {
+		error_log(sprintf('>>> Entering getWhere()'));
         $whereClause = $this->params['whereClause'] ?? null;
 
         if ($whereClause === null || $whereClause === []) {
@@ -77,6 +82,8 @@ trait SelectingTrait
         $where = WhereClause::fromRaw($whereClause);
 
         if (!$where instanceof WhereClause) {
+			error_log(sprintf('Throwing RuntimeException from getWhere()'));
+		error_log(sprintf('<<< Exiting getWhere()'));
             throw new RuntimeException();
         }
 
@@ -90,6 +97,7 @@ trait SelectingTrait
      */
     public function getJoins(): array
     {
+		error_log(sprintf('>>> Entering getJoins()'));
         return array_map(
             function ($item) {
                 if (is_string($item)) {
@@ -111,6 +119,7 @@ trait SelectingTrait
             },
             $this->params['joins'] ?? []
         );
+		error_log(sprintf('<<< Exiting getJoins()'));
     }
 
     /**
@@ -119,6 +128,7 @@ trait SelectingTrait
      */
     public function getLeftJoins(): array
     {
+		error_log(sprintf('>>> Entering getLeftJoins()'));
         return array_map(
             function ($item) {
                 if (is_string($item)) {
@@ -135,6 +145,7 @@ trait SelectingTrait
             },
             $this->params['leftJoins'] ?? []
         );
+		error_log(sprintf('<<< Exiting getLeftJoins()'));
     }
 
     /**
@@ -142,5 +153,6 @@ trait SelectingTrait
      */
     private static function validateRawParamsSelecting(array $params): void
     {
+	error_log(sprintf('>>> Entering validateRawParamsSelecting($params=%s)', is_scalar($params) ? $params : gettype($params)));
     }
 }

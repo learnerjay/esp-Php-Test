@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 class EmailFolderStringFieldView extends BaseFieldView {
 
@@ -52,6 +53,7 @@ class EmailFolderStringFieldView extends BaseFieldView {
 
     // noinspection JSCheckFunctionSignatures
     data() {
+		logger.debug('>>> Entering data()');
         if (!this.model.has('folderId')) {
             return {valueIsSet: false};
         }
@@ -63,9 +65,12 @@ class EmailFolderStringFieldView extends BaseFieldView {
             value: this.getFolderString(),
             isList: Array.isArray(value),
         }
+		logger.debug('<<< Exiting data()');
     }
 
     getAttributeList() {
+		logger.debug('>>> Entering getAttributeList()');
+		logger.debug('<<< Exiting getAttributeList()');
         return [
             'isUsers',
             'folderId',
@@ -83,6 +88,7 @@ class EmailFolderStringFieldView extends BaseFieldView {
      * @return {string|string[]}
      */
     getFolderString() {
+		logger.debug('>>> Entering getFolderString()');
         if (this.model.attributes.groupFolderName) {
             let string = this.translate('group', 'strings', 'Email') + ' · ' + this.model.attributes.groupFolderName;
 
@@ -136,6 +142,7 @@ class EmailFolderStringFieldView extends BaseFieldView {
         }
 
         if (this.model.attributes.isUsers) {
+		logger.debug('<<< Exiting getFolderString()');
             return this.translate('inbox', 'presetFilters', 'Email');
         }
 

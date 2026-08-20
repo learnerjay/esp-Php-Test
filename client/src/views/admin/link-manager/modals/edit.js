@@ -30,6 +30,7 @@ import ModalView from 'views/modal';
 import Model from 'model';
 import Index from 'views/admin/link-manager/index';
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 class LinkManagerEditModalView extends ModalView {
 
@@ -64,6 +65,7 @@ class LinkManagerEditModalView extends ModalView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.buttonList = [
             {
                 name: 'save',
@@ -81,13 +83,19 @@ class LinkManagerEditModalView extends ModalView {
                 },
             }
         ];
+		const __log_start = Date.now();
+		logger.info(`setup()=: save operation took ${Date.now() - __log_start} ms`);
 
         const scope = this.scope = this.options.scope;
         const link = this.link = this.options.link || false;
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
+		logger.debug(`setup(): scope → ${scope}`);
+		logger.debug(`setup(): link → ${link}`);
 
         const entity = scope;
 
         const isNew = this.isNew = (false === link);
+		logger.debug(`setup(): isNew → ${isNew}`);
 
         this.headerText = this.translate('Create Link', 'labels', 'Admin');
 
@@ -98,13 +106,16 @@ class LinkManagerEditModalView extends ModalView {
         }
 
         const model = this.model = new Model();
+		logger.debug(`setup(): model → ${model}`);
         model.name = 'EntityManager';
 
+		logger.debug(`setup(): model.name → ${model.name}`);
         this.model.set('entity', scope);
 
         const allEntityList = this.getMetadata().getScopeEntityList()
             .filter(item => {
                 const defs = /** @type {Record} */this.getMetadata().get(['scopes', item]) || {};
+				logger.debug(`setup(): allEntityList → ${allEntityList}`);
 
                 if (!defs.customizable) {
                     return false;
@@ -126,17 +137,23 @@ class LinkManagerEditModalView extends ModalView {
             });
 
         let isCustom = true;
+		logger.debug(`setup(): isCustom → ${isCustom}`);
 
         let linkType;
 
         if (!isNew) {
             const entityForeign = this.getMetadata().get(`entityDefs.${scope}.links.${link}.entity`);
+			logger.debug(`setup(): entityForeign → ${entityForeign}`);
             const linkForeign = this.getMetadata().get(`entityDefs.${scope}.links.${link}.foreign`);
+			logger.debug(`setup(): linkForeign → ${linkForeign}`);
             const label = this.getLanguage().translate(link, 'links', scope);
+			logger.debug(`setup(): label → ${label}`);
             let labelForeign = this.getLanguage().translate(linkForeign, 'links', entityForeign);
 
             const type = this.getMetadata().get(`entityDefs.${entity}.links.${link}.type`);
+			logger.debug(`setup(): type → ${type}`);
             const foreignType = this.getMetadata().get(`entityDefs.${entityForeign}.links.${linkForeign}.type`);
+			logger.debug(`setup(): foreignType → ${foreignType}`);
 
             if (type === 'belongsToParent') {
                 linkType = 'childrenToParent';
@@ -155,6 +172,7 @@ class LinkManagerEditModalView extends ModalView {
                 this.model.set('parentEntityTypeList', entityTypeList);
 
                 const foreignLinkEntityTypeList = this.getForeignLinkEntityTypeList(entity, link, entityTypeList);
+				logger.debug(`setup(): foreignLinkEntityTypeList → ${foreignLinkEntityTypeList}`);
 
                 this.model.set('foreignLinkEntityTypeList', foreignLinkEntityTypeList);
             } else {
@@ -185,17 +203,21 @@ class LinkManagerEditModalView extends ModalView {
                 const relationName = this.getMetadata()
                     .get(`entityDefs.${entity}.links.${link}.relationName`);
 
+				logger.debug(`setup(): relationName → ${relationName}`);
                 this.model.set('relationName', relationName);
             }
 
             const audited = this.getMetadata().get(['entityDefs', scope, 'links', link, 'audited']) || false;
+			logger.debug(`setup(): audited → ${audited}`);
             const auditedForeign = this.getMetadata()
                 .get(['entityDefs', entityForeign, 'links', linkForeign, 'audited']) || false;
 
+			logger.debug(`setup(): auditedForeign → ${auditedForeign}`);
             this.model.set('audited', audited);
             this.model.set('auditedForeign', auditedForeign);
 
             const layout = this.getMetadata().get(`clientDefs.${scope}.relationshipPanels.${link}.layout`);
+			logger.debug(`setup(): layout → ${layout}`);
             const layoutForeign =
                 this.getMetadata().get(`clientDefs.${entityForeign}.relationshipPanels.${linkForeign}.layout`);
 
@@ -203,6 +225,7 @@ class LinkManagerEditModalView extends ModalView {
             this.model.set('layoutForeign', layoutForeign);
 
             const selectFilter = this.getRelationshipPanelParam(scope, link, 'selectPrimaryFilterName');
+			logger.debug(`setup(): selectFilter → ${selectFilter}`);
             const selectFilterForeign =
                 this.getRelationshipPanelParam(entityForeign, linkForeign, 'selectPrimaryFilterName');
 
@@ -212,11 +235,14 @@ class LinkManagerEditModalView extends ModalView {
             isCustom = this.getMetadata().get(`entityDefs.${entity}.links.${link}.isCustom`);
         }
 
+		logger.debug(`setup(): this.noParentEntityTypeList → ${this.noParentEntityTypeList}`);
         const scopes = this.getMetadata().get('scopes') || null;
+		logger.debug(`setup(): scopes → ${scopes}`);
 
         const entityList = (Object.keys(scopes) || [])
             .filter(item => {
                 const defs = /** @type {Record} */scopes[item] || {};
+				logger.debug(`setup(): entityList → ${entityList}`);
 
                 if (!defs.entity || !defs.customizable) {
                     return false;
@@ -232,7 +258,9 @@ class LinkManagerEditModalView extends ModalView {
             })
             .sort((v1, v2) => {
                 const t1 = this.translate(v1, 'scopeNames');
+				logger.debug(`setup(): t1 → ${t1}`);
                 const t2 = this.translate(v2, 'scopeNames');
+				logger.debug(`setup(): t2 → ${t2}`);
 
                 return t1.localeCompare(t2);
             });
@@ -410,6 +438,7 @@ class LinkManagerEditModalView extends ModalView {
         });
 
         const layouts = ['', ...this.getEntityTypeLayouts(this.scope)];
+		logger.debug(`setup(): layouts → ${layouts}`);
         const layoutTranslatedOptions = this.getEntityTypeLayoutsTranslations(this.scope);
 
         this.layoutFieldView = new EnumFieldView({
@@ -438,6 +467,7 @@ class LinkManagerEditModalView extends ModalView {
             translatedOptions: layoutTranslatedOptions,
         });
 
+		logger.debug(`setup(): layoutTranslatedOptions → ${layoutTranslatedOptions}`);
         this.assignView('layout', this.layoutFieldView, '.field[data-name="layout"]');
         this.assignView('layoutForeign', this.layoutForeignFieldView, '.field[data-name="layoutForeign"]');
 
@@ -511,6 +541,7 @@ class LinkManagerEditModalView extends ModalView {
 
             const view = /** @type {import('views/fields/enum').default} */
                 this.getView('foreignLinkEntityTypeList');
+				logger.debug(`setup(): view → ${view}`);
 
             if (view && !this.noParentEntityTypeList) {
                 view.setOptionList(this.model.get('parentEntityTypeList') || []);
@@ -524,6 +555,7 @@ class LinkManagerEditModalView extends ModalView {
             )
                 .forEach(item => {
                     if (!~checkedList.indexOf(item)) {
+						logger.debug(`setup(): checkedList → ${checkedList}`);
                         checkedList.push(item);
                     }
                 });
@@ -536,16 +568,21 @@ class LinkManagerEditModalView extends ModalView {
 
         this.controlFilterField();
         this.listenTo(this.model, 'change:entityForeign', () => this.controlFilterField());
+		logger.debug('<<< Exiting setup()');
     }
 
     getEntityTypeLayouts(entityType) {
+		logger.debug(`>>> Entering getEntityTypeLayouts(entityType=${entityType})`);
         const defs = this.getMetadata().get(['clientDefs', entityType, 'additionalLayouts'], {});
 
+		logger.debug(`getEntityTypeLayouts(entityType=${entityType}): defs → ${defs}`);
+		logger.debug(`<<< Exiting getEntityTypeLayouts(entityType=${entityType})`);
         return Object.keys(defs)
             .filter(item => ['list', 'listSmall'].includes(defs[item].type));
     }
 
     getEntityTypeLayoutsTranslations(entityType) {
+		logger.debug(`>>> Entering getEntityTypeLayoutsTranslations(entityType=${entityType})`);
         const map = {};
 
         this.getEntityTypeLayouts(entityType).forEach(item => {
@@ -556,10 +593,12 @@ class LinkManagerEditModalView extends ModalView {
 
         map[''] = this.translate('Default');
 
+		logger.debug(`<<< Exiting getEntityTypeLayoutsTranslations(entityType=${entityType})`);
         return map;
     }
 
     getEntityTypeFiltersTranslations(entityType) {
+		logger.debug(`>>> Entering getEntityTypeFiltersTranslations(entityType=${entityType})`);
         const map = {};
 
         this.getEntityTypeFilters(entityType).forEach(item => {
@@ -568,6 +607,9 @@ class LinkManagerEditModalView extends ModalView {
 
         map[''] = this.translate('all', 'presetFilters');
 
+		logger.debug(`>>> Entering getEntityTypeFilters(entityType=${entityType})`);
+		logger.debug(`<<< Exiting getEntityTypeFilters(entityType=${entityType})`);
+		logger.debug(`<<< Exiting getEntityTypeFiltersTranslations(entityType=${entityType})`);
         return map;
     }
 
@@ -586,8 +628,10 @@ class LinkManagerEditModalView extends ModalView {
     }
 
     controlLayoutField() {
+		logger.debug('>>> Entering controlLayoutField()');
         const foreignEntityType = this.model.get('entityForeign');
 
+		logger.debug(`controlLayoutField(): foreignEntityType → ${foreignEntityType}`);
         const layouts = foreignEntityType ?
             ['', ...this.getEntityTypeLayouts(foreignEntityType)] :
             [''];
@@ -596,13 +640,16 @@ class LinkManagerEditModalView extends ModalView {
             this.getEntityTypeLayoutsTranslations(foreignEntityType) :
             {};
 
+		logger.debug('<<< Exiting controlLayoutField()');
         this.layoutFieldView.setOptionList(layouts)
             .then(() => this.layoutFieldView.reRender());
     }
 
     controlFilterField() {
+		logger.debug('>>> Entering controlFilterField()');
         const foreignEntityType = this.model.get('entityForeign');
 
+		logger.debug(`controlFilterField(): foreignEntityType → ${foreignEntityType}`);
         const layouts = foreignEntityType ?
             ['', ...this.getEntityTypeFilters(foreignEntityType)] :
             [''];
@@ -611,16 +658,19 @@ class LinkManagerEditModalView extends ModalView {
             this.getEntityTypeFiltersTranslations(foreignEntityType) :
             {};
 
+		logger.debug('<<< Exiting controlFilterField()');
         this.selectFilterFieldView.setOptionList(layouts)
             .then(() => this.selectFilterFieldView.reRender());
     }
 
     toPlural(string) {
+		logger.debug(`>>> Entering toPlural(string=${string})`);
         if (string.slice(-1) === 'y') {
             return string.substr(0, string.length - 1) + 'ies';
         }
 
         if (string.slice(-1) === 's') {
+		logger.debug(`<<< Exiting toPlural(string=${string})`);
             return string.substr(0, string.length) + 'es';
         }
 
@@ -628,8 +678,11 @@ class LinkManagerEditModalView extends ModalView {
     }
 
     populateFields() {
+		logger.debug('>>> Entering populateFields()');
         const entityForeign = this.model.get('entityForeign');
         const linkType = this.model.get('linkType');
+		logger.debug(`populateFields(): entityForeign → ${entityForeign}`);
+		logger.debug(`populateFields(): linkType → ${linkType}`);
 
         let link;
         let linkForeign;
@@ -697,7 +750,9 @@ class LinkManagerEditModalView extends ModalView {
                 }
 
                 const entityStripped = this.stripPrefixFromCustomEntityType(this.scope);
+				logger.debug(`populateFields(): entityStripped → ${entityStripped}`);
                 const entityForeignStripped = this.stripPrefixFromCustomEntityType(entityForeign);
+				logger.debug(`populateFields(): entityForeignStripped → ${entityForeignStripped}`);
 
 
                 const relationName = entityStripped.localeCompare(entityForeignStripped) ?
@@ -724,12 +779,14 @@ class LinkManagerEditModalView extends ModalView {
                 linkForeign = this.entityTypeToLink(this.scope);
                 link = this.entityTypeToLink(entityForeign);
 
+				logger.debug(`populateFields(): link → ${link}`);
                 if (entityForeign === this.scope) {
                     if (linkForeign === Espo.Utils.lowerCaseFirst(this.scope)) {
                         linkForeign = linkForeign + 'Parent';
                     }
                 }
 
+				logger.debug(`populateFields(): linkForeign → ${linkForeign}`);
                 break;
         }
 
@@ -753,7 +810,9 @@ class LinkManagerEditModalView extends ModalView {
         this.model.set('linkForeign', linkForeign);
 
         let label = Espo.Utils.upperCaseFirst(link.replace(/([a-z])([A-Z])/g, '$1 $2'));
+		logger.debug(`populateFields(): label → ${label}`);
         let labelForeign = Espo.Utils.upperCaseFirst(linkForeign.replace(/([a-z])([A-Z])/g, '$1 $2'));
+		logger.debug(`populateFields(): labelForeign → ${labelForeign}`);
 
         if (label.startsWith('C ')) {
             label = label.substring(2);
@@ -767,6 +826,7 @@ class LinkManagerEditModalView extends ModalView {
 
         this.model.set('label', label || null);
         this.model.set('labelForeign', labelForeign || null);
+		logger.debug('<<< Exiting populateFields()');
     }
 
     /**
@@ -776,14 +836,17 @@ class LinkManagerEditModalView extends ModalView {
      * @return {string}
      */
     entityTypeToLink(entityType, plural = false) {
+		logger.debug(`>>> Entering entityTypeToLink(entityType=${entityType},plural=${plural})`);
         let string = this.stripPrefixFromCustomEntityType(entityType);
 
         string = Espo.Utils.lowerCaseFirst(string);
+		logger.debug(`entityTypeToLink(entityType=${entityType},plural=${plural}): string → ${string}`);
 
         if (plural) {
             string = this.toPlural(string);
         }
 
+		logger.debug(`<<< Exiting entityTypeToLink(entityType=${entityType},plural=${plural})`);
         return string;
     }
 
@@ -793,6 +856,7 @@ class LinkManagerEditModalView extends ModalView {
      * @return {string}
      */
     stripPrefixFromCustomEntityType(entityType) {
+		logger.debug(`>>> Entering stripPrefixFromCustomEntityType(entityType=${entityType})`);
         let string = entityType;
 
         if (
@@ -800,14 +864,18 @@ class LinkManagerEditModalView extends ModalView {
             entityType[0] === 'C' && /[A-Z]/.test(entityType[1])
         ) {
             string = string.substring(1);
+			logger.debug(`stripPrefixFromCustomEntityType(entityType=${entityType}): string → ${string}`);
         }
 
+		logger.debug(`<<< Exiting stripPrefixFromCustomEntityType(entityType=${entityType})`);
         return string;
     }
 
     handleLinkChange(field) {
+		logger.debug(`>>> Entering handleLinkChange(field=${field})`);
         let value = this.model.get(field);
 
+		logger.debug(`handleLinkChange(field=${field}): value → ${value}`);
         if (value) {
             value = value.replace(/-/g, ' ')
                 .replace(/_/g, ' ')
@@ -822,31 +890,42 @@ class LinkManagerEditModalView extends ModalView {
         }
 
         this.model.set(field, value);
+		logger.debug(`<<< Exiting handleLinkChange(field=${field})`);
     }
 
     hideField(name) {
+		logger.debug(`>>> Entering hideField(name=${name})`);
         const view = this.getView(name);
 
+		logger.debug(`hideField(name=${name}): view → ${view}`);
         if (view) {
             view.disabled = true;
         }
 
+		logger.debug(`hideField(name=${name}): view.disabled → ${view.disabled}`);
         this.$el.find('.cell[data-name=' + name+']').addClass('hidden-cell');
+		logger.debug(`<<< Exiting hideField(name=${name})`);
     }
 
     showField(name) {
+		logger.debug(`>>> Entering showField(name=${name})`);
         const view = this.getView(name);
 
+		logger.debug(`showField(name=${name}): view → ${view}`);
         if (view) {
             view.disabled = false;
         }
 
+		logger.debug(`showField(name=${name}): view.disabled → ${view.disabled}`);
         this.$el.find('.cell[data-name=' + name+']').removeClass('hidden-cell');
+		logger.debug(`<<< Exiting showField(name=${name})`);
     }
 
     handleLinkTypeChange() {
+		logger.debug('>>> Entering handleLinkTypeChange()');
         const linkType = this.model.get('linkType');
 
+		logger.debug(`handleLinkTypeChange(): linkType → ${linkType}`);
         this.showField('entityForeign');
         this.showField('labelForeign');
 
@@ -883,6 +962,7 @@ class LinkManagerEditModalView extends ModalView {
 
                 this.showField('selectFilter');
                 this.showField('selectFilterForeign');
+				logger.debug('<<< Exiting handleLinkTypeChange()');
             }
             else if (linkType === 'manyToOne') {
                 this.hideField('linkMultipleField');
@@ -969,6 +1049,7 @@ class LinkManagerEditModalView extends ModalView {
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.handleLinkTypeChange();
 
         this.getView('linkType').on('change', () => {
@@ -987,12 +1068,14 @@ class LinkManagerEditModalView extends ModalView {
         this.getView('linkForeign').on('change', () => {
             this.handleLinkChange('linkForeign');
         });
+		logger.debug('<<< Exiting afterRender()');
     }
 
     /**
      * @param {{noClose?: boolean}} [options]
      */
     save(options) {
+		logger.debug(`>>> Entering save(options=${options})`);
         options = options || {};
 
         const arr = [
@@ -1016,6 +1099,7 @@ class LinkManagerEditModalView extends ModalView {
         ];
 
         let notValid = false;
+		logger.debug(`save(options=${options}): notValid → ${notValid}`);
 
         arr.forEach(item => {
             if (!this.hasView(item)) {
@@ -1039,6 +1123,7 @@ class LinkManagerEditModalView extends ModalView {
 
             const view = /** @type {import('views/fields/base').default} */
                 this.getView(item);
+				logger.debug(`save(options=${options}): view → ${view}`);
 
             if (view.mode !== 'edit') {
                 return;
@@ -1056,6 +1141,7 @@ class LinkManagerEditModalView extends ModalView {
         this.$el.find('button[data-name="save"]').addClass('disabled').attr('disabled');
 
         let url = 'EntityManager/action/createLink';
+		logger.debug(`save(options=${options}): url → ${url}`);
 
         if (!this.isNew) {
             url = 'EntityManager/action/updateLink';
@@ -1063,22 +1149,35 @@ class LinkManagerEditModalView extends ModalView {
 
         const entity = this.scope;
         const entityForeign = this.model.get('entityForeign');
+		logger.debug(`save(options=${options}): entityForeign → ${entityForeign}`);
         const link = this.model.get('link');
+		logger.debug(`save(options=${options}): link → ${link}`);
         const linkForeign = this.model.get('linkForeign');
+		logger.debug(`save(options=${options}): linkForeign → ${linkForeign}`);
         const label = this.model.get('label');
+		logger.debug(`save(options=${options}): label → ${label}`);
         const labelForeign = this.model.get('labelForeign');
+		logger.debug(`save(options=${options}): labelForeign → ${labelForeign}`);
         const relationName = this.model.get('relationName');
+		logger.debug(`save(options=${options}): relationName → ${relationName}`);
 
         const linkMultipleField = this.model.get('linkMultipleField');
+		logger.debug(`save(options=${options}): linkMultipleField → ${linkMultipleField}`);
         const linkMultipleFieldForeign = this.model.get('linkMultipleFieldForeign');
+		logger.debug(`save(options=${options}): linkMultipleFieldForeign → ${linkMultipleFieldForeign}`);
 
         const audited = this.model.get('audited');
+		logger.debug(`save(options=${options}): audited → ${audited}`);
         const auditedForeign = this.model.get('auditedForeign');
+		logger.debug(`save(options=${options}): auditedForeign → ${auditedForeign}`);
 
         const layout = this.model.get('layout');
+		logger.debug(`save(options=${options}): layout → ${layout}`);
         const layoutForeign = this.model.get('layoutForeign');
+		logger.debug(`save(options=${options}): layoutForeign → ${layoutForeign}`);
 
         const linkType = this.model.get('linkType');
+		logger.debug(`save(options=${options}): linkType → ${linkType}`);
 
         const attributes = {
             entity: entity,
@@ -1124,6 +1223,7 @@ class LinkManagerEditModalView extends ModalView {
             delete attributes.selectFilterForeign;
         }
 
+		logger.debug(`save(options=${options}): attributes.parentEntityTypeList → ${attributes.parentEntityTypeList}`);
         if (linkType === 'parentToChildren') {
             delete attributes.selectFilter;
             delete attributes.selectFilterForeign;
@@ -1162,7 +1262,9 @@ class LinkManagerEditModalView extends ModalView {
             .catch(xhr => {
                 if (xhr.status === 409) {
                     const msg = this.translate('linkConflict', 'messages', 'EntityManager');
+					logger.debug(`save(options=${options}): msg → ${msg}`);
                     const statusReasonHeader = xhr.getResponseHeader('X-Status-Reason');
+					logger.debug(`save(options=${options}): statusReasonHeader → ${statusReasonHeader}`);
 
                     if (statusReasonHeader) {
                         console.error(statusReasonHeader);
@@ -1175,9 +1277,11 @@ class LinkManagerEditModalView extends ModalView {
 
                 this.$el.find('button[data-name="save"]').removeClass('disabled').removeAttr('disabled');
             });
+			logger.debug(`<<< Exiting save(options=${options})`);
     }
 
     getForeignLinkEntityTypeList(entityType, link, entityTypeList, onlyNotCustom) {
+		logger.debug(`>>> Entering getForeignLinkEntityTypeList(entityType=${entityType},link=${link},entityTypeList=${entityTypeList},onlyNotCustom=${onlyNotCustom})`);
         const list = [];
 
         entityTypeList.forEach(item => {
@@ -1209,6 +1313,7 @@ class LinkManagerEditModalView extends ModalView {
             }
         });
 
+		logger.debug(`<<< Exiting getForeignLinkEntityTypeList(entityType=${entityType},link=${link},entityTypeList=${entityTypeList},onlyNotCustom=${onlyNotCustom})`);
         return list;
     }
 
@@ -1219,12 +1324,16 @@ class LinkManagerEditModalView extends ModalView {
      * @return {*}
      */
     getRelationshipPanelParam(entityType, link, param) {
+		logger.debug(`>>> Entering getRelationshipPanelParam(entityType=${entityType},link=${link},param=${param})`);
+		logger.debug(`<<< Exiting getRelationshipPanelParam(entityType=${entityType},link=${link},param=${param})`);
         return this.getMetadata().get(`clientDefs.${entityType}.relationshipPanels.${link}.${param}`);
     }
 
     broadcastUpdate() {
+		logger.debug('>>> Entering broadcastUpdate()');
         this.getHelper().broadcastChannel.postMessage('update:metadata');
         this.getHelper().broadcastChannel.postMessage('update:language');
+		logger.debug('<<< Exiting broadcastUpdate()');
     }
 }
 

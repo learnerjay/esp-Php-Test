@@ -35,6 +35,7 @@ import moment from 'moment';
 import $ from 'jquery';
 import RecordModal from 'helpers/record-modal';
 import TimelineSharedOptionsModalView from 'crm:views/calendar/modals/shared-options';
+const logger = console;
 
 class TimelineView extends View {
 
@@ -166,13 +167,18 @@ class TimelineView extends View {
      */
     constructor(options) {
         super(options);
+		logger.debug(`>>> Entering constructor(options=${options})`);
 
         this.options = options;
+		logger.debug(`constructor(options=${options}): this.options → ${this.options}`);
+		logger.debug(`<<< Exiting constructor(options=${options})`);
     }
 
     data() {
+		logger.debug('>>> Entering data()');
         const calendarTypeDataList = this.getCalendarTypeDataList();
 
+		logger.debug('<<< Exiting data()');
         return {
             mode: this.mode,
             header: this.header,
@@ -185,12 +191,14 @@ class TimelineView extends View {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.date = this.options.date || this.getDateTime().getToday();
         this.mode = this.options.mode || this.defaultMode;
         this.header = ('header' in this.options) ? this.options.header : this.header;
 
         this.$container = this.options.$container;
 
+		logger.debug(`setup(): this.mode → ${this.mode}`);
         this.colors = Espo.Utils.clone(this.getMetadata().get('clientDefs.Calendar.colors') || this.colors || {});
 
         this.modeList = this.getMetadata().get('clientDefs.Calendar.modeList') || this.modeList || [];
@@ -213,7 +221,9 @@ class TimelineView extends View {
             this.isCustomViewAvailable = false;
         }
 
+		logger.debug(`setup(): this.isCustomViewAvailable → ${this.isCustomViewAvailable}`);
         const scopeList = [];
+		logger.debug(`setup(): scopeList → ${scopeList}`);
 
         this.scopeList.forEach(scope => {
             if (this.getAcl().check(scope)) {
@@ -223,6 +233,7 @@ class TimelineView extends View {
 
         this.scopeList = scopeList;
 
+		logger.debug(`setup(): this.scopeList → ${this.scopeList}`);
         if (this.header) {
             this.enabledScopeList = this.getStoredEnabledScopeList() || Espo.Utils.clone(this.scopeList);
         } else {
@@ -233,8 +244,10 @@ class TimelineView extends View {
             this.enabledScopeList = [];
         }
 
+		logger.debug(`setup(): this.enabledScopeList → ${this.enabledScopeList}`);
          this.enabledScopeList.forEach(item => {
              const color = this.getMetadata().get(['clientDefs', item, 'color']);
+			logger.debug(`setup(): color → ${color}`);
 
              if (color) {
                 this.colors[item] = color;
@@ -255,6 +268,7 @@ class TimelineView extends View {
             }
         }
 
+		logger.debug(`setup(): this.calendarType → ${this.calendarType}`);
         if (this.getAcl().getPermissionLevel('userCalendar') === 'no') {
             if (this.calendarType === 'shared') {
                 this.calendarType = 'single';
@@ -266,6 +280,7 @@ class TimelineView extends View {
         }
 
         if (this.header) {
+			logger.debug('<<< Exiting setup()');
             this.createView('modeButtons', 'crm:views/calendar/mode-buttons', {
                 selector: '.mode-buttons',
                 isCustomViewAvailable: this.isCustomViewAvailable,
@@ -281,14 +296,19 @@ class TimelineView extends View {
      * @return {import('./mode-buttons').default}
      */
     getModeButtonsView() {
+		logger.debug('>>> Entering getModeButtonsView()');
+		logger.debug('<<< Exiting getModeButtonsView()');
         return this.getView('modeButtons');
     }
 
     selectMode(mode) {
+		logger.debug(`>>> Entering selectMode(mode=${mode})`);
         this.trigger('change:mode', mode);
+		logger.debug(`<<< Exiting selectMode(mode=${mode})`);
     }
 
     getCalendarTypeDataList() {
+		logger.debug('>>> Entering getCalendarTypeDataList()');
         const list = [];
 
         const o = {
@@ -311,10 +331,12 @@ class TimelineView extends View {
             });
         }
 
+		logger.debug('<<< Exiting getCalendarTypeDataList()');
         return list;
     }
 
     getCalendarTypeLabel(type) {
+		logger.debug(`>>> Entering getCalendarTypeLabel(type=${type})`);
         let label;
 
         if (type === 'single') {
@@ -325,27 +347,33 @@ class TimelineView extends View {
             }
             label = this.getHelper().escapeString(label);
 
+			logger.debug(`getCalendarTypeLabel(type=${type}): label → ${label}`);
             return label;
         }
 
         if (type === 'shared') {
+			logger.debug(`<<< Exiting getCalendarTypeLabel(type=${type})`);
             return this.translate('Shared', 'labels', 'Calendar');
         }
     }
 
     selectCalendarType(name) {
+		logger.debug(`>>> Entering selectCalendarType(name=${name})`);
         this.calendarType = name;
 
         this.initUserList();
+		logger.debug(`selectCalendarType(name=${name}): this.calendarType → ${this.calendarType}`);
         this.initGroupsDataSet();
         this.timeline.setGroups(this.groupsDataSet);
 
         this.runFetch();
 
         this.getStorage().set('calendar', 'timelineType', name);
+		logger.debug(`<<< Exiting selectCalendarType(name=${name})`);
     }
 
     toggleScopeFilter(name) {
+		logger.debug(`>>> Entering toggleScopeFilter(name=${name})`);
         const index = this.enabledScopeList.indexOf(name);
 
         if (!~index) {
@@ -356,29 +384,39 @@ class TimelineView extends View {
 
         this.storeEnabledScopeList(this.enabledScopeList);
         this.runFetch();
+		logger.debug(`<<< Exiting toggleScopeFilter(name=${name})`);
     }
 
     getStoredEnabledScopeList() {
+		logger.debug('>>> Entering getStoredEnabledScopeList()');
         const key = 'calendarEnabledScopeList';
 
+		logger.warn(`getStoredEnabledScopeList(): key → ${key}`);
+		logger.debug('<<< Exiting getStoredEnabledScopeList()');
         return this.getStorage().get('state', key) || null;
     }
 
     storeEnabledScopeList(enabledScopeList) {
+		logger.debug(`>>> Entering storeEnabledScopeList(enabledScopeList=${enabledScopeList})`);
         const key = 'calendarEnabledScopeList';
 
+		logger.warn(`storeEnabledScopeList(enabledScopeList=${enabledScopeList}): key → ${key}`);
         this.getStorage().set('state', key, enabledScopeList);
+		logger.debug(`<<< Exiting storeEnabledScopeList(enabledScopeList=${enabledScopeList})`);
     }
 
     getTitle() {
+		logger.debug('>>> Entering getTitle()');
         let title = '';
 
+		logger.debug(`getTitle(): title → ${title}`);
         if (this.options.userId && this.options.userName) {
             title += ' (' + this.options.userName + ')';
         }
 
         title = this.getHelper().escapeString(title);
 
+		logger.debug('<<< Exiting getTitle()');
         return title;
     }
 
@@ -387,8 +425,10 @@ class TimelineView extends View {
      * @return {Object}
      */
     convertEvent(o) {
+		logger.debug(`>>> Entering convertEvent(o=${o})`);
         const userId = o.userId || this.userList[0].id || this.getUser().id;
 
+		logger.debug(`convertEvent(o=${o}): userId → ${userId}`);
         let event;
 
         if (o.isBusyRange) {
@@ -481,6 +521,7 @@ class TimelineView extends View {
             this.handleStatus(event);
         }
 
+		logger.debug(`<<< Exiting convertEvent(o=${o})`);
         return event;
     }
 
@@ -489,6 +530,8 @@ class TimelineView extends View {
      * @return {string[]}
      */
     getEventTypeCompletedStatusList(scope) {
+		logger.debug(`>>> Entering getEventTypeCompletedStatusList(scope=${scope})`);
+		logger.debug(`<<< Exiting getEventTypeCompletedStatusList(scope=${scope})`);
         return this.getMetadata().get(['scopes', scope, 'completedStatusList']) || [];
     }
 
@@ -497,17 +540,22 @@ class TimelineView extends View {
      * @return {string[]}
      */
     getEventTypeCanceledStatusList(scope) {
+		logger.debug(`>>> Entering getEventTypeCanceledStatusList(scope=${scope})`);
+		logger.debug(`<<< Exiting getEventTypeCanceledStatusList(scope=${scope})`);
         return this.getMetadata().get(['scopes', scope, 'canceledStatusList']) || [];
     }
 
     fillColor(event) {
+		logger.debug(`>>> Entering fillColor(event=${event})`);
         let key = event.scope;
 
+		logger.warn(`fillColor(event=${event}): key → ${key}`);
         if (event.className === 'non-working') {
             key = 'bg';
         }
 
         let color = this.colors[key];
+		logger.debug(`fillColor(event=${event}): color → ${color}`);
 
         if (event.color) {
             color = event.color;
@@ -528,17 +576,22 @@ class TimelineView extends View {
         }
 
         event.style = event.style || '';
+		logger.debug(`fillColor(event=${event}): event.style → ${event.style}`);
         event.style += 'background-color:' + color + ';';
         event.style += 'border-color:' + color + ';';
+		logger.debug(`<<< Exiting fillColor(event=${event})`);
     }
 
     handleStatus(event) {
+		logger.debug(`>>> Entering handleStatus(event=${event})`);
         if (this.getEventTypeCanceledStatusList(event.scope).includes(event.status)) {
             event.className += ' event-canceled';
+			logger.debug(`<<< Exiting handleStatus(event=${event})`);
         }
     }
 
     shadeColor(color, percent) {
+		logger.debug(`>>> Entering shadeColor(color=${color},percent=${percent})`);
         if (color === 'transparent') {
             return color;
         }
@@ -548,6 +601,7 @@ class TimelineView extends View {
         }
 
         const alpha = color.substring(7);
+		logger.debug(`shadeColor(color=${color},percent=${percent}): alpha → ${alpha}`);
 
         const f = parseInt(color.slice(1, 7), 16),
             t = percent < 0 ? 0 : 255,
@@ -555,7 +609,9 @@ class TimelineView extends View {
             R = f >> 16,
             G = f >> 8 & 0x00FF,
             B = f & 0x0000FF;
+			logger.debug(`shadeColor(color=${color},percent=${percent}): f → ${f}`);
 
+		logger.debug(`<<< Exiting shadeColor(color=${color},percent=${percent})`);
         return "#" + (
             0x1000000 + (
                 Math.round((t - R) * p) + R) * 0x10000 +
@@ -565,10 +621,13 @@ class TimelineView extends View {
     }
 
     convertEventList(list) {
+		logger.debug(`>>> Entering convertEventList(list=${list})`);
         const resultList = [];
 
+		logger.debug(`convertEventList(list=${list}): resultList → ${resultList}`);
         list.forEach(item => {
             const event = this.convertEvent(item);
+			logger.debug(`convertEventList(list=${list}): event → ${event}`);
 
             if (!event) {
                 return;
@@ -577,10 +636,12 @@ class TimelineView extends View {
             resultList.push(event);
         });
 
+		logger.debug(`<<< Exiting convertEventList(list=${list})`);
         return resultList;
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         if (this.options.containerSelector) {
             this.$container = $(this.options.containerSelector);
         }
@@ -611,6 +672,7 @@ class TimelineView extends View {
                     const m = moment(date);
 
                     if (date && date.noTimeZone) {
+						logger.debug(`afterRender(): itemsDataSet → ${itemsDataSet}`);
                         return m;
                     }
 
@@ -694,6 +756,7 @@ class TimelineView extends View {
                 this.timeline.destroy();
             });
         });
+		logger.debug('<<< Exiting afterRender()');
     }
 
     /**
@@ -702,9 +765,11 @@ class TimelineView extends View {
      * @param {string} [userId]
      */
     async createEvent(dateStart, userId) {
+		logger.debug(`>>> Entering createEvent(dateStart=${dateStart},userId=${userId})`);
         if (!dateStart) {
             const time = (this.timeline.getWindow().end - this.timeline.getWindow().start) / 2 +
                 this.timeline.getWindow().start;
+				logger.debug(`createEvent(dateStart=${dateStart},userId=${userId}): time → ${time}`);
 
             dateStart = moment(time)
                 .utc()
@@ -728,11 +793,15 @@ class TimelineView extends View {
                 }
             });
 
+			logger.debug(`createEvent(dateStart=${dateStart},userId=${userId}): userName → ${userName}`);
             attributes.assignedUserId = userId;
             attributes.assignedUserName = userName || userId;
         }
 
+		logger.debug(`createEvent(dateStart=${dateStart},userId=${userId}): attributes.assignedUserId → ${attributes.assignedUserId}`);
+		logger.debug(`createEvent(dateStart=${dateStart},userId=${userId}): attributes.assignedUserName → ${attributes.assignedUserName}`);
         const scopeList = this.enabledScopeList.filter(it => !this.onlyDateScopeList.includes(it));
+		logger.debug(`createEvent(dateStart=${dateStart},userId=${userId}): scopeList → ${scopeList}`);
 
         Espo.Ui.notifyWait();
 
@@ -753,6 +822,7 @@ class TimelineView extends View {
         await view.render();
 
         Espo.Ui.notify();
+		logger.debug(`<<< Exiting createEvent(dateStart=${dateStart},userId=${userId})`);
     }
 
     /**
@@ -761,8 +831,10 @@ class TimelineView extends View {
      * @param {string} id
      */
     async viewEvent(scope, id) {
+		logger.debug(`>>> Entering viewEvent(scope=${scope},id=${id})`);
         const helper = new RecordModal();
 
+		logger.debug(`viewEvent(scope=${scope},id=${id}): helper → ${helper}`);
         /** @type {import('views/modals/detail').default} */
         let modalView;
 
@@ -789,20 +861,26 @@ class TimelineView extends View {
             },
             afterDestroy: () => {
                 this.runFetch();
+				logger.debug(`<<< Exiting viewEvent(scope=${scope},id=${id})`);
             },
         });
     }
 
     runFetch() {
+		logger.debug('>>> Entering runFetch()');
         this.fetchEvents(this.start, this.end, eventList => {
             const itemsDataSet = new DataSet(eventList);
+			logger.debug(`runFetch(): itemsDataSet → ${itemsDataSet}`);
 
             this.timeline.setItems(itemsDataSet);
             this.triggerView();
         });
+		logger.debug('<<< Exiting runFetch()');
     }
 
     getFormatObject() {
+		logger.debug('>>> Entering getFormatObject()');
+		logger.debug('<<< Exiting getFormatObject()');
         return {
             minorLabels: {
                 millisecond: 'SSS',
@@ -828,16 +906,22 @@ class TimelineView extends View {
     }
 
     triggerView() {
+		logger.debug('>>> Entering triggerView()');
         const m = this.start.clone().add(Math.round((this.end.unix() - this.start.unix()) / 2), 'seconds');
 
+		logger.debug(`triggerView(): m → ${m}`);
         const date = m.format(this.getDateTime().internalDateFormat);
+		logger.debug(`triggerView(): date → ${date}`);
 
         this.date = date;
 
+		logger.debug(`triggerView(): this.date → ${this.date}`);
         this.trigger('view', date, this.mode);
+		logger.debug('<<< Exiting triggerView()');
     }
 
     initUserList() {
+		logger.debug('>>> Entering initUserList()');
         if (this.options.userList) {
             this.userList = Espo.Utils.clone(this.options.userList);
 
@@ -853,6 +937,7 @@ class TimelineView extends View {
 
         this.userList = [];
 
+		logger.debug(`initUserList(): this.userList → ${this.userList}`);
         if (this.calendarType === 'single') {
             if (this.options.userId) {
                 this.userList.push({
@@ -880,17 +965,22 @@ class TimelineView extends View {
                 });
             });
         }
+		logger.debug('<<< Exiting initUserList()');
     }
 
     storeUserList() {
+		logger.debug('>>> Entering storeUserList()');
         this.getPreferences().save({
             'sharedCalendarUserList': Espo.Utils.clone(this.userList),
         }, {patch: true});
+		logger.debug('<<< Exiting storeUserList()');
     }
 
     getSharedCalenderUserList() {
+		logger.debug('>>> Entering getSharedCalenderUserList()');
         const list = Espo.Utils.clone(this.getPreferences().get('sharedCalendarUserList'));
 
+		logger.debug(`getSharedCalenderUserList(): list → ${list}`);
         if (list && list.length) {
             let isBad = false;
 
@@ -905,6 +995,7 @@ class TimelineView extends View {
             }
         }
 
+		logger.debug('<<< Exiting getSharedCalenderUserList()');
         return [{
             id: this.getUser().id,
             name: this.getUser().get('name'),
@@ -912,6 +1003,7 @@ class TimelineView extends View {
     }
 
     initDates() {
+		logger.debug('>>> Entering initDates()');
         if (this.date) {
             this.start = moment.tz(this.date, this.getDateTime().getTimeZone());
         } else {
@@ -923,9 +1015,12 @@ class TimelineView extends View {
 
         this.fetchedStart = null;
         this.fetchedEnd = null;
+		logger.debug(`initDates(): this.fetchedEnd → ${this.fetchedEnd}`);
+		logger.debug('<<< Exiting initDates()');
     }
 
     initGroupsDataSet() {
+		logger.debug('>>> Entering initGroupsDataSet()');
         const list = [];
 
         this.userList.forEach((user, i)  =>{
@@ -937,9 +1032,11 @@ class TimelineView extends View {
         });
 
         this.groupsDataSet = new DataSet(list);
+		logger.debug('<<< Exiting initGroupsDataSet()');
     }
 
     getGroupContent(id, name) {
+		logger.debug(`>>> Entering getGroupContent(id=${id},name=${name})`);
         if (this.calendarType === 'single') {
             return $('<span>')
                 .text(name)
@@ -952,6 +1049,7 @@ class TimelineView extends View {
             avatarHtml += ' ';
         }
 
+		logger.debug(`<<< Exiting getGroupContent(id=${id},name=${name})`);
         return avatarHtml +
             $('<span>')
                 .attr('data-id', id)

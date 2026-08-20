@@ -28,20 +28,25 @@
 
 import EditRecordView from 'views/record/edit';
 import UserDetailRecordView from 'views/user/record/detail';
+const logger = console;
 
 export default class extends EditRecordView {
 
     sideView = 'views/record/edit-side'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         UserDetailRecordView.prototype.setupNonAdminFieldsAccess.call(this);
         UserDetailRecordView.prototype.setupFieldAppearance.call(this);
+		logger.debug('<<< Exiting setup()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     controlFieldAppearance() {
+		logger.debug('>>> Entering controlFieldAppearance()');
         UserDetailRecordView.prototype.controlFieldAppearance.call(this);
+		logger.debug('<<< Exiting controlFieldAppearance()');
     }
 }

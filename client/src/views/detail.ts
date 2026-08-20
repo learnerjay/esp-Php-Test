@@ -32,6 +32,7 @@ import Model from 'model';
 import Ui from 'ui';
 import type View from 'view';
 import Ajax from 'ajax';
+const logger = console;
 
 export interface DetailViewSchema {
     model: Model;
@@ -136,21 +137,27 @@ class DetailView<S extends DetailViewSchema = DetailViewSchema> extends MainView
     protected viewModeList: string[]
 
     protected setup() {
+		logger.debug('>>> Entering setup()');
         if (!this.model.entityType) {
             throw new Error('No entity type.');
         }
 
         this.entityType = this.model.entityType;
 
+		logger.debug(`setup(): this.entityType → ${this.entityType}`);
         this.headerView = this.options.headerView || this.headerView;
         this.recordView = this.options.recordView || this.recordView;
+		logger.debug(`setup(): this.headerView → ${this.headerView}`);
 
         this.rootUrl = this.options.rootUrl ?? this.options.params?.rootUrl ?? this.rootUrl ?? `#${this.scope}`;
+		logger.debug(`setup(): this.recordView → ${this.recordView}`);
         this.isReturn = this.options.isReturn || this.options.params?.isReturn || false;
 
+		logger.debug(`setup(): this.rootUrl → ${this.rootUrl}`);
         this.nameAttribute = this.getMetadata().get(`clientDefs.${this.entityType}.nameAttribute`) ?? 'name';
 
         this.setupModes();
+		logger.debug(`setup(): this.isReturn → ${this.isReturn}`);
         this.setupHeader();
         this.setupRecord();
         this.setupPageTitle();
@@ -159,27 +166,33 @@ class DetailView<S extends DetailViewSchema = DetailViewSchema> extends MainView
         this.initRedirect();
 
         this.addActionHandler('fullRefresh', () => this.actionFullRefresh());
+		logger.debug('<<< Exiting setup()');
     }
 
     protected setupFinal() {
+		logger.debug('>>> Entering setupFinal()');
         super.setupFinal();
 
         this.wait(
             this.getHelper().processSetupHandlers(this, 'detail')
         );
+		logger.debug('<<< Exiting setupFinal()');
     }
 
     private initRedirect() {
+		logger.debug('>>> Entering initRedirect()');
         if (!this.options.params?.isAfterCreate) {
             return;
         }
 
         const redirect = () => {
+			logger.debug('>>> Entering redirect()');
             Ui.success(this.translate('Created'));
 
             setTimeout(() => {
                 this.getRouter().navigate(this.rootUrl, {trigger: true});
             }, 1000)
+			logger.debug('<<< Exiting redirect()');
         };
 
         if (
@@ -192,12 +205,14 @@ class DetailView<S extends DetailViewSchema = DetailViewSchema> extends MainView
         }
 
         this.listenToOnce(this.model, 'fetch-forbidden', () => redirect())
+		logger.debug('<<< Exiting initRedirect()');
     }
 
     /**
      * Set up a page title.
      */
     protected setupPageTitle() {
+		logger.debug('>>> Entering setupPageTitle()');
         this.listenTo(this.model, 'after:save', () => {
             this.updatePageTitle();
         });
@@ -205,6 +220,7 @@ class DetailView<S extends DetailViewSchema = DetailViewSchema> extends MainView
         this.listenTo(this.model, 'sync', model => {
             if (model && model.hasChanged(this.nameAttribute)) {
                 this.updatePageTitle();
+				logger.debug('<<< Exiting setupPageTitle()');
             }
         });
     }
@@ -213,6 +229,7 @@ class DetailView<S extends DetailViewSchema = DetailViewSchema> extends MainView
      * Set up a header.
      */
     protected setupHeader() {
+		logger.debug('>>> Entering setupHeader()');
         this.createView('header', this.headerView, {
             model: this.model,
             fullSelector: '#main > .header',
@@ -223,6 +240,7 @@ class DetailView<S extends DetailViewSchema = DetailViewSchema> extends MainView
         this.listenTo(this.model, 'sync', model => {
             if (model && model.hasChanged(this.nameAttribute)) {
                 this.getHeaderView()?.reRender({buffer: true});
+				logger.debug('<<< Exiting setupHeader()');
             }
         });
     }
@@ -231,30 +249,39 @@ class DetailView<S extends DetailViewSchema = DetailViewSchema> extends MainView
      * Set up modes.
      */
     protected setupModes() {
+		logger.debug('>>> Entering setupModes()');
         this.defaultViewMode = this.options.defaultViewMode ||
             this.getMetadata().get(`clientDefs.${this.scope}.detailDefaultViewMode`) ||
             this.defaultViewMode;
 
+		logger.debug(`setupModes(): this.defaultViewMode → ${this.defaultViewMode}`);
         this.viewMode = this.viewMode || this.defaultViewMode;
 
+		logger.debug(`setupModes(): this.viewMode → ${this.viewMode}`);
         const viewModeList = this.options.viewModeList ?? this.viewModeList ??
+			logger.debug(`setupModes(): viewModeList → ${viewModeList}`);
             this.getMetadata().get(`clientDefs.${this.scope}.detailViewModeList`);
 
         this.viewModeList = viewModeList ? viewModeList : [this.MODE_DETAIL];
 
+		logger.debug(`setupModes(): this.viewModeList → ${this.viewModeList}`);
         this.viewModeIsStorable = this.viewModeIsStorable !== undefined ?
             this.viewModeIsStorable :
             this.getMetadata().get(`clientDefs.${this.scope}.detailViewModeIsStorable`);
 
         this.hasMultipleModes = this.viewModeList.length > 1;
 
+		logger.debug(`setupModes(): this.hasMultipleModes → ${this.hasMultipleModes}`);
         if (this.viewModeIsStorable && this.hasMultipleModes) {
             let viewMode = null;
+			logger.debug(`setupModes(): viewMode → ${viewMode}`);
 
             const modeKey = this.getViewModeKey();
+			logger.debug(`setupModes(): modeKey → ${modeKey}`);
 
             if (this.getStorage().has('state', modeKey)) {
                 const storedViewMode = this.getStorage().get('state', modeKey);
+				logger.debug(`setupModes(): storedViewMode → ${storedViewMode}`);
 
                 if (storedViewMode && this.viewModeList.includes(storedViewMode)) {
                     viewMode = storedViewMode;
@@ -278,10 +305,13 @@ class DetailView<S extends DetailViewSchema = DetailViewSchema> extends MainView
             });
 
             this.assignView('modes', this.modesView, '.modes');
+			logger.debug('<<< Exiting setupModes()');
         }
     }
 
     private getViewModeKey(): string {
+		logger.debug('>>> Entering getViewModeKey()');
+		logger.debug('<<< Exiting getViewModeKey()');
         return `detailViewMode-${this.scope}-${this.model.id}}`;
     }
 
@@ -298,6 +328,8 @@ class DetailView<S extends DetailViewSchema = DetailViewSchema> extends MainView
         } as Record<string, unknown>;
 
         this.optionsToPass.forEach((option) => {
+			logger.debug('>>> Entering setupRecord()');
+			logger.debug('<<< Exiting setupRecord()');
             o[option] = this.options[option];
         });
 
@@ -314,6 +346,7 @@ class DetailView<S extends DetailViewSchema = DetailViewSchema> extends MainView
         }
 
         const view = await this.createView<RecordView>('record', this.getRecordViewName(), o);
+		logger.debug(`setupRecord(): view → ${view}`);
 
         this.listenTo(view, 'after:mode-change', mode => {
             // Mode change should also re-render the header what the methods do.
@@ -334,6 +367,8 @@ class DetailView<S extends DetailViewSchema = DetailViewSchema> extends MainView
      * Get a record view name.
      */
     protected getRecordViewName(): string {
+		logger.debug('>>> Entering getRecordViewName()');
+		logger.debug('<<< Exiting getRecordViewName()');
         return this.getMetadata().get(`clientDefs.${this.scope}.recordViews.${this.viewMode}`) ?? this.recordView;
     }
 
@@ -343,6 +378,7 @@ class DetailView<S extends DetailViewSchema = DetailViewSchema> extends MainView
      * @param mode A mode.
      */
     protected async switchViewMode(mode: string) {
+		logger.debug(`>>> Entering switchViewMode(mode=${mode})`);
         this.clearView('record');
         this.setViewMode(mode, true);
 
@@ -353,9 +389,11 @@ class DetailView<S extends DetailViewSchema = DetailViewSchema> extends MainView
         }
 
         const view = await this.setupRecord();
+		logger.debug(`switchViewMode(mode=${mode}): view → ${view}`);
 
         await view.render();
         Ui.notify();
+		logger.debug(`<<< Exiting switchViewMode(mode=${mode})`);
     }
 
     /**
@@ -365,26 +403,34 @@ class DetailView<S extends DetailViewSchema = DetailViewSchema> extends MainView
      * @param {boolean} [toStore=false] To preserve a mode being set.
      */
     private setViewMode(mode: string, toStore: boolean = false) {
+		logger.debug(`>>> Entering setViewMode(mode=${mode},toStore=${toStore})`);
         this.viewMode = mode;
 
         if (toStore && this.viewModeIsStorable) {
+			logger.debug(`setViewMode(mode=${mode},toStore=${toStore}): this.viewMode → ${this.viewMode}`);
             const modeKey = this.getViewModeKey();
+			logger.debug(`setViewMode(mode=${mode},toStore=${toStore}): modeKey → ${modeKey}`);
 
             this.getStorage().set('state', modeKey, mode);
+			logger.debug(`<<< Exiting setViewMode(mode=${mode},toStore=${toStore})`);
         }
     }
 
     private initStarButtons() {
+		logger.debug('>>> Entering initStarButtons()');
         if (!this.getMetadata().get(`scopes.${this.scope}.stars`)) {
             return;
         }
 
         this.addStarButtons();
         this.listenTo(this.model, 'change:isStarred', () => this.controlStarButtons());
+		logger.debug('<<< Exiting initStarButtons()');
     }
 
     private addStarButtons() {
+		logger.debug('>>> Entering addStarButtons()');
         const isStarred = this.model.get('isStarred');
+		logger.debug('<<< Exiting addStarButtons()');
 
         this.addMenuItem('buttons', {
             name: 'unstar',

@@ -30,12 +30,15 @@ import BaseNotificationItemView from 'views/notification/items/base';
 import DOMPurify from 'dompurify';
 import MailtoHelper from 'helpers/misc/mailto';
 import Ui from 'ui';
+const logger = console;
 
 class MessageNotificationItemView extends BaseNotificationItemView {
 
     template = 'notification/items/message'
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             style: this.style,
@@ -43,11 +46,14 @@ class MessageNotificationItemView extends BaseNotificationItemView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         const data = /** @type {Object.<string, *>} */this.model.get('data') || {};
 
         const messageRaw = this.model.get('message') || data.message || '';
+		logger.debug(`setup(): messageRaw → ${messageRaw}`);
 
         const message = this.getHelper().transformMarkdownText(messageRaw);
+		logger.debug(`setup(): message → ${message}`);
 
         this.messageTemplate = DOMPurify.sanitize(message, {}).toString();
 
@@ -55,6 +61,7 @@ class MessageNotificationItemView extends BaseNotificationItemView {
         this.style = data.style || 'text-muted';
 
         this.messageData['entityType'] = this.translateEntityType(data.entityType);
+		logger.debug(`setup(): this.userId → ${this.userId}`);
 
         this.messageData['user'] =
             $('<a>')
@@ -62,6 +69,7 @@ class MessageNotificationItemView extends BaseNotificationItemView {
                 .attr('data-id', data.userId)
                 .attr('data-scope', 'User')
                 .text(data.userName);
+			logger.debug(`setup(): this.style → ${this.style}`);
 
         this.messageData['entity'] =
             $('<a>')
@@ -73,6 +81,7 @@ class MessageNotificationItemView extends BaseNotificationItemView {
         this.createMessage();
 
         this.addActionHandler('mailTo', (_, target) => this.mailTo(target.dataset.emailAddress));
+		logger.debug('<<< Exiting setup()');
     }
 
     /**

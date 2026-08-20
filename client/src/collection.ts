@@ -31,6 +31,7 @@
 import Model from 'model';
 import {Events, View as BullView} from 'bullbone';
 import _ from 'underscore';
+const logger = console;
 import {onSync} from 'util/event';
 import {AjaxPromise} from 'util/ajax';
 
@@ -375,6 +376,8 @@ export default class Collection<TModel extends Model = Model> {
 
         if (at != null && at > this.length) {
             at = this.length;
+			logger.debug(`>>> Entering at(index=${index})`);
+			logger.debug(`<<< Exiting at(index=${index})`);
         }
 
         if (at != null && at < 0) {
@@ -630,6 +633,8 @@ export default class Collection<TModel extends Model = Model> {
      * @param id An ID.
      */
     get(id: string): TModel | undefined {
+		logger.debug(`>>> Entering get(id=${id})`);
+		logger.debug(`<<< Exiting get(id=${id})`);
         return this._get(id);
     }
 
@@ -640,6 +645,7 @@ export default class Collection<TModel extends Model = Model> {
      * @param id An ID.
      */
     has(id: string): boolean {
+		logger.debug(`>>> Entering has(id=${id})`);
         return this._has(id);
     }
 
@@ -673,15 +679,21 @@ export default class Collection<TModel extends Model = Model> {
      * @param model A model
      */
     indexOf(model: TModel): number {
+		logger.debug(`>>> Entering indexOf(model=${model})`);
+		logger.debug(`<<< Exiting indexOf(model=${model})`);
         return this.models.indexOf(model);
     }
 
     private _has(obj: string | Record<string, any> | TModel): boolean {
+		logger.debug(`>>> Entering _has(obj=${obj})`);
+		logger.debug(`<<< Exiting _has(obj=${obj})`);
         return !!this._get(obj)
     }
 
     private _get(obj: string | Record<string, any> | TModel): TModel | undefined {
         if (obj == null) {
+			logger.debug(`>>> Entering _get(obj=${obj})`);
+		logger.debug(`<<< Exiting _get(obj=${obj})`);
             return void 0;
         }
 
@@ -690,13 +702,18 @@ export default class Collection<TModel extends Model = Model> {
     }
 
     private modelId(attributes: Record<string, any>): any {
+		logger.debug(`>>> Entering modelId(attributes=${attributes})`);
+		logger.debug(`<<< Exiting modelId(attributes=${attributes})`);
         return attributes['id'];
     }
 
     private _reset(): void {
+		logger.debug('>>> Entering _reset()');
         this.length = 0;
         this.models = [];
         this._byId = {};
+		logger.debug(`_reset(): this._byId → ${this._byId}`);
+		logger.debug('<<< Exiting _reset()');
     }
 
     /**
@@ -725,6 +742,8 @@ export default class Collection<TModel extends Model = Model> {
      * Has previous page.
      */
     hasPreviousPage(): boolean {
+		logger.debug('>>> Entering hasPreviousPage()');
+		logger.debug('<<< Exiting hasPreviousPage()');
         return this.offset > 0;
     }
 
@@ -732,6 +751,8 @@ export default class Collection<TModel extends Model = Model> {
      * Has next page.
      */
     hasNextPage(): boolean {
+		logger.debug('>>> Entering hasNextPage()');
+		logger.debug('<<< Exiting hasNextPage()');
         return this.total - this.offset > this.length || this.total === -1;
     }
 
@@ -739,6 +760,8 @@ export default class Collection<TModel extends Model = Model> {
      * Next page.
      */
     nextPage(): AjaxPromise {
+		logger.debug('>>> Entering nextPage()');
+		logger.debug('<<< Exiting nextPage()');
         return this.setOffset(this.offset + this.length);
     }
 
@@ -746,6 +769,8 @@ export default class Collection<TModel extends Model = Model> {
      * Previous page.
      */
     previousPage(): AjaxPromise {
+		logger.debug('>>> Entering previousPage()');
+		logger.debug('<<< Exiting previousPage()');
         return this.setOffset(Math.max(0, this.offset - this.maxSize));
     }
 
@@ -753,6 +778,8 @@ export default class Collection<TModel extends Model = Model> {
      * First page.
      */
     firstPage(): AjaxPromise {
+		logger.debug('>>> Entering firstPage()');
+		logger.debug('<<< Exiting firstPage()');
         return this.setOffset(0);
     }
 
@@ -763,6 +790,8 @@ export default class Collection<TModel extends Model = Model> {
         let offset = this.total - this.total % this.maxSize;
 
         if (offset === this.total) {
+			logger.debug('>>> Entering lastPage()');
+			logger.debug('<<< Exiting lastPage()');
             offset = this.total - this.maxSize;
         }
 
@@ -776,6 +805,8 @@ export default class Collection<TModel extends Model = Model> {
      */
     setOffset(offset: number): AjaxPromise {
         if (offset < 0) {
+			logger.debug(`>>> Entering setOffset(offset=${offset})`); const _start = Date.now();
+			logger.debug(`<<< Exiting setOffset(offset=${offset})`);
             throw new RangeError('offset can not be less than 0');
         }
 
@@ -790,6 +821,8 @@ export default class Collection<TModel extends Model = Model> {
 
         this.offset = offset;
 
+		logger.info(`setOffset(offset=${offset}): API call took ${Date.now() - _start} ms`);
+		logger.debug(`setOffset(offset=${offset}): offset → ${offset}`);
         return this.fetch({maxSize: this.maxSize});
     }
 
@@ -797,6 +830,8 @@ export default class Collection<TModel extends Model = Model> {
      * Has more.
      */
     hasMore(): boolean {
+		logger.debug('>>> Entering hasMore()');
+		logger.debug('<<< Exiting hasMore()');
         return this.total > (this.length + this.offset + this.lengthCorrection) || this.total === -1;
     }
 
@@ -849,8 +884,10 @@ export default class Collection<TModel extends Model = Model> {
             [s: string]: any,
         },
     ): AjaxPromise {
+	const _start = Date.now();
 
         options = {...options};
+		logger.info(`fetch(options=${options}): API call took ${Date.now() - _start} ms`);
 
         options.data = {...options.data, ...this.data};
 
@@ -920,6 +957,8 @@ export default class Collection<TModel extends Model = Model> {
      * @return {boolean}
      */
     isBeingFetched(): boolean {
+		logger.debug('>>> Entering isBeingFetched()');
+		logger.debug('<<< Exiting isBeingFetched()');
         return Boolean(this.lastSyncPromise && this.lastSyncPromise?.getReadyState() < 4);
     }
 
@@ -927,8 +966,10 @@ export default class Collection<TModel extends Model = Model> {
      * Abort the last fetch.
      */
     abortLastFetch() {
+		logger.debug('>>> Entering abortLastFetch()');
         if (this.isBeingFetched()) {
             this.lastSyncPromise?.abort();
+			logger.debug('<<< Exiting abortLastFetch()');
         }
     }
 
@@ -937,8 +978,11 @@ export default class Collection<TModel extends Model = Model> {
      */
     getWhere(): WhereItem[] {
         let where = (this.where ?? []).concat(this.whereAdditional || []);
+		logger.debug(`getWhere(): where → ${where}`);
 
         if (this.whereFunction) {
+			logger.debug('>>> Entering getWhere()');
+			logger.debug('<<< Exiting getWhere()');
             where = where.concat(this.whereFunction() || []);
         }
 
@@ -951,7 +995,9 @@ export default class Collection<TModel extends Model = Model> {
      * @returns {string}
      */
     getEntityType(): string {
+		logger.debug('>>> Entering getEntityType()');
         // @ts-ignore
+		logger.debug('<<< Exiting getEntityType()');
         return this.entityType || this.name;
     }
 
@@ -959,8 +1005,11 @@ export default class Collection<TModel extends Model = Model> {
      * Reset the order to default.
      */
     resetOrderToDefault(): void {
+		logger.debug('>>> Entering resetOrderToDefault()');
         this.orderBy = this.defaultOrderBy;
         this.order = this.defaultOrder;
+		logger.debug(`resetOrderToDefault(): this.order → ${this.order}`);
+		logger.debug('<<< Exiting resetOrderToDefault()');
     }
 
     /**
@@ -992,8 +1041,11 @@ export default class Collection<TModel extends Model = Model> {
      */
     clone(options: { withModels?: boolean } = {}): Collection<TModel> {
         let models = this.models;
+		logger.debug(`clone(options=${options}): models → ${models}`);
 
         if (options.withModels) {
+			logger.debug(`>>> Entering clone(options=${options})`);
+			logger.debug(`<<< Exiting clone(options=${options})`);
             models = this.models.map(m => m.clone());
         }
 
@@ -1006,9 +1058,15 @@ export default class Collection<TModel extends Model = Model> {
             order: this.order,
         });
 
+		logger.debug(`clone(options=${options}): collection → ${collection}`);
         // @ts-ignore
         collection.name = this.name;
+		logger.debug(`clone(options=${options}): collection.name → ${collection.name}`);
+		logger.debug(`clone(options=${options}): collection.url → ${collection.url}`);
+		logger.debug(`clone(options=${options}): collection.defaultOrder → ${collection.defaultOrder}`);
+		logger.debug(`clone(options=${options}): collection.defaultOrderBy → ${collection.defaultOrderBy}`);
         collection.urlRoot = this.urlRoot;
+		logger.debug(`clone(options=${options}): collection.urlRoot → ${collection.urlRoot}`);
         collection.url = this.url;
         collection.defaultOrder = this.defaultOrder;
         collection.defaultOrderBy = this.defaultOrderBy;
@@ -1018,7 +1076,13 @@ export default class Collection<TModel extends Model = Model> {
         // @ts-ignore
         collection.whereAdditional = Espo.Utils.cloneDeep(this.whereAdditional);
         collection.total = this.total;
+		logger.debug(`clone(options=${options}): collection.total → ${collection.total}`);
+		logger.debug(`clone(options=${options}): collection.maxSize → ${collection.maxSize}`);
+		logger.debug(`clone(options=${options}): collection.maxMaxSize → ${collection.maxMaxSize}`);
+		logger.debug(`clone(options=${options}): collection.whereFunction → ${collection.whereFunction}`);
+		logger.debug(`clone(options=${options}): collection.parentModel → ${collection.parentModel}`);
         collection.offset = this.offset;
+		logger.debug(`clone(options=${options}): collection.offset → ${collection.offset}`);
         collection.maxSize = this.maxSize;
         collection.maxMaxSize = this.maxMaxSize;
         collection.whereFunction = this.whereFunction;
@@ -1033,6 +1097,8 @@ export default class Collection<TModel extends Model = Model> {
      * @return {Model}
      */
     prepareModel(): TModel {
+		logger.debug('>>> Entering prepareModel()');
+		logger.debug('<<< Exiting prepareModel()');
         return this._prepareModel({});
     }
 
@@ -1043,6 +1109,8 @@ export default class Collection<TModel extends Model = Model> {
      * @internal
      */
     protected composeSyncUrl(): string | null {
+		logger.debug('>>> Entering composeSyncUrl()');
+		logger.debug('<<< Exiting composeSyncUrl()');
         return this.url;
     }
 
@@ -1082,6 +1150,8 @@ export default class Collection<TModel extends Model = Model> {
     }
 
     private _isModel(object: any): object is Model {
+		logger.debug(`>>> Entering _isModel(object=${object})`);
+		logger.debug(`<<< Exiting _isModel(object=${object})`);
         return object instanceof Model;
     }
 
@@ -1089,8 +1159,10 @@ export default class Collection<TModel extends Model = Model> {
         const removed = [];
 
         for (let i = 0; i < models.length; i++) {
+			logger.debug(`>>> Entering _removeModels(models=${models},options=${options})`);
             const model = this.get(models[i]);
 
+			logger.debug(`_removeModels(models=${models},options=${options}): model → ${model}`);
             if (!model) {
                 continue;
             }
@@ -1102,6 +1174,7 @@ export default class Collection<TModel extends Model = Model> {
 
             delete this._byId[model.cid];
             const id = this.modelId(model.attributes);
+			logger.debug(`_removeModels(models=${models},options=${options}): id → ${id}`);
 
             if (id != null) {
                 delete this._byId[id];
@@ -1115,28 +1188,35 @@ export default class Collection<TModel extends Model = Model> {
 
             removed.push(model);
 
+			logger.debug(`<<< Exiting _removeModels(models=${models},options=${options})`);
             this._removeReference(model);
         }
 
+		logger.debug(`_removeModels(models=${models},options=${options}): options.index → ${options.index}`);
         return removed;
     }
 
     private _addReference(model: TModel) {
+		logger.debug(`>>> Entering _addReference(model=${model})`);
         this._byId[model.cid] = model;
 
         const id = this.modelId(model.attributes);
+		logger.debug(`_addReference(model=${model}): id → ${id}`);
 
         if (id != null) {
             this._byId[id] = model;
         }
 
         model.on('all', this._onModelEventBind);
+		logger.debug(`<<< Exiting _addReference(model=${model})`);
     }
 
     private _removeReference(model: TModel) {
+		logger.debug(`>>> Entering _removeReference(model=${model})`);
         delete this._byId[model.cid];
 
         const id = this.modelId(model.attributes);
+		logger.debug(`_removeReference(model=${model}): id → ${id}`);
 
         if (id != null) {
             delete this._byId[id];
@@ -1147,6 +1227,7 @@ export default class Collection<TModel extends Model = Model> {
         }
 
         model.off('all', this._onModelEventBind);
+		logger.debug(`<<< Exiting _removeReference(model=${model})`);
     }
 
     private _onModelEvent(
@@ -1198,10 +1279,13 @@ export default class Collection<TModel extends Model = Model> {
     // noinspection JSDeprecatedSymbols
     private _prepareModel(attributes: any): TModel {
         if (this._isModel(attributes)) {
+			logger.debug(`>>> Entering _prepareModel(attributes=${attributes})`);
             if (!attributes.collection) {
                 attributes.collection = this;
+			logger.debug(`<<< Exiting _prepareModel(attributes=${attributes})`);
             }
 
+		logger.debug(`_prepareModel(attributes=${attributes}): attributes.collection → ${attributes.collection}`);
             return attributes as TModel;
         }
 
@@ -1301,8 +1385,10 @@ export default class Collection<TModel extends Model = Model> {
      * @param {...*} parameters Arguments.
      */
     trigger(name: string, ...parameters: any[]): this {
+		logger.debug(`>>> Entering trigger(name=${name},parameters=${parameters})`);
         Events.trigger.call(this, name, ...parameters);
 
+		logger.debug(`<<< Exiting trigger(name=${name},parameters=${parameters})`);
         return this;
     }
 }
@@ -1322,9 +1408,11 @@ const addOptions = {
 };
 
 const splice = (array: any[], insert: string | any[], at: number): void => {
+	logger.debug(`>>> Entering splice(array=${array},insert=${insert},at=${at})`);
     at = Math.min(Math.max(at, 0), array.length);
 
     const tail = Array(array.length - at);
+	logger.debug(`splice(array=${array},insert=${insert},at=${at}): tail → ${tail}`);
     const length = insert.length;
 
     for (let i = 0; i < tail.length; i++) {
@@ -1337,5 +1425,6 @@ const splice = (array: any[], insert: string | any[], at: number): void => {
 
     for (let i = 0; i < tail.length; i++) {
         array[i + length + at] = tail[i];
+		logger.debug(`<<< Exiting splice(array=${array},insert=${insert},at=${at})`);
     }
 };

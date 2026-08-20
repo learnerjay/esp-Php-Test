@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import DynamicHandler from 'dynamic-handler';
+const logger = console;
 
 class EmailFilterHandler extends DynamicHandler {
 
     init() {
+		logger.debug('>>> Entering init()');
         if (this.model.isNew()) {
             if (!this.recordView.getUser().isAdmin()) {
                 this.recordView.hideField('isGlobal');
@@ -119,6 +121,7 @@ class EmailFilterHandler extends DynamicHandler {
                 }
             }, 40);
         });
+		logger.debug('<<< Exiting init()');
     }
 }
 

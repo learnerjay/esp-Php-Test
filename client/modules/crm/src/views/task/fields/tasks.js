@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import LinkMultipleWithStatusFieldView from 'views/fields/link-multiple-with-status';
+const logger = console;
 
 export default class extends LinkMultipleWithStatusFieldView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.canceledStatusList = this.getMetadata().get(`scopes.Task.canceledStatusList`) || [];
+		logger.debug('<<< Exiting setup()');
     }
 }

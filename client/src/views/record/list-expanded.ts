@@ -28,6 +28,7 @@
 
 import ListBaseRecordView, {ListBaseRecordViewOptions, ListBaseRecordViewSchema} from 'views/record/list-base';
 import type Model from 'model';
+const logger = console;
 
 type Cell = {
     name: string,
@@ -90,18 +91,23 @@ class ListExpandedRecordView<
     protected columnResize = false
 
     protected init() {
+		logger.debug('>>> Entering init()');
         if (this.options.forcePagination) {
             this.paginationDisabled = false;
         }
 
+		logger.debug(`init(): this.paginationDisabled → ${this.paginationDisabled}`);
         super.init();
+		logger.debug('<<< Exiting init()');
     }
 
     protected setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.on('after:save', model => {
             const view = this.getView(model.id);
+			logger.debug(`setup(): view → ${view}`);
 
             if (!view) {
                 return;
@@ -112,6 +118,8 @@ class ListExpandedRecordView<
 
         // Prevents displaying an empty buttons container.
         this.displayTotalCount = false;
+		logger.debug(`setup(): this.displayTotalCount → ${this.displayTotalCount}`);
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
@@ -142,8 +150,10 @@ class ListExpandedRecordView<
      * @internal
      */
     protected _convertLayout(listLayout: ListExpandedLayout, model?: Model) {
+		logger.debug(`>>> Entering _convertLayout(listLayout=${listLayout},model=${model})`);
         model = model || this.collection.prepareModel();
 
+		logger.debug(`_convertLayout(listLayout=${listLayout},model=${model}): model → ${model}`);
         const layout = {
             rows: [],
             right: false,
@@ -156,6 +166,7 @@ class ListExpandedRecordView<
             for (const j in row) {
                 const rowItem = row[j];
                 const type = rowItem.type || model.getFieldType(rowItem.name) || 'base';
+				logger.debug(`_convertLayout(listLayout=${listLayout},model=${model}): type → ${type}`);
 
                 const item = {
                     name: rowItem.name + 'Field',
@@ -198,6 +209,7 @@ class ListExpandedRecordView<
         if ('right' in listLayout) {
             if (listLayout.right) {
                 const name = listLayout.right.name || 'right';
+				logger.debug(`_convertLayout(listLayout=${listLayout},model=${model}): name → ${name}`);
 
                 layout.right = {
                     field: name,
@@ -217,10 +229,14 @@ class ListExpandedRecordView<
             layout.right = this.getRowActionsDefs();
         }
 
+		logger.debug(`_convertLayout(listLayout=${listLayout},model=${model}): layout.right → ${layout.right}`);
+		logger.debug(`<<< Exiting _convertLayout(listLayout=${listLayout},model=${model})`);
         return layout;
     }
 
     protected getRowSelector(id: string): string {
+		logger.debug(`>>> Entering getRowSelector(id=${id})`);
+		logger.debug(`<<< Exiting getRowSelector(id=${id})`);
         return `li[data-id="${id}"]`;
     }
 
@@ -240,10 +256,14 @@ class ListExpandedRecordView<
 
     protected getRowContainerHtml(id: string): string {
         const li = document.createElement('li');
+		logger.debug(`getRowContainerHtml(id=${id}): li → ${li}`);
         li.dataset.id = id;
         li.className = 'list-group-item list-row';
+		logger.debug(`getRowContainerHtml(id=${id}): li.className → ${li.className}`);
 
         if (this.isRecordStared(id)) {
+			logger.debug(`>>> Entering getRowContainerHtml(id=${id})`);
+			logger.debug(`<<< Exiting getRowContainerHtml(id=${id})`);
             li.classList.add('starred');
         }
 
@@ -254,8 +274,10 @@ class ListExpandedRecordView<
      * @internal
      */
     protected prepareInternalLayout(internalLayout: any, model: Model) {
+		logger.debug(`>>> Entering prepareInternalLayout(internalLayout=${internalLayout},model=${model})`);
         const rows = (internalLayout.rows ?? []) as any[][];
 
+		logger.debug(`prepareInternalLayout(internalLayout=${internalLayout},model=${model}): rows → ${rows}`);
         rows.forEach(row => {
             row.forEach(cell => {
                 cell.options ??= {};
@@ -266,6 +288,7 @@ class ListExpandedRecordView<
         if (internalLayout.right) {
             internalLayout.right.options ??= {};
             internalLayout.right.options.fullSelector = this.getCellSelector(model, internalLayout.right);
+			logger.debug(`<<< Exiting prepareInternalLayout(internalLayout=${internalLayout},model=${model})`);
         }
     }
 
@@ -273,6 +296,8 @@ class ListExpandedRecordView<
         const entityType = this.entityType;
 
         if (!this.listLayout?.rows || !entityType) {
+			logger.debug('>>> Entering fetchAttributeListFromLayout()');
+			logger.debug('<<< Exiting fetchAttributeListFromLayout()');
             return [];
         }
 

@@ -85,20 +85,26 @@ abstract class Base
         private Container $container,
         private ActionManager $actionManager,
     ) {
+		$level = Logger::toMonologLevel($levelCode);
         $this->params = $actionManager->getParams();
+		error_log(sprintf('>>> Entering __construct($container=%s,$actionManager=%s)', is_scalar($container) ? $container : gettype($container), is_scalar($actionManager) ? $actionManager : gettype($actionManager)));
 
         $fileManager = $container->getByClass(FileManager::class);
         $this->zipUtil = new ZipArchive($fileManager);
+		error_log(sprintf('<<< Exiting __construct($container=%s,$actionManager=%s)', is_scalar($container) ? $container : gettype($container), is_scalar($actionManager) ? $actionManager : gettype($actionManager)));
     }
 
     private function getContainer(): Container
     {
+		error_log(sprintf('>>> Entering getContainer()'));
         return $this->container;
     }
 
     private function getParam(string $name): mixed
     {
+		error_log(sprintf('>>> Entering getParam($name=%s)', is_scalar($name) ? $name : gettype($name)));
         if (isset($this->params[$name])) {
+		error_log(sprintf('<<< Exiting getParam($name=%s)', is_scalar($name) ? $name : gettype($name)));
             return $this->params[$name];
         }
 
@@ -107,11 +113,13 @@ abstract class Base
 
     private function getZipUtil(): ZipArchive
     {
+		error_log(sprintf('>>> Entering getZipUtil()'));
         return $this->zipUtil;
     }
 
     private function getDatabaseHelper(): DatabaseHelper
     {
+		error_log(sprintf('>>> Entering getDatabaseHelper()'));
         if (!isset($this->databaseHelper)) {
             /** @var InjectableFactory $injectableFactory */
             $injectableFactory = $this->getContainer()->get('injectableFactory');
@@ -119,43 +127,52 @@ abstract class Base
             $this->databaseHelper = $injectableFactory->create(DatabaseHelper::class);
         }
 
+		error_log(sprintf('<<< Exiting getDatabaseHelper()'));
         return $this->databaseHelper;
     }
 
     protected function getLog(): Log
     {
+		error_log(sprintf('>>> Entering getLog()'));
         return $this->getContainer()->getByClass(Log::class);
     }
 
     protected function getFileManager(): FileManager
     {
+		error_log(sprintf('>>> Entering getFileManager()'));
         return $this->getContainer()->getByClass(FileManager::class);
     }
 
     protected function getConfig(): Config
     {
+		error_log(sprintf('>>> Entering getConfig()'));
         return $this->getContainer()->getByClass(Config::class);
     }
 
     protected function getSystemConfig(): Config\SystemConfig
     {
+		error_log(sprintf('>>> Entering getSystemConfig()'));
         return $this->getContainer()->getByClass(Config\SystemConfig::class);
     }
 
     protected function getEntityManager(): EntityManager
     {
+		error_log(sprintf('>>> Entering getEntityManager()'));
         return $this->getContainer()->getByClass(EntityManager::class);
     }
 
     protected function getInjectableFactory(): InjectableFactory
     {
+		error_log(sprintf('>>> Entering getInjectableFactory()'));
         return $this->getContainer()->getByClass(InjectableFactory::class);
     }
 
     protected function createConfigWriter(): ConfigWriter
     {
+		error_log(sprintf('>>> Entering createConfigWriter()'));
         $injectableFactory = $this->getContainer()->getByClass(InjectableFactory::class);
 
+		error_log(sprintf('<<< Exiting createConfigWriter()'));
         return $injectableFactory->create(ConfigWriter::class);
     }
 
@@ -169,6 +186,7 @@ abstract class Base
         ?Throwable $exception = null
     ): void {
 
+		error_log(sprintf('>>> Entering throwErrorAndRemovePackage($errorMessage=%s,$deletePackage=%s,$systemRebuild=%s,$exception=%s)', is_scalar($errorMessage) ? $errorMessage : gettype($errorMessage), is_scalar($deletePackage) ? $deletePackage : gettype($deletePackage), is_scalar($systemRebuild) ? $systemRebuild : gettype($systemRebuild), is_scalar($exception) ? $exception : gettype($exception)));
         if ($deletePackage) {
             $this->deletePackageFiles();
             $this->deletePackageArchive();
@@ -184,6 +202,8 @@ abstract class Base
             $errorMessage = $exception->getMessage();
         }
 
+		error_log(sprintf('<<< Exiting throwErrorAndRemovePackage($errorMessage=%s,$deletePackage=%s,$systemRebuild=%s,$exception=%s)', is_scalar($errorMessage) ? $errorMessage : gettype($errorMessage), is_scalar($deletePackage) ? $deletePackage : gettype($deletePackage), is_scalar($systemRebuild) ? $systemRebuild : gettype($systemRebuild), is_scalar($exception) ? $exception : gettype($exception)));
+		error_log(sprintf('Throwing Error from throwErrorAndRemovePackage($errorMessage=%s,$deletePackage=%s,$systemRebuild=%s,$exception=%s)', is_scalar($errorMessage) ? $errorMessage : gettype($errorMessage), is_scalar($deletePackage) ? $deletePackage : gettype($deletePackage), is_scalar($systemRebuild) ? $systemRebuild : gettype($systemRebuild), is_scalar($exception) ? $exception : gettype($exception)));
         throw new Error($errorMessage, 0, $exception);
     }
 
@@ -194,7 +214,9 @@ abstract class Base
      */
     protected function createProcessId(): string
     {
+		error_log(sprintf('>>> Entering createProcessId()'));
         if (isset($this->processId)) {
+			error_log(sprintf('Throwing Error from createProcessId()'));
             throw new Error('Another installation process is currently running.');
         }
 
@@ -202,6 +224,7 @@ abstract class Base
 
         $this->processId = $recordIdGenerator->generate();
 
+		error_log(sprintf('<<< Exiting createProcessId()'));
         return $this->processId;
     }
 
@@ -210,7 +233,10 @@ abstract class Base
      */
     protected function getProcessId(): string
     {
+		error_log(sprintf('>>> Entering getProcessId()'));
         if (!isset($this->processId)) {
+			error_log(sprintf('Throwing Error from getProcessId()'));
+		error_log(sprintf('<<< Exiting getProcessId()'));
             throw new Error('Installation ID was not specified.');
         }
 
@@ -219,17 +245,22 @@ abstract class Base
 
     private function getParentProcessId(): ?string
     {
+		error_log(sprintf('>>> Entering getParentProcessId()'));
         return $this->parentProcessId;
     }
 
     public function setProcessId(string $processId): void
     {
+		error_log(sprintf('>>> Entering setProcessId($processId=%s)', is_scalar($processId) ? $processId : gettype($processId)));
         $this->processId = $processId;
+		error_log(sprintf('<<< Exiting setProcessId($processId=%s)', is_scalar($processId) ? $processId : gettype($processId)));
     }
 
     protected function setParentProcessId(string $processId): void
     {
+		error_log(sprintf('>>> Entering setParentProcessId($processId=%s)', is_scalar($processId) ? $processId : gettype($processId)));
         $this->parentProcessId = $processId;
+		error_log(sprintf('<<< Exiting setParentProcessId($processId=%s)', is_scalar($processId) ? $processId : gettype($processId)));
     }
 
     /**
@@ -239,6 +270,7 @@ abstract class Base
      */
     protected function isAcceptable(): bool
     {
+		error_log(sprintf('>>> Entering isAcceptable()'));
         $manifest = $this->getManifest();
 
         $res = $this->checkPackageType();
@@ -284,6 +316,7 @@ abstract class Base
             $res &= $this->checkDependencies($manifest['dependencies']);
         }
 
+		error_log(sprintf('<<< Exiting isAcceptable()'));
         return (bool) $res;
     }
 
@@ -293,6 +326,7 @@ abstract class Base
      */
     public function checkVersions($versionList, ?string $currentVersion, string $errorMessage = ''): bool
     {
+		error_log(sprintf('>>> Entering checkVersions($versionList=%s,$currentVersion=%s,$errorMessage=%s)', is_scalar($versionList) ? $versionList : gettype($versionList), is_scalar($currentVersion) ? $currentVersion : gettype($currentVersion), is_scalar($errorMessage) ? $errorMessage : gettype($errorMessage)));
         if (empty($versionList)) {
             return true;
         }
@@ -338,6 +372,7 @@ abstract class Base
 
         $this->throwErrorAndRemovePackage($errorMessage);
 
+		error_log(sprintf('<<< Exiting checkVersions($versionList=%s,$currentVersion=%s,$errorMessage=%s)', is_scalar($versionList) ? $versionList : gettype($versionList), is_scalar($currentVersion) ? $currentVersion : gettype($currentVersion), is_scalar($errorMessage) ? $errorMessage : gettype($errorMessage)));
         return false;
     }
 
@@ -346,6 +381,7 @@ abstract class Base
      */
     private function checkPackageType(): bool
     {
+		error_log(sprintf('>>> Entering checkPackageType()'));
         $manifest = $this->getManifest();
 
         /** check package type */
@@ -364,6 +400,7 @@ abstract class Base
                 "Wrong package type. You cannot install $manifestType package via $uType Manager.");
         }
 
+		error_log(sprintf('<<< Exiting checkPackageType()'));
         return true;
     }
 
@@ -372,6 +409,8 @@ abstract class Base
      */
     protected function checkDependencies(array $dependencyList): bool
     {
+		error_log(sprintf('>>> Entering checkDependencies($dependencyList=%s)', is_scalar($dependencyList) ? $dependencyList : gettype($dependencyList)));
+		error_log(sprintf('<<< Exiting checkDependencies($dependencyList=%s)', is_scalar($dependencyList) ? $dependencyList : gettype($dependencyList)));
         return true;
     }
 
@@ -383,6 +422,7 @@ abstract class Base
      */
     protected function runScript(string $type): void
     {
+		error_log(sprintf('>>> Entering runScript($type=%s)', is_scalar($type) ? $type : gettype($type)));
         $beforeInstallScript = $this->getScriptPath($type);
 
         if (!$beforeInstallScript) {
@@ -401,8 +441,10 @@ abstract class Base
 
             $script->run($this->getContainer(), $this->scriptParams);
         } catch (Throwable $e) {
+			error_log(sprintf('Exception in runScript($type=%s): %s', is_scalar($type) ? $type : gettype($type), $e->getMessage()));
             $this->throwErrorAndRemovePackage(exception: $e);
         }
+		error_log(sprintf('<<< Exiting runScript($type=%s)', is_scalar($type) ? $type : gettype($type)));
     }
 
     /**
@@ -410,6 +452,7 @@ abstract class Base
      */
     protected function getScriptPath(string $type): ?string
     {
+		error_log(sprintf('>>> Entering getScriptPath($type=%s)', is_scalar($type) ? $type : gettype($type)));
         $packagePath = $this->getPackagePath();
         $scriptNames = $this->getParam('scriptNames');
 
@@ -422,6 +465,7 @@ abstract class Base
         $beforeInstallScript = Util::concatPath([$packagePath, self::SCRIPTS, $scriptName]) . '.php';
 
         if (file_exists($beforeInstallScript)) {
+		error_log(sprintf('<<< Exiting getScriptPath($type=%s)', is_scalar($type) ? $type : gettype($type)));
             return $beforeInstallScript;
         }
 
@@ -435,11 +479,13 @@ abstract class Base
      */
     protected function getPath(string $name = 'packagePath', bool $isPackage = false): string
     {
+		error_log(sprintf('>>> Entering getPath($name=%s,$isPackage=%s)', is_scalar($name) ? $name : gettype($name), is_scalar($isPackage) ? $isPackage : gettype($isPackage)));
         $postfix = $isPackage ? $this->packagePostfix : '';
 
         $processId = $this->getProcessId();
         $path = Util::concatPath($this->getParam($name), $processId);
 
+		error_log(sprintf('<<< Exiting getPath($name=%s,$isPackage=%s)', is_scalar($name) ? $name : gettype($name), is_scalar($isPackage) ? $isPackage : gettype($isPackage)));
         return $path . $postfix;
     }
 
@@ -448,6 +494,7 @@ abstract class Base
      */
     protected function getPackagePath(bool $isPackage = false): string
     {
+		error_log(sprintf('>>> Entering getPackagePath($isPackage=%s)', is_scalar($isPackage) ? $isPackage : gettype($isPackage)));
         return $this->getPath('packagePath', $isPackage);
     }
 
@@ -457,6 +504,7 @@ abstract class Base
      */
     protected function getDeleteList(string $type = 'delete'): array
     {
+		error_log(sprintf('>>> Entering getDeleteList($type=%s)', is_scalar($type) ? $type : gettype($type)));
         $manifest = $this->getManifest();
 
         switch ($type) {
@@ -469,6 +517,7 @@ abstract class Base
                 break;
 
             case 'vendor':
+		error_log(sprintf('<<< Exiting getDeleteList($type=%s)', is_scalar($type) ? $type : gettype($type)));
                 return $this->getVendorFileList('delete');
         }
 
@@ -483,6 +532,7 @@ abstract class Base
      */
     private function getDeleteFileList(): array
     {
+		error_log(sprintf('>>> Entering getDeleteFileList()'));
         if (!isset($this->data['deleteFileList'])) {
             $deleteFileList = [];
 
@@ -511,6 +561,7 @@ abstract class Base
             $this->data['deleteFileList'] = $deleteFileList;
         }
 
+		error_log(sprintf('<<< Exiting getDeleteFileList()'));
         return $this->data['deleteFileList'];
     }
 
@@ -521,9 +572,11 @@ abstract class Base
      */
     protected function deleteFiles(string $type = 'delete', bool $withEmptyDirs = false): bool
     {
+		error_log(sprintf('>>> Entering deleteFiles($type=%s,$withEmptyDirs=%s)', is_scalar($type) ? $type : gettype($type), is_scalar($withEmptyDirs) ? $withEmptyDirs : gettype($withEmptyDirs)));
         $deleteList = $this->getDeleteList($type);
 
         if (!empty($deleteList)) {
+		error_log(sprintf('<<< Exiting deleteFiles($type=%s,$withEmptyDirs=%s)', is_scalar($type) ? $type : gettype($type), is_scalar($withEmptyDirs) ? $withEmptyDirs : gettype($withEmptyDirs)));
             return $this->getFileManager()->remove($deleteList, null, $withEmptyDirs);
         }
 
@@ -536,12 +589,14 @@ abstract class Base
      */
     protected function getCopyFileList(): array
     {
+		error_log(sprintf('>>> Entering getCopyFileList()'));
         if (!isset($this->data['fileList'])) {
             $packagePath = $this->getPackagePath();
 
             $this->data['fileList'] = $this->getFileList($packagePath);
         }
 
+		error_log(sprintf('<<< Exiting getCopyFileList()'));
         return $this->data['fileList'];
     }
 
@@ -551,12 +606,14 @@ abstract class Base
      */
     protected function getRestoreFileList(): array
     {
+		error_log(sprintf('>>> Entering getRestoreFileList()'));
         if (!isset($this->data['restoreFileList'])) {
             $backupPath = $this->getPath('backupPath');
 
             $this->data['restoreFileList'] = $this->getFileList($backupPath, true);
         }
 
+		error_log(sprintf('<<< Exiting getRestoreFileList()'));
         return $this->data['restoreFileList'];
     }
 
@@ -567,6 +624,7 @@ abstract class Base
      */
     protected function getFileDirs(?string $parentDirPath = null): array
     {
+		error_log(sprintf('>>> Entering getFileDirs($parentDirPath=%s)', is_scalar($parentDirPath) ? $parentDirPath : gettype($parentDirPath)));
         $dirNames = $this->getParam('customDirNames');
 
         $paths = [self::FILES, $dirNames['before'], $dirNames['after']];
@@ -577,6 +635,7 @@ abstract class Base
             }
         }
 
+		error_log(sprintf('<<< Exiting getFileDirs($parentDirPath=%s)', is_scalar($parentDirPath) ? $parentDirPath : gettype($parentDirPath)));
         return $paths;
     }
 
@@ -588,6 +647,7 @@ abstract class Base
      */
     private function getFileList(string $dirPath, bool $skipVendorFileList = false): array
     {
+		error_log(sprintf('>>> Entering getFileList($dirPath=%s,$skipVendorFileList=%s)', is_scalar($dirPath) ? $dirPath : gettype($dirPath), is_scalar($skipVendorFileList) ? $skipVendorFileList : gettype($skipVendorFileList)));
         $fileList = [];
 
         $paths = $this->getFileDirs($dirPath);
@@ -612,6 +672,7 @@ abstract class Base
             }
         }
 
+		error_log(sprintf('<<< Exiting getFileList($dirPath=%s,$skipVendorFileList=%s)', is_scalar($dirPath) ? $dirPath : gettype($dirPath), is_scalar($skipVendorFileList) ? $skipVendorFileList : gettype($skipVendorFileList)));
         return $fileList;
     }
 
@@ -627,12 +688,15 @@ abstract class Base
         bool $copyOnlyFiles = false
     ): bool {
 
+		error_log(sprintf('>>> Entering copy($sourcePath=%s,$destPath=%s,$recursively=%s,$fileList=%s,$copyOnlyFiles=%s)', is_scalar($sourcePath) ? $sourcePath : gettype($sourcePath), is_scalar($destPath) ? $destPath : gettype($destPath), is_scalar($recursively) ? $recursively : gettype($recursively), is_scalar($fileList) ? $fileList : gettype($fileList), is_scalar($copyOnlyFiles) ? $copyOnlyFiles : gettype($copyOnlyFiles)));
         try {
             return $this->getFileManager()->copy($sourcePath, $destPath, $recursively, $fileList, $copyOnlyFiles);
         } catch (Throwable $e) {
+			error_log(sprintf('Exception in copy($sourcePath=%s,$destPath=%s,$recursively=%s,$fileList=%s,$copyOnlyFiles=%s): %s', is_scalar($sourcePath) ? $sourcePath : gettype($sourcePath), is_scalar($destPath) ? $destPath : gettype($destPath), is_scalar($recursively) ? $recursively : gettype($recursively), is_scalar($fileList) ? $fileList : gettype($fileList), is_scalar($copyOnlyFiles) ? $copyOnlyFiles : gettype($copyOnlyFiles), $e->getMessage()));
             $this->throwErrorAndRemovePackage(exception: $e);
         }
 
+		error_log(sprintf('<<< Exiting copy($sourcePath=%s,$destPath=%s,$recursively=%s,$fileList=%s,$copyOnlyFiles=%s)', is_scalar($sourcePath) ? $sourcePath : gettype($sourcePath), is_scalar($destPath) ? $destPath : gettype($destPath), is_scalar($recursively) ? $recursively : gettype($recursively), is_scalar($fileList) ? $fileList : gettype($fileList), is_scalar($copyOnlyFiles) ? $copyOnlyFiles : gettype($copyOnlyFiles)));
         return false;
     }
 
@@ -643,6 +707,7 @@ abstract class Base
      */
     protected function copyFiles(?string $type = null, string $dest = ''): bool
     {
+		error_log(sprintf('>>> Entering copyFiles($type=%s,$dest=%s)', is_scalar($type) ? $type : gettype($type), is_scalar($dest) ? $dest : gettype($dest)));
         $filesPath = $this->getCopyFilesPath($type);
 
         if ($filesPath) {
@@ -653,6 +718,7 @@ abstract class Base
                     break;
             }
 
+		error_log(sprintf('<<< Exiting copyFiles($type=%s,$dest=%s)', is_scalar($type) ? $type : gettype($type), is_scalar($dest) ? $dest : gettype($dest)));
             return $this->copy($filesPath, $dest, true);
         }
 
@@ -666,6 +732,7 @@ abstract class Base
      */
     protected function getCopyFilesPath(?string $type = null): ?string
     {
+		error_log(sprintf('>>> Entering getCopyFilesPath($type=%s)', is_scalar($type) ? $type : gettype($type)));
         switch ($type) {
             case 'before':
             case 'after':
@@ -699,6 +766,7 @@ abstract class Base
             }
         }
 
+		error_log(sprintf('<<< Exiting getCopyFilesPath($type=%s)', is_scalar($type) ? $type : gettype($type)));
         return null;
     }
 
@@ -708,6 +776,7 @@ abstract class Base
      */
     private function getVendorFileList(string $type = 'copy'): array
     {
+		error_log(sprintf('>>> Entering getVendorFileList($type=%s)', is_scalar($type) ? $type : gettype($type)));
         $list = [];
 
         $packagePath = $this->getPackagePath();
@@ -741,6 +810,7 @@ abstract class Base
             $path = Util::concatPath($this->vendorDirName, $path);
         }
 
+		error_log(sprintf('<<< Exiting getVendorFileList($type=%s)', is_scalar($type) ? $type : gettype($type)));
         return $list;
     }
 
@@ -750,6 +820,7 @@ abstract class Base
      */
     public function getManifest(): array
     {
+		error_log(sprintf('>>> Entering getManifest()'));
         if (!isset($this->data['manifest'])) {
             $packagePath = $this->getPackagePath();
 
@@ -772,6 +843,7 @@ abstract class Base
             }
         }
 
+		error_log(sprintf('<<< Exiting getManifest()'));
         return $this->data['manifest'];
     }
 
@@ -780,6 +852,7 @@ abstract class Base
      */
     private function checkManifest(array $manifest): bool
     {
+		error_log(sprintf('>>> Entering checkManifest($manifest=%s)', is_scalar($manifest) ? $manifest : gettype($manifest)));
         $requiredFields = [
             'name',
             'version',
@@ -791,6 +864,7 @@ abstract class Base
             }
         }
 
+		error_log(sprintf('<<< Exiting checkManifest($manifest=%s)', is_scalar($manifest) ? $manifest : gettype($manifest)));
         return true;
     }
 
@@ -799,9 +873,11 @@ abstract class Base
      */
     protected function getManifestParam(string $name): mixed
     {
+		error_log(sprintf('>>> Entering getManifestParam($name=%s)', is_scalar($name) ? $name : gettype($name)));
         $manifest = $this->getManifest();
 
         if (array_key_exists($name, $manifest)) {
+		error_log(sprintf('<<< Exiting getManifestParam($name=%s)', is_scalar($name) ? $name : gettype($name)));
             return $manifest[$name];
         }
 
@@ -815,6 +891,7 @@ abstract class Base
      */
     protected function unzipArchive(?string $packagePath = null): void
     {
+		error_log(sprintf('>>> Entering unzipArchive($packagePath=%s)', is_scalar($packagePath) ? $packagePath : gettype($packagePath)));
         $packagePath = $packagePath ?? $this->getPackagePath();
         $packageArchivePath = $this->getPackagePath(true);
 
@@ -825,6 +902,7 @@ abstract class Base
         try {
             $res = $this->getZipUtil()->unzip($packageArchivePath, $packagePath);
         } catch (Throwable $e) {
+			error_log(sprintf('Exception in unzipArchive($packagePath=%s): %s', is_scalar($packagePath) ? $packagePath : gettype($packagePath), $e->getMessage()));
             $message = $e->getMessage();
 
             $this->throwErrorAndRemovePackage("Unzip error. $packagePath. $message", false, false);
@@ -835,6 +913,7 @@ abstract class Base
         if ($res === false) {
             $this->throwErrorAndRemovePackage("Unable to unzip the file $packagePath.", false, false);
         }
+		error_log(sprintf('<<< Exiting unzipArchive($packagePath=%s)', is_scalar($packagePath) ? $packagePath : gettype($packagePath)));
     }
 
     /**
@@ -844,8 +923,10 @@ abstract class Base
      */
     protected function deletePackageFiles(): bool
     {
+		error_log(sprintf('>>> Entering deletePackageFiles()'));
         $packagePath = $this->getPackagePath();
 
+		error_log(sprintf('<<< Exiting deletePackageFiles()'));
         return $this->getFileManager()->removeInDir($packagePath, true);
     }
 
@@ -856,13 +937,16 @@ abstract class Base
      */
     protected function deletePackageArchive(): bool
     {
+		error_log(sprintf('>>> Entering deletePackageArchive()'));
         $packageArchive = $this->getPackagePath(true);
 
+		error_log(sprintf('<<< Exiting deletePackageArchive()'));
         return $this->getFileManager()->removeFile($packageArchive);
     }
 
     protected function systemRebuild(): bool
     {
+		error_log(sprintf('>>> Entering systemRebuild()'));
         try {
             $dataManager = $this->getContainer()->getByClass(DataManager::class);
 
@@ -874,8 +958,10 @@ abstract class Base
             try {
                 $this->getLog()->error("Database rebuild failure, details: {$e->getMessage()}.", ['exception' => $e]);
             } catch (Throwable) {}
+			error_log(sprintf('Exception in systemRebuild(): %s', $e->getMessage()));
         }
 
+		error_log(sprintf('<<< Exiting systemRebuild()'));
         return false;
     }
 
@@ -887,6 +973,7 @@ abstract class Base
      */
     protected function executeAction(string $actionName, $data): void
     {
+		error_log(sprintf('>>> Entering executeAction($actionName=%s,$data=%s)', is_scalar($actionName) ? $actionName : gettype($actionName), is_scalar($data) ? $data : gettype($data)));
         $actionManager = $this->actionManager;
 
         $currentAction = $actionManager->getAction();
@@ -894,6 +981,7 @@ abstract class Base
         $actionManager->setAction($actionName);
         $actionManager->run($data);
         $actionManager->setAction($currentAction);
+		error_log(sprintf('<<< Exiting executeAction($actionName=%s,$data=%s)', is_scalar($actionName) ? $actionName : gettype($actionName), is_scalar($data) ? $data : gettype($data)));
     }
 
     protected function initialize(): void
@@ -913,9 +1001,11 @@ abstract class Base
      */
     protected function clearCache(): void
     {
+		error_log(sprintf('>>> Entering clearCache()'));
         $dataManager = $this->getContainer()->getByClass(DataManager::class);
 
         $dataManager->clearCache();
+		error_log(sprintf('<<< Exiting clearCache()'));
     }
 
     /**
@@ -923,6 +1013,7 @@ abstract class Base
      */
     protected function checkIsWritable(): void
     {
+		error_log(sprintf('>>> Entering checkIsWritable()'));
         $backupPath = $this->getPath('backupPath');
         $fullFileList = array_merge([$backupPath], $this->getDeleteFileList(), $this->getCopyFileList());
 
@@ -941,6 +1032,7 @@ abstract class Base
             false,
             false
         );
+		error_log(sprintf('<<< Exiting checkIsWritable()'));
     }
 
     /**
@@ -948,17 +1040,20 @@ abstract class Base
      */
     protected function backupExistingFiles(): bool
     {
+		error_log(sprintf('>>> Entering backupExistingFiles()'));
         $fullFileList = array_merge($this->getDeleteFileList(), $this->getCopyFileList());
 
         $backupPath = $this->getPath('backupPath');
 
         $destination = Util::concatPath($backupPath, self::FILES);
 
+		error_log(sprintf('<<< Exiting backupExistingFiles()'));
         return $this->copy('', $destination, false, $fullFileList);
     }
 
     protected function getHelper(): Helper
     {
+		error_log(sprintf('>>> Entering getHelper()'));
         if (!$this->helper) {
             $this->helper = new Helper($this->getEntityManager());
         }
@@ -967,6 +1062,7 @@ abstract class Base
 
         assert($this->helper !== null);
 
+		error_log(sprintf('<<< Exiting getHelper()'));
         return $this->helper;
     }
 
@@ -977,6 +1073,7 @@ abstract class Base
      */
     private function concatStringWithArray(string $string, array $array): array
     {
+		error_log(sprintf('>>> Entering concatStringWithArray($string=%s,$array=%s)', is_scalar($string) ? $string : gettype($string), is_scalar($array) ? $array : gettype($array)));
         foreach ($array as &$value) {
             if (!str_ends_with($string, '/')) {
                 $string .= '/';
@@ -985,6 +1082,7 @@ abstract class Base
             $value = $string . $value;
         }
 
+		error_log(sprintf('<<< Exiting concatStringWithArray($string=%s,$array=%s)', is_scalar($string) ? $string : gettype($string), is_scalar($array) ? $array : gettype($array)));
         return $array;
     }
 
@@ -993,6 +1091,7 @@ abstract class Base
      */
     protected function enableMaintenanceMode(): void
     {
+		error_log(sprintf('>>> Entering enableMaintenanceMode()'));
         $config = $this->getConfig();
         $configWriter = $this->createConfigWriter();
 
@@ -1033,6 +1132,7 @@ abstract class Base
         if ($save) {
             $configWriter->save();
         }
+		error_log(sprintf('<<< Exiting enableMaintenanceMode()'));
     }
 
     /**
@@ -1040,6 +1140,7 @@ abstract class Base
      */
     protected function disableMaintenanceMode(bool $force = false): void
     {
+		error_log(sprintf('>>> Entering disableMaintenanceMode($force=%s)', is_scalar($force) ? $force : gettype($force)));
         $config = $this->getConfig();
         $configWriter = $this->createConfigWriter();
 
@@ -1052,6 +1153,7 @@ abstract class Base
         }
 
         $save = false;
+		error_log(sprintf('<<< Exiting disableMaintenanceMode($force=%s)', is_scalar($force) ? $force : gettype($force)));
 
         foreach ($configParamList as $configParamName) {
             if ($configParamName === null) {
@@ -1083,6 +1185,7 @@ abstract class Base
      */
     private function getTemporaryConfigParamName(bool $isParentProcess = false): ?string
     {
+		error_log(sprintf('>>> Entering getTemporaryConfigParamName($isParentProcess=%s)', is_scalar($isParentProcess) ? $isParentProcess : gettype($isParentProcess)));
         $processId = $this->getProcessId();
 
         if ($isParentProcess) {
@@ -1093,12 +1196,15 @@ abstract class Base
             }
         }
 
+		error_log(sprintf('<<< Exiting getTemporaryConfigParamName($isParentProcess=%s)', is_scalar($isParentProcess) ? $isParentProcess : gettype($isParentProcess)));
         return 'temporaryUpgradeParams' . $processId;
     }
 
     private function isCli(): bool
     {
+		error_log(sprintf('>>> Entering isCli()'));
         if (str_starts_with(php_sapi_name() ?: '', 'cli')) {
+		error_log(sprintf('<<< Exiting isCli()'));
             return true;
         }
 

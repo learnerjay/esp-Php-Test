@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -89,7 +90,9 @@ InstallScript.prototype.main = function() {
 	var nextAction = 'step1';
 
 	$("#start").click(function(){
+		logger.debug('>>> Entering click()');
 		$(this).attr('disabled', 'disabled');
+		logger.debug('<<< Exiting click()');
 		self.goTo(nextAction);
 	});
 
@@ -148,6 +151,7 @@ InstallScript.prototype.step2 = function() {
 		var btn = $(this);
 		self.checkSett({
 			success: function(data) {
+				logger.debug(`>>> Entering success(data=${data})`);
 				if (data.success) {
 					if (btn.attr('id') == 'next') self.goTo(nextAction);
 					else self.showMsg({msg: self.getLang('All Settings correct', 'messages')});
@@ -157,11 +161,16 @@ InstallScript.prototype.step2 = function() {
 				}
 				$('#test-connection').removeAttr('disabled');
 				self.hideLoading();
+				logger.debug(`<<< Exiting success(data=${data})`);
+				logger.debug('>>> Entering success()');
+				logger.debug('<<< Exiting success()');
 			}, // success END
 			error: function() {
+				logger.debug('>>> Entering error()');
 				$('#next').removeAttr('disabled');
 				$('#test-connection').removeAttr('disabled');
 				self.hideLoading();
+				logger.debug('<<< Exiting error()');
 			}, // error END
 
 		}) // checkSett END
@@ -192,6 +201,7 @@ InstallScript.prototype.step3 = function() {
     const nextAction = 'step4';
 
     $('input[name="user-name"]').blur(function(){
+		logger.debug('>>> Entering blur()');
         let value = $(this).val();
         value = value.replace(/[^a-z0-9_\s]/gi, '').replace(/[\s]/g, '_').toLowerCase();
 		$(this).val(value);
@@ -225,11 +235,13 @@ InstallScript.prototype.step3 = function() {
 					dataType: 'json',
 				})
 				.done(function(ajaxData){
+					logger.debug('>>> Entering done()');
 					if (typeof(ajaxData) != 'undefined' && ajaxData.success) {
 						self.goTo(nextAction);
 					} else {
 						$("#next").removeAttr('disabled');
 						self.showMsg({msg: self.getLang(ajaxData.errorMsg, 'messages'), error: true});
+						logger.debug('<<< Exiting done()');
 					}
 				})
 			},
@@ -242,6 +254,7 @@ InstallScript.prototype.step3 = function() {
 }
 
 InstallScript.prototype.step4 = function() {
+	logger.debug('>>> Entering function()');
     const self = this;
     const backAction = 'step3';
     const nextAction = 'finish';
@@ -275,6 +288,7 @@ InstallScript.prototype.step4 = function() {
 				self.goTo(nextAction);
 			}
 		});
+	logger.debug('<<< Exiting function()');
 	})
 }
 

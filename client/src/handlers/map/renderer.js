@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -50,7 +51,9 @@ class MapRenderer {
      * @param {import('views/fields/map').default} view A field view.
      */
     constructor(view) {
+		logger.debug(`>>> Entering constructor(view=${view})`);
         this.view = view;
+		logger.debug(`<<< Exiting constructor(view=${view})`);
     }
 
     /**

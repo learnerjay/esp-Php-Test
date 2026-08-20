@@ -31,6 +31,7 @@ import Language from 'language';
 import Settings from 'models/settings';
 import {inject} from 'di';
 import moment from 'moment';
+const logger = console;
 
 /**
  * A datepicker.
@@ -72,7 +73,9 @@ class Datepicker {
      * }} options
      */
     constructor(element, options) {
+		logger.debug(`>>> Entering constructor(element=${element},options=${options})`);
         /**
+		logger.debug(`<<< Exiting constructor(element=${element},options=${options})`);
          * @private
          */
         this.$element = $(element);
@@ -83,6 +86,7 @@ class Datepicker {
          */
         this.format = options.format;
 
+		logger.debug(`constructor(element=${element},options=${options}): this.format → ${this.format}`);
         if (element instanceof HTMLInputElement) {
             if (options.date) {
                 element.value = options.date;
@@ -112,11 +116,15 @@ class Datepicker {
             }
         }
 
+		logger.debug(`constructor(element=${element},options=${options}): element.value → ${element.value}`);
         const modalBodyElement = element.closest('.modal-body');
+		logger.debug(`constructor(element=${element},options=${options}): modalBodyElement → ${modalBodyElement}`);
 
         const language = this.config.get('language');
+		logger.debug(`constructor(element=${element},options=${options}): language → ${language}`);
 
         const format = options.format;
+		logger.debug(`constructor(element=${element},options=${options}): format → ${format}`);
 
         const datepickerOptions = {
             autoclose: true,

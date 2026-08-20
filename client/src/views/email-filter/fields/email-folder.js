@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import LinkFieldView from 'views/fields/link';
+const logger = console;
 
 export default class extends LinkFieldView {
 
@@ -34,7 +35,9 @@ export default class extends LinkFieldView {
     autocompleteDisabled = true
 
     getSelectFilters() {
+		logger.debug('>>> Entering getSelectFilters()');
         if (this.getUser().isAdmin() && this.model.get('parentType') === 'User' && this.model.get('parentId')) {
+			logger.debug('<<< Exiting getSelectFilters()');
             return {
                 assignedUser: {
                     type: 'equals',

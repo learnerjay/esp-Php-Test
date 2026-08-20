@@ -40,6 +40,9 @@ trait DefaultLanguageSetter
 
     public function setDefaultLanguage(Language $defaultLanguage): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->defaultLanguage = $defaultLanguage;
+		error_log(sprintf('>>> Entering setDefaultLanguage($defaultLanguage=%s)', is_scalar($defaultLanguage) ? $defaultLanguage : gettype($defaultLanguage)));
+		error_log(sprintf('<<< Exiting setDefaultLanguage($defaultLanguage=%s)', is_scalar($defaultLanguage) ? $defaultLanguage : gettype($defaultLanguage)));
     }
 }

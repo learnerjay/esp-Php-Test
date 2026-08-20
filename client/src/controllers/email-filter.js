@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import RecordController from 'controllers/record';
+const logger = console;
 
 class EmailFilterController extends RecordController {
 
     actionCreate(options) {
+		logger.debug(`>>> Entering actionCreate(options=${options})`);
         const attributes = {...options.attributes};
 
         if (options.from) {
@@ -40,7 +42,9 @@ class EmailFilterController extends RecordController {
             options.attributes = attributes;
         }
 
+		logger.debug(`actionCreate(options=${options}): attributes.from → ${attributes.from}`);
         super.actionCreate(options);
+		logger.debug(`<<< Exiting actionCreate(options=${options})`);
     }
 }
 

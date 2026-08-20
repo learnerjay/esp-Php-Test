@@ -40,6 +40,9 @@ trait UserSetter
 
     public function setUser(User $user): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->user = $user;
+		error_log(sprintf('>>> Entering setUser($user=%s)', is_scalar($user) ? $user : gettype($user)));
+		error_log(sprintf('<<< Exiting setUser($user=%s)', is_scalar($user) ? $user : gettype($user)));
     }
 }

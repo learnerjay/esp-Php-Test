@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,10 +28,12 @@
  ************************************************************************/
 
 define('crm:views/target-list/record/row-actions/default', ['views/record/row-actions/relationship'], function (Dep) {
+logger.debug(`>>> Entering define(getActionList=${getActionList})`);
 
     return Dep.extend({
 
         getActionList: function () {
+			logger.debug('>>> Entering getActionList()');
             const list = Dep.prototype.getActionList.call(this);
 
             if (
@@ -59,6 +62,8 @@ define('crm:views/target-list/record/row-actions/default', ['views/record/row-ac
                 }
             }
 
+			logger.debug('<<< Exiting getActionList()');
+	logger.debug(`<<< Exiting define(getActionList=${getActionList})`);
             return list;
         },
     });

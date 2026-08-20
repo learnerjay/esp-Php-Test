@@ -34,6 +34,7 @@ import ModalView from 'views/modal';
 import EditForModalRecordView from 'views/record/edit-for-modal';
 import EnumFieldView from 'views/fields/enum';
 import BoolFieldView from 'views/fields/bool';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class DynamicLogicCascadingFieldView extends BaseFieldView {
@@ -116,6 +117,8 @@ export default class DynamicLogicCascadingFieldView extends BaseFieldView {
     foreignScope
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             isSet: this.subModel.has('items'),
             ids: this.itemCollection.models.map(m => m.id),
@@ -130,13 +133,16 @@ export default class DynamicLogicCascadingFieldView extends BaseFieldView {
     initElement() {}
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('addRow', () => this.addItem());
 
         this.subModel = new Model();
 
         this.foreignScope = this.params.foreignScope;
 
+		logger.debug(`setup(): this.foreignScope → ${this.foreignScope}`);
         const syncModels = () => {
+			logger.debug('>>> Entering syncModels()');
             const value = this.model.attributes[this.name];
 
             if (value !== undefined) {
@@ -145,6 +151,7 @@ export default class DynamicLogicCascadingFieldView extends BaseFieldView {
                 this.subModel.set('items', Espo.Utils.cloneDeep(items));
             } else {
                 this.subModel.unset('items');
+				logger.debug('<<< Exiting syncModels()');
             }
         };
 
@@ -158,23 +165,27 @@ export default class DynamicLogicCascadingFieldView extends BaseFieldView {
             this.listenTo(this.subModel, 'change', (m, o) => {
                 if (o.ui) {
                     this.trigger('change');
+					logger.debug('<<< Exiting setup()');
                 }
             });
         });
     }
 
     async prepare() {
+		logger.debug('>>> Entering prepare()');
         this.destroyItemViews();
 
         this.itemCollection = new Collection();
 
         const items = this.getItemsFromModel();
+		logger.debug(`prepare(): items → ${items}`);
 
         if (items === undefined) {
             return;
         }
 
         let mode = this.mode;
+		logger.debug(`prepare(): mode → ${mode}`);
 
         if (mode !== 'detail' && mode !== 'edit') {
             mode = 'detail';
@@ -183,8 +194,10 @@ export default class DynamicLogicCascadingFieldView extends BaseFieldView {
         const promiseList = [];
         this.itemViews = [];
 
+		logger.debug(`prepare(): this.itemViews → ${this.itemViews}`);
         for (const [i, item] of items.entries()) {
             const model = new Model({...item, id: i.toString()});
+			logger.debug(`prepare(): model → ${model}`);
 
             this.listenTo(model, 'change', (m, /** Record */o) => {
                 if (o.ui) {
@@ -202,24 +215,30 @@ export default class DynamicLogicCascadingFieldView extends BaseFieldView {
                 foreignScope: this.foreignScope,
             });
 
+			logger.debug(`prepare(): view → ${view}`);
             this.itemViews.push(view);
 
             const promise = this.assignView(view.model.id, view, `[data-id="${view.model.id}"]`);
+			logger.debug(`prepare(): promise → ${promise}`);
 
             promiseList.push(promise);
         }
 
         await Promise.all(promiseList);
+		logger.debug('<<< Exiting prepare()');
     }
 
     /**
      * @private
      */
     destroyItemViews() {
+		logger.debug('>>> Entering destroyItemViews()');
         this.itemViews = [];
 
         if (this.itemCollection) {
+			logger.debug(`destroyItemViews(): this.itemViews → ${this.itemViews}`);
             this.itemCollection.models.forEach(model => this.clearView(model.id));
+			logger.debug('<<< Exiting destroyItemViews()');
         }
     }
 
@@ -232,6 +251,8 @@ export default class DynamicLogicCascadingFieldView extends BaseFieldView {
      * }[]|undefined}
      */
     getItemsFromModel() {
+		logger.debug('>>> Entering getItemsFromModel()');
+		logger.debug('<<< Exiting getItemsFromModel()');
         return Espo.Utils.cloneDeep(this.model.attributes?.[this.name]?.items ?? undefined);
     }
 
@@ -244,6 +265,7 @@ export default class DynamicLogicCascadingFieldView extends BaseFieldView {
      * }[]}
      */
     getItemsFromCollection() {
+		logger.debug('>>> Entering getItemsFromCollection()');
         return this.itemCollection.models.map(item => {
             return {
                 localField: item.attributes.localField,
@@ -251,20 +273,24 @@ export default class DynamicLogicCascadingFieldView extends BaseFieldView {
                 matchRequired: item.attributes.matchRequired,
             };
         });
+		logger.debug('<<< Exiting getItemsFromCollection()');
     }
 
     /**
      * @private
      */
     async addItem() {
+		logger.debug('>>> Entering addItem()');
         const view = new AddItemView({
             scope: this.params.scope,
             foreignScope: this.foreignScope,
             onApply: item => this.addRow(item),
         });
 
+		logger.debug(`addItem(): view → ${view}`);
         await this.assignView('modal', view);
         await view.render();
+		logger.debug('<<< Exiting addItem()');
     }
 
     /**
@@ -276,14 +302,17 @@ export default class DynamicLogicCascadingFieldView extends BaseFieldView {
      * }} item
      */
     async addRow(item) {
+		logger.debug(`>>> Entering addRow(item=${item})`);
         const items = this.getItemsFromModel() ?? [];
 
+		logger.debug(`addRow(item=${item}): items → ${items}`);
         items.push(Espo.Utils.cloneDeep(item));
 
         this.model.setMultiple({[this.name]: {items}}, {ui: true});
 
         await this.prepare();
         await this.reRender();
+		logger.debug(`<<< Exiting addRow(item=${item})`);
     }
 
     /**
@@ -291,18 +320,23 @@ export default class DynamicLogicCascadingFieldView extends BaseFieldView {
      * @param {number} index
      */
     async removeRow(index) {
+		logger.debug(`>>> Entering removeRow(index=${index})`);
         const items = this.getItemsFromModel() || [];
 
+		logger.debug(`removeRow(index=${index}): items → ${items}`);
         items.splice(index, 1);
 
         this.model.setMultiple({[this.name]: {items}}, {ui: true});
 
         await this.prepare();
         await this.reRender();
+		logger.debug(`<<< Exiting removeRow(index=${index})`);
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         if (!this.itemCollection) {
+			logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
             return {[this.name]: null};
         }
 
@@ -314,7 +348,9 @@ export default class DynamicLogicCascadingFieldView extends BaseFieldView {
             };
         });
 
+		logger.debug(`fetch(): items → ${items}`);
         if (!items.length) {
+		logger.debug('<<< Exiting fetch()');
             return {[this.name]: null};
         }
 
@@ -365,11 +401,15 @@ class ItemView extends View {
      */
     constructor(options) {
         super();
+		logger.debug(`>>> Entering constructor(options=${options})`);
 
         this.model = options.model;
         this.mode = options.mode;
+		logger.debug(`constructor(options=${options}): this.model → ${this.model}`);
 
         this.options = options;
+		logger.debug(`constructor(options=${options}): this.options → ${this.options}`);
+		logger.debug(`<<< Exiting constructor(options=${options})`);
     }
 
     data() {
@@ -385,6 +425,7 @@ class ItemView extends View {
 
     setup() {
         this.addActionHandler('removeRow', () => this.options.onRemove());
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
     }
 }
 
@@ -436,16 +477,21 @@ class AddItemView extends ModalView {
             matchRequired: false,
         });
 
+		logger.debug(`setup(): model → ${model}`);
         const scope = this.options.scope;
         const foreignScope = this.options.foreignScope;
+		logger.debug(`setup(): foreignScope → ${foreignScope}`);
 
         const localFieldDefs = this.getMetadata().get(`entityDefs.${scope}.fields`) ?? {};
+		logger.debug(`setup(): localFieldDefs → ${localFieldDefs}`);
         const foreignFieldDefs = this.getMetadata().get(`entityDefs.${foreignScope}.fields`) ?? {};
+		logger.debug(`setup(): foreignFieldDefs → ${foreignFieldDefs}`);
 
         const localFields = Object.keys(localFieldDefs)
             .filter(field => {
                 /** @type {Record} */
                 const defs = localFieldDefs[field];
+				logger.debug(`setup(): localFields → ${localFields}`);
 
                 if (defs.utility || defs.disabled) {
                     return false;
@@ -462,6 +508,7 @@ class AddItemView extends ModalView {
             .filter(field => {
                 /** @type {Record} */
                 const defs = foreignFieldDefs[field];
+				logger.debug(`setup(): foreignFields → ${foreignFields}`);
 
                 if (defs.utility || defs.disabled) {
                     return false;
@@ -478,6 +525,7 @@ class AddItemView extends ModalView {
         foreignFields.unshift('');
 
         const apply = () => {
+			logger.debug('>>> Entering apply()');
             if (recordView.validate()) {
                 return;
             }
@@ -489,6 +537,7 @@ class AddItemView extends ModalView {
             });
 
             this.close();
+			logger.debug('<<< Exiting apply()');
         }
 
         const recordView = new EditForModalRecordView({
@@ -542,6 +591,7 @@ class AddItemView extends ModalView {
             ],
         });
 
+		logger.debug(`setup(): recordView → ${recordView}`);
         this.assignView('record', recordView);
 
         this.listenTo(model, 'change:localField', (m, v, /** Record */ o) => {

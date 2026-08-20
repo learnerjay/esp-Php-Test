@@ -27,19 +27,23 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.listenTo(this.model, 'change:entityType', () => {
             this.setupOptions();
             this.reRender();
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         const entityType = this.model.attributes.entityType ??
             this.getMetadata().get(['dashlets', this.dataObject.dashletName, 'entityType']);
 
@@ -53,10 +57,12 @@ export default class extends EnumFieldView {
 
         /** @type {Record<string, Record>} */
         const fieldDefs = this.getMetadata().get(`entityDefs.${scope}.fields`) || {};
+		logger.debug(`setupOptions(): fieldDefs → ${fieldDefs}`);
 
         const orderableFieldList = Object.keys(fieldDefs)
             .filter(item => {
                 if (fieldDefs[item].orderDisabled || fieldDefs[item].utility) {
+					logger.debug(`setupOptions(): orderableFieldList → ${orderableFieldList}`);
                     return false;
                 }
 
@@ -74,5 +80,7 @@ export default class extends EnumFieldView {
 
         this.params.options = orderableFieldList;
         this.translatedOptions = translatedOptions;
+		logger.debug(`setupOptions(): this.translatedOptions → ${this.translatedOptions}`);
+		logger.debug('<<< Exiting setupOptions()');
     }
 }

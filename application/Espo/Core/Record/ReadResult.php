@@ -50,11 +50,14 @@ readonly class ReadResult
      */
     public function getEntity(): Entity
     {
+		$level = Logger::toMonologLevel($levelCode);
+		error_log(sprintf('>>> Entering getEntity()'));
         return $this->entity;
     }
 
     public function getValueMap(): stdClass
     {
+		error_log(sprintf('>>> Entering getValueMap()'));
         return $this->entity->getValueMap();
     }
 
@@ -63,6 +66,7 @@ readonly class ReadResult
      */
     public function get(string $name): mixed
     {
+		error_log(sprintf('>>> Entering get($name=%s)', is_scalar($name) ? $name : gettype($name)));
         return $this->entity->get($name);
     }
 }

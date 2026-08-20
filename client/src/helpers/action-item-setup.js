@@ -31,6 +31,7 @@ import Metadata from 'metadata';
 import ViewHelper from 'view-helper';
 import AclManager from 'acl-manager';
 import Language from 'language';
+const logger = console;
 
 /** @module helpers/action-item-setup */
 
@@ -85,6 +86,7 @@ class ActionItemSetupHelper {
      * }} options
      */
     setup(options) {
+		logger.debug(`>>> Entering setup(options=${options})`);
         const view = options.view;
         const type = options.type;
         const waitFunc = options.waitFunc;
@@ -92,7 +94,9 @@ class ActionItemSetupHelper {
         const showFunc = options.showFunc;
         const hideFunc = options.hideFunc;
         const enableFunc = options.enableFunc ?? (() => {});
+		logger.debug(`setup(options=${options}): enableFunc → ${enableFunc}`);
         const disableFunc = options.disableFunc ?? (() => {});
+		logger.debug(`setup(options=${options}): disableFunc → ${disableFunc}`);
 
         /** @type {Record[]} */
         const actionList = [];
@@ -105,6 +109,7 @@ class ActionItemSetupHelper {
         }
 
         const path = type.split('.');
+		logger.debug(`setup(options=${options}): path → ${path}`);
 
         /** @type {({name?: string} & Record | string)[]} */
         const actionDefsListOriginal = [
@@ -131,6 +136,7 @@ class ActionItemSetupHelper {
 
         actionDefsList.forEach(item => {
             const name = item.name;
+			logger.debug(`setup(options=${options}): name → ${name}`);
 
             if (!item.label && !item.labelTranslation && !item.iconClass) {
                 item.text = this.language.translate(name, 'actions', scope);
@@ -195,7 +201,10 @@ class ActionItemSetupHelper {
             }));
         });
 
+		logger.debug(`setup(options=${options}): item.data → ${item.data}`);
+		logger.debug(`setup(options=${options}): item.hidden → ${item.hidden}`);
         if (!actionList.length) {
+		logger.debug(`setup(options=${options}): item.handlerInstance → ${item.handlerInstance}`);
             return;
         }
 
@@ -215,6 +224,7 @@ class ActionItemSetupHelper {
         }
 
         const onSync = () => {
+			logger.debug('>>> Entering onSync()');
             actionList.forEach(item => {
                 const handler = item.handlerInstance;
 
@@ -236,6 +246,7 @@ class ActionItemSetupHelper {
 
                 hideFunc(item.name);
             });
+			logger.debug('<<< Exiting onSync()');
         };
 
         if (options.listenToViewModelSync) {
@@ -246,6 +257,7 @@ class ActionItemSetupHelper {
 
         view.listenTo(view.model, 'change', () => onChange());
         view.listenTo(view.model, options.syncEvent ?? 'sync', () => onSync());
+		logger.debug(`<<< Exiting setup(options=${options})`);
     }
 }
 

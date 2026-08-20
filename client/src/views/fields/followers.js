@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import LinkMultipleFieldView from 'views/fields/link-multiple';
+const logger = console;
 
 class FollowersFieldView extends LinkMultipleFieldView {
 
@@ -35,6 +36,7 @@ class FollowersFieldView extends LinkMultipleFieldView {
     linkClass = 'text-default'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.addActionHandler('showMoreFollowers', (e, target) => {
@@ -47,14 +49,17 @@ class FollowersFieldView extends LinkMultipleFieldView {
 
         this.limit = this.portionSize;
 
+		logger.debug(`setup(): this.limit → ${this.limit}`);
         this.listenTo(this.model, 'change:isFollowed', () => {
             const idList = this.model.get(this.idsName) || [];
+			logger.debug(`setup(): idList → ${idList}`);
 
             if (this.model.get('isFollowed')) {
                 if (!idList.includes(this.getUser().id)) {
                     idList.unshift(this.getUser().id);
 
                     const nameMap = this.model.get(this.nameHashName) || {};
+					logger.debug(`setup(): nameMap → ${nameMap}`);
 
                     nameMap[this.getUser().id] = this.getUser().get('name');
 
@@ -74,11 +79,13 @@ class FollowersFieldView extends LinkMultipleFieldView {
                 this.model.trigger('change:' + this.idsName);
 
                 this.reRender();
+				logger.debug('<<< Exiting setup()');
             }
         });
     }
 
     /*reloadFollowers() {
+		logger.debug('>>> Entering reloadFollowers()');
         this.getCollectionFactory().create('User', collection => {
             collection.url = this.model.entityType + '/' + this.model.id + '/followers';
             collection.offset = 0;
@@ -101,9 +108,11 @@ class FollowersFieldView extends LinkMultipleFieldView {
 
             collection.fetch();
         });
+		logger.debug('<<< Exiting reloadFollowers()');
     }*/
 
     showMoreFollowers() {
+		logger.debug('>>> Entering showMoreFollowers()');
         this.getCollectionFactory().create('User', collection => {
             collection.url = this.model.entityType + '/' + this.model.id + '/followers';
             collection.offset = this.ids.length || 0;
@@ -130,9 +139,11 @@ class FollowersFieldView extends LinkMultipleFieldView {
 
             collection.fetch();
         });
+		logger.debug('<<< Exiting showMoreFollowers()');
     }
 
     getValueForDisplay() {
+		logger.debug('>>> Entering getValueForDisplay()');
         if (this.mode === this.MODE_DETAIL || this.mode === this.MODE_LIST) {
             const list = [];
 
@@ -150,6 +161,7 @@ class FollowersFieldView extends LinkMultipleFieldView {
                 str += ', <a role="button" data-action="showMoreFollowers">...</a>';
             }
 
+			logger.debug('<<< Exiting getValueForDisplay()');
             return str;
         }
     }

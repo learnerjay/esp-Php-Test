@@ -27,18 +27,23 @@
  ************************************************************************/
 
 import EditView from 'views/edit';
+const logger = console;
 
 export default class extends EditView {
 
     userName = ''
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.userName = this.model.get('name');
+		logger.debug('<<< Exiting setup()');
     }
 
     getHeader() {
+		logger.debug('>>> Entering getHeader()');
+		logger.debug('<<< Exiting getHeader()');
         return this.buildHeaderHtml([
             $('<span>').text(this.translate('Preferences')),
             $('<span>').text(this.userName),

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ListRelatedView from 'views/list-related';
+const logger = console;
 
 export default class ActivitiesListView extends ListRelatedView {
 
@@ -36,16 +37,22 @@ export default class ActivitiesListView extends ListRelatedView {
     allResultDisabled = true;
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.rowActionsView = 'views/record/row-actions/default';
 
         super.setup();
 
+		logger.debug(`setup(): this.rowActionsView → ${this.rowActionsView}`);
         this.type = this.options.type;
+		logger.debug(`setup(): this.type → ${this.type}`);
+		logger.debug('<<< Exiting setup()');
     }
 
     getHeader() {
+		logger.debug('>>> Entering getHeader()');
         const name = this.model.get('name') || this.model.id;
 
+		logger.debug(`getHeader(): name → ${name}`);
         const recordUrl = `#${this.scope}/view/${this.model.id}`;
 
         const $name =
@@ -96,6 +103,7 @@ export default class ActivitiesListView extends ListRelatedView {
             .attr('data-action', 'fullRefresh')
             .attr('title', this.translate('clickToRefresh', 'messages'))
 
+		logger.debug('<<< Exiting getHeader()');
         return this.buildHeaderHtml([
             $root,
             $name,

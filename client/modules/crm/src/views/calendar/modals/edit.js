@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import EditModalView from 'views/modals/edit';
+const logger = console;
 
 class CalenderEditModalView extends EditModalView {
 
@@ -39,6 +40,8 @@ class CalenderEditModalView extends EditModalView {
     ]
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             scopeList: this.scopeList,
             scope: this.scope,
@@ -49,6 +52,7 @@ class CalenderEditModalView extends EditModalView {
     additionalEvents = {
         /** @this CalenderEditModalView */
         'change .scope-switcher input[name="scope"]': function () {
+			logger.debug('>>> Entering function()');
             Espo.Ui.notifyWait();
 
             const prevScope = this.scope;
@@ -60,6 +64,8 @@ class CalenderEditModalView extends EditModalView {
                 model.populateDefaults();
 
                 let attributes = this.getRecordView().fetch();
+				const _start = Date.now();
+				logger.info(`function(): API call took ${Date.now() - _start} ms`);
 
                 attributes = {...attributes, ...this.getRecordView().model.getClonedAttributes()};
 
@@ -76,6 +82,7 @@ class CalenderEditModalView extends EditModalView {
 
                 this.handleAccess(model);
             });
+			logger.debug('<<< Exiting function()');
         },
     }
 
@@ -85,6 +92,7 @@ class CalenderEditModalView extends EditModalView {
      * @param {string} previousEntityType
      */
     filterAttributesForEntityType(attributes, entityType, previousEntityType) {
+		logger.debug(`>>> Entering filterAttributesForEntityType(attributes=${attributes},entityType=${entityType},previousEntityType=${previousEntityType})`);
         if (entityType === 'Task' || previousEntityType === 'Task') {
             delete attributes.reminders;
         }
@@ -98,16 +106,19 @@ class CalenderEditModalView extends EditModalView {
                 }
 
                 const options = this.getMetadata().get(['entityDefs', entityType, 'fields', field, 'options']) || [];
+				logger.debug(`filterAttributesForEntityType(attributes=${attributes},entityType=${entityType},previousEntityType=${previousEntityType}): options → ${options}`);
 
                 const value = attributes[field];
 
                 if (!~options.indexOf(value)) {
                     delete attributes[field];
+					logger.debug(`<<< Exiting filterAttributesForEntityType(attributes=${attributes},entityType=${entityType},previousEntityType=${previousEntityType})`);
                 }
             });
     }
 
     createRecordView(model, callback) {
+		logger.debug(`>>> Entering createRecordView(model=${model},callback=${callback})`);
         if (!this.id && !this.dateIsChanged) {
             if (this.options.dateStart && this.options.dateEnd) {
                 this.model.set('dateStart', this.options.dateStart);
@@ -116,6 +127,7 @@ class CalenderEditModalView extends EditModalView {
 
             if (this.options.allDay) {
                 const allDayScopeList = this.getMetadata().get('clientDefs.Calendar.allDayScopeList') || [];
+				logger.debug(`createRecordView(model=${model},callback=${callback}): allDayScopeList → ${allDayScopeList}`);
 
                 if (~allDayScopeList.indexOf(this.scope)) {
                     this.model.set('dateStart', null);
@@ -148,6 +160,7 @@ class CalenderEditModalView extends EditModalView {
             }
         });
 
+		logger.debug(`createRecordView(model=${model},callback=${callback}): this.dateIsChanged → ${this.dateIsChanged}`);
         this.listenTo(this.model, 'change:dateEnd', (m, value, o) => {
             if (o.ui || o.updatedByDuration) {
                 this.dateIsChanged = true;
@@ -156,9 +169,11 @@ class CalenderEditModalView extends EditModalView {
 
 
         super.createRecordView(model, callback);
+		logger.debug(`<<< Exiting createRecordView(model=${model},callback=${callback})`);
     }
 
     handleAccess(model) {
+		logger.debug(`>>> Entering handleAccess(model=${model})`);
         if (
             this.id &&
             !this.getAcl().checkModel(model, 'edit') || !this.id &&
@@ -179,32 +194,40 @@ class CalenderEditModalView extends EditModalView {
             this.hideButton('remove');
         } else {
             this.showButton('remove');
+			logger.debug(`<<< Exiting handleAccess(model=${model})`);
         }
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.hasView('edit')) {
             const model = this.getView('edit').model;
+			logger.debug(`afterRender(): model → ${model}`);
 
             if (model) {
                 this.handleAccess(model);
+				logger.debug('<<< Exiting afterRender()');
             }
         }
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.events = {
             ...this.additionalEvents,
             ...this.events,
         };
 
+		logger.debug(`setup(): this.events → ${this.events}`);
         this.scopeList = Espo.Utils.clone(this.options.scopeList || this.scopeList);
         this.enabledScopeList = this.options.enabledScopeList || this.scopeList;
 
+		logger.debug(`setup(): this.enabledScopeList → ${this.enabledScopeList}`);
         if (!this.options.id && !this.options.scope) {
             const scopeList = [];
+			logger.debug(`setup(): scopeList → ${scopeList}`);
 
             this.scopeList.forEach((scope) => {
                 if (this.getAcl().check(scope, 'create')) {
@@ -230,6 +253,7 @@ class CalenderEditModalView extends EditModalView {
             }
         }
 
+		logger.debug(`setup(): this.scopeList → ${this.scopeList}`);
         super.setup();
 
         if (!this.id) {
@@ -252,6 +276,7 @@ class CalenderEditModalView extends EditModalView {
         this.once('after:save', () => {
             this.$el.find('.scope-switcher').remove();
         })
+		logger.debug('<<< Exiting setup()');
     }
 
     actionRemove() {

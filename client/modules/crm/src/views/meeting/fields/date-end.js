@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,6 +28,7 @@
  ************************************************************************/
 
 define('crm:views/meeting/fields/date-end', ['views/fields/datetime-optional'], function (Dep) {
+logger.debug(`>>> Entering define(validateAfterAllowSameDay=${validateAfterAllowSameDay})`);
 
     return Dep.extend({
 
@@ -36,6 +38,7 @@ define('crm:views/meeting/fields/date-end', ['views/fields/datetime-optional'], 
         isEnd: true,
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
             this.isAllDayValue = this.model.get('isAllDay');
@@ -80,18 +83,23 @@ define('crm:views/meeting/fields/date-end', ['views/fields/datetime-optional'], 
                 this.trigger('change');
                 this.controlTimePartVisibility();
             });
+			logger.debug('<<< Exiting setup()');
         },
 
         afterRender: function () {
+			logger.debug('>>> Entering afterRender()');
             Dep.prototype.afterRender.call(this);
 
             if (this.isEditMode()) {
                 this.controlTimePartVisibility();
+				logger.debug('<<< Exiting afterRender()');
             }
         },
 
         controlTimePartVisibility: function () {
+			logger.debug('>>> Entering controlTimePartVisibility()');
             if (!this.isEditMode()) {
+				logger.debug(`<<< Exiting define(validateAfterAllowSameDay=${validateAfterAllowSameDay})`);
                 return;
             }
 
@@ -104,6 +112,7 @@ define('crm:views/meeting/fields/date-end', ['views/fields/datetime-optional'], 
 
             this.$time.removeClass('hidden');
             this.$el.find('.time-picker-btn').removeClass('hidden');
+			logger.debug('<<< Exiting controlTimePartVisibility()');
         },
     });
 });

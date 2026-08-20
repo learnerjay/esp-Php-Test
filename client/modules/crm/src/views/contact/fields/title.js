@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,13 +28,17 @@
  ************************************************************************/
 
 define('crm:views/contact/fields/title', ['views/fields/varchar'], function (Dep) {
+logger.debug(`>>> Entering define(setupOptions=${setupOptions})`);
 
     return Dep.extend({
 
         setupOptions: function () {
+			logger.debug('>>> Entering setupOptions()');
             this.params.options = Espo.Utils.clone(
                 this.getMetadata().get('entityDefs.Account.fields.contactRole.options') || []
             );
+			logger.debug('<<< Exiting setupOptions()');
         },
     });
+	logger.debug(`<<< Exiting define(setupOptions=${setupOptions})`);
 });

@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import PanelStreamView from 'views/stream/panel';
+const logger = console;
 
 export default class extends PanelStreamView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         const model = /** @type import('models/user').default */this.model;
 
+		logger.debug(`setup(): model → ${model}`);
         if (this.model.id === this.getUser().id) {
             this.placeholderText = this.translate('writeMessageToSelf', 'messages');
         } else {
@@ -43,6 +46,7 @@ export default class extends PanelStreamView {
         super.setup();
 
         this.setupPermission(model);
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
@@ -50,14 +54,17 @@ export default class extends PanelStreamView {
      * @param {import('models/user').default} model
      */
     setupPermission(model) {
+		logger.debug(`>>> Entering setupPermission(model=${model})`);
         const permission = this.getAcl().checkPermission('message', model);
 
+		logger.warn(`setupPermission(model=${model}): permission → ${permission}`);
         if (permission) {
             return;
         }
 
         this.postDisabled = true;
 
+		logger.debug(`setupPermission(model=${model}): this.postDisabled → ${this.postDisabled}`);
         if (permission !== null) {
             return;
         }
@@ -72,14 +79,17 @@ export default class extends PanelStreamView {
             await this.whenRendered();
 
             const container = this.element.querySelector('.post-container');
+			logger.debug(`setupPermission(model=${model}): container → ${container}`);
 
             if (container) {
                 container.classList.remove('hidden');
             }
         });
+		logger.debug(`<<< Exiting setupPermission(model=${model})`);
     }
 
     prepareNoteForPost(model) {
+		logger.debug(`>>> Entering prepareNoteForPost(model=${model})`);
         const userIdList = [this.model.id];
         const userNames = {};
 
@@ -88,5 +98,6 @@ export default class extends PanelStreamView {
         model.set('usersIds', userIdList);
         model.set('usersNames', userNames);
         model.set('targetType', 'users');
+		logger.debug(`<<< Exiting prepareNoteForPost(model=${model})`);
     }
 }

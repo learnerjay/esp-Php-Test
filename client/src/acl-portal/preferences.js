@@ -27,11 +27,14 @@
  ************************************************************************/
 
 import AclPortal from 'acl-portal';
+const logger = console;
 
 class PreferencesAclPortal extends AclPortal {
 
     checkIsOwner(model) {
+		logger.debug(`>>> Entering checkIsOwner(model=${model})`);
         if (this.getUser().id === model.id) {
+		logger.debug(`<<< Exiting checkIsOwner(model=${model})`);
             return true;
         }
 

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import NoteStreamView from 'views/stream/note';
+const logger = console;
 
 class MentionInPostNoteStreamView extends NoteStreamView {
 
@@ -34,6 +35,8 @@ class MentionInPostNoteStreamView extends NoteStreamView {
     messageName = 'mentionInPost'
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             showAttachments: !!(this.model.get('attachmentsIds') || []).length,
@@ -42,6 +45,7 @@ class MentionInPostNoteStreamView extends NoteStreamView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         if (this.model.get('post')) {
             this.createField('post', null, null, 'views/stream/fields/post');
         }
@@ -62,6 +66,7 @@ class MentionInPostNoteStreamView extends NoteStreamView {
             (!this.options.isNotification) &&
             (!this.isUserStream || this.options.userId !== this.getUser().id)
         ) {
+			logger.debug(`setup(): this.messageName → ${this.messageName}`);
             this.createMessage();
 
             return;
@@ -155,6 +160,7 @@ class MentionInPostNoteStreamView extends NoteStreamView {
         }
 
         this.createMessage();
+		logger.debug('<<< Exiting setup()');
     }
 }
 

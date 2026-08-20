@@ -28,6 +28,7 @@
 
 import RelationshipPanelView from 'views/record/panels/relationship';
 import RecordModal from 'helpers/record-modal';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class CampaignLogRecordsPanelView extends RelationshipPanelView {
@@ -44,6 +45,7 @@ export default class CampaignLogRecordsPanelView extends RelationshipPanelView {
     ]
 
     setup() {
+		logger.debug('>>> Entering setup()');
         if (this.getAcl().checkScope('TargetList', 'create')) {
             this.actionList.push({
                 action: 'createTargetList',
@@ -62,9 +64,11 @@ export default class CampaignLogRecordsPanelView extends RelationshipPanelView {
         }
 
         super.setup();
+		logger.debug('<<< Exiting setup()');
     }
 
     actionCreateTargetList() {
+		logger.debug('>>> Entering actionCreateTargetList()');
         const attributes = {
             sourceCampaignId: this.model.id,
             sourceCampaignName: this.model.attributes.name,
@@ -76,9 +80,11 @@ export default class CampaignLogRecordsPanelView extends RelationshipPanelView {
             const status = Espo.Utils.upperCaseFirst(this.collection.data.primaryFilter)
                 .replace(/([A-Z])/g, ' $1');
 
+			logger.debug(`actionCreateTargetList(): status → ${status}`);
             attributes.includingActionList = [status];
         }
 
+		logger.debug(`actionCreateTargetList(): attributes.includingActionList → ${attributes.includingActionList}`);
         const helper = new RecordModal();
 
         helper.showCreate(this, {
@@ -88,10 +94,12 @@ export default class CampaignLogRecordsPanelView extends RelationshipPanelView {
             layoutName: 'createFromCampaignLog',
             afterSave: () => {
                 Espo.Ui.success(this.translate('Done'));
+				logger.debug(`actionCreateTargetList(): helper → ${helper}`);
             },
             beforeRender: view => {
                 view.getRecordView().setFieldRequired('includingActionList')
             },
         });
+		logger.debug('<<< Exiting actionCreateTargetList()');
     }
 }

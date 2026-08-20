@@ -29,6 +29,7 @@
 /** @module collections/note */
 
 import Collection from 'collection';
+const logger = console;
 
 class NoteCollection extends Collection {
 
@@ -54,13 +55,16 @@ class NoteCollection extends Collection {
     reactionsCheckMaxSize = 0;
 
     prepareAttributes(response, params) {
+		logger.debug(`>>> Entering prepareAttributes(response=${response},params=${params})`);
         if (Array.isArray(response)) {
             throw new Error("Bad response.");
         }
 
         const total = this.total;
+		logger.debug(`prepareAttributes(response=${response},params=${params}): total → ${total}`);
 
         const list = super.prepareAttributes(response, params);
+		logger.debug(`prepareAttributes(response=${response},params=${params}): list → ${list}`);
 
         if (params.data && params.data.after) {
             this.total = total >= 0 && response.total >= 0 ?
@@ -73,12 +77,14 @@ class NoteCollection extends Collection {
 
         this.reactionsCheckDate = response.reactionsCheckDate;
 
+		logger.debug(`prepareAttributes(response=${response},params=${params}): this.reactionsCheckDate → ${this.reactionsCheckDate}`);
         /** @type {Record[]} */
         const updatedReactions = response.updatedReactions;
 
         if (updatedReactions) {
             updatedReactions.forEach(item => {
                 const model = this.get(item.id);
+				logger.debug(`prepareAttributes(response=${response},params=${params}): model → ${model}`);
 
                 if (!model) {
                     return;
@@ -88,6 +94,7 @@ class NoteCollection extends Collection {
             });
         }
 
+		logger.debug(`<<< Exiting prepareAttributes(response=${response},params=${params})`);
         return list;
     }
 
@@ -98,10 +105,15 @@ class NoteCollection extends Collection {
      * @returns {Promise}
      */
     fetchNew(options) {
+		logger.debug(`>>> Entering fetchNew(options=${options})`); const _start = Date.now();
         options = options || {};
 
         options.data = options.data || {};
+		logger.debug(`fetchNew(options=${options}): options.data → ${options.data}`);
+		logger.debug(`fetchNew(options=${options}): options.noRebuild → ${options.noRebuild}`);
+		logger.debug(`fetchNew(options=${options}): options.lengthBeforeFetch → ${options.lengthBeforeFetch}`);
         options.fetchNew = true;
+		logger.debug(`fetchNew(options=${options}): options.fetchNew → ${options.fetchNew}`);
         options.noRebuild = true;
         options.lengthBeforeFetch = this.length;
 
@@ -122,10 +134,13 @@ class NoteCollection extends Collection {
             }
         }
 
+		logger.info(`fetchNew(options=${options}): API call took ${Date.now() - _start} ms`);
+		logger.debug(`<<< Exiting fetchNew(options=${options})`);
         return this.fetch(options);
     }
 
     fetch(options) {
+		logger.debug(`>>> Entering fetch(options=${options})`); const _start = Date.now();
         options = {...options};
 
         if (this.paginationByNumber && options.more) {
@@ -133,12 +148,15 @@ class NoteCollection extends Collection {
             options.data = options.data || {};
 
             const lastModel = this.models.at(this.length - 1);
+			logger.debug(`fetch(options=${options}): lastModel → ${lastModel}`);
 
             if (lastModel) {
                 options.data.beforeNumber = lastModel.get('number');
             }
         }
 
+		logger.info(`fetch(options=${options}): API call took ${Date.now() - _start} ms`);
+		logger.debug(`<<< Exiting fetch(options=${options})`);
         return super.fetch(options);
     }
 }

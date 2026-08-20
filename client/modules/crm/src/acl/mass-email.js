@@ -27,11 +27,14 @@
  ************************************************************************/
 
 import Acl from 'acl';
+const logger = console;
 
 class MassEmailAcl extends Acl {
 
     checkScope(data, action, precise, entityAccessData) {
+		logger.debug(`>>> Entering checkScope(data=${data},action=${action},precise=${precise},entityAccessData=${entityAccessData})`);
         if (action === 'create') {
+		logger.debug(`<<< Exiting checkScope(data=${data},action=${action},precise=${precise},entityAccessData=${entityAccessData})`);
             return super.checkScope(data, 'edit', precise, entityAccessData);
         }
 
@@ -39,7 +42,9 @@ class MassEmailAcl extends Acl {
     }
 
     checkIsOwner(model) {
+		logger.debug(`>>> Entering checkIsOwner(model=${model})`);
         if (model.has('campaignId')) {
+		logger.debug(`<<< Exiting checkIsOwner(model=${model})`);
             return true;
         }
 
@@ -47,7 +52,9 @@ class MassEmailAcl extends Acl {
     }
 
     checkInTeam(model) {
+		logger.debug(`>>> Entering checkInTeam(model=${model})`);
         if (model.has('campaignId')) {
+		logger.debug(`<<< Exiting checkInTeam(model=${model})`);
             return true;
         }
 

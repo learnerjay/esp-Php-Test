@@ -28,6 +28,7 @@
 
 import NoteStreamView from 'views/stream/note';
 import NoteReactionsView from 'views/stream/reactions';
+const logger = console;
 
 class PostNoteStreamView extends NoteStreamView {
 
@@ -37,19 +38,23 @@ class PostNoteStreamView extends NoteStreamView {
     isRemovable = true
 
     data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         data.showAttachments = !!(this.model.get('attachmentsIds') || []).length;
         data.showPost = !!this.model.get('post');
         data.isInternal = this.isInternal;
+		logger.debug(`data(): data.isInternal → ${data.isInternal}`);
 
         data.isPinned = this.isThis && this.model.get('isPinned') && this.model.collection &&
             !this.model.collection.pinnedList;
 
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('react', (e, target) => this.react(target.dataset.type));
         this.addActionHandler('unReact', (e, target) => this.unReact(target.dataset.type));
 
@@ -71,6 +76,7 @@ class PostNoteStreamView extends NoteStreamView {
             }
         }
 
+		logger.debug(`setup(): this.messageName → ${this.messageName}`);
         this.listenTo(this.model, 'change', () => {
             if (this.model.hasChanged('post') || this.model.hasChanged('attachmentsIds')) {
                 this.reRender();
@@ -81,6 +87,7 @@ class PostNoteStreamView extends NoteStreamView {
             this.messageTemplate = '{user}';
         }
 
+		logger.debug(`setup(): this.messageTemplate → ${this.messageTemplate}`);
         if (this.model.get('parentId')) {
             this.createMessage();
 
@@ -222,6 +229,7 @@ class PostNoteStreamView extends NoteStreamView {
         this.messageData['html:target'] = userHtmlList.join(', ');
 
         this.createMessage();
+		logger.debug('<<< Exiting setup()');
     }
 
     /**

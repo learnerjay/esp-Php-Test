@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import SidePanelView from 'views/record/panels/side';
+const logger = console;
 
 /**
  * A default side panel.
@@ -52,6 +53,7 @@ class DefaultSidePanelView extends SidePanelView {
     hasIsLocked
 
     data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         if (
@@ -61,16 +63,22 @@ class DefaultSidePanelView extends SidePanelView {
             data.complexDateFieldsDisabled = true;
         }
 
+		logger.debug(`data(): data.complexDateFieldsDisabled → ${data.complexDateFieldsDisabled}`);
+		logger.debug(`data(): data.hasComplexModified → ${data.hasComplexModified}`);
         data.hasComplexCreated = this.hasComplexCreated;
+		logger.debug(`data(): data.hasComplexCreated → ${data.hasComplexCreated}`);
         data.hasComplexModified = this.hasComplexModified;
 
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.fieldList = Espo.Utils.cloneDeep(this.fieldList);
 
         const allFieldList = this.getFieldManager().getEntityTypeFieldList(this.model.entityType);
+		logger.debug(`setup(): allFieldList → ${allFieldList}`);
 
         this.hasComplexCreated =
             allFieldList.includes('createdAt') ||
@@ -83,9 +91,11 @@ class DefaultSidePanelView extends SidePanelView {
         this.hasIsLocked = this.getMetadata().get(`scopes.${this.model.entityType}.lockable`) === true;
 
         super.setup();
+		logger.debug('<<< Exiting setup()');
     }
 
     setupFields() {
+		logger.debug('>>> Entering setupFields()');
         super.setupFields();
 
         if (this.hasIsLocked) {
@@ -180,6 +190,7 @@ class DefaultSidePanelView extends SidePanelView {
             this.controlFollowersField();
 
             this.listenTo(this.model, 'change:followersIds', () => this.controlFollowersField());
+			logger.debug('<<< Exiting setupFields()');
         }
     }
 
@@ -188,6 +199,7 @@ class DefaultSidePanelView extends SidePanelView {
      * @return {boolean}
      */
     isModifiedVisible() {
+		logger.debug('>>> Entering isModifiedVisible()');
         if (!this.hasComplexModified) {
             return false;
         }
@@ -197,6 +209,7 @@ class DefaultSidePanelView extends SidePanelView {
         }
 
         if (!this.model.get('modifiedById') && this.model.get('modifiedAt') === this.model.get('createdAt')) {
+		logger.debug('<<< Exiting isModifiedVisible()');
             return false;
         }
 
@@ -204,6 +217,7 @@ class DefaultSidePanelView extends SidePanelView {
     }
 
     controlFollowersField() {
+		logger.debug('>>> Entering controlFollowersField()');
         if (this.model.get('followersIds') && this.model.get('followersIds').length) {
             this.recordViewObject.showField('followers');
 
@@ -211,16 +225,19 @@ class DefaultSidePanelView extends SidePanelView {
         }
 
         this.recordViewObject.hideField('followers');
+		logger.debug('<<< Exiting controlFollowersField()');
     }
 
     /**
      * @private
      */
     controlIsLockedField() {
+		logger.debug('>>> Entering controlIsLockedField()');
         if (this.model.attributes.isLocked) {
             this.recordViewObject.showField('isLocked');
         } else {
             this.recordViewObject.hideField('isLocked');
+			logger.debug('<<< Exiting controlIsLockedField()');
         }
     }
 }

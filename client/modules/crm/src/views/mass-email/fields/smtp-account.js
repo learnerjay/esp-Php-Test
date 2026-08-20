@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,7 +28,9 @@
  ************************************************************************/
 
 define('crm:views/mass-email/fields/smtp-account', ['views/lead-capture/fields/smtp-account'], function (Dep) {
+logger.debug(`>>> Entering define(dataUrl=${dataUrl})`);
 
+	logger.debug(`<<< Exiting define(dataUrl=${dataUrl})`);
     return Dep.extend({
 
         dataUrl: 'MassEmail/action/smtpAccountDataList',

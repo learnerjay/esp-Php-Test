@@ -27,20 +27,25 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class MessageStreamView extends View {
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return this.dataForTemplate;
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         let template = this.options.messageTemplate;
         const data = Espo.Utils.clone(this.options.messageData || {});
 
         this.dataForTemplate = {};
 
         for (let key in data) {
+			logger.debug(`setup(): this.dataForTemplate → ${this.dataForTemplate}`);
             const value = data[key] || '';
 
             if (key.indexOf('html:') === 0) {
@@ -88,6 +93,7 @@ class MessageStreamView extends View {
         }
 
         this.templateContent = template;
+		logger.debug('<<< Exiting setup()');
     }
 
     createField(key, name, type, params) {

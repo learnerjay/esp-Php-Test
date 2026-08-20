@@ -30,6 +30,7 @@ import ModalView from 'views/modal';
 import Model from 'model';
 import EditForModalRecordView from 'views/record/edit-for-modal';
 import LinkMultipleFieldView from 'views/fields/link-multiple';
+const logger = console;
 
 export default class MassEmailSendTestModalView extends ModalView {
 
@@ -55,16 +56,21 @@ export default class MassEmailSendTestModalView extends ModalView {
      */
     constructor(options) {
         super(options);
+		logger.debug(`>>> Entering constructor(options=${options})`);
 
         this.model = options.model;
+		logger.debug(`constructor(options=${options}): this.model → ${this.model}`);
+		logger.debug(`<<< Exiting constructor(options=${options})`);
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.headerText = this.translate('Send Test', 'labels', 'MassEmail');
 
         const formModel = this.formModel = new Model();
+		logger.debug(`setup(): formModel → ${formModel}`);
 
         formModel.set('usersIds', [this.getUser().id]);
 
@@ -135,6 +141,7 @@ export default class MassEmailSendTestModalView extends ModalView {
             ]
         });
 
+		logger.debug('<<< Exiting setup()');
         this.assignView('record', this.recordView);
 
         this.buttonList.push({
@@ -152,6 +159,7 @@ export default class MassEmailSendTestModalView extends ModalView {
     }
 
     actionSendTest() {
+		logger.debug('>>> Entering actionSendTest()');
         const list = [];
 
         if (Array.isArray(this.formModel.attributes.usersIds)) {
@@ -212,5 +220,6 @@ export default class MassEmailSendTestModalView extends ModalView {
         .catch(() => {
             this.enableButton('sendTest');
         });
+		logger.debug('<<< Exiting actionSendTest()');
     }
 }

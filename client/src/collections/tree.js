@@ -29,6 +29,7 @@
 /** @module collections/tree */
 
 import Collection from 'collection';
+const logger = console;
 
 class TreeCollection extends Collection {
 
@@ -68,30 +69,42 @@ class TreeCollection extends Collection {
      * @return {TreeCollection}
      */
     createSeed() {
+		logger.debug('>>> Entering createSeed()');
         const seed = new this.constructor();
 
+		logger.debug(`createSeed(): seed → ${seed}`);
+		logger.debug(`createSeed(): seed.model → ${seed.model}`);
+		logger.debug(`createSeed(): seed.name → ${seed.name}`);
+		logger.debug(`createSeed(): seed.entityType → ${seed.entityType}`);
+		logger.debug(`createSeed(): seed.defs → ${seed.defs}`);
         seed.url = this.url;
+		logger.debug(`createSeed(): seed.url → ${seed.url}`);
         seed.model = this.model;
         seed.name = this.name;
         seed.entityType = this.entityType;
         seed.defs = this.defs;
 
+		logger.debug('<<< Exiting createSeed()');
         return seed;
     }
 
     prepareAttributes(response, options) {
+		logger.debug(`>>> Entering prepareAttributes(response=${response},options=${options})`);
         if (Array.isArray(response)) {
             throw new Error("Bad response.");
         }
 
         const list = super.prepareAttributes(response, options);
+		logger.debug(`prepareAttributes(response=${response},options=${options}): list → ${list}`);
 
         const seed = this.clone();
+		logger.debug(`prepareAttributes(response=${response},options=${options}): seed → ${seed}`);
 
         seed.reset();
 
         this.path = response.path;
         this.openPath = response.openPath ?? null;
+		logger.debug(`prepareAttributes(response=${response},options=${options}): this.path → ${this.path}`);
 
         /**
          * @type {{
@@ -102,8 +115,11 @@ class TreeCollection extends Collection {
          * }|null}
          */
         this.categoryData = response.data || null;
+		logger.debug(`prepareAttributes(response=${response},options=${options}): this.openPath → ${this.openPath}`);
+		logger.debug(`prepareAttributes(response=${response},options=${options}): this.categoryData → ${this.categoryData}`);
 
         const prepare = (list, depth) => {
+			logger.debug(`>>> Entering prepare(list=${list},depth=${depth})`);
             list.forEach(data => {
                 data.depth = depth;
 
@@ -134,17 +150,22 @@ class TreeCollection extends Collection {
 
                 data.childCollection = childCollection;
             });
+			logger.debug(`<<< Exiting prepare(list=${list},depth=${depth})`);
         };
 
+		logger.debug(`prepareAttributes(response=${response},options=${options}): data.depth → ${data.depth}`);
         prepare(list, 0);
 
+		logger.debug(`<<< Exiting prepareAttributes(response=${response},options=${options})`);
         return list;
     }
 
     fetch(options) {
+		logger.debug(`>>> Entering fetch(options=${options})`); const _start = Date.now();
         options = options || {};
         options.data = options.data || {};
 
+		logger.debug(`fetch(options=${options}): options.data → ${options.data}`);
         if (this.parentId) {
             options.data.parentId = this.parentId;
         }
@@ -153,15 +174,20 @@ class TreeCollection extends Collection {
             options.data.currentId = this.currentId;
         }
 
+		logger.info(`fetch(options=${options}): API call took ${Date.now() - _start} ms`);
+		logger.debug(`<<< Exiting fetch(options=${options})`);
         return super.fetch(options);
     }
 
     clone(options = {}) {
+		logger.debug(`>>> Entering clone(options=${options})`);
         options = {...options};
 
         // Prevents recurring clone.
         options.withModels = false;
+		logger.debug(`clone(options=${options}): options.withModels → ${options.withModels}`);
 
+		logger.debug(`<<< Exiting clone(options=${options})`);
         return super.clone(options);
     }
 }

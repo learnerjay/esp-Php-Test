@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 class VarcharColumnFieldView extends VarcharFieldView {
 
@@ -41,8 +42,10 @@ class VarcharColumnFieldView extends VarcharFieldView {
     ]
 
     fetchSearch() {
+		logger.debug('>>> Entering fetchSearch()');
         const type = this.fetchSearchType() || 'startsWith';
 
+		logger.debug(`fetchSearch(): type → ${type}`);
         if (~['isEmpty', 'isNotEmpty'].indexOf(type)) {
             if (type === 'isEmpty') {
                 return {
@@ -87,6 +90,7 @@ class VarcharColumnFieldView extends VarcharFieldView {
         let value = this.$element.val().toString().trim();
 
         value = value.trim();
+		logger.debug(`fetchSearch(): value → ${value}`);
 
         if (value) {
             return {
@@ -99,6 +103,7 @@ class VarcharColumnFieldView extends VarcharFieldView {
             };
         }
 
+		logger.debug('<<< Exiting fetchSearch()');
         return null;
     }
 }

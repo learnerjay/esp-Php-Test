@@ -28,12 +28,15 @@
 
 import View from 'view';
 import ViewDetailsModalView from 'views/admin/field-manager/modals/view-details';
+const logger = console;
 
 class FieldManagerListView extends View {
 
     template = 'admin/field-manager/list'
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             scope: this.scope,
             fieldDefsArray: this.fieldDefsArray,
@@ -56,20 +59,25 @@ class FieldManagerListView extends View {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('viewDetails', (e, target) => this.viewDetails(target.dataset.name));
 
         this.scope = this.options.scope;
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.isCustomizable =
             !!this.getMetadata().get(`scopes.${this.scope}.customizable`) &&
             this.getMetadata().get(`scopes.${this.scope}.entityManager.fields`) !== false;
 
         this.hasAddField = true;
 
+		logger.debug(`setup(): this.hasAddField → ${this.hasAddField}`);
         const entityManagerData = this.getMetadata().get(['scopes', this.scope, 'entityManager']) || {};
+		logger.debug(`setup(): entityManagerData → ${entityManagerData}`);
 
         if ('addField' in entityManagerData) {
             this.hasAddField = entityManagerData.addField;
+			logger.debug('<<< Exiting setup()');
         }
 
         this.wait(
@@ -78,12 +86,16 @@ class FieldManagerListView extends View {
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.$noData = this.$el.find('.no-data');
 
         this.$el.find('input[data-name="quick-search"]').focus();
+		logger.debug('<<< Exiting afterRender()');
     }
 
     buildFieldDefs() {
+		logger.debug('>>> Entering buildFieldDefs()');
+		logger.debug('<<< Exiting buildFieldDefs()');
         return this.getModelFactory().create(this.scope).then(model => {
             this.fields = model.defs.fields;
 
@@ -119,9 +131,11 @@ class FieldManagerListView extends View {
     }
 
     removeField(field) {
+		logger.debug(`>>> Entering removeField(field=${field})`);
         const msg = this.translate('confirmRemove', 'messages', 'FieldManager')
             .replace('{field}', field);
 
+		logger.debug(`removeField(field=${field}): msg → ${msg}`);
         this.confirm(msg, () => {
             Espo.Ui.notifyWait();
 
@@ -137,6 +151,7 @@ class FieldManagerListView extends View {
                             .then(() => {
                                 this.broadcastUpdate();
 
+								logger.debug(`<<< Exiting removeField(field=${field})`);
                                 return this.reRender();
                             })
                             .then(() => Espo.Ui.success(this.translate('Removed')))
@@ -146,13 +161,17 @@ class FieldManagerListView extends View {
     }
 
     broadcastUpdate() {
+		logger.debug('>>> Entering broadcastUpdate()');
         this.getHelper().broadcastChannel.postMessage('update:metadata');
         this.getHelper().broadcastChannel.postMessage('update:language');
+		logger.debug('<<< Exiting broadcastUpdate()');
     }
 
     processQuickSearch(text) {
+		logger.debug(`>>> Entering processQuickSearch(text=${text})`);
         text = text.trim();
 
+		logger.debug(`processQuickSearch(text=${text}): text → ${text}`);
         const $noData = this.$noData;
 
         $noData.addClass('hidden');
@@ -166,6 +185,7 @@ class FieldManagerListView extends View {
         const matchedList = [];
 
         const lowerCaseText = text.toLowerCase();
+		logger.debug(`processQuickSearch(text=${text}): lowerCaseText → ${lowerCaseText}`);
 
         this.fieldDefsArray.forEach(item => {
             let matched = false;
@@ -183,6 +203,7 @@ class FieldManagerListView extends View {
                         item.label.split(' ')
                     );
 
+				logger.debug(`processQuickSearch(text=${text}): wordList → ${wordList}`);
                 wordList.forEach((word) => {
                     if (word.toLowerCase().indexOf(lowerCaseText) === 0) {
                         matched = true;
@@ -216,6 +237,7 @@ class FieldManagerListView extends View {
 
                 $row.removeClass('hidden');
             });
+			logger.debug(`<<< Exiting processQuickSearch(text=${text})`);
     }
 
     /**
@@ -223,14 +245,17 @@ class FieldManagerListView extends View {
      * @param {string} name
      */
     async viewDetails(name) {
+		logger.debug(`>>> Entering viewDetails(name=${name})`);
         const view = new ViewDetailsModalView({
             field: name,
             entityType: this.scope,
         });
 
+		logger.debug(`viewDetails(name=${name}): view → ${view}`);
         await this.assignView('modal', view);
 
         await view.render();
+		logger.debug(`<<< Exiting viewDetails(name=${name})`);
     }
 }
 

@@ -44,9 +44,13 @@ readonly class UserRoleUpdate implements CrossInstanceEvent
 
     public static function fromPayload(stdClass $payload): self
     {
+		$level = Logger::toMonologLevel($levelCode);
         $userId = $payload->userId ?? null;
+		error_log(sprintf('>>> Entering fromPayload($payload=%s)', is_scalar($payload) ? $payload : gettype($payload)));
 
         if (!is_string($userId)) {
+			error_log(sprintf('Throwing UnexpectedValueException from fromPayload($payload=%s)', is_scalar($payload) ? $payload : gettype($payload)));
+		error_log(sprintf('<<< Exiting fromPayload($payload=%s)', is_scalar($payload) ? $payload : gettype($payload)));
             throw new UnexpectedValueException();
         }
 
@@ -57,6 +61,7 @@ readonly class UserRoleUpdate implements CrossInstanceEvent
 
     public function toPayload(): stdClass
     {
+		error_log(sprintf('>>> Entering toPayload()'));
         return (object) [
             'userId' => $this->userId,
         ];

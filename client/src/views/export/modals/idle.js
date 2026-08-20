@@ -28,6 +28,7 @@
 
 import ModalView from 'views/modal';
 import Model from 'model';
+const logger = console;
 
 class ExportIdleModalView extends ModalView {
 
@@ -37,21 +38,26 @@ class ExportIdleModalView extends ModalView {
     checkInterval = 4000
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             infoText: this.translate('infoText', 'messages', 'Export'),
         };
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('download', () => this.actionDownload());
 
         this.action = this.options.action;
         this.id = this.options.id;
+		logger.debug(`setup(): this.action → ${this.action}`);
         this.status = 'Pending';
 
         this.headerText = this.translate('Export');
 
         this.model = new Model();
+		logger.debug(`setup(): this.id → ${this.id}`);
         this.model.name = 'Export';
 
         this.model.setDefs({
@@ -99,6 +105,7 @@ class ExportIdleModalView extends ModalView {
             ],
         });
 
+		logger.debug(`setup(): this.status → ${this.status}`);
         this.on('close', () => {
             const status = this.model.get('status');
 
@@ -106,6 +113,7 @@ class ExportIdleModalView extends ModalView {
                 status !== 'Pending' &&
                 status !== 'Running'
             ) {
+				logger.debug(`setup(): status → ${status}`);
                 return;
             }
 
@@ -113,16 +121,19 @@ class ExportIdleModalView extends ModalView {
         });
 
         this.checkStatus();
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
      * @private
      */
     checkStatus() {
+		logger.debug('>>> Entering checkStatus()');
         Espo.Ajax
             .getRequest(`Export/${this.id}/status`)
             .then(response => {
                 const status = response.status;
+				logger.debug(`checkStatus(): status → ${status}`);
 
                 this.model.set('status', status);
 
@@ -146,6 +157,7 @@ class ExportIdleModalView extends ModalView {
 
                 if (this.$el) {
                     this.$el.find('.info-text').addClass('hidden');
+					logger.debug('<<< Exiting checkStatus()');
                 }
             });
     }
@@ -154,20 +166,24 @@ class ExportIdleModalView extends ModalView {
      * @private
      */
     showDownload() {
+		logger.debug('>>> Entering showDownload()');
         this.$el.find('.download-container').removeClass('hidden');
 
         const $download = this.$el.find('[data-action="download"]');
 
         $download.removeClass('hidden');
+		logger.debug('<<< Exiting showDownload()');
     }
 
     /**
      * @private
      */
     actionDownload() {
+		logger.debug('>>> Entering actionDownload()');
         this.trigger('download', this.model.get('attachmentId'));
 
         this.close();
+		logger.debug('<<< Exiting actionDownload()');
     }
 }
 

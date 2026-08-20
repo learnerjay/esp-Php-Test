@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ListRecordView from 'views/record/list';
+const logger = console;
 
 export default class extends ListRecordView {
 
@@ -34,8 +35,10 @@ export default class extends ListRecordView {
 
     // noinspection JSUnusedGlobalSymbols
     async actionMoveUp(data) {
+		logger.debug(`>>> Entering actionMoveUp(data=${data})`); const _start = Date.now();
         const model = this.collection.get(data.id);
 
+		logger.debug(`actionMoveUp(data=${data}): model → ${model}`);
         if (!model) {
             return;
         }
@@ -43,6 +46,7 @@ export default class extends ListRecordView {
         const index = this.collection.indexOf(model);
 
         if (index === 0) {
+			logger.info(`actionMoveUp(data=${data}): API call took ${Date.now() - _start} ms`);
             return;
         }
 
@@ -52,12 +56,15 @@ export default class extends ListRecordView {
         await this.collection.fetch();
 
         Espo.Ui.notify(false);
+		logger.debug(`<<< Exiting actionMoveUp(data=${data})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     async actionMoveDown(data) {
+		logger.debug(`>>> Entering actionMoveDown(data=${data})`); const _start = Date.now();
         const model = this.collection.get(data.id);
 
+		logger.debug(`actionMoveDown(data=${data}): model → ${model}`);
         if (!model) {
             return;
         }
@@ -65,6 +72,7 @@ export default class extends ListRecordView {
         const index = this.collection.indexOf(model);
 
         if ((index === this.collection.length - 1) && (this.collection.length === this.collection.total)) {
+			logger.info(`actionMoveDown(data=${data}): API call took ${Date.now() - _start} ms`);
             return;
         }
 
@@ -74,5 +82,6 @@ export default class extends ListRecordView {
         await this.collection.fetch();
 
         Espo.Ui.notify(false);
+		logger.debug(`<<< Exiting actionMoveDown(data=${data})`);
     }
 }

@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,10 +28,12 @@
  ************************************************************************/
 
 define('crm:views/record/panels/target-lists', ['views/record/panels/relationship'], function (Dep) {
+logger.debug(`>>> Entering define(actionOptOut=${actionOptOut})`);
 
     return Dep.extend({
 
         actionOptOut: function (data) {
+			logger.debug(`>>> Entering actionOptOut(data=${data})`);
             this.confirm(this.translate('confirmation', 'messages'), () => {
                 Espo.Ajax
                     .postRequest('TargetList/action/optOut', {
@@ -40,14 +43,19 @@ define('crm:views/record/panels/target-lists', ['views/record/panels/relationshi
                     })
                     .then(() => {
                         this.collection.fetch();
+						const _start = Date.now();
+						logger.info(`define(actionOptOut=${actionOptOut}): API call took ${Date.now() - _start} ms`);
                         Espo.Ui.success(this.translate('Done'));
                         this.model.trigger('opt-out');
                     });
             });
+			logger.debug(`<<< Exiting actionOptOut(data=${data})`);
         },
 
         actionCancelOptOut: function (data) {
+			logger.debug(`>>> Entering actionCancelOptOut(data=${data})`);
             this.confirm(this.translate('confirmation', 'messages'), () => {
+				logger.debug(`<<< Exiting define(actionOptOut=${actionOptOut})`);
                 Espo.Ajax
                     .postRequest('TargetList/action/cancelOptOut', {
                         id: data.id,
@@ -56,10 +64,13 @@ define('crm:views/record/panels/target-lists', ['views/record/panels/relationshi
                     })
                     .then(() => {
                         this.collection.fetch();
+						const _start = Date.now();
+						logger.info(`actionCancelOptOut(data=${data}): API call took ${Date.now() - _start} ms`);
                         Espo.Ui.success(this.translate('Done'));
                         this.model.trigger('cancel-opt-out');
                     });
             });
+			logger.debug(`<<< Exiting actionCancelOptOut(data=${data})`);
         },
     });
 });

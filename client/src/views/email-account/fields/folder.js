@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 export default class extends BaseFieldView {
 
@@ -35,6 +36,7 @@ export default class extends BaseFieldView {
     getFoldersUrl = 'EmailAccount/action/getFolders'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.addActionHandler('selectFolder', () => {
@@ -49,6 +51,7 @@ export default class extends BaseFieldView {
                 userId: this.model.get('assignedUserId'),
             };
 
+			logger.debug(`setup(): data → ${data}`);
             if (this.model.has('password')) {
                 data.password = this.model.get('password');
             }
@@ -79,9 +82,12 @@ export default class extends BaseFieldView {
                     xhr.errorIsHandled = true;
                 });
         })
+		logger.debug('<<< Exiting setup()');
     }
 
     addFolder(folder) {
+		logger.debug(`>>> Entering addFolder(folder=${folder})`);
         this.$element.val(folder);
+		logger.debug(`<<< Exiting addFolder(folder=${folder})`);
     }
 }

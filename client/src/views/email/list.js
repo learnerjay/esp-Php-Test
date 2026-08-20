@@ -28,6 +28,7 @@
 
 import ListView from 'views/list';
 import Utils from 'utils';
+const logger = console;
 
 class EmailListView extends ListView {
 
@@ -64,8 +65,10 @@ class EmailListView extends ListView {
      * @inheritDoc
      */
     async createListRecordView(fetch) {
+		logger.debug(`>>> Entering createListRecordView(fetch=${fetch})`);
         const view = await super.createListRecordView(fetch);
 
+		logger.debug(`createListRecordView(fetch=${fetch}): view → ${view}`);
         // Handles return.
         if (view.isRendered()) {
             this.whenRendered().then(() => this.initDraggable(null));
@@ -74,6 +77,7 @@ class EmailListView extends ListView {
         this.listenTo(view, 'after:render', () => this.initDraggable(null));
         this.listenTo(view, 'after:show-more', fromIndex_1 => this.initDraggable(fromIndex_1));
 
+		logger.debug(`<<< Exiting createListRecordView(fetch=${fetch})`);
         return view;
     }
 
@@ -81,6 +85,7 @@ class EmailListView extends ListView {
      * @private
      */
     initDroppable() {
+		logger.debug('>>> Entering initDroppable()');
         // noinspection JSUnresolvedReference
         this.$el.find('.folders-container .folder-list > .droppable')
             .droppable({
@@ -118,9 +123,11 @@ class EmailListView extends ListView {
                     $target.find('a').css('pointer-events', '');
 
                     const folderId = $target.attr('data-id');
+					logger.debug(`initDroppable(): folderId → ${folderId}`);
 
                     let id = $helper.attr('data-id');
                     id = id === '' ? true : id;
+					logger.debug(`initDroppable(): id → ${id}`);
 
                     this.onDrop(folderId, id);
 
@@ -130,6 +137,7 @@ class EmailListView extends ListView {
                     setTimeout(() => {
                         $target.removeClass('success');
                     }, 1000);
+					logger.debug('<<< Exiting initDroppable()');
                 },
             });
     }
@@ -139,9 +147,11 @@ class EmailListView extends ListView {
      * @param {?Number} fromIndex
      */
     initDraggable(fromIndex) {
+		logger.debug(`>>> Entering initDraggable(fromIndex=${fromIndex})`);
         fromIndex = fromIndex || 0;
 
         const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+		logger.debug(`initDraggable(fromIndex=${fromIndex}): isTouchDevice → ${isTouchDevice}`);
 
         if (isTouchDevice) {
             return;
@@ -150,6 +160,7 @@ class EmailListView extends ListView {
         const $container = this.$el.find('.list-container > .list');
 
         const recordView = this.getEmailRecordView();
+		logger.debug(`initDraggable(fromIndex=${fromIndex}): recordView → ${recordView}`);
 
         this.collection.models.slice(fromIndex).forEach(m => {
             const $row = $container.find(`.list-row[data-id="${m.id}"]`).first();
@@ -212,6 +223,7 @@ class EmailListView extends ListView {
                 },
             });
         });
+		logger.debug(`<<< Exiting initDraggable(fromIndex=${fromIndex})`);
     }
 
     isDroppable(e) {
@@ -566,6 +578,8 @@ class EmailListView extends ListView {
                         .fetch()
                         .then(() => Espo.Ui.notify(false));
 
+					const _start = Date.now();
+					logger.info(`loadFolders(): API call took ${Date.now() - _start} ms`);
                     if (id !== this.defaultFolderId) {
                         this.getRouter().navigate(`#Email/list/folder=${id}`);
                     } else {

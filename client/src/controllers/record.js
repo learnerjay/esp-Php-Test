@@ -30,6 +30,7 @@
 
 import Controller from 'controller';
 import DefaultsPopulator from 'helpers/model/defaults-populator';
+const logger = console;
 
 /**
  * A record controller.
@@ -42,17 +43,22 @@ class RecordController extends Controller {
 
     constructor(params, injections) {
         super(params, injections);
+		logger.debug(`>>> Entering constructor(params=${params},injections=${injections})`);
 
         /**
          * @private
          * @type {Object}
          */
         this.collectionMap = {};
+		logger.debug(`constructor(params=${params},injections=${injections}): this.collectionMap → ${this.collectionMap}`);
+		logger.debug(`<<< Exiting constructor(params=${params},injections=${injections})`);
     }
 
     /** @inheritDoc */
     checkAccess(action) {
+		logger.debug(`>>> Entering checkAccess(action=${action})`);
         if (this.getAcl().check(this.name, action)) {
+		logger.debug(`<<< Exiting checkAccess(action=${action})`);
             return true;
         }
 
@@ -67,13 +73,17 @@ class RecordController extends Controller {
      * @returns {string}
      */
     getViewName(type) {
+		logger.debug(`>>> Entering getViewName(type=${type})`);
+		logger.debug(`<<< Exiting getViewName(type=${type})`);
         return this.getMetadata().get(['clientDefs', this.name, 'views', type]) ||
             'views/' + Espo.Utils.camelCaseToHyphen(type);
     }
 
     // noinspection JSUnusedGlobalSymbols
     beforeList() {
+		logger.debug('>>> Entering beforeList()');
         this.handleCheckAccess('read');
+		logger.debug('<<< Exiting beforeList()');
     }
 
     /**
@@ -83,9 +93,12 @@ class RecordController extends Controller {
      * } | Record} options
      */
     actionList(options) {
+		logger.debug(`>>> Entering actionList(options=${options})`);
         const isReturn = options.isReturn || this.getRouter().backProcessed;
 
+		logger.debug(`actionList(options=${options}): isReturn → ${isReturn}`);
         let key = 'list';
+		logger.warn(`actionList(options=${options}): key → ${key}`);
 
         if (options.primaryFilter) {
             key += 'Filter' + Espo.Utils.upperCaseFirst(options.primaryFilter);
@@ -99,10 +112,12 @@ class RecordController extends Controller {
             const mediator = {};
 
             const abort = () => {
+				logger.debug('>>> Entering abort()');
                 collection.abortLastFetch();
                 mediator.abort = true;
 
                 Espo.Ui.notify(false);
+				logger.debug('<<< Exiting abort()');
             };
 
             this.listenToOnce(this.baseController, 'action', abort);
@@ -116,6 +131,7 @@ class RecordController extends Controller {
             };
 
             const viewName = this.getViewName('list');
+			logger.debug(`actionList(options=${options}): viewName → ${viewName}`);
 
             const params = {
                 useStored: isReturn,
@@ -124,10 +140,13 @@ class RecordController extends Controller {
 
             this.main(viewName, viewOptions, null, params);
         });
+		logger.debug(`<<< Exiting actionList(options=${options})`);
     }
 
     beforeView() {
+		logger.debug('>>> Entering beforeView()');
         this.handleCheckAccess('read');
+		logger.debug('<<< Exiting beforeView()');
     }
 
     /**
@@ -140,6 +159,7 @@ class RecordController extends Controller {
      * @param {string|null} [view]
      */
     createViewView(options, model, view) {
+		logger.debug(`>>> Entering createViewView(options=${options},model=${model},view=${view})`);
         view = view || this.getViewName('detail');
 
         this.main(view, {
@@ -149,6 +169,7 @@ class RecordController extends Controller {
             returnDispatchParams: options.returnDispatchParams,
             params: options,
         });
+		logger.debug(`<<< Exiting createViewView(options=${options},model=${model},view=${view})`);
     }
 
     /**
@@ -168,14 +189,18 @@ class RecordController extends Controller {
      * } | Record} options
      */
     actionView(options) {
+		logger.debug(`>>> Entering actionView(options=${options})`); const _start = Date.now();
         const id = options.id;
 
+		logger.debug(`actionView(options=${options}): id → ${id}`);
         const isReturn = this.getRouter().backProcessed;
+		logger.debug(`actionView(options=${options}): isReturn → ${isReturn}`);
 
         if (isReturn) {
             if (this.lastViewActionOptions && this.lastViewActionOptions.id === id) {
                 options = Espo.Utils.clone(this.lastViewActionOptions);
 
+				logger.debug(`actionView(options=${options}): options → ${options}`);
                 if (options.model && options.model.get('deleted')) {
                     delete options.model;
                 }
@@ -184,11 +209,13 @@ class RecordController extends Controller {
             options.isReturn = true;
         }
         else {
+			logger.debug(`actionView(options=${options}): options.isReturn → ${options.isReturn}`);
             delete this.lastViewActionOptions;
         }
 
         this.lastViewActionOptions = options;
 
+		logger.debug(`actionView(options=${options}): this.lastViewActionOptions → ${this.lastViewActionOptions}`);
         const createView = model => {
             this.prepareModelView(model, options);
 
@@ -224,6 +251,8 @@ class RecordController extends Controller {
             return;
         }
 
+		logger.error(`Exception in actionView(options=${options}): (no error binding)`);
+		logger.debug(`actionView(options=${options}): xhr.errorIsHandled → ${xhr.errorIsHandled}`);
         this.getModel().then(model => {
             model.id = id;
 
@@ -241,6 +270,7 @@ class RecordController extends Controller {
                         this.prepareModelView(model, options);
                         this.createViewView(options, model, 'views/deleted-detail');
 
+						logger.info(`actionView(options=${options}): API call took ${Date.now() - _start} ms`);
                         return;
                     }
 
@@ -251,11 +281,14 @@ class RecordController extends Controller {
                 model.abortLastFetch();
             });
         });
+		logger.debug(`<<< Exiting actionView(options=${options})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     beforeCreate() {
+		logger.debug('>>> Entering beforeCreate()');
         this.handleCheckAccess('create');
+		logger.debug('<<< Exiting beforeCreate()');
     }
 
     // noinspection JSUnusedLocalSymbols
@@ -265,6 +298,7 @@ class RecordController extends Controller {
      * @param {Record} options
      */
     prepareModelCreate(model, options) {
+		logger.debug(`>>> Entering prepareModelCreate(model=${model},options=${options})`);
         this.listenToOnce(model, 'before:save', () => {
             const key = 'list';
 
@@ -281,8 +315,10 @@ class RecordController extends Controller {
 
         this.listenToOnce(model, 'after:save', () => {
             const key = 'list';
+			logger.warn(`prepareModelCreate(model=${model},options=${options}): key → ${key}`);
 
             const stored = this.getStoredMainView(key);
+			logger.debug(`prepareModelCreate(model=${model},options=${options}): stored → ${stored}`);
 
             if (!stored) {
                 return;
@@ -298,6 +334,7 @@ class RecordController extends Controller {
 
             this.listenToOnce(stored, 'after:render', () => stored.collection.fetch());
         });
+		logger.debug(`<<< Exiting prepareModelCreate(model=${model},options=${options})`);
     }
 
     /**
@@ -310,9 +347,11 @@ class RecordController extends Controller {
      * } | Record} [options]
      */
     async create(options = {}) {
+		logger.debug(`>>> Entering create(options=${options})`);
         const optionsOptions = options.options || {};
 
         const model = await this.getModel();
+		logger.debug(`create(options=${options}): model → ${model}`);
 
         if (options.relate) {
             model.setRelate(options.relate);
@@ -339,6 +378,7 @@ class RecordController extends Controller {
         this.prepareModelCreate(model, options);
 
         this.main(this.getViewName('edit'), o);
+		logger.debug(`<<< Exiting create(options=${options})`);
     }
 
     /**
@@ -352,12 +392,16 @@ class RecordController extends Controller {
      * } | Record} [options]
      */
     actionCreate(options) {
+		logger.debug(`>>> Entering actionCreate(options=${options})`);
         this.create(options);
+		logger.debug(`<<< Exiting actionCreate(options=${options})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     beforeEdit() {
+		logger.debug('>>> Entering beforeEdit()');
         this.handleCheckAccess('edit');
+		logger.debug('<<< Exiting beforeEdit()');
     }
 
     // noinspection JSUnusedLocalSymbols
@@ -367,10 +411,13 @@ class RecordController extends Controller {
      * @param {Record} options
      */
     prepareModelEdit(model, options) {
+		logger.debug(`>>> Entering prepareModelEdit(model=${model},options=${options})`);
         this.listenToOnce(model, 'before:save', () => {
             const key = 'list';
+			logger.warn(`prepareModelEdit(model=${model},options=${options}): key → ${key}`);
 
             const stored = this.getStoredMainView(key);
+			logger.debug(`prepareModelEdit(model=${model},options=${options}): stored → ${stored}`);
 
             if (!stored) {
                 return;
@@ -378,6 +425,7 @@ class RecordController extends Controller {
 
             if (!('storeViewAfterUpdate' in stored) || !stored.storeViewAfterUpdate) {
                 this.clearStoredMainView(key);
+				logger.debug(`<<< Exiting prepareModelEdit(model=${model},options=${options})`);
             }
         });
     }
@@ -394,8 +442,10 @@ class RecordController extends Controller {
      * }} options
      */
     actionEdit(options) {
+		logger.debug(`>>> Entering actionEdit(options=${options})`);
         const id = options.id;
 
+		logger.debug(`actionEdit(options=${options}): id → ${id}`);
         const optionsOptions = options.options || {};
 
         this.getModel().then(model => {
@@ -413,6 +463,8 @@ class RecordController extends Controller {
                 .fetch({main: true})
                 .then(() => {
                     this.hideLoadingNotification();
+					const _start = Date.now();
+					logger.info(`actionEdit(options=${options}): API call took ${Date.now() - _start} ms`);
 
                     const o = {
                         scope: this.name,
@@ -441,11 +493,14 @@ class RecordController extends Controller {
                 model.abortLastFetch();
             });
         });
+		logger.debug(`<<< Exiting actionEdit(options=${options})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     beforeMerge() {
+		logger.debug('>>> Entering beforeMerge()');
         this.handleCheckAccess('edit');
+		logger.debug('<<< Exiting beforeMerge()');
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -456,17 +511,21 @@ class RecordController extends Controller {
      * }} options
      */
     actionMerge(options) {
+		logger.debug(`>>> Entering actionMerge(options=${options})`);
         const ids = options.ids.split(',');
 
+		logger.debug(`actionMerge(options=${options}): ids → ${ids}`);
         this.getModel().then((model) => {
             const models = [];
 
             const proceed = () => {
+				logger.debug('>>> Entering proceed()');
                 this.main('views/merge', {
                     models: models,
                     scope: this.name,
                     collection: options.collection
                 });
+				logger.debug('<<< Exiting proceed()');
             };
 
             let i = 0;
@@ -488,6 +547,7 @@ class RecordController extends Controller {
                 current.fetch();
             });
         });
+		logger.debug(`<<< Exiting actionMerge(options=${options})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -498,10 +558,13 @@ class RecordController extends Controller {
      * }} options
      */
     actionRelated(options) {
+		logger.debug(`>>> Entering actionRelated(options=${options})`);
         const id = options.id;
         const link = options.link;
+		logger.debug(`actionRelated(options=${options}): id → ${id}`);
 
         const viewName = this.getViewName('listRelated');
+		logger.debug(`actionRelated(options=${options}): viewName → ${viewName}`);
 
         let model;
 
@@ -509,15 +572,20 @@ class RecordController extends Controller {
             .then(m => {
                 model = m;
                 model.id = id;
+				logger.debug(`actionRelated(options=${options}): model → ${model}`);
 
                 return model.fetch({main: true});
             })
             .then(() => {
+			const _start = Date.now();
                 const foreignEntityType = model.getLinkParam(link, 'entity');
+				logger.info(`actionRelated(options=${options}): API call took ${Date.now() - _start} ms`);
+				logger.debug(`actionRelated(options=${options}): foreignEntityType → ${foreignEntityType}`);
 
                 if (!foreignEntityType) {
                     this.baseController.error404();
 
+				logger.debug(`<<< Exiting actionRelated(options=${options})`);
                     throw new Error(`Bad link '${link}'.`);
                 }
 
@@ -543,6 +611,7 @@ class RecordController extends Controller {
      * @return {Promise<module:collection>}
      */
     getCollection(usePreviouslyFetched) {
+		logger.debug(`>>> Entering getCollection(usePreviouslyFetched=${usePreviouslyFetched})`);
         if (!this.name) {
             throw new Error('No collection for unnamed controller');
         }
@@ -560,6 +629,7 @@ class RecordController extends Controller {
 
             this.listenTo(collection, 'sync', () => collection.isFetched = true);
         });
+		logger.debug(`<<< Exiting getCollection(usePreviouslyFetched=${usePreviouslyFetched})`);
     }
 
     /**
@@ -571,6 +641,7 @@ class RecordController extends Controller {
      * @return {Promise<module:model>}
      */
     getModel(callback, context) {
+		logger.debug(`>>> Entering getModel(callback=${callback},context=${context})`);
         context = context || this;
 
         if (!this.name) {
@@ -581,6 +652,7 @@ class RecordController extends Controller {
 
         return this.modelFactory.create(modelName, model => {
             if (callback) {
+				logger.debug(`<<< Exiting getModel(callback=${callback},context=${context})`);
                 callback.call(context, model);
             }
         });

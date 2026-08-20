@@ -27,16 +27,19 @@
  ************************************************************************/
 
 import ActionHandler from 'action-handler';
+const logger = console;
 
 class ImportHandler extends ActionHandler {
 
     // noinspection JSUnusedGlobalSymbols
     errorExport() {
+		logger.debug('>>> Entering errorExport()');
         Espo.Ajax
             .postRequest(`Import/${this.view.model.id}/exportErrors`)
             .then(data => {
                 if (!data.attachmentId) {
                     const message = this.view.translate('noErrors', 'messages', 'Import');
+					logger.debug(`errorExport(): message → ${message}`);
 
                     Espo.Ui.warning(message);
 
@@ -45,6 +48,7 @@ class ImportHandler extends ActionHandler {
 
                 window.location = this.view.getBasePath() + '?entryPoint=download&id=' + data.attachmentId;
             });
+			logger.debug('<<< Exiting errorExport()');
     }
 }
 

@@ -29,6 +29,7 @@
 import {inject} from 'di';
 import Settings from 'models/settings';
 import User from 'models/user';
+const logger = console;
 
 /**
  * A mass-action helper.
@@ -53,11 +54,14 @@ class MassActionHelper {
      * @param {module:view} view A view.
      */
     constructor(view) {
+		logger.debug(`>>> Entering constructor(view=${view})`);
         /**
          * @private
          * @type {module:view}
          */
         this.view = view;
+		logger.debug(`constructor(view=${view}): this.view → ${this.view}`);
+		logger.debug(`<<< Exiting constructor(view=${view})`);
     }
 
     /**
@@ -67,6 +71,7 @@ class MassActionHelper {
      * @returns {boolean}
      */
     checkIsIdle(totalCount) {
+		logger.debug(`>>> Entering checkIsIdle(totalCount=${totalCount})`);
         if (this.user.isPortal()) {
             return false;
         }
@@ -79,6 +84,7 @@ class MassActionHelper {
             totalCount = this.view.collection.total;
         }
 
+		logger.debug(`<<< Exiting checkIsIdle(totalCount=${totalCount})`);
         return totalCount === -1 || totalCount > this.config.get('massActionIdleCountThreshold');
     }
 
@@ -91,6 +97,7 @@ class MassActionHelper {
      *   The view emits the 'close:success' event.
      */
     process(id, action) {
+		logger.debug(`>>> Entering process(id=${id},action=${action})`);
         Espo.Ui.notify(false);
 
         return new Promise(resolve => {
@@ -103,6 +110,7 @@ class MassActionHelper {
                     scope: entityType,
                 })
                 .then(view => {
+					logger.debug(`<<< Exiting process(id=${id},action=${action})`);
                     view.render();
 
                     resolve(view);

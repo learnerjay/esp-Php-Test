@@ -43,6 +43,8 @@ trait BaseTrait
      */
     public function getRaw(): array
     {
+		$level = Logger::toMonologLevel($levelCode);
+		error_log(sprintf('>>> Entering getRaw()'));
         return $this->params;
     }
 
@@ -53,12 +55,14 @@ trait BaseTrait
      */
     public static function fromRaw(array $params): self
     {
+		error_log(sprintf('>>> Entering fromRaw($params=%s)', is_scalar($params) ? $params : gettype($params)));
         $obj = new self();
 
         $obj->validateRawParams($params);
 
         $obj->params = $params;
 
+		error_log(sprintf('<<< Exiting fromRaw($params=%s)', is_scalar($params) ? $params : gettype($params)));
         return $obj;
     }
 

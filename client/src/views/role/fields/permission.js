@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.params.style = {
             yes: 'success',
             all: 'success',
@@ -45,5 +47,6 @@ export default class extends EnumFieldView {
         }
 
         super.setup();
+		logger.debug('<<< Exiting setup()');
     }
 }

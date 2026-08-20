@@ -27,13 +27,16 @@
  ************************************************************************/
 
 import LinkMultipleFieldView from 'views/fields/link-multiple';
+const logger = console;
 
 export default class CalendarSharedViewTeamsFieldView extends LinkMultipleFieldView {
 
     foreignScope = 'Team'
 
     getSelectBoolFilterList() {
+		logger.debug('>>> Entering getSelectBoolFilterList()');
         if (this.getAcl().getPermissionLevel('userCalendar') === 'team') {
+			logger.debug('<<< Exiting getSelectBoolFilterList()');
             return ['onlyMy'];
         }
     }

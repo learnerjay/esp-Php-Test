@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import DefaultRowActionsView from 'views/record/row-actions/default';
+const logger = console;
 
 export default class MeetingDefaultRowActionsView extends DefaultRowActionsView {
 
     getActionList() {
+		logger.debug('>>> Entering getActionList()');
         const actionList = super.getActionList();
 
+		logger.debug(`getActionList(): actionList → ${actionList}`);
         actionList.forEach(item => {
             item.data = item.data ?? {};
             item.data.scope = this.model.entityType;
@@ -43,8 +46,10 @@ export default class MeetingDefaultRowActionsView extends DefaultRowActionsView 
             !['Held', 'Not Held'].includes(this.model.attributes.status) &&
             this.getAcl().checkField(this.model.entityType, 'status', 'edit')
         ) {
+			logger.debug(`getActionList(): item.data → ${item.data}`);
             /** @type {string[]} */
             const options = this.model.getFieldParam('status', 'options') ?? [];
+			logger.debug(`getActionList(): options → ${options}`);
 
             const notActualStatuses = [
                 ...this.getMetadata().get(`scopes.${this.model.entityType}.completedStatusList`, []),
@@ -77,6 +82,7 @@ export default class MeetingDefaultRowActionsView extends DefaultRowActionsView 
             }
         }
 
+		logger.debug('<<< Exiting getActionList()');
         return actionList;
     }
 }

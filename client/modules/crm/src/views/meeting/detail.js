@@ -28,12 +28,14 @@
 
 import DetailView from 'views/detail';
 import moment from 'moment';
+const logger = console;
 
 class MeetingDetailView extends DetailView {
 
     cancellationPeriod = '8 hours'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.setupStatuses();
@@ -74,34 +76,44 @@ class MeetingDetailView extends DetailView {
         });
 
         this.listenTo(this.model, 'sync', () => this.controlAcceptanceStatusButton());
+		logger.debug('<<< Exiting setup()');
     }
 
     setupStatuses() {
+		logger.debug('>>> Entering setupStatuses()');
         this.canceledStatusList = this.getMetadata().get(`scopes.${this.entityType}.canceledStatusList`) || [];
 
         this.notActualStatusList = [
             ...(this.getMetadata().get(`scopes.${this.entityType}.completedStatusList`) || []),
             ...this.canceledStatusList,
         ];
+			logger.debug('<<< Exiting setupStatuses()');
     }
 
     setupCancellationPeriod() {
+		logger.debug('>>> Entering setupCancellationPeriod()');
         this.cancellationPeriodAmount = 0;
         this.cancellationPeriodUnits = 'hours';
 
         const cancellationPeriod = this.getConfig().get('eventCancellationPeriod') || this.cancellationPeriod;
+		logger.debug(`setupCancellationPeriod(): cancellationPeriod → ${cancellationPeriod}`);
 
         if (!cancellationPeriod) {
+			logger.debug(`setupCancellationPeriod(): this.cancellationPeriodAmount → ${this.cancellationPeriodAmount}`);
+		logger.debug(`setupCancellationPeriod(): this.cancellationPeriodUnits → ${this.cancellationPeriodUnits}`);
             return;
         }
 
         const arr = cancellationPeriod.split(' ');
+		logger.debug(`setupCancellationPeriod(): arr → ${arr}`);
 
         this.cancellationPeriodAmount = parseInt(arr[0]);
         this.cancellationPeriodUnits = arr[1] ?? 'hours';
+		logger.debug('<<< Exiting setupCancellationPeriod()');
     }
 
     controlAcceptanceStatusButton() {
+		logger.debug('>>> Entering controlAcceptanceStatusButton()');
         if (!this.model.has('status')) {
             return;
         }
@@ -123,9 +135,11 @@ class MeetingDetailView extends DetailView {
         }
 
         const acceptanceStatus = this.model.getLinkMultipleColumn('users', 'status', this.getUser().id);
+		logger.debug(`controlAcceptanceStatusButton(): acceptanceStatus → ${acceptanceStatus}`);
 
         let text;
         let style = 'default';
+		logger.debug(`controlAcceptanceStatusButton(): style → ${style}`);
 
         if (acceptanceStatus && acceptanceStatus !== 'None') {
             text = this.getLanguage().translateOption(acceptanceStatus, 'acceptanceStatus', this.model.entityType);
@@ -138,8 +152,10 @@ class MeetingDetailView extends DetailView {
             text = this.translate('Acceptance', 'labels', 'Meeting');
         }
 
+		logger.debug(`controlAcceptanceStatusButton(): text → ${text}`);
         let iconHtml = '';
 
+		logger.debug(`controlAcceptanceStatusButton(): iconHtml → ${iconHtml}`);
         if (style) {
             const iconClass = ({
                 'success': 'fas fa-check-circle',
@@ -158,6 +174,7 @@ class MeetingDetailView extends DetailView {
             iconHtml: iconHtml,
             hidden: false,
         });
+		logger.debug('<<< Exiting controlAcceptanceStatusButton()');
     }
 
     controlSendInvitationsButton() {
@@ -289,10 +306,12 @@ class MeetingDetailView extends DetailView {
                         this.model.fetch()
                             .then(() => {
                                 Espo.Ui.notify(false);
+								const _start = Date.now();
                                 this.enableMenuItem('setAcceptanceStatus');
                             });
                     })
                     .catch(() => this.enableMenuItem('setAcceptanceStatus'));
+					logger.info(`actionSetAcceptanceStatus(): API call took ${Date.now() - _start} ms`);
             });
         });
     }

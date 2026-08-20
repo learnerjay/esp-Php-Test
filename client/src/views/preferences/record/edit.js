@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import EditRecordView from 'views/record/edit';
+const logger = console;
 
 class PreferencesEditRecordView extends EditRecordView {
 
@@ -46,6 +47,7 @@ class PreferencesEditRecordView extends EditRecordView {
     ]
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.dynamicLogicDefs = Espo.Utils.cloneDeep(this.getMetadata().get(`logicDefs.Preferences`));
 
         super.setup();
@@ -59,7 +61,9 @@ class PreferencesEditRecordView extends EditRecordView {
             onClick: () => this.actionReset(),
         });
 
+		logger.debug(`setup(): model → ${model}`);
         const forbiddenEditFieldList = this.getAcl().getScopeForbiddenFieldList('Preferences', 'edit');
+		logger.debug(`setup(): forbiddenEditFieldList → ${forbiddenEditFieldList}`);
 
         if (!forbiddenEditFieldList.includes('dashboardLayout') && !model.isPortal()) {
             this.addDropdownItem({
@@ -73,11 +77,14 @@ class PreferencesEditRecordView extends EditRecordView {
             this.layoutName = 'detailPortal';
         }
 
+		logger.debug(`setup(): this.layoutName → ${this.layoutName}`);
         if (this.model.id === this.getUser().id) {
             const preferencesModel = this.getPreferences();
+			logger.debug(`setup(): preferencesModel → ${preferencesModel}`);
 
             this.on('save', (a, attributeList) => {
                 const data = this.model.getClonedAttributes();
+				logger.debug(`setup(): data → ${data}`);
 
                 delete data['smtpPassword'];
 
@@ -156,27 +163,33 @@ class PreferencesEditRecordView extends EditRecordView {
                 this.setConfirmLeaveOut(false);
 
                 window.location.reload();
+				logger.debug('<<< Exiting setup()');
             }
         });
     }
 
     controlFollowCreatedEntityListVisibility() {
+		logger.debug('>>> Entering controlFollowCreatedEntityListVisibility()');
         if (!this.model.get('followCreatedEntities')) {
             this.showField('followCreatedEntityTypeList');
         } else {
             this.hideField('followCreatedEntityTypeList');
+			logger.debug('<<< Exiting controlFollowCreatedEntityListVisibility()');
         }
     }
 
     controlColorsField() {
+		logger.debug('>>> Entering controlColorsField()');
         if (this.model.get('scopeColorsDisabled')) {
             this.hideField('tabColorsDisabled');
         } else {
             this.showField('tabColorsDisabled');
+			logger.debug('<<< Exiting controlColorsField()');
         }
     }
 
     actionReset() {
+		logger.debug('>>> Entering actionReset()');
         this.confirm(this.translate('resetPreferencesConfirmation', 'messages'), () => {
             Espo.Ajax
                 .deleteRequest(`Preferences/${this.model.id}`)
@@ -195,9 +208,11 @@ class PreferencesEditRecordView extends EditRecordView {
                     this.setIsNotChanged();
                 });
         });
+		logger.debug('<<< Exiting actionReset()');
     }
 
     actionResetDashboard() {
+		logger.debug('>>> Entering actionResetDashboard()');
         this.confirm(this.translate('confirmation', 'messages'), () => {
             Espo.Ajax.postRequest('Preferences/action/resetDashboard', {id: this.model.id})
                 .then(data =>  {
@@ -216,25 +231,31 @@ class PreferencesEditRecordView extends EditRecordView {
 
                     if (!isChanged) {
                         this.setIsNotChanged();
+						logger.debug('<<< Exiting actionResetDashboard()');
                     }
                 });
         });
     }
 
     exit(after) {
+		logger.debug(`>>> Entering exit(after=${after})`);
         if (after === 'cancel') {
             let url = `#User/view/${this.model.id}`;
+			logger.debug(`exit(after=${after}): url → ${url}`);
 
             if (!this.getAcl().checkModel(this.getUser())) {
                 url = '#';
             }
 
             this.getRouter().navigate(url, {trigger: true});
+			logger.debug(`<<< Exiting exit(after=${after})`);
         }
     }
 
     handleShortcutKeyCtrlS(e) {
+		logger.debug(`>>> Entering handleShortcutKeyCtrlS(e=${e})`);
         this.handleShortcutKeyCtrlEnter(e);
+		logger.debug(`<<< Exiting handleShortcutKeyCtrlS(e=${e})`);
     }
 }
 

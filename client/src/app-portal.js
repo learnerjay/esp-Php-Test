@@ -30,6 +30,7 @@
 
 import App from 'app';
 import AclPortalManager from 'acl-portal-manager';
+const logger = console;
 
 /**
  * A portal application class.
@@ -40,6 +41,8 @@ class AppPortal extends App {
     masterView = 'views/site-portal/master'
 
     createAclManager() {
+		logger.debug('>>> Entering createAclManager()');
+		logger.debug('<<< Exiting createAclManager()');
         return new AclPortalManager(
             this.user,
             null,

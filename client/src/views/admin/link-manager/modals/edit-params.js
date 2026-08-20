@@ -30,6 +30,7 @@ import ModalView from 'views/modal';
 import Model from 'model';
 import EditForModalRecordView from 'views/record/edit-for-modal';
 import BoolFieldView from 'views/fields/bool';
+const logger = console;
 
 export default class LinkManagerEditParamsModalView extends ModalView {
 
@@ -63,11 +64,15 @@ export default class LinkManagerEditParamsModalView extends ModalView {
      */
     constructor(props) {
         super();
+		logger.debug(`>>> Entering constructor(props=${props})`);
 
         this.props = props;
+		logger.debug(`constructor(props=${props}): this.props → ${this.props}`);
+		logger.debug(`<<< Exiting constructor(props=${props})`);
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.headerText = this.translate('Parameters', 'labels', 'EntityManager') + ' · ' +
             this.translate(this.props.entityType, 'scopeNames') + ' · ' +
             this.translate(this.props.link, 'links', this.props.entityType);
@@ -76,13 +81,18 @@ export default class LinkManagerEditParamsModalView extends ModalView {
 
         /** @type {{type: string, isCustom?: boolean, entity?: string, foreign?: string|null}} */
         const defs = this.getMetadata().get(`entityDefs.${this.props.entityType}.links.${this.props.link}`) || {};
+		logger.debug(`setup(): defs → ${defs}`);
+		logger.debug(`setup(): this.systemEntityTypeList → ${this.systemEntityTypeList}`);
         this.type = defs.type;
 
         const foreignEntityType = defs.entity ?? null;
+		logger.debug(`setup(): this.type → ${this.type}`);
+		logger.debug(`setup(): foreignEntityType → ${foreignEntityType}`);
         const foreign = defs.foreign;
 
         this.foreignEntityType = foreignEntityType;
 
+		logger.debug(`setup(): this.foreignEntityType → ${this.foreignEntityType}`);
         if (foreignEntityType && foreign) {
             this.foreignType = this.getMetadata().get(`entityDefs.${foreignEntityType}.links.${foreign}.type`);
         }
@@ -100,6 +110,8 @@ export default class LinkManagerEditParamsModalView extends ModalView {
                 onClick: () => this.close(),
             },
         ];
+		const __log_start = Date.now();
+		logger.info(`setup()=: save operation took ${Date.now() - __log_start} ms`);
 
         if (!defs.isCustom) {
             this.addDropdownItem({
@@ -109,6 +121,7 @@ export default class LinkManagerEditParamsModalView extends ModalView {
             });
         }
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.formModel = new Model(this.getParamsFromMetadata());
 
         this.recordView = new EditForModalRecordView({
@@ -154,6 +167,7 @@ export default class LinkManagerEditParamsModalView extends ModalView {
             if (!this.hasCascadeRemoval()) {
                 this.recordView.hideField('cascadeRemoval');
                 this.recordView.setFieldReadOnly('cascadeRemoval');
+				logger.debug('<<< Exiting setup()');
             }
         });
     }
@@ -163,6 +177,8 @@ export default class LinkManagerEditParamsModalView extends ModalView {
      * @return {boolean}
      */
     hasReadOnly() {
+		logger.debug('>>> Entering hasReadOnly()');
+		logger.debug('<<< Exiting hasReadOnly()');
         return ['hasMany', 'hasChildren'].includes(this.type);
     }
 
@@ -171,6 +187,7 @@ export default class LinkManagerEditParamsModalView extends ModalView {
      * @return {boolean}
      */
     hasCascadeRemoval() {
+		logger.debug('>>> Entering hasCascadeRemoval()');
         if (!this.foreignEntityType) {
             return false;
         }
@@ -179,6 +196,7 @@ export default class LinkManagerEditParamsModalView extends ModalView {
             !this.getMetadata().get(`scopes.${this.foreignEntityType}.object`) ||
             this.systemEntityTypeList.includes(this.foreignEntityType)
         ) {
+		logger.debug('<<< Exiting hasCascadeRemoval()');
             return false;
         }
 
@@ -192,9 +210,11 @@ export default class LinkManagerEditParamsModalView extends ModalView {
      * @return {Record}
      */
     getParamsFromMetadata() {
+		logger.debug('>>> Entering getParamsFromMetadata()');
         /** @type {Record} */
         const defs = this.getMetadata().get(`entityDefs.${this.props.entityType}.links.${this.props.link}`) || {};
 
+		logger.debug('<<< Exiting getParamsFromMetadata()');
         return {
             readOnly: defs.readOnly ?? false,
             cascadeRemoval: defs.cascadeRemoval ?? false,
@@ -205,22 +225,27 @@ export default class LinkManagerEditParamsModalView extends ModalView {
      * @private
      */
     disableAllActionItems() {
+		logger.debug('>>> Entering disableAllActionItems()');
         this.disableButton('save');
         this.hideActionItem('resetToDefault');
+		logger.debug('<<< Exiting disableAllActionItems()');
     }
 
     /**
      * @private
      */
     enableAllActionItems() {
+		logger.debug('>>> Entering enableAllActionItems()');
         this.enableButton('save');
         this.showActionItem('resetToDefault');
+		logger.debug('<<< Exiting enableAllActionItems()');
     }
 
     /**
      * @private
      */
     async save() {
+		logger.debug('>>> Entering save()');
         if (this.recordView.validate()) {
             return;
         }
@@ -234,10 +259,12 @@ export default class LinkManagerEditParamsModalView extends ModalView {
             params.readOnly = this.formModel.attributes.readOnly;
         }
 
+		logger.debug(`save(): params.readOnly → ${params.readOnly}`);
         if (this.hasCascadeRemoval()) {
             params.cascadeRemoval = this.formModel.attributes.cascadeRemoval;
         }
 
+		logger.debug(`save(): params.cascadeRemoval → ${params.cascadeRemoval}`);
         try {
             await Espo.Ajax.postRequest('EntityManager/action/updateLinkParams', {
                 entityType: this.props.entityType,
@@ -250,18 +277,21 @@ export default class LinkManagerEditParamsModalView extends ModalView {
             return;
         }
 
+		logger.error('Exception in save():', e.message, e);
         await Promise.all([this.getMetadata().loadSkipCache()]);
         this.broadcastUpdate();
 
         this.close();
 
         Espo.Ui.success(this.translate('Saved'));
+		logger.debug('<<< Exiting save()');
     }
 
     /**
      * @private
      */
     async resetToDefault() {
+		logger.debug('>>> Entering resetToDefault()');
         this.disableAllActionItems();
         Espo.Ui.notifyWait();
 
@@ -276,18 +306,22 @@ export default class LinkManagerEditParamsModalView extends ModalView {
             return;
         }
 
+		logger.error('Exception in resetToDefault():', e.message, e);
         await Promise.all([this.getMetadata().loadSkipCache()]);
         this.broadcastUpdate();
         this.formModel.setMultiple(this.getParamsFromMetadata());
         this.enableAllActionItems();
 
         Espo.Ui.success(this.translate('Saved'));
+		logger.debug('<<< Exiting resetToDefault()');
     }
 
     /**
      * @private
      */
     broadcastUpdate() {
+		logger.debug('>>> Entering broadcastUpdate()');
         this.getHelper().broadcastChannel.postMessage('update:metadata');
+		logger.debug('<<< Exiting broadcastUpdate()');
     }
 }

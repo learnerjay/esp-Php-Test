@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,6 +28,7 @@
  ************************************************************************/
 
 define('crm:views/fields/ico', ['views/fields/base'], function (Dep) {
+logger.debug(`>>> Entering define(language=${language})`);
 
     return Dep.extend({
 
@@ -43,6 +45,7 @@ define('crm:views/fields/ico', ['views/fields/base'], function (Dep) {
         {{~!}}`,
 
         data: function () {
+			logger.debug('>>> Entering data()');
             return {
                 notRelationship: this.params.notRelationship,
                 viewLabel: this.translate('View'),
@@ -51,6 +54,8 @@ define('crm:views/fields/ico', ['views/fields/base'], function (Dep) {
                 iconClass: this.getMetadata().get(['clientDefs', this.model.entityType, 'iconClass']) ||
                     'far fa-calendar-times',
             };
+			logger.debug('<<< Exiting data()');
         },
     });
+	logger.debug(`<<< Exiting define(language=${language})`);
 });

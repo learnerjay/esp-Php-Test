@@ -43,6 +43,9 @@ trait DataCacheSetter
 
     public function setDataCache(DataCache $dataCache): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->dataCache = $dataCache;
+		error_log(sprintf('>>> Entering setDataCache($dataCache=%s)', is_scalar($dataCache) ? $dataCache : gettype($dataCache)));
+		error_log(sprintf('<<< Exiting setDataCache($dataCache=%s)', is_scalar($dataCache) ? $dataCache : gettype($dataCache)));
     }
 }

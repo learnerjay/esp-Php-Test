@@ -28,6 +28,7 @@
 
 import {inject} from 'di';
 import ThemeManager from 'theme-manager';
+const logger = console;
 
 export default class WindowPanelHelper {
 
@@ -59,8 +60,11 @@ export default class WindowPanelHelper {
      * @param {import('view').default} view
      */
     constructor(view) {
+		logger.debug(`>>> Entering constructor(view=${view})`);
         this.view = view;
 
+		logger.debug(`constructor(view=${view}): view → ${view}`);
+		logger.debug(`constructor(view=${view}): this.view → ${this.view}`);
         view.listenToOnce(view, 'remove', () => {
             window.removeEventListener('resize', this.onResizeBind)
 
@@ -71,6 +75,7 @@ export default class WindowPanelHelper {
             }
         });
 
+		logger.debug(`constructor(view=${view}): this.overflowWasHidden → ${this.overflowWasHidden}`);
         this.onResizeBind = this.onResize.bind(this);
 
         window.addEventListener('resize', this.onResizeBind);
@@ -80,17 +85,21 @@ export default class WindowPanelHelper {
         this.xsWidth = this.themeManager.getParam('screenWidthXs');
 
         this.onResize();
+		logger.debug(`<<< Exiting constructor(view=${view})`);
     }
 
     /**
      * @private
      */
     onResize() {
+		logger.debug('>>> Entering onResize()');
         const windowHeight = window.innerHeight;
         const windowWidth = window.innerWidth;
 
         const panelBody = this.view.element?.querySelector('.panel-body');
+		logger.debug(`onResize(): panelBody → ${panelBody}`);
         const heading = this.view.element?.querySelector('.panel-heading');
+		logger.debug(`onResize(): heading → ${heading}`);
 
         if (!(panelBody instanceof HTMLElement)) {
             return;
@@ -124,8 +133,11 @@ export default class WindowPanelHelper {
             }
         }
 
+		logger.debug(`onResize(): cssParams.overflow → ${cssParams.overflow}`);
+		logger.debug(`onResize(): this.overflowWasHidden → ${this.overflowWasHidden}`);
         for (const [param, value] of Object.entries(cssParams)) {
             panelBody.style[param] = value;
         }
+		logger.debug('<<< Exiting onResize()');
     }
 }

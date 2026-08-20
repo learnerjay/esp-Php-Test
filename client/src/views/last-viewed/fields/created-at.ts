@@ -27,10 +27,13 @@
  ************************************************************************/
 
 import DatetimeShortFieldView from 'views/fields/datetime-short';
+const logger = console;
 
 export default class LastViewedCreatedAtFieldView extends DatetimeShortFieldView {
 
     data(): Record<string, any> {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             style: 'soft',
@@ -38,16 +41,20 @@ export default class LastViewedCreatedAtFieldView extends DatetimeShortFieldView
     }
 
     protected setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.params.hasSeconds = false;
+		logger.debug('<<< Exiting setup()');
     }
 
     protected afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.isListMode()) {
             this.element.querySelector(':scope > span')?.classList.add('small');
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 }

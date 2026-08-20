@@ -28,17 +28,22 @@
 
 import EnumIntFieldView from 'views/fields/enum-int';
 import moment from 'moment';
+const logger = console;
 
 class PreferencesCalendarScrollHourView extends EnumIntFieldView {
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         super.setupOptions();
 
         this.translatedOptions = {};
         this.translatedOptions[''] = this.translate('Default');
+		logger.debug(`setupOptions(): this.translatedOptions → ${this.translatedOptions}`);
 
         const timeFormat = this.getDateTime().getTimeFormat();
+		logger.debug(`setupOptions(): timeFormat → ${timeFormat}`);
         const today = this.getDateTime().getToday();
+		logger.debug(`setupOptions(): today → ${today}`);
 
         this.params.options.forEach(item => {
             if (item === '') {
@@ -46,9 +51,11 @@ class PreferencesCalendarScrollHourView extends EnumIntFieldView {
             }
 
             const itemString = today + ' ' + item.toString().padStart(2, '0') + ':00';
+			logger.debug(`setupOptions(): itemString → ${itemString}`);
 
             this.translatedOptions[item] = moment.utc(itemString).format(timeFormat);
         });
+		logger.debug('<<< Exiting setupOptions()');
     }
 }
 

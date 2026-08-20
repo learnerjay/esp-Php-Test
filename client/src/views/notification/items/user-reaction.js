@@ -28,6 +28,7 @@
 
 import BaseNotificationItemView from 'views/notification/items/base';
 import ReactionsHelper from 'helpers/misc/reactions';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class UserReactionNotificationItemView extends BaseNotificationItemView {
@@ -70,6 +71,8 @@ export default class UserReactionNotificationItemView extends BaseNotificationIt
     noteId
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             reactionIconClass: this.reactionIconClass,
@@ -78,6 +81,7 @@ export default class UserReactionNotificationItemView extends BaseNotificationIt
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         const data = /** @type {Object.<string, *>} */this.model.attributes.data || {};
 
         const relatedParentId = this.model.attributes.relatedParentId;
@@ -86,18 +90,25 @@ export default class UserReactionNotificationItemView extends BaseNotificationIt
         this.userId = this.model.attributes.createdById || data.userId;
         this.noteId = this.model.attributes.relatedId;
 
+		logger.debug(`setup(): this.userId → ${this.userId}`);
         const userName = data.userName || this.model.attributes.createdByName;
+		logger.debug(`setup(): userName → ${userName}`);
 
         this.messageData['type'] = this.translate(data.type, 'reactions');
+		logger.debug(`setup(): this.noteId → ${this.noteId}`);
 
         const reactionsHelper = new ReactionsHelper();
+		logger.debug(`setup(): reactionsHelper → ${reactionsHelper}`);
         this.reactionIconClass = reactionsHelper.getIconClass(data.type);
 
         const userElement = document.createElement('a');
+		logger.debug(`setup(): userElement → ${userElement}`);
         userElement.href = `#User/view/${this.model.attributes.createdById}`;
         userElement.dataset.id = this.model.attributes.createdById;
+		logger.debug(`setup(): userElement.href → ${userElement.href}`);
         userElement.dataset.scope = 'User';
         userElement.textContent = userName;
+		logger.debug(`setup(): userElement.textContent → ${userElement.textContent}`);
 
         this.messageData['user'] = userElement;
 
@@ -108,20 +119,26 @@ export default class UserReactionNotificationItemView extends BaseNotificationIt
             this.messageName = 'userPostInParentReaction';
         }
 
+		logger.debug(`setup(): this.messageName → ${this.messageName}`);
         let postLabel = this.getLanguage().translateOption('Post', 'type', 'Note');
+		logger.debug(`setup(): postLabel → ${postLabel}`);
 
         if (!this.toUpperCaseFirstLetter()) {
             postLabel = Espo.Utils.lowerCaseFirst(postLabel);
         }
 
         const postElement = document.createElement('a');
+		logger.debug(`setup(): postElement → ${postElement}`);
         postElement.href = `#Note/view/${this.noteId}`;
         postElement.dataset.id = this.noteId;
+		logger.debug(`setup(): postElement.href → ${postElement.href}`);
         postElement.dataset.scope = 'Note';
         postElement.textContent = postLabel;
+		logger.debug(`setup(): postElement.textContent → ${postElement.textContent}`);
 
         this.messageData['post'] = postElement;
 
         this.createMessage();
+		logger.debug('<<< Exiting setup()');
     }
 }

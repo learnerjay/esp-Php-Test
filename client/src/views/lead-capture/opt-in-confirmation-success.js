@@ -28,18 +28,23 @@
 
 import View from 'view';
 import Model from 'model';
+const logger = console;
 
 class OptInConfirmationSuccessView extends View {
 
     template = 'lead-capture/opt-in-confirmation-success'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         const model = new Model();
 
+		logger.debug(`setup(): model → ${model}`);
         this.resultData = this.options.resultData;
 
         if (this.resultData.message) {
+			logger.debug(`setup(): this.resultData → ${this.resultData}`);
             model.set('message', this.resultData.message);
+			logger.debug('<<< Exiting setup()');
 
             this.createView('messageField', 'views/fields/text', {
                 selector: '.field[data-name="message"]',
@@ -52,6 +57,8 @@ class OptInConfirmationSuccessView extends View {
     }
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             resultData: this.options.resultData,
             defaultMessage: this.getLanguage().translate('optInIsConfirmed', 'messages', 'LeadCapture'),

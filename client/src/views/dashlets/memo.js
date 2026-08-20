@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseDashletView from 'views/dashlets/abstract/base';
+const logger = console;
 
 class MemoDashletView extends BaseDashletView {
 
@@ -39,13 +40,17 @@ class MemoDashletView extends BaseDashletView {
     `
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             text: this.getOption('text'),
         };
     }
 
     afterAdding() {
+		logger.debug('>>> Entering afterAdding()');
         this.getContainerView().actionOptions();
+		logger.debug('<<< Exiting afterAdding()');
     }
 }
 

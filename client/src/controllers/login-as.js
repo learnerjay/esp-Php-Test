@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import Controller from 'controller';
+const logger = console;
 
 class LoginAsController extends Controller {
 
@@ -35,8 +36,10 @@ class LoginAsController extends Controller {
      * @param {Record} options
      */
     actionLogin(options) {
+		logger.debug(`>>> Entering actionLogin(options=${options})`);
         const anotherUser = options.anotherUser;
         const username = options.username;
+		logger.debug(`actionLogin(options=${options}): username → ${username}`);
 
         if (!anotherUser) {
             throw new Error("No anotherUser.");
@@ -54,6 +57,7 @@ class LoginAsController extends Controller {
                 window.location.replace(url);
             })
         });
+		logger.debug(`<<< Exiting actionLogin(options=${options})`);
     }
 }
 

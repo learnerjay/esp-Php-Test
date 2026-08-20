@@ -29,6 +29,7 @@
 /** @module module:ui/select */
 
 import Selectize from 'lib!selectize';
+const logger = console;
 
 /**
  * @typedef module:ui/select~Options
@@ -142,6 +143,7 @@ const Select = {
                 if (result.color !== undefined) {
                     prefixElement = document.createElement('span');
                     prefixElement.className = 'color-icon fas fa-square text-soft';
+					logger.debug(`init(element=${element},options=${options}): prefixElement → ${prefixElement}`);
 
                     if (result.color) {
                         prefixElement.style.color = result.color;
@@ -149,6 +151,7 @@ const Select = {
                 }
             }
 
+		logger.debug(`init(element=${element},options=${options}): prefixElement.className → ${prefixElement.className}`);
             return {className, text, prefixElement};
         };
 
@@ -314,12 +317,14 @@ const Select = {
      * @param {{value: string, text: string}[]} options Options.
      */
     setOptions: function (element, options) {
+		logger.debug(`>>> Entering setOptions(element=${element},options=${options})`);
         const $el = $(element);
 
         const selectize = $el.get(0).selectize;
 
         selectize.clearOptions(true);
         selectize.load(callback => {
+			logger.debug(`<<< Exiting setOptions(element=${element},options=${options})`);
             callback(
                 options.map(item => {
                     return {

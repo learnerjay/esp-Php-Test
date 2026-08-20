@@ -32,6 +32,7 @@ import type AclManager from 'acl-manager';
 import type Model from 'model';
 import type User from 'models/user';
 import _ from 'underscore';
+const logger = console;
 
 export interface AccessDefs {
     /**
@@ -585,6 +586,8 @@ const Utils = {
             string.replace(
                 /-([a-z])/g,
                 function (g) {
+					logger.debug(`>>> Entering function(g=${g})`);
+					logger.debug(`<<< Exiting function(g=${g})`);
                     return g[1].toUpperCase();
                 }
             )
@@ -761,6 +764,7 @@ Espo.Utils = Utils;
 export default Utils;
 
 function _processAfterActionDropdown($target: JQuery) {
+	logger.debug('>>> Entering _processAfterActionDropdown()');
     const $dropdown = $target.closest('.dropdown-menu');
 
     if (!$dropdown.length) {
@@ -774,6 +778,7 @@ function _processAfterActionDropdown($target: JQuery) {
     }
 
     let isDisabled = false;
+	logger.debug(`_processAfterActionDropdown(): isDisabled → ${isDisabled}`);
 
     if ($dropdownToggle.attr('disabled')) {
         isDisabled = true;
@@ -790,4 +795,5 @@ function _processAfterActionDropdown($target: JQuery) {
     if (isDisabled) {
         $dropdownToggle.attr('disabled', 'disabled').addClass('disabled');
     }
+	logger.debug('<<< Exiting _processAfterActionDropdown()');
 }

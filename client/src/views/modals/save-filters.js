@@ -29,6 +29,7 @@
 import ModalView from 'views/modal';
 import Model from 'model';
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 class SaveFiltersModalView extends ModalView {
 
@@ -57,15 +58,19 @@ class SaveFiltersModalView extends ModalView {
     nameFieldView
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             dashletList: this.dashletList,
         };
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.shortcutKeys = {
             'Control+Enter': (e) => {
                 e.preventDefault();
+				logger.debug(`setup(): this.shortcutKeys → ${this.shortcutKeys}`);
                 e.stopPropagation();
 
                 this.actionSave();
@@ -86,6 +91,7 @@ class SaveFiltersModalView extends ModalView {
             },
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.headerText = this.translate('Save Filter');
 
         this.formModel = new Model();
@@ -101,15 +107,19 @@ class SaveFiltersModalView extends ModalView {
         })
 
         this.assignView('nameField', this.nameFieldView);
+		logger.debug('<<< Exiting setup()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         setTimeout(() => {
             this.nameFieldView.element.querySelector('input')?.focus();
         }, 1);
+		logger.debug('<<< Exiting afterRender()');
     }
 
     actionSave() {
+		logger.debug('>>> Entering actionSave()');
         this.fetchToModel();
 
         if (this.nameFieldView.validate()) {
@@ -118,6 +128,7 @@ class SaveFiltersModalView extends ModalView {
 
         this.trigger('save', this.formModel.attributes.name);
 
+		logger.debug('<<< Exiting actionSave()');
         return true;
     }
 
@@ -125,9 +136,11 @@ class SaveFiltersModalView extends ModalView {
      * @private
      */
     fetchToModel() {
+		logger.debug('>>> Entering fetchToModel()'); const _start = Date.now();
         this.formModel.setMultiple({
             ...this.nameFieldView.fetch(),
         });
+		logger.debug('<<< Exiting fetchToModel()');
     }
 }
 

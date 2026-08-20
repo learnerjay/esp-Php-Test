@@ -29,6 +29,7 @@
 import Model from 'model';
 import FileFieldView from 'views/fields/file';
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 export default class extends BaseFieldView {
 
@@ -38,6 +39,7 @@ export default class extends BaseFieldView {
     `
 
     prepare() {
+		logger.debug('>>> Entering prepare()');
         const model = new Model({
             fileId: this.model.id,
             fileName: this.model.attributes.name,
@@ -54,6 +56,8 @@ export default class extends BaseFieldView {
             mode: 'list',
         });
 
+		logger.debug(`prepare(): model → ${model}`);
+		logger.debug('<<< Exiting prepare()');
         return this.assignView('subField', view);
     }
 }

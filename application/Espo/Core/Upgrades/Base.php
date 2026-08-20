@@ -47,7 +47,10 @@ abstract class Base
 
     public function __construct(Container $container)
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->actionManager = new ActionManager($this->name ?? '', $container, $this->params);
+		error_log(sprintf('>>> Entering __construct($container=%s)', is_scalar($container) ? $container : gettype($container)));
+		error_log(sprintf('<<< Exiting __construct($container=%s)', is_scalar($container) ? $container : gettype($container)));
     }
 
     /**
@@ -56,6 +59,7 @@ abstract class Base
      */
     public function getManifest(): array
     {
+		error_log(sprintf('>>> Entering getManifest()'));
         return $this->actionManager->getManifest();
     }
 
@@ -65,9 +69,11 @@ abstract class Base
      */
     public function getManifestById(string $processId): array
     {
+		error_log(sprintf('>>> Entering getManifestById($processId=%s)', is_scalar($processId) ? $processId : gettype($processId)));
         $actionClass = $this->actionManager->getActionClass(self::INSTALL);
         $actionClass->setProcessId($processId);
 
+		error_log(sprintf('<<< Exiting getManifestById($processId=%s)', is_scalar($processId) ? $processId : gettype($processId)));
         return $actionClass->getManifest();
     }
 
@@ -76,8 +82,10 @@ abstract class Base
      */
     public function upload(string $data): string
     {
+		error_log(sprintf('>>> Entering upload($data=%s)', is_scalar($data) ? $data : gettype($data)));
         $this->actionManager->setAction(self::UPLOAD);
 
+		error_log(sprintf('<<< Exiting upload($data=%s)', is_scalar($data) ? $data : gettype($data)));
         return $this->actionManager->run($data);
     }
 
@@ -87,8 +95,10 @@ abstract class Base
      */
     public function install(array $data): mixed
     {
+		error_log(sprintf('>>> Entering install($data=%s)', is_scalar($data) ? $data : gettype($data)));
         $this->actionManager->setAction(self::INSTALL);
 
+		error_log(sprintf('<<< Exiting install($data=%s)', is_scalar($data) ? $data : gettype($data)));
         return $this->actionManager->run($data);
     }
 
@@ -98,8 +108,10 @@ abstract class Base
      */
     public function uninstall(array $data): mixed
     {
+		error_log(sprintf('>>> Entering uninstall($data=%s)', is_scalar($data) ? $data : gettype($data)));
         $this->actionManager->setAction(self::UNINSTALL);
 
+		error_log(sprintf('<<< Exiting uninstall($data=%s)', is_scalar($data) ? $data : gettype($data)));
         return $this->actionManager->run($data);
     }
 
@@ -109,8 +121,10 @@ abstract class Base
      */
     public function delete(array $data): mixed
     {
+		error_log(sprintf('>>> Entering delete($data=%s)', is_scalar($data) ? $data : gettype($data)));
         $this->actionManager->setAction(self::DELETE);
 
+		error_log(sprintf('<<< Exiting delete($data=%s)', is_scalar($data) ? $data : gettype($data)));
         return $this->actionManager->run($data);
     }
 
@@ -120,7 +134,9 @@ abstract class Base
      */
     public function runInstallStep(string $stepName, array $params = []): void
     {
+		error_log(sprintf('>>> Entering runInstallStep($stepName=%s,$params=%s)', is_scalar($stepName) ? $stepName : gettype($stepName), is_scalar($params) ? $params : gettype($params)));
         $this->runActionStep(self::INSTALL, $stepName, $params);
+		error_log(sprintf('<<< Exiting runInstallStep($stepName=%s,$params=%s)', is_scalar($stepName) ? $stepName : gettype($stepName), is_scalar($params) ? $params : gettype($params)));
     }
 
     /**
@@ -130,6 +146,7 @@ abstract class Base
      */
     private function runActionStep(string $actionName, string $stepName, array $params = []): void
     {
+		error_log(sprintf('>>> Entering runActionStep($actionName=%s,$stepName=%s,$params=%s)', is_scalar($actionName) ? $actionName : gettype($actionName), is_scalar($stepName) ? $stepName : gettype($stepName), is_scalar($params) ? $params : gettype($params)));
         $actionClass = $this->actionManager->getActionClass($actionName);
         $methodName = 'step' . ucfirst($stepName);
 
@@ -139,9 +156,11 @@ abstract class Base
                 $actionClass->throwErrorAndRemovePackage("Step \"$stepName\" is not found.");
             }
 
+			error_log(sprintf('Throwing Error from runActionStep($actionName=%s,$stepName=%s,$params=%s)', is_scalar($actionName) ? $actionName : gettype($actionName), is_scalar($stepName) ? $stepName : gettype($stepName), is_scalar($params) ? $params : gettype($params)));
             throw new Error('Step "'. $stepName .'" is not found.');
         }
 
         $actionClass->$methodName($params); // throw an Exception on error
+		error_log(sprintf('<<< Exiting runActionStep($actionName=%s,$stepName=%s,$params=%s)', is_scalar($actionName) ? $actionName : gettype($actionName), is_scalar($stepName) ? $stepName : gettype($stepName), is_scalar($params) ? $params : gettype($params)));
     }
 }

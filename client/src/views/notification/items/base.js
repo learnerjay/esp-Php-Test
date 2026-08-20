@@ -29,6 +29,7 @@
 /** @module views/notification/items/base */
 
 import View from 'view';
+const logger = console;
 
 class BaseNotificationItemView extends View {
 
@@ -40,18 +41,24 @@ class BaseNotificationItemView extends View {
     isSystemAvatar = false
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             avatar: this.getAvatarHtml(),
         };
     }
 
     init() {
+		logger.debug('>>> Entering init()');
         this.createField('createdAt', null, null, 'views/fields/datetime-short');
 
         this.messageData = {};
+		logger.debug(`init(): this.messageData → ${this.messageData}`);
+		logger.debug('<<< Exiting init()');
     }
 
     createField(name, type, params, view) {
+		logger.debug(`>>> Entering createField(name=${name},type=${type},params=${params},view=${view})`);
         type = type || this.model.getFieldType(name) || 'base';
 
         this.createView(name, view || this.getFieldManager().getViewName(type), {
@@ -63,11 +70,14 @@ class BaseNotificationItemView extends View {
             selector: '.cell-' + name,
             mode: 'list',
         });
+		logger.debug(`<<< Exiting createField(name=${name},type=${type},params=${params},view=${view})`);
     }
 
     createMessage() {
+		logger.debug('>>> Entering createMessage()');
         const parentType = this.model.get('relatedParentType') || null;
 
+		logger.debug(`createMessage(): parentType → ${parentType}`);
         if (!this.messageTemplate && this.messageName) {
             this.messageTemplate = this.translate(this.messageName, 'notificationMessages', parentType) || '';
         }
@@ -79,6 +89,7 @@ class BaseNotificationItemView extends View {
             this.messageData.entityTypeUcFirst = Espo.Utils.upperCaseFirst(this.messageData.entityType);
 
             this.messageTemplate = this.messageTemplate.replace('{entityType}', '{entityTypeUcFirst}');
+			logger.debug('<<< Exiting createMessage()');
         }
 
         this.createView('message', 'views/stream/message', {
@@ -90,12 +101,15 @@ class BaseNotificationItemView extends View {
     }
 
     getAvatarHtml() {
+		logger.debug('>>> Entering getAvatarHtml()');
         let id = this.userId;
 
+		logger.debug(`getAvatarHtml(): id → ${id}`);
         if (this.isSystemAvatar || !id) {
             id = this.getHelper().getAppParam('systemUserId');
         }
 
+		logger.debug('<<< Exiting getAvatarHtml()');
         return this.getHelper().getAvatarHtml(id, 'small', 20);
     }
 
@@ -105,8 +119,10 @@ class BaseNotificationItemView extends View {
      * @return {string}
      */
     translateEntityType(entityType, isPlural) {
+		logger.debug(`>>> Entering translateEntityType(entityType=${entityType},isPlural=${isPlural})`);
         let string = isPlural ?
             (this.translate(entityType, 'scopeNamesPlural') || '') :
+			logger.debug(`translateEntityType(entityType=${entityType},isPlural=${isPlural}): string → ${string}`);
             (this.translate(entityType, 'scopeNames') || '');
 
         string = string.toLowerCase();
@@ -115,6 +131,7 @@ class BaseNotificationItemView extends View {
             string = Espo.Utils.upperCaseFirst(string);
         }
 
+		logger.debug(`<<< Exiting translateEntityType(entityType=${entityType},isPlural=${isPlural})`);
         return string;
     }
 
@@ -123,8 +140,11 @@ class BaseNotificationItemView extends View {
      * @return {boolean}
      */
     toUpperCaseFirstLetter() {
+		logger.debug('>>> Entering toUpperCaseFirstLetter()');
         const language = this.getPreferences().get('language') || this.getConfig().get('language');
 
+		logger.debug(`toUpperCaseFirstLetter(): language → ${language}`);
+		logger.debug('<<< Exiting toUpperCaseFirstLetter()');
         return ['de_DE', 'nl_NL'].includes(language);
     }
 
@@ -135,22 +155,28 @@ class BaseNotificationItemView extends View {
      * @return {string|null}
      */
     getIconHtml(entityType, id) {
+		logger.debug(`>>> Entering getIconHtml(entityType=${entityType},id=${id})`);
         const iconClass = this.getMetadata().get(`clientDefs.${entityType}.iconClass`);
         const color = this.getMetadata().get(`clientDefs.${entityType}.color`);
+		logger.debug(`getIconHtml(entityType=${entityType},id=${id}): iconClass → ${iconClass}`);
+		logger.debug(`getIconHtml(entityType=${entityType},id=${id}): color → ${color}`);
 
         if (!iconClass) {
             return null;
         }
 
         const span = document.createElement('span');
+		logger.debug(`getIconHtml(entityType=${entityType},id=${id}): span → ${span}`);
         span.className = `action text-muted icon ${iconClass}`;
         span.style.cursor = 'pointer';
+		logger.debug(`getIconHtml(entityType=${entityType},id=${id}): span.className → ${span.className}`);
         span.style.color = color ? color : '';
         span.title =  this.translate('View');
         span.dataset.action = 'quickView';
         span.dataset.id = id;
         span.dataset.scope = entityType;
 
+		logger.debug(`<<< Exiting getIconHtml(entityType=${entityType},id=${id})`);
         return span.outerHTML;
     }
 }
