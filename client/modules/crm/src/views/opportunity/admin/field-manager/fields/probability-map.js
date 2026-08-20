@@ -28,6 +28,7 @@
 
 import BaseFieldView from 'views/fields/base';
 import $ from 'jquery';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends BaseFieldView {
@@ -50,11 +51,14 @@ export default class extends BaseFieldView {
     `
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
+		logger.debug('<<< Exiting setup()');
         this.listenTo(this.model, 'change:options', function (m, v, o) {
             const probabilityMap = this.model.get('probabilityMap') || {};
 
+			logger.debug(`listenTo(probabilityMap=${probabilityMap}): probabilityMap → ${probabilityMap}`);
             if (o.ui) {
                 (this.model.get('options') || []).forEach(item => {
                     if (!(item in probabilityMap)) {
@@ -70,31 +74,40 @@ export default class extends BaseFieldView {
     }
 
     data() {
+		logger.debug('>>> Entering data()');
         const data = {};
 
         const values = this.model.get('probabilityMap') || {};
+		logger.debug(`data(): values → ${values}`);
 
         data.stageList = this.model.get('options') || [];
         data.values = values;
+		logger.debug(`data(): data.values → ${data.values}`);
 
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const data = {
             probabilityMap: {},
         };
 
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
         (this.model.get('options') || []).forEach(item => {
             data.probabilityMap[item] = parseInt($(this.element).find(`input[data-name="${item}"]`).val());
         });
 
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         $(this.element).find('input').on('change', () => {
             this.trigger('change')
         });
+		logger.debug('<<< Exiting afterRender()');
     }
 }

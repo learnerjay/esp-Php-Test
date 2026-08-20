@@ -34,6 +34,7 @@ import type Collection from 'collection';
 import type {AccessDefs} from 'utils';
 import Utils from 'utils';
 import type HeaderView from 'views/header';
+const logger = console;
 
 /**
  * A top-right menu item (button or dropdown action).
@@ -226,6 +227,7 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
     readonly menuDisabled: boolean = false
 
     protected init() {
+		logger.debug('>>> Entering init()');
         this.scope = this.options.scope ?? this.scope;
         let menu: {
             buttons?: MenuItem[];
@@ -237,6 +239,7 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
 
         if (this.name && this.scope) {
             const key = `clientDefs.${this.scope}.menu.${Utils.lowerCaseFirst(this.name)}`;
+			logger.debug(`init(): this.scope → ${this.scope}`);
 
             menu = this.getMetadata().get(key) ?? {};
         }
@@ -244,20 +247,26 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
         menu = Utils.cloneDeep(menu);
 
         let globalMenu = {} as any;
+		logger.debug(`init(): globalMenu → ${globalMenu}`);
 
         if (this.name) {
             const key = `clientDefs.Global.menu.${Utils.lowerCaseFirst(this.name)}`;
+			logger.warn(`init(): key → ${key}`);
 
             globalMenu = Utils.cloneDeep(this.getMetadata().get(key) ?? {});
         }
 
         this._reRenderHeaderOnSync = false;
         this._menuHandlers = {};
+		logger.debug(`init(): this._reRenderHeaderOnSync → ${this._reRenderHeaderOnSync}`);
 
         this.menu = menu as any;
+		logger.debug(`init(): this._menuHandlers → ${this._menuHandlers}`);
+		logger.debug(`init(): this.menu → ${this.menu}`);
 
         this.headerActionItemTypeList.forEach(type => {
             let itemList = (menu[type] ?? []).concat(globalMenu[type] ?? []) as Record<string, any>[];
+			logger.debug(`init(): itemList → ${itemList}`);
 
             if (type === 'buttons') {
                 itemList = itemList.sort((a, b) => {
@@ -328,7 +337,9 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
             this.shortcutKeys = {};
         }
 
+		logger.debug(`init(): this.shortcutKeys → ${this.shortcutKeys}`);
         this.addHandler('click', '.action', (event, target) => {
+			logger.debug('<<< Exiting init()');
             Utils.handleAction(this, event as MouseEvent, target, {
                 actionItems: [...this.menu.buttons, ...this.menu.dropdown],
                 className: 'main-header-manu-action',
@@ -337,10 +348,13 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
     }
 
     private reRenderHeader() {
+		logger.debug('>>> Entering reRenderHeader()');
         this.getHeaderView()?.reRender({buffer: true, force: true});
+		logger.debug('<<< Exiting reRenderHeader()');
     }
 
     private initShortcuts() {
+		logger.debug('>>> Entering initShortcuts()');
         if (!this.shortcutKeys) {
             return;
         }
@@ -350,17 +364,22 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
         this.once('remove', () => {
             this.shortcutManager.remove(this);
         });
+		logger.debug('<<< Exiting initShortcuts()');
     }
 
     protected setupFinal() {
+		logger.debug('>>> Entering setupFinal()');
         this.initShortcuts();
+		logger.debug('<<< Exiting setupFinal()');
     }
 
     /**
      * Update a last history URL.
      */
     updateLastUrl() {
+		logger.debug('>>> Entering updateLastUrl()');
         this.lastUrl = this.getRouter().getCurrentUrl();
+		logger.debug('<<< Exiting updateLastUrl()');
     }
 
     /**
@@ -427,6 +446,8 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
      * @returns HTML.
      */
     getHeader(): string {
+		logger.debug('>>> Entering getHeader()');
+		logger.debug('<<< Exiting getHeader()');
         return '';
     }
 
@@ -498,10 +519,12 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
         });
 
         this.listenTo(view, 'after:save', () => {
+			const _start = Date.now();
             if (this.model) {
                 this.model.fetch();
             }
 
+			logger.info(`actionShowModal(data=${data}): API call took ${Date.now() - _start} ms`);
             if (this.collection) {
                 this.collection.fetch();
             }

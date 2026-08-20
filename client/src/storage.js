@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -47,6 +48,8 @@ class Storage {
      * @returns {string}
      */
     composeFullPrefix(type) {
+		logger.debug(`>>> Entering composeFullPrefix(type=${type})`);
+		logger.debug(`<<< Exiting composeFullPrefix(type=${type})`);
         return this.prefix + '-' + type;
     }
 
@@ -57,6 +60,8 @@ class Storage {
      * @returns {string}
      */
     composeKey(type, name) {
+		logger.debug(`>>> Entering composeKey(type=${type},name=${name})`);
+		logger.debug(`<<< Exiting composeKey(type=${type},name=${name})`);
         return this.composeFullPrefix(type) + '-' + name;
     }
 
@@ -65,10 +70,12 @@ class Storage {
      * @param {string} type
      */
     checkType(type) {
+		logger.debug(`>>> Entering checkType(type=${type})`);
         if (
             typeof type === 'undefined' &&
             toString.call(type) !== '[object String]' || type === 'cache'
         ) {
+			logger.debug(`<<< Exiting checkType(type=${type})`);
             throw new TypeError("Bad type \"" + type + "\" passed to Espo.Storage.");
         }
     }
@@ -81,10 +88,13 @@ class Storage {
      * @returns {boolean}
      */
     has(type, name) {
+		logger.debug(`>>> Entering has(type=${type},name=${name})`);
         this.checkType(type);
 
         const key = this.composeKey(type, name);
+		logger.warn(`has(type=${type},name=${name}): key → ${key}`);
 
+		logger.debug(`<<< Exiting has(type=${type},name=${name})`);
         return this.storageObject.getItem(key) !== null;
     }
 
@@ -96,9 +106,11 @@ class Storage {
      * @returns {*} Null if not stored.
      */
     get(type, name) {
+		logger.debug(`>>> Entering get(type=${type},name=${name})`);
         this.checkType(type);
 
         const key = this.composeKey(type, name);
+		logger.warn(`get(type=${type},name=${name}): key → ${key}`);
 
         let stored;
 
@@ -106,6 +118,7 @@ class Storage {
             stored = this.storageObject.getItem(key);
         }
         catch (error) {
+			logger.debug(`get(type=${type},name=${name}): stored → ${stored}`);
             console.error(error);
 
             return null;
@@ -136,6 +149,7 @@ class Storage {
             return result;
         }
 
+		logger.debug(`<<< Exiting get(type=${type},name=${name})`);
         return null;
     }
 
@@ -147,6 +161,7 @@ class Storage {
      * @param {*} value A value.
      */
     set(type, name, value) {
+		logger.debug(`>>> Entering set(type=${type},name=${name},value=${value})`);
         this.checkType(type);
 
         if (value === null) {
@@ -173,6 +188,7 @@ class Storage {
         catch (error) {
             console.error(error);
 
+			logger.debug(`<<< Exiting set(type=${type},name=${name},value=${value})`);
             return null;
         }
     }
@@ -184,6 +200,7 @@ class Storage {
      * @param {string} name A name.
      */
     clear(type, name) {
+		logger.debug(`>>> Entering clear(type=${type},name=${name})`);
         let reText;
 
         if (typeof type !== 'undefined') {
@@ -203,6 +220,7 @@ class Storage {
         for (const i in this.storageObject) {
             if (re.test(i)) {
                 delete this.storageObject[i];
+				logger.debug(`<<< Exiting clear(type=${type},name=${name})`);
             }
         }
     }

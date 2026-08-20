@@ -103,6 +103,7 @@ abstract class OAuth2Abstract implements IClient
         ?ClientManager $manager = null,
         ?Log $log = null
     ) {
+		$level = Logger::toMonologLevel($levelCode);
         $this->client = $client;
         $this->manager = $manager;
         $this->log = $log ?? $GLOBALS['log'];
@@ -116,7 +117,9 @@ abstract class OAuth2Abstract implements IClient
      */
     public function getParam($name)
     {
+		error_log(sprintf('>>> Entering getParam($name=%s)', is_scalar($name) ? $name : gettype($name)));
         if (in_array($name, $this->paramList)) {
+		error_log(sprintf('<<< Exiting getParam($name=%s)', is_scalar($name) ? $name : gettype($name)));
             return $this->$name;
         }
 
@@ -130,6 +133,7 @@ abstract class OAuth2Abstract implements IClient
      */
     public function setParam($name, $value)
     {
+		error_log(sprintf('>>> Entering setParam($name=%s,$value=%s)', is_scalar($name) ? $name : gettype($name), is_scalar($value) ? $value : gettype($value)));
         if (in_array($name, $this->paramList)) {
             $methodName = 'set' . ucfirst($name);
 
@@ -139,6 +143,7 @@ abstract class OAuth2Abstract implements IClient
 
             $this->$name = $value;
         }
+		error_log(sprintf('<<< Exiting setParam($name=%s,$value=%s)', is_scalar($name) ? $name : gettype($name), is_scalar($value) ? $value : gettype($value)));
     }
 
     /**
@@ -147,11 +152,13 @@ abstract class OAuth2Abstract implements IClient
      */
     public function setParams(array $params)
     {
+		error_log(sprintf('>>> Entering setParams($params=%s)', is_scalar($params) ? $params : gettype($params)));
         foreach ($this->paramList as $name) {
             if (array_key_exists($name, $params)) {
                 $this->setParam($name, $params[$name]);
             }
         }
+		error_log(sprintf('<<< Exiting setParams($params=%s)', is_scalar($params) ? $params : gettype($params)));
     }
 
     /**
@@ -166,7 +173,9 @@ abstract class OAuth2Abstract implements IClient
      */
     protected function afterTokenRefreshed(array $data): void
     {
+		error_log(sprintf('>>> Entering afterTokenRefreshed($data=%s)', is_scalar($data) ? $data : gettype($data)));
         $this->manager?->storeAccessToken($this, $data);
+		error_log(sprintf('<<< Exiting afterTokenRefreshed($data=%s)', is_scalar($data) ? $data : gettype($data)));
     }
 
     /**
@@ -180,6 +189,7 @@ abstract class OAuth2Abstract implements IClient
      */
     protected function getAccessTokenDataFromResponseResult($result): array
     {
+		error_log(sprintf('>>> Entering getAccessTokenDataFromResponseResult($result=%s)', is_scalar($result) ? $result : gettype($result)));
         $data = [];
 
         $data['accessToken'] = $result['access_token'] ?? null;
@@ -204,6 +214,7 @@ abstract class OAuth2Abstract implements IClient
          *   expiresAt: ?string,
          * }
          */
+		error_log(sprintf('<<< Exiting getAccessTokenDataFromResponseResult($result=%s)', is_scalar($result) ? $result : gettype($result)));
         return $data;
     }
 
@@ -217,6 +228,7 @@ abstract class OAuth2Abstract implements IClient
      */
     public function getAccessTokenFromAuthorizationCode(string $code)
     {
+		error_log(sprintf('>>> Entering getAccessTokenFromAuthorizationCode($code=%s)', is_scalar($code) ? $code : gettype($code)));
         $response = $this->client->getAccessToken(
             $this->getParam('tokenEndpoint'),
             Client::GRANT_TYPE_AUTHORIZATION_CODE,
@@ -253,6 +265,7 @@ abstract class OAuth2Abstract implements IClient
          *   refreshToken: ?string,
          * }
          */
+		error_log(sprintf('<<< Exiting getAccessTokenFromAuthorizationCode($code=%s)', is_scalar($code) ? $code : gettype($code)));
         return $data;
     }
 
@@ -261,6 +274,9 @@ abstract class OAuth2Abstract implements IClient
      */
     protected function getPingUrl()
     {
+		error_log(sprintf('>>> Entering getPingUrl()'));
+		error_log(sprintf('Throwing LogicException from getPingUrl()'));
+		error_log(sprintf('<<< Exiting getPingUrl()'));
         throw new LogicException("Ping is not implemented.");
     }
 
@@ -269,6 +285,8 @@ abstract class OAuth2Abstract implements IClient
      */
     public function ping()
     {
+		error_log(sprintf('>>> Entering ping()'));
+		$__logStart = microtime(true);
         if (empty($this->accessToken) || empty($this->clientId) || empty($this->clientSecret)) {
             return false;
         }
@@ -280,6 +298,9 @@ abstract class OAuth2Abstract implements IClient
 
             return true;
         } catch (Exception) {
+			error_log(sprintf('Exception in ping(): %s', $e->getMessage()));
+			error_log(sprintf('ping(): external service call took %s ms', round((microtime(true) - $__logStart) * 1000)));
+			error_log(sprintf('<<< Exiting ping()'));
             return false;
         }
     }
@@ -290,6 +311,7 @@ abstract class OAuth2Abstract implements IClient
      */
     public function handleAccessTokenActuality()
     {
+		error_log(sprintf('>>> Entering handleAccessTokenActuality()'));
         if (!$this->getParam('expiresAt')) {
             return;
         }
@@ -339,6 +361,7 @@ abstract class OAuth2Abstract implements IClient
         }
 
         $this->refreshToken();
+		error_log(sprintf('<<< Exiting handleAccessTokenActuality()'));
     }
 
     /**
@@ -347,7 +370,9 @@ abstract class OAuth2Abstract implements IClient
      */
     protected function isLocked(): bool
     {
+		error_log(sprintf('>>> Entering isLocked()'));
         if (!$this->manager) {
+		error_log(sprintf('<<< Exiting isLocked()'));
             return false;
         }
 
@@ -359,11 +384,13 @@ abstract class OAuth2Abstract implements IClient
      */
     protected function lock(): void
     {
+		error_log(sprintf('>>> Entering lock()'));
         if (!$this->manager) {
             return;
         }
 
         $this->manager->lockClient($this);
+		error_log(sprintf('<<< Exiting lock()'));
     }
 
     /**
@@ -371,11 +398,13 @@ abstract class OAuth2Abstract implements IClient
      */
     protected function unlock(): void
     {
+		error_log(sprintf('>>> Entering unlock()'));
         if (!$this->manager) {
             return;
         }
 
         $this->manager->unlockClient($this);
+		error_log(sprintf('<<< Exiting unlock()'));
     }
 
     /**
@@ -383,11 +412,13 @@ abstract class OAuth2Abstract implements IClient
      */
     private function controlRefreshTokenAttempts(): void
     {
+		error_log(sprintf('>>> Entering controlRefreshTokenAttempts()'));
         if (!$this->manager) {
             return;
         }
 
         $this->manager->controlRefreshTokenAttempts($this);
+		error_log(sprintf('<<< Exiting controlRefreshTokenAttempts()'));
     }
 
     /**
@@ -395,11 +426,13 @@ abstract class OAuth2Abstract implements IClient
      */
     protected function reFetch(): void
     {
+		error_log(sprintf('>>> Entering reFetch()'));
         if (!$this->manager) {
             return;
         }
 
         $this->manager->reFetchClient($this);
+		error_log(sprintf('<<< Exiting reFetch()'));
     }
 
     /**
@@ -419,6 +452,7 @@ abstract class OAuth2Abstract implements IClient
         $allowRenew = true
     ) {
 
+		error_log(sprintf('>>> Entering request($url=%s,$params=%s,$httpMethod=%s,$contentType=%s,$allowRenew=%s)', is_scalar($url) ? $url : gettype($url), is_scalar($params) ? $params : gettype($params), is_scalar($httpMethod) ? $httpMethod : gettype($httpMethod), is_scalar($contentType) ? $contentType : gettype($contentType), is_scalar($allowRenew) ? $allowRenew : gettype($allowRenew)));
         $this->handleAccessTokenActuality();
 
         $httpHeaders = [];
@@ -440,6 +474,7 @@ abstract class OAuth2Abstract implements IClient
         try {
             $response = $this->client->request($url, $params, $httpMethod, $httpHeaders);
         } catch (Exception $e) {
+			error_log(sprintf('Exception in request($url=%s,$params=%s,$httpMethod=%s,$contentType=%s,$allowRenew=%s): %s', is_scalar($url) ? $url : gettype($url), is_scalar($params) ? $params : gettype($params), is_scalar($httpMethod) ? $httpMethod : gettype($httpMethod), is_scalar($contentType) ? $contentType : gettype($contentType), is_scalar($allowRenew) ? $allowRenew : gettype($allowRenew), $e->getMessage()));
             throw new Error($e->getMessage(), 0, $e);
         }
 
@@ -478,6 +513,8 @@ abstract class OAuth2Abstract implements IClient
 
         $this->log->debug("OAuth response: " . Json::encode($response));
 
+		error_log(sprintf('<<< Exiting request($url=%s,$params=%s,$httpMethod=%s,$contentType=%s,$allowRenew=%s)', is_scalar($url) ? $url : gettype($url), is_scalar($params) ? $params : gettype($params), is_scalar($httpMethod) ? $httpMethod : gettype($httpMethod), is_scalar($contentType) ? $contentType : gettype($contentType), is_scalar($allowRenew) ? $allowRenew : gettype($allowRenew)));
+		error_log(sprintf('request($url,$params,$httpMethod,$contentType,$allowRenew)=%s,%s,%s,%s,%s: external service call %s took %s ms', is_scalar($url) ? $url : gettype($url), is_scalar($params) ? $params : gettype($params), is_scalar($httpMethod) ? $httpMethod : gettype($httpMethod), is_scalar($contentType) ? $contentType : gettype($contentType), is_scalar($allowRenew) ? $allowRenew : gettype($allowRenew), is_scalar($url) ? $url : gettype($url), round((microtime(true) - $__logStart) * 1000)));
         throw new Error("Oauth: Error after requesting $httpMethod $url$reasonPart.", (int) $code);
     }
 
@@ -487,7 +524,9 @@ abstract class OAuth2Abstract implements IClient
      */
     protected function refreshToken()
     {
+		error_log(sprintf('>>> Entering refreshToken()'));
         if (empty($this->refreshToken)) {
+				error_log(sprintf('Throwing Error from refreshToken()'));
             throw new Error(
                 "Oauth: Could not refresh token for client $this->clientId, because refreshToken is empty.");
         }
@@ -503,6 +542,7 @@ abstract class OAuth2Abstract implements IClient
                 ['refresh_token' => $this->refreshToken]
             );
         } catch (Exception $e) {
+			error_log(sprintf('Exception in refreshToken(): %s', $e->getMessage()));
             $this->unlock();
             $this->controlRefreshTokenAttempts();
 
@@ -526,6 +566,7 @@ abstract class OAuth2Abstract implements IClient
 
         $this->log->error("Oauth: Refreshing token failed for client $this->clientId: " . json_encode($response));
 
+		error_log(sprintf('<<< Exiting refreshToken()'));
         return false;
     }
 
@@ -537,6 +578,7 @@ abstract class OAuth2Abstract implements IClient
      */
     protected function handleErrorResponse($response)
     {
+		error_log(sprintf('>>> Entering handleErrorResponse($response=%s)', is_scalar($response) ? $response : gettype($response)));
         if ($response['code'] == 401 && !empty($response['result'])) {
             if (str_contains($response['header'], 'error=invalid_token')) {
                 return ['action' => 'refreshToken'];
@@ -557,6 +599,7 @@ abstract class OAuth2Abstract implements IClient
             }
         }
 
+		error_log(sprintf('<<< Exiting handleErrorResponse($response=%s)', is_scalar($response) ? $response : gettype($response)));
         return null;
     }
 }

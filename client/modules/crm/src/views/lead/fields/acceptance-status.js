@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,16 +28,20 @@
  ************************************************************************/
 
 define('crm:views/lead/fields/acceptance-status', ['views/fields/enum-column'], function (Dep) {
+logger.debug(`>>> Entering define(searchTypeList=${searchTypeList})`);
 
     return Dep.extend({
 
         searchTypeList: ['anyOf', 'noneOf'],
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             this.params.options = this.getMetadata().get('entityDefs.Meeting.fields.acceptanceStatus.options');
             this.params.translation = 'Meeting.options.acceptanceStatus';
 
             Dep.prototype.setup.call(this);
+			logger.debug('<<< Exiting setup()');
         },
     });
+	logger.debug(`<<< Exiting define(searchTypeList=${searchTypeList})`);
 });

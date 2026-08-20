@@ -28,20 +28,25 @@
 
 import FloatFieldView from 'views/fields/float';
 import Helper from 'helpers/misc/foreign-field';
+const logger = console;
 
 class ForeignFloatFieldView extends FloatFieldView {
 
     type = 'foreign'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         const helper = new Helper(this);
         const foreignParams = helper.getForeignParams();
+		logger.debug(`setup(): helper → ${helper}`);
+		logger.debug(`setup(): foreignParams → ${foreignParams}`);
 
         for (const param in foreignParams) {
             this.params[param] = foreignParams[param];
         }
 
         super.setup();
+		logger.debug('<<< Exiting setup()');
     }
 }
 

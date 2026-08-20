@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import LayoutBaseView from 'views/admin/layouts/base';
+const logger = console;
 
 /**
  * @abstract
@@ -40,6 +41,8 @@ class LayoutRowsView extends LayoutBaseView {
     editable = false
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             scope: this.scope,
             type: this.type,
@@ -54,12 +57,15 @@ class LayoutRowsView extends LayoutBaseView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.itemsData = {};
 
         super.setup();
+		logger.debug(`setup(): this.itemsData → ${this.itemsData}`);
 
         this.events['click a[data-action="editItem"]'] = e => {
             const name = $(e.target).closest('li').data('name');
+			logger.debug(`setup(): name → ${name}`);
 
             this.editRow(name);
         };
@@ -71,6 +77,7 @@ class LayoutRowsView extends LayoutBaseView {
         Espo.loader.require('res!client/css/misc/layout-manager-rows.css', styleCss => {
             this.$style = $('<style>').html(styleCss).appendTo($('body'));
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     onRemove() {
@@ -106,6 +113,7 @@ class LayoutRowsView extends LayoutBaseView {
     fetch() {
         const layout = [];
 
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
         $("#layout ul.enabled > li").each((i, el) => {
             const o = {};
 

@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,10 +28,12 @@
  ************************************************************************/
 
 define('crm:views/mass-email/record/detail-bottom', ['views/record/detail-bottom'], function (Dep) {
+logger.debug(`>>> Entering define(setupPanels=${setupPanels})`);
 
     return Dep.extend({
 
         setupPanels: function () {
+			logger.debug('>>> Entering setupPanels()');
             Dep.prototype.setupPanels.call(this);
 
             this.panelList.unshift({
@@ -43,10 +46,14 @@ define('crm:views/mass-email/record/detail-bottom', ['views/record/detail-bottom
                 rowActionsView: 'views/record/row-actions/empty',
                 filterList: ['all', 'pending', 'sent', 'failed'],
             });
+			logger.debug('<<< Exiting setupPanels()');
         },
 
         afterRender: function () {
+			logger.debug('>>> Entering afterRender()');
             Dep.prototype.setupPanels.call(this);
+			logger.debug(`<<< Exiting define(setupPanels=${setupPanels})`);
+			logger.debug('<<< Exiting afterRender()');
         },
     });
 });

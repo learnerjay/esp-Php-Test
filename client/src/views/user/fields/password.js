@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import PasswordFieldView from 'views/fields/password';
+const logger = console;
 
 class UserPasswordFieldView extends PasswordFieldView {
 
@@ -37,6 +38,7 @@ class UserPasswordFieldView extends PasswordFieldView {
     ]
 
     init() {
+		logger.debug('>>> Entering init()');
         const tooltipItemList = [];
 
         this.strengthParams = this.options.strengthParams || {
@@ -47,6 +49,7 @@ class UserPasswordFieldView extends PasswordFieldView {
             passwordStrengthSpecialCharacterCount: this.getConfig().get('passwordStrengthSpecialCharacterCount'),
         };
 
+		logger.debug(`init(): this.strengthParams → ${this.strengthParams}`);
         const minLength = this.strengthParams.passwordStrengthLength;
 
         if (minLength) {
@@ -94,11 +97,14 @@ class UserPasswordFieldView extends PasswordFieldView {
             this.tooltipText = this.translate('Requirements', 'labels', 'User') + ':\n' + tooltipItemList.join('\n');
         }
 
+		logger.debug(`init(): this.tooltip → ${this.tooltip}`);
         super.init();
+		logger.debug('<<< Exiting init()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     validateStrength() {
+		logger.debug('>>> Entering validateStrength()');
         if (!this.model.get(this.name)) {
             return;
         }
@@ -191,6 +197,7 @@ class UserPasswordFieldView extends PasswordFieldView {
 
         if (requiredSpecialCharacterCount) {
             let count = 0;
+			logger.debug(`validateStrength(): count → ${count}`);
 
             password.split('').forEach(c => {
                 if ("'-!\"#$%&()*,./:;?@[]^_`{|}~+<=>".includes(c)) {

@@ -27,20 +27,27 @@
  ************************************************************************/
 
 import Acl from 'acl';
+const logger = console;
 
 class ImportAcl extends Acl {
 
     checkScope(data, action, precise, entityAccessData) {
+		logger.debug(`>>> Entering checkScope(data=${data},action=${action},precise=${precise},entityAccessData=${entityAccessData})`);
+		logger.debug(`<<< Exiting checkScope(data=${data},action=${action},precise=${precise},entityAccessData=${entityAccessData})`);
         return !!data;
     }
 
     // noinspection JSUnusedGlobalSymbols,JSUnusedLocalSymbols
     checkModelRead(model, data, precise) {
+		logger.debug(`>>> Entering checkModelRead(model=${model},data=${data},precise=${precise})`);
+		logger.debug(`<<< Exiting checkModelRead(model=${model},data=${data},precise=${precise})`);
         return true;
     }
 
     checkIsOwner(model) {
+		logger.debug(`>>> Entering checkIsOwner(model=${model})`);
         if (this.getUser().id === model.get('createdById')) {
+		logger.debug(`<<< Exiting checkIsOwner(model=${model})`);
             return true;
         }
 
@@ -48,6 +55,8 @@ class ImportAcl extends Acl {
     }
 
     checkModelDelete(model, data, precise) {
+		logger.debug(`>>> Entering checkModelDelete(model=${model},data=${data},precise=${precise})`);
+		logger.debug(`<<< Exiting checkModelDelete(model=${model},data=${data},precise=${precise})`);
         return true;
     }
 }

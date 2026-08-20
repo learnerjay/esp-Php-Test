@@ -27,14 +27,18 @@
  ************************************************************************/
 
 import Acl from 'acl';
+const logger = console;
 
 export default class extends Acl {
 
     checkScope(data, action, precise, entityAccessData) {
+		logger.debug(`>>> Entering checkScope(data=${data},action=${action},precise=${precise},entityAccessData=${entityAccessData})`);
         if (action === 'create' || action === 'delete') {
             action = 'edit';
         }
 
+		logger.debug(`checkScope(data=${data},action=${action},precise=${precise},entityAccessData=${entityAccessData}): action → ${action}`);
+		logger.debug(`<<< Exiting checkScope(data=${data},action=${action},precise=${precise},entityAccessData=${entityAccessData})`);
         return super.checkScope(data, action, precise, entityAccessData);
     }
 }

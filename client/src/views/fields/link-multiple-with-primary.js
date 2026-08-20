@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import LinkMultipleFieldView from 'views/fields/link-multiple';
+const logger = console;
 
 /**
  * A link-multiple field with a primary.
@@ -40,6 +41,7 @@ class LinkMultipleWithPrimaryFieldView extends LinkMultipleFieldView {
     primaryLink
 
     switchPrimary(id) {
+		logger.debug(`>>> Entering switchPrimary(id=${id})`);
         const $switch = this.$el.find(`[data-id="${id}"][data-action="switchPrimary"]`);
 
         if (!$switch.hasClass('active')) {
@@ -53,6 +55,7 @@ class LinkMultipleWithPrimaryFieldView extends LinkMultipleFieldView {
             this.setPrimaryId(id);
 
             this.trigger('change');
+			logger.debug(`<<< Exiting switchPrimary(id=${id})`);
         }
     }
 
@@ -60,24 +63,31 @@ class LinkMultipleWithPrimaryFieldView extends LinkMultipleFieldView {
      * @inheritDoc
      */
     getAttributeList() {
+		logger.debug('>>> Entering getAttributeList()');
         const list = super.getAttributeList();
 
+		logger.debug(`getAttributeList(): list → ${list}`);
         list.push(this.primaryIdAttribute);
         list.push(this.primaryNameAttribute);
 
+		logger.debug('<<< Exiting getAttributeList()');
         return list;
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.primaryLink = this.options.primaryLink || this.primaryLink ||
             this.model.getFieldParam(this.name, 'primaryLink');
 
+		logger.debug(`setup(): this.primaryLink → ${this.primaryLink}`);
         this.primaryIdAttribute = this.primaryLink + 'Id';
         this.primaryNameAttribute = this.primaryLink + 'Name';
 
         super.setup();
+		logger.debug(`setup(): this.primaryIdAttribute → ${this.primaryIdAttribute}`);
 
         this.primaryId = this.model.get(this.primaryIdAttribute);
+		logger.debug(`setup(): this.primaryNameAttribute → ${this.primaryNameAttribute}`);
         this.primaryName = this.model.get(this.primaryNameAttribute);
 
         this.listenTo(this.model, 'change:' + this.primaryIdAttribute, () => {
@@ -88,8 +98,10 @@ class LinkMultipleWithPrimaryFieldView extends LinkMultipleFieldView {
         this.events['click [data-action="switchPrimary"]'] = e => {
             const $target = $(e.currentTarget);
             const id = $target.data('id');
+			logger.debug(`setup(): id → ${id}`);
 
             this.switchPrimary(id);
+			logger.debug('<<< Exiting setup()');
         };
     }
 
@@ -98,16 +110,19 @@ class LinkMultipleWithPrimaryFieldView extends LinkMultipleFieldView {
      * @param {string|null} id An ID.
      */
     setPrimaryId(id) {
+		logger.debug(`>>> Entering setPrimaryId(id=${id})`);
         this.primaryId = id;
 
         this.primaryName = id ?
             this.nameHash[id] : null;
+			logger.debug(`<<< Exiting setPrimaryId(id=${id})`);
     }
 
     /**
      * @protected
      */
     renderLinks() {
+		logger.debug('>>> Entering renderLinks()');
         if (this.primaryId) {
             this.addLinkHtml(this.primaryId, this.primaryName);
         }
@@ -115,6 +130,7 @@ class LinkMultipleWithPrimaryFieldView extends LinkMultipleFieldView {
         this.ids.forEach(id => {
             if (id !== this.primaryId) {
                 this.addLinkHtml(id, this.nameHash[id]);
+				logger.debug('<<< Exiting renderLinks()');
             }
         });
     }
@@ -123,6 +139,7 @@ class LinkMultipleWithPrimaryFieldView extends LinkMultipleFieldView {
      * @inheritDoc
      */
     getValueForDisplay() {
+		logger.debug('>>> Entering getValueForDisplay()');
         if (this.isDetailMode() || this.isListMode()) {
             const itemList = [];
 
@@ -140,6 +157,7 @@ class LinkMultipleWithPrimaryFieldView extends LinkMultipleFieldView {
                 }
             });
 
+			logger.debug('<<< Exiting getValueForDisplay()');
             return itemList
                 .map(item => $('<div>')
                     .addClass('link-multiple-item')

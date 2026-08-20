@@ -30,6 +30,7 @@ import {inject} from 'di';
 import LayoutManager from 'layout-manager';
 import Metadata from 'metadata';
 import FieldManager from 'field-manager';
+const logger = console;
 
 class SelectProvider {
 
@@ -63,6 +64,8 @@ class SelectProvider {
      * @return {Promise<string[]>}
      */
     get(entityType, layoutName) {
+		logger.debug(`>>> Entering get(entityType=${entityType},layoutName=${layoutName})`);
+		logger.debug(`<<< Exiting get(entityType=${entityType},layoutName=${layoutName})`);
         return new Promise(resolve => {
             this.layoutManager.get(entityType, layoutName || 'list', layout => {
                 const list = this.getFromLayout(entityType, layout);
@@ -81,6 +84,7 @@ class SelectProvider {
      * @return {string[]}
      */
     getFromLayout(entityType, listLayout, settings) {
+		logger.debug(`>>> Entering getFromLayout(entityType=${entityType},listLayout=${listLayout},settings=${settings})`);
         const list = [];
 
         listLayout.forEach(item => {
@@ -98,6 +102,7 @@ class SelectProvider {
 
             const field = item.name;
             const type = this.metadata.get(`entityDefs.${entityType}.fields.${field}.type`);
+			logger.debug(`getFromLayout(entityType=${entityType},listLayout=${listLayout},settings=${settings}): type → ${type}`);
 
             if (!type) {
                 return;
@@ -106,6 +111,7 @@ class SelectProvider {
             list.push(...this.fieldManager.getEntityTypeFieldAttributeList(entityType, field));
         });
 
+		logger.debug(`<<< Exiting getFromLayout(entityType=${entityType},listLayout=${listLayout},settings=${settings})`);
         return list;
     }
 }

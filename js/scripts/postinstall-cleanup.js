@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -29,6 +30,7 @@
 const fs = require('fs');
 
 function rmDir(path) {
+	logger.debug(`>>> Entering rmDir(path=${path})`);
     if (!fs.existsSync(path)) {
         return;
     }
@@ -42,15 +44,18 @@ function rmDir(path) {
 
 
     fs.rmdirSync(path, {recursive: true});
+	logger.debug(`<<< Exiting rmDir(path=${path})`);
 }
 
 function rmFile(path) {
+	logger.debug(`>>> Entering rmFile(path=${path})`);
     if (!fs.existsSync(path)) {
         return;
     }
 
 
     fs.unlinkSync(path);
+	logger.debug(`<<< Exiting rmFile(path=${path})`);
 }
 
 

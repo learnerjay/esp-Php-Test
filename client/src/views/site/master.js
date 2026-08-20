@@ -33,6 +33,7 @@ import $ from 'jquery';
 import CollapsedModalBarView from 'views/collapsed-modal-bar';
 import {inject} from 'di';
 import ShortcutManager from 'helpers/site/shortcut-manager';
+const logger = console;
 
 class MasterSiteView extends View {
 
@@ -80,14 +81,19 @@ class MasterSiteView extends View {
     shortcutManager
 
     showLoadingNotification() {
+		logger.debug('>>> Entering showLoadingNotification()');
         Espo.Ui.notifyWait();
+		logger.debug('<<< Exiting showLoadingNotification()');
     }
 
     hideLoadingNotification() {
+		logger.debug('>>> Entering hideLoadingNotification()');
         Espo.Ui.notify(false);
+		logger.debug('<<< Exiting hideLoadingNotification()');
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         $(window).on('resize.' + this.cid, () => {
             this.adjustContent();
         });
@@ -95,20 +101,26 @@ class MasterSiteView extends View {
         this.collapsedModalBarView = new CollapsedModalBarView();
 
         this.assignView('collapsedModalBar', this.collapsedModalBarView, '> .collapsed-modal-bar');
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
      * @return {Bull.View|null}
      */
     getMainView() {
+		logger.debug('>>> Entering getMainView()');
+		logger.debug('<<< Exiting getMainView()');
         return this.getView('main');
     }
 
     onRemove() {
+		logger.debug('>>> Entering onRemove()');
         $(window).off('resize.' + this.cid);
+		logger.debug('<<< Exiting onRemove()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         /** @type {Object.<string, Record>} */
         const params = this.getThemeManager().getParam('params');
 
@@ -123,13 +135,16 @@ class MasterSiteView extends View {
         body.dataset.themeName = this.getThemeManager().getName();
 
         const footerView = this.getView('footer');
+		logger.debug(`afterRender(): footerView → ${footerView}`);
 
         if (footerView) {
             const html = footerView.$el.html() || '';
+			logger.debug(`afterRender(): html → ${html}`);
 
             if ((html.match(/espocrm/gi) || []).length < 2) {
                 const text = 'PHAgY2xhc3M9ImNyZWRpdCBzbWFsbCI+JmNvcHk7IDxhIGhyZWY9Imh0dHA6Ly93d3cuZXNwb2Nyb' +
                     'S5jb20iPkVzcG9DUk08L2E+PC9wPg==';
+					logger.debug(`afterRender(): text → ${text}`);
 
                 let decText;
 
@@ -139,6 +154,7 @@ class MasterSiteView extends View {
                     decText = atob(text);
                 }
 
+				logger.debug(`afterRender(): decText → ${decText}`);
                 if (decText) {
                     footerView.$el.html(decText);
                 }
@@ -150,6 +166,7 @@ class MasterSiteView extends View {
         this.adjustContent();
 
         const extensions = this.getHelper().getAppParam('extensions') || [];
+		logger.debug(`afterRender(): extensions → ${extensions}`);
 
         if (this.getConfig().get('maintenanceMode')) {
             this.createView('dialog', 'views/modal', {
@@ -171,6 +188,7 @@ class MasterSiteView extends View {
             this.createView('dialog', 'views/modals/auth2fa-required', {}, (view) => {
                 view.render();
             });
+			logger.debug('<<< Exiting afterRender()');
         }
         else if (extensions.length !== 0) {
             this.processExtensions(extensions);

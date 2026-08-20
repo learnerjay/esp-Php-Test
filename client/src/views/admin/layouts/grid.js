@@ -28,6 +28,7 @@
 
 import LayoutBaseView from 'views/admin/layouts/base';
 import View from 'view';
+const logger = console;
 
 /**
  * @abstract
@@ -44,6 +45,8 @@ class LayoutGridView extends LayoutBaseView {
     panelDynamicLogicDefs = null
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             scope: this.scope,
             type: this.type,
@@ -62,6 +65,8 @@ class LayoutGridView extends LayoutBaseView {
             await this.addPanel();
             this.setIsChanged();
             this.makeDraggable();
+			logger.debug(`>>> Entering function(e=${e})`);
+			logger.debug(`<<< Exiting function(e=${e})`);
         },
         /** @this LayoutGridView */
         'click #layout a[data-action="removePanel"]': function (e) {
@@ -242,10 +247,13 @@ class LayoutGridView extends LayoutBaseView {
     }
 
     normalizeDisabledItemList() {
+		logger.debug('>>> Entering normalizeDisabledItemList()');
         //$('#layout ul.cells.disabled > li').each((i, el) => {});
+		logger.debug('<<< Exiting normalizeDisabledItemList()');
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.events = {
@@ -253,11 +261,14 @@ class LayoutGridView extends LayoutBaseView {
             ...this.events,
         };
 
+		logger.debug(`setup(): this.events → ${this.events}`);
         this.panelsData = {};
 
+		logger.debug(`setup(): this.panelsData → ${this.panelsData}`);
         Espo.loader.require('res!client/css/misc/layout-manager-grid.css', styleCss => {
             this.$style = $('<style>').html(styleCss).appendTo($('body'));
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     onRemove() {
@@ -498,6 +509,7 @@ class LayoutGridView extends LayoutBaseView {
     fetch() {
         const layout = [];
 
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
         $("#layout ul.panels > li").each((i, el) => {
             const $label = $(el).find('header label');
 

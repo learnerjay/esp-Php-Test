@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import Ajax from 'ajax';
+const logger = console;
 
 /**
  * @todo Move to modules/crm/helpers.
@@ -37,10 +38,13 @@ class KnowledgeBaseHelper {
      * @param {module:language} language
      */
     constructor(language) {
+		logger.debug(`>>> Entering constructor(language=${language})`);
         this.language = language;
+		logger.debug(`<<< Exiting constructor(language=${language})`);
     }
 
     getAttributesForEmail(model, attributes, callback) {
+		logger.debug(`>>> Entering getAttributesForEmail(model=${model},attributes=${attributes},callback=${callback})`);
         attributes = attributes || {};
         attributes.body = model.get('body');
 
@@ -50,6 +54,7 @@ class KnowledgeBaseHelper {
             attributes.name = '';
         }
 
+		logger.debug(`getAttributesForEmail(model=${model},attributes=${attributes},callback=${callback}): attributes.name → ${attributes.name}`);
         attributes.name += this.language.translate('KnowledgeBaseArticle', 'scopeNames') + ': ' +
             model.get('name');
 
@@ -64,6 +69,7 @@ class KnowledgeBaseHelper {
 
             callback(attributes);
         });
+		logger.debug(`<<< Exiting getAttributesForEmail(model=${model},attributes=${attributes},callback=${callback})`);
     }
 }
 

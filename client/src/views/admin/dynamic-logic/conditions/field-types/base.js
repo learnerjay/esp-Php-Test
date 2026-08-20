@@ -29,6 +29,7 @@
 import View from 'view';
 import Select from 'ui/select';
 import Model from 'model';
+const logger = console;
 
 export default class DynamicLogicConditionFieldTypeBaseView extends View {
 
@@ -80,6 +81,8 @@ export default class DynamicLogicConditionFieldTypeBaseView extends View {
     }
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             type: this.type,
             field: this.field,
@@ -90,22 +93,30 @@ export default class DynamicLogicConditionFieldTypeBaseView extends View {
     }
 
     translateLeftString() {
+		logger.debug('>>> Entering translateLeftString()');
+		logger.debug('<<< Exiting translateLeftString()');
         return this.translate(this.field, 'fields', this.scope);
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.type = this.options.type;
         this.field = this.options.field;
         this.scope = this.options.scope;
+		logger.debug(`setup(): this.type → ${this.type}`);
         this.fieldType = this.options.fieldType;
 
+		logger.debug(`setup(): this.field → ${this.field}`);
         this.itemData = this.options.itemData;
         this.additionalData = (this.itemData.data || {});
+		logger.debug(`setup(): this.scope → ${this.scope}`);
 
         // Warning. The same data is retrieved in group-base.
         this.typeList =
             this.getMetadata().get(`entityDefs.${this.scope}.fields.${this.field}.dynamicLogicConditionTypeList`) ??
+			logger.debug(`setup(): this.fieldType → ${this.fieldType}`);
             this.getMetadata().get(`clientDefs.DynamicLogic.fieldTypes.${this.fieldType}.typeList`);
+			logger.debug(`setup(): this.itemData → ${this.itemData}`);
 
         this.baseModel = new Model();
 
@@ -119,16 +130,20 @@ export default class DynamicLogicConditionFieldTypeBaseView extends View {
 
             this.wait(false);
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
      * @return {Promise<Model>}
      */
     async createModel() {
+		logger.debug('>>> Entering createModel()');
+		logger.debug('<<< Exiting createModel()');
         return this.getModelFactory().create(this.scope);
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.$type = this.$el.find('select[data-name="type"]');
 
         Select.init(this.$type.get(0));
@@ -138,9 +153,11 @@ export default class DynamicLogicConditionFieldTypeBaseView extends View {
 
             this.manageValue();
         });
+		logger.debug('<<< Exiting afterRender()');
     }
 
     populateValues() {
+		logger.debug('>>> Entering populateValues()');
         if (this.getValueType() === 'varchar-matches') {
             if (this.itemData.attribute) {
                 this.baseModel.set(this.itemData.attribute, this.itemData.value);
@@ -154,14 +171,18 @@ export default class DynamicLogicConditionFieldTypeBaseView extends View {
         }
 
         this.model.set(this.additionalData.values || {});
+		logger.debug('<<< Exiting populateValues()');
     }
 
     /**
      * @return {string}
      */
     getValueViewName() {
+		logger.debug('>>> Entering getValueViewName()');
         const fieldType = this.getMetadata().get(`entityDefs.${this.scope}.fields.${this.field}.type`) || 'base';
 
+		logger.debug(`getValueViewName(): fieldType → ${fieldType}`);
+		logger.debug('<<< Exiting getValueViewName()');
         return this.getMetadata().get(`entityDefs.${this.scope}.fields.${this.field}.view`) ||
             this.getFieldManager().getViewName(fieldType);
     }
@@ -170,6 +191,8 @@ export default class DynamicLogicConditionFieldTypeBaseView extends View {
      * @return {string}
      */
     getValueFieldName() {
+		logger.debug('>>> Entering getValueFieldName()');
+		logger.debug('<<< Exiting getValueFieldName()');
         return this.field;
     }
 
@@ -177,6 +200,8 @@ export default class DynamicLogicConditionFieldTypeBaseView extends View {
      * @return {string}
      */
     getValueType() {
+		logger.debug('>>> Entering getValueType()');
+		logger.debug('<<< Exiting getValueType()');
         return this.getMetadata()
                 .get(`clientDefs.DynamicLogic.fieldTypes.${this.fieldType}.conditionTypes.${this.type}.valueType`) ||
             this.getMetadata()
@@ -184,10 +209,13 @@ export default class DynamicLogicConditionFieldTypeBaseView extends View {
     }
 
     manageValue() {
+		logger.debug('>>> Entering manageValue()');
         const valueType = this.getValueType();
 
+		logger.debug(`manageValue(): valueType → ${valueType}`);
         if (valueType === 'field') {
             const viewName = this.getValueViewName();
+			logger.debug(`manageValue(): viewName → ${viewName}`);
             const fieldName = this.getValueFieldName();
 
             this.createView('value', viewName, {
@@ -198,6 +226,7 @@ export default class DynamicLogicConditionFieldTypeBaseView extends View {
                 readOnlyDisabled: true,
             }, view => {
                 if (this.isRendered()) {
+					logger.debug(`manageValue(): fieldName → ${fieldName}`);
                     view.render();
                 }
             });
@@ -209,6 +238,7 @@ export default class DynamicLogicConditionFieldTypeBaseView extends View {
             this.clearView('value');
 
             const methodName = 'createValueView' + Espo.Utils.upperCaseFirst(this.type);
+			logger.debug(`manageValue(): methodName → ${methodName}`);
 
             this[methodName]();
 
@@ -248,20 +278,27 @@ export default class DynamicLogicConditionFieldTypeBaseView extends View {
         }
 
         this.clearView('value');
+		logger.debug('<<< Exiting manageValue()');
     }
 
     /**
      * @return {import('views/fields/base')}
      */
     getValueView() {
+		logger.debug('>>> Entering getValueView()');
+		logger.debug('<<< Exiting getValueView()');
         return this.getView('value');
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const valueView = this.getValueView();
 
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
+		logger.debug(`fetch(): valueView → ${valueView}`);
         const model = this.getValueType() === 'varchar-matches' ? this.baseModel : this.model;
 
+		logger.debug(`fetch(): model → ${model}`);
         const item = {
             type: this.type,
             attribute: this.field,
@@ -273,6 +310,7 @@ export default class DynamicLogicConditionFieldTypeBaseView extends View {
             item.value = model.get(this.field);
         }
 
+		logger.debug('<<< Exiting fetch()');
         return item;
     }
 }

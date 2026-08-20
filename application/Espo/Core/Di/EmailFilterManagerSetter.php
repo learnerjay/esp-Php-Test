@@ -40,6 +40,9 @@ trait EmailFilterManagerSetter
 
     public function setEmailFilterManager(EmailFilterManager $emailFilterManager): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->emailFilterManager = $emailFilterManager;
+		error_log(sprintf('>>> Entering setEmailFilterManager($emailFilterManager=%s)', is_scalar($emailFilterManager) ? $emailFilterManager : gettype($emailFilterManager)));
+		error_log(sprintf('<<< Exiting setEmailFilterManager($emailFilterManager=%s)', is_scalar($emailFilterManager) ? $emailFilterManager : gettype($emailFilterManager)));
     }
 }

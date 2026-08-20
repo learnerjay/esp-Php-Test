@@ -27,13 +27,16 @@
  ************************************************************************/
 
 import EditRecordView from 'views/record/edit';
+const logger = console;
 
 export default class extends EditRecordView {
 
     afterSave() {
+		logger.debug('>>> Entering afterSave()');
         this.getBaseController().clearScopeStoredMainView('Email');
 
         super.afterSave();
+		logger.debug('<<< Exiting afterSave()');
     }
 }
 

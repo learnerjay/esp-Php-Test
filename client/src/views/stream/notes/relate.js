@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import NoteStreamView from 'views/stream/note';
+const logger = console;
 
 class RelateNoteStreamView extends NoteStreamView {
 
@@ -34,6 +35,8 @@ class RelateNoteStreamView extends NoteStreamView {
     messageName = 'relate'
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             relatedTypeString: this.translateEntityType(this.entityType),
@@ -42,14 +45,18 @@ class RelateNoteStreamView extends NoteStreamView {
     }
 
     init() {
+		logger.debug('>>> Entering init()');
         if (this.getUser().isAdmin()) {
             this.isRemovable = true;
         }
 
+		logger.debug(`init(): this.isRemovable → ${this.isRemovable}`);
         super.init();
+		logger.debug('<<< Exiting init()');
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         const data = this.model.get('data') || {};
 
         this.entityType = this.model.get('relatedType') || data.entityType || null;
@@ -71,6 +78,7 @@ class RelateNoteStreamView extends NoteStreamView {
         }
 
         this.createMessage();
+		logger.debug('<<< Exiting setup()');
     }
 }
 

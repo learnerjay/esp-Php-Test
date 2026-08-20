@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class RecordListPagination extends View {
 
@@ -35,21 +36,27 @@ class RecordListPagination extends View {
     isStandaloneComponent = true
 
     data() {
+		logger.debug('>>> Entering data()');
         const total = this.collection.total;
         const offset = this.collection.offset;
+		logger.debug(`data(): total → ${total}`);
         const length = this.collection.length;
 
         const next = this.collection.hasNextPage();
+		logger.debug(`data(): next → ${next}`);
         const last = next && total >= 0;
 
         const from = offset + 1;
         const to = offset + length;
 
         const currentPageNumber = this.getCurrentPageNumber();
+		logger.debug(`data(): currentPageNumber → ${currentPageNumber}`);
         const lastPageNumber = this.getLastPageNumber();
+		logger.debug(`data(): lastPageNumber → ${lastPageNumber}`);
 
         const noTotal = !this.displayTotalCount || total < 0;
 
+		logger.debug('<<< Exiting data()');
         return {
             hasGoToPage: lastPageNumber > 1 || total < 0,
             currentPageNumber: currentPageNumber,
@@ -67,6 +74,7 @@ class RecordListPagination extends View {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.recordView = /** @type {import('views/record/list').default} */this.options.recordView;
 
         this.listenTo(this.collection, 'update', () => {
@@ -87,6 +95,7 @@ class RecordListPagination extends View {
             }
 
             const result = this.goToNumber(parseInt(input.value));
+			logger.debug(`setup(): result → ${result}`);
 
             if (!result) {
                 input.value = this.getCurrentPageNumber();
@@ -107,12 +116,16 @@ class RecordListPagination extends View {
         });
 
         this.displayTotalCount = this.options.displayTotalCount;
+		logger.debug(`setup(): this.displayTotalCount → ${this.displayTotalCount}`);
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
      * @return {number|null}
      */
     getCurrentPageNumber() {
+		logger.debug('>>> Entering getCurrentPageNumber()');
+		logger.debug('<<< Exiting getCurrentPageNumber()');
         return Math.floor(this.collection.offset / this.collection.maxSize) + 1;
     }
 
@@ -120,6 +133,8 @@ class RecordListPagination extends View {
      * @return {number|null}
      */
     getLastPageNumber() {
+		logger.debug('>>> Entering getLastPageNumber()');
+		logger.debug('<<< Exiting getLastPageNumber()');
         return this.collection.total >= 0 ?
             Math.floor(this.collection.total / this.collection.maxSize) + 1 :
             null;
@@ -130,14 +145,17 @@ class RecordListPagination extends View {
      * @return {Promise|null}
      */
     goToNumber(number) {
+		logger.debug(`>>> Entering goToNumber(number=${number})`);
         const offset = (number - 1) * this.collection.maxSize;
 
+		logger.debug(`goToNumber(number=${number}): offset → ${offset}`);
         if (this.collection.total >= 0 && offset > this.collection.total) {
             Espo.Ui.warning(this.translate('pageNumberIsOutOfBound', 'messages'));
 
             return null;
         }
 
+		logger.debug(`<<< Exiting goToNumber(number=${number})`);
         Espo.Ui.notifyWait();
 
        return this.collection.setOffset(offset)

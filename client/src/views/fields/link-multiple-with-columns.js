@@ -32,6 +32,7 @@ import LinkMultipleFieldView from 'views/fields/link-multiple';
 import RegExpPattern from 'helpers/reg-exp-pattern';
 import Select from 'ui/select';
 import Autocomplete from 'ui/autocomplete';
+const logger = console;
 
 /**
  * A link-multiple field with relation column(s).
@@ -47,6 +48,7 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
 
     /** @inheritDoc */
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         const columnsDefsInitial = this.columnsDefs || {};
@@ -58,15 +60,18 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
          */
         this.columnsDefs = {};
         this.columnsName = this.name + 'Columns';
+		logger.debug(`setup(): this.columnsDefs → ${this.columnsDefs}`);
         this.columns = Espo.Utils.cloneDeep(this.model.get(this.columnsName) || {});
 
         this.listenTo(this.model, 'change:' + this.columnsName, () => {
             this.columns = Espo.Utils.cloneDeep(this.model.get(this.columnsName) || {});
         });
 
+		logger.debug(`setup(): this.columnsName → ${this.columnsName}`);
         const columns = this.getMetadata()
             .get(['entityDefs', this.model.entityType, 'fields', this.name, 'columns']) || {};
 
+		logger.debug(`setup(): columns → ${columns}`);
         /** @type {string[]} */
         this.columnList = this.columnList || Object.keys(columns);
 
@@ -93,6 +98,7 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
                 }
 
                 const fieldDefs = this.getMetadata().get(['entityDefs', o.scope, 'fields', field]) || {};
+				logger.debug(`setup(): fieldDefs → ${fieldDefs}`);
 
                 o.type = fieldDefs.type;
 
@@ -119,7 +125,9 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
         if (this.isEditMode() || this.isDetailMode()) {
             this.events['click a[data-action="toggleBoolColumn"]'] = (e) => {
                 const id = $(e.currentTarget).data('id');
+				logger.debug(`setup(): id → ${id}`);
                 const column = $(e.currentTarget).data('column');
+				logger.debug(`setup(): column → ${column}`);
 
                 this.toggleBoolColumn(id, column);
             };
@@ -127,16 +135,21 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
 
         this.on('render', this.disposeColumnAutocompletes, this);
         this.once('remove', this.disposeColumnAutocompletes, this);
+		logger.debug('<<< Exiting setup()');
     }
 
     toggleBoolColumn(id, column) {
+		logger.debug(`>>> Entering toggleBoolColumn(id=${id},column=${column})`);
         this.columns[id][column] = !this.columns[id][column];
 
         this.reRender();
+		logger.debug(`<<< Exiting toggleBoolColumn(id=${id},column=${column})`);
     }
 
     /** @inheritDoc */
     getAttributeList() {
+		logger.debug('>>> Entering getAttributeList()');
+		logger.debug('<<< Exiting getAttributeList()');
         return [
             ...super.getAttributeList(),
             this.name + 'Columns'
@@ -151,10 +164,12 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
      * @return {string}
      */
     getDetailLinkHtml(id, name) {
+		logger.debug(`>>> Entering getDetailLinkHtml(id=${id},name=${name})`);
         // Do not use the `html` method to avoid XSS.
 
         name = name || this.nameHash[id] || id;
 
+		logger.debug(`getDetailLinkHtml(id=${id},name=${name}): name → ${name}`);
         const $a = $('<a>')
             .attr('href', '#' + this.foreignScope + '/view/' + id)
             .attr('data-id', id)
@@ -202,6 +217,7 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
             );
         });
 
+		logger.debug(`<<< Exiting getDetailLinkHtml(id=${id},name=${name})`);
         return $el.get(0).innerHTML;
     }
 
@@ -510,8 +526,10 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
                     const $target = $(e.currentTarget);
 
                     fetch($target);
+					const _start = Date.now();
                     this.trigger('change');
                 });
+				logger.info(`addLinkHtml(id=${id}, name=${name}): API call took ${Date.now() - _start} ms`);
 
                 fetch($column);
             });

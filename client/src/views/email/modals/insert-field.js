@@ -28,6 +28,7 @@
 
 import ModalView from 'views/modal';
 import FieldLanguage from 'helpers/misc/field-language';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -62,6 +63,7 @@ export default class extends ModalView {
     `
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.headerText = this.translate('Insert Field', 'labels', 'Email');
@@ -81,19 +83,25 @@ export default class extends ModalView {
                 })
         );
 
+		logger.debug(`setup(): this.fetchedData → ${this.fetchedData}`);
         this.addActionHandler('insert', (e, target) => {
             const name = target.dataset.name;
+			logger.debug(`setup(): name → ${name}`);
             const type = target.dataset.type;
 
             this.insert(type, name);
         })
+		logger.debug('<<< Exiting setup()');
     }
 
     prepareData() {
+		logger.debug('>>> Entering prepareData()');
         this.dataList = [];
 
         const fetchedData = this.fetchedData;
         const typeList = ['parent', 'to'];
+		logger.debug(`prepareData(): typeList → ${typeList}`);
+		logger.debug(`prepareData(): this.dataList → ${this.dataList}`);
 
         typeList.forEach(type => {
             if (!fetchedData[type]) {
@@ -102,6 +110,7 @@ export default class extends ModalView {
 
             const entityType = fetchedData[type].entityType;
             const id = fetchedData[type].id;
+			logger.debug(`prepareData(): id → ${id}`);
 
             for (const it of this.dataList) {
                 if (it.id === id && it.entityType === entityType) {
@@ -110,8 +119,10 @@ export default class extends ModalView {
             }
 
             const dataList = this.prepareDisplayValueList(fetchedData[type].entityType, fetchedData[type].values);
+			logger.debug(`prepareData(): dataList → ${dataList}`);
 
             if (!dataList.length) {
+				logger.debug('<<< Exiting prepareData()');
                 return;
             }
 
@@ -127,9 +138,11 @@ export default class extends ModalView {
     }
 
     prepareDisplayValueList(scope, values) {
+		logger.debug(`>>> Entering prepareDisplayValueList(scope=${scope},values=${values})`);
         const list = [];
 
         let attributeList = Object.keys(values);
+		logger.debug(`prepareDisplayValueList(scope=${scope},values=${values}): attributeList → ${attributeList}`);
         const labels = {};
 
         attributeList.forEach(item => {
@@ -142,11 +155,14 @@ export default class extends ModalView {
             });
 
         const ignoreAttributeList = ['id', 'modifiedAt', 'modifiedByName'];
+		logger.debug(`prepareDisplayValueList(scope=${scope},values=${values}): ignoreAttributeList → ${ignoreAttributeList}`);
 
         const fm = this.getFieldManager();
+		logger.debug(`prepareDisplayValueList(scope=${scope},values=${values}): fm → ${fm}`);
 
         fm.getEntityTypeFieldList(scope).forEach(field => {
             const type = this.getMetadata().get(['entityDefs', scope, 'fields', field, 'type']);
+			logger.debug(`prepareDisplayValueList(scope=${scope},values=${values}): type → ${type}`);
 
             if (['link', 'linkOne', 'image', 'filed', 'linkParent'].includes(type)) {
                 ignoreAttributeList.push(field + 'Id');
@@ -163,6 +179,7 @@ export default class extends ModalView {
             }
 
             let value = values[item];
+			logger.debug(`prepareDisplayValueList(scope=${scope},values=${values}): value → ${value}`);
 
             if (value === null || value === '') {
                 return;
@@ -185,6 +202,7 @@ export default class extends ModalView {
             value = this.getHelper().sanitizeHtml(value);
 
             const valuePreview = value.replace(/<br( \/)?>/gm, ' ');
+			logger.debug(`prepareDisplayValueList(scope=${scope},values=${values}): valuePreview → ${valuePreview}`);
 
             // noinspection RegExpUnnecessaryNonCapturingGroup
             value = value.replace(/(?:\r\n|\r|\n)/g, '');
@@ -198,6 +216,7 @@ export default class extends ModalView {
             });
         });
 
+		logger.debug(`<<< Exiting prepareDisplayValueList(scope=${scope},values=${values})`);
         return list;
     }
 
@@ -207,6 +226,7 @@ export default class extends ModalView {
      * @param {string} name
      */
     insert(type, name) {
+		logger.debug(`>>> Entering insert(type=${type},name=${name})`);
         for (const g of this.dataList) {
             if (g.type !== type) {
                 continue;
@@ -226,5 +246,6 @@ export default class extends ModalView {
         }
 
         this.close();
+		logger.debug(`<<< Exiting insert(type=${type},name=${name})`);
     }
 }

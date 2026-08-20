@@ -27,13 +27,16 @@
  ************************************************************************/
 
 import Acl from 'acl';
+const logger = console;
 
 class EmailAcl extends Acl {
 
     // noinspection JSUnusedGlobalSymbols
     checkModelRead(model, data, precise) {
+		logger.debug(`>>> Entering checkModelRead(model=${model},data=${data},precise=${precise})`);
         const result = this.checkModel(model, data, 'read', precise);
 
+		logger.debug(`checkModelRead(model=${model},data=${data},precise=${precise}): result → ${result}`);
         if (result) {
             return true;
         }
@@ -54,6 +57,7 @@ class EmailAcl extends Acl {
             }
         }
         else if (precise) {
+		logger.debug(`<<< Exiting checkModelRead(model=${model},data=${data},precise=${precise})`);
             return null;
         }
 
@@ -61,6 +65,7 @@ class EmailAcl extends Acl {
     }
 
     checkIsOwner(model) {
+		logger.debug(`>>> Entering checkIsOwner(model=${model})`);
         if (
             this.getUser().id === model.get('assignedUserId') ||
             this.getUser().id === model.get('createdById')
@@ -73,6 +78,7 @@ class EmailAcl extends Acl {
         }
 
         if (~(model.get('assignedUsersIds') || []).indexOf(this.getUser().id)) {
+		logger.debug(`<<< Exiting checkIsOwner(model=${model})`);
             return true;
         }
 
@@ -81,10 +87,12 @@ class EmailAcl extends Acl {
 
     // noinspection JSUnusedGlobalSymbols
     checkModelEdit(model, data, precise) {
+		logger.debug(`>>> Entering checkModelEdit(model=${model},data=${data},precise=${precise})`);
         if (
             model.get('status') === 'Draft' &&
             model.get('createdById') === this.getUser().id
         ) {
+		logger.debug(`<<< Exiting checkModelEdit(model=${model},data=${data},precise=${precise})`);
             return true;
         }
 
@@ -92,8 +100,10 @@ class EmailAcl extends Acl {
     }
 
     checkModelDelete(model, data, precise) {
+		logger.debug(`>>> Entering checkModelDelete(model=${model},data=${data},precise=${precise})`);
         const result = this.checkModel(model, data, 'delete', precise);
 
+		logger.debug(`checkModelDelete(model=${model},data=${data},precise=${precise}): result → ${result}`);
         if (result) {
             return true;
         }
@@ -114,6 +124,7 @@ class EmailAcl extends Acl {
             }
         }
 
+		logger.debug(`<<< Exiting checkModelDelete(model=${model},data=${data},precise=${precise})`);
         return result;
     }
 }

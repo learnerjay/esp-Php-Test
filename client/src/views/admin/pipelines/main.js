@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import MainView from 'views/main';
+const logger = console;
 
 export default class AdminPipelinesMainView extends MainView {
 
@@ -59,15 +60,19 @@ export default class AdminPipelinesMainView extends MainView {
     entityTypeList
 
     data() {
+		logger.debug('>>> Entering data()');
         return {
             entityTypeDataList: this.getEntityTypeDataList(),
             noMessage: this.translate('noPipelinesEnabled', 'messages', 'Admin')
         }
+		logger.debug('<<< Exiting data()');
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.createView('header', 'views/header', {});
 
+		logger.debug('<<< Exiting setup()');
         this.entityTypeList = this.getMetadata().getScopeEntityList()
             .filter(scope => this.getMetadata().get(`scopes.${scope}.pipelines`));
     }
@@ -77,6 +82,8 @@ export default class AdminPipelinesMainView extends MainView {
      * @return {Record[]}
      */
     getEntityTypeDataList() {
+		logger.debug('>>> Entering getEntityTypeDataList()');
+		logger.debug('<<< Exiting getEntityTypeDataList()');
         return this.entityTypeList.map(it => {
             return {
                 name: it,
@@ -87,6 +94,8 @@ export default class AdminPipelinesMainView extends MainView {
     }
 
     getHeader() {
+		logger.debug('>>> Entering getHeader()');
+		logger.debug('<<< Exiting getHeader()');
         return this.buildHeaderHtml([
             (() => {
                 const a = document.createElement('a');

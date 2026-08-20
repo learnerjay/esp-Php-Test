@@ -27,16 +27,20 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         const entityType = this.options.scope;
 
         this.params.translation = `${entityType}.fields`;
 
         const fieldList = this.getFieldManager().getEntityTypeFieldList(entityType, {typeList: ['attachmentMultiple']});
+		logger.debug(`setupOptions(): fieldList → ${fieldList}`);
 
         this.setOptionList(['', ...fieldList]);
+		logger.debug('<<< Exiting setupOptions()');
     }
 }

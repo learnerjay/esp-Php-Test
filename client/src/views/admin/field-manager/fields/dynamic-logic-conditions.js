@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 /**
  * Important. Extended in extensions.
@@ -37,6 +38,8 @@ export default class extends BaseFieldView {
     editTemplate = 'admin/field-manager/fields/dynamic-logic-conditions/edit'
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             isSet: this.model.has(this.name),
             isNotEmpty: this.conditionGroup && this.conditionGroup.length,
@@ -44,18 +47,25 @@ export default class extends BaseFieldView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('editConditions', () => this.edit());
 
         this.scope = this.params.scope || this.options.scope;
+		logger.debug(`setup(): this.scope → ${this.scope}`);
+		logger.debug('<<< Exiting setup()');
     }
 
     async prepare() {
+		logger.debug('>>> Entering prepare()');
         this.conditionGroup = Espo.Utils.cloneDeep((this.model.attributes[this.name] || {}).conditionGroup || []);
 
+		logger.debug('<<< Exiting prepare()');
         return this.createStringView();
     }
 
     async createStringView() {
+		logger.debug('>>> Entering createStringView()');
+		logger.debug('<<< Exiting createStringView()');
         return this.createView('conditionGroup', 'views/admin/dynamic-logic/conditions-string/group-base', {
             selector: '.top-group-string-container',
             itemData: {
@@ -67,6 +77,7 @@ export default class extends BaseFieldView {
     }
 
     edit() {
+		logger.debug('>>> Entering edit()');
         this.createView('modal', 'views/admin/dynamic-logic/modals/edit', {
             conditionGroup: this.conditionGroup,
             scope: this.scope,
@@ -82,11 +93,14 @@ export default class extends BaseFieldView {
                 await this.reRender();
             });
         });
+		logger.debug('<<< Exiting edit()');
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const data = {};
 
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
         data[this.name] = {
             conditionGroup: this.conditionGroup,
         };
@@ -95,6 +109,7 @@ export default class extends BaseFieldView {
             data[this.name] = null;
         }
 
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 }

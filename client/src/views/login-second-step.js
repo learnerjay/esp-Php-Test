@@ -29,6 +29,7 @@
 import View from 'view';
 import Base64 from 'js-base64';
 import $ from 'jquery';
+const logger = console;
 
 class LoginSecondStepView extends View {
 
@@ -92,6 +93,8 @@ class LoginSecondStepView extends View {
 
     /** @inheritDoc */
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             message: this.message,
         };
@@ -99,27 +102,37 @@ class LoginSecondStepView extends View {
 
     /** @inheritDoc */
     setup() {
+		logger.debug('>>> Entering setup()');
         this.message = this.translate(this.options.loginData.message, 'messages', 'User');
         this.anotherUser = this.options.anotherUser || null;
         this.headers = this.options.headers || {};
         this.loginData = this.options.loginData;
+		logger.debug(`setup(): headers → ${headers}`);
+		logger.debug(`setup(): this.loginData → ${this.loginData}`);
+		logger.debug('<<< Exiting setup()');
     }
 
     /** @inheritDoc */
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.$code = $('[data-name="field-code"]');
         this.$submit = this.$el.find('#btn-send');
 
         this.$code.focus();
+		logger.debug('<<< Exiting afterRender()');
     }
 
     /** @private */
     send() {
+		logger.debug('>>> Entering send()');
         const code = this.$code.val().trim().replace(/\s/g, '');
 
+		logger.debug(`send(): code → ${code}`);
         const userName = this.options.userName;
+		logger.debug(`send(): userName → ${userName}`);
         const token = this.loginData.token;
         const headers = Espo.Utils.clone(this.headers);
+		logger.debug(`send(): headers → ${headers}`);
 
         if (code === '') {
             this.processEmptyCode();
@@ -131,6 +144,7 @@ class LoginSecondStepView extends View {
 
         if (userName && token) {
             const authString = Base64.encode(userName + ':' + token);
+			logger.debug(`send(): authString → ${authString}`);
 
             headers['Authorization'] = 'Basic ' + authString;
             headers['Espo-Authorization'] = authString;
@@ -161,6 +175,7 @@ class LoginSecondStepView extends View {
 
                 if (xhr.status === 401) {
                     const statusReason = xhr.getResponseHeader('X-Status-Reason');
+					logger.debug(`send(): statusReason → ${statusReason}`);
 
                     if (statusReason === 'error') {
                         this.onError();
@@ -171,6 +186,7 @@ class LoginSecondStepView extends View {
                     this.onWrongCredentials();
                 }
             });
+			logger.debug('<<< Exiting send()');
     }
 
     /**
@@ -181,22 +197,29 @@ class LoginSecondStepView extends View {
      * @param {Object.<string, *>} data Data returned from the `App/user` request.
      */
     triggerLogin(userName, data) {
+		logger.debug(`>>> Entering triggerLogin(userName=${userName},data=${data})`);
         if (this.anotherUser) {
             data.anotherUser = this.anotherUser;
         }
 
+		logger.debug(`triggerLogin(userName=${userName},data=${data}): data.anotherUser → ${data.anotherUser}`);
         if (!userName) {
             userName = (data.user || {}).userName;
         }
 
+		logger.debug(`triggerLogin(userName=${userName},data=${data}): userName → ${userName}`);
         this.trigger('login', userName, data);
+		logger.debug(`<<< Exiting triggerLogin(userName=${userName},data=${data})`);
     }
 
     /** @private */
     processEmptyCode() {
+		logger.debug('>>> Entering processEmptyCode()');
         this.isPopoverDestroyed = false;
 
         const message = this.getLanguage().translate('codeIsRequired', 'messages', 'User');
+		logger.debug(`processEmptyCode(): message → ${message}`);
+		logger.debug(`processEmptyCode(): this.isPopoverDestroyed → ${this.isPopoverDestroyed}`);
 
         const $el = this.$code;
 
@@ -224,10 +247,12 @@ class LoginSecondStepView extends View {
 
             this.isPopoverDestroyed = true;
         });
+		logger.debug('<<< Exiting processEmptyCode()');
     }
 
     /** @private */
     onFail(msg) {
+		logger.debug(`>>> Entering onFail(msg=${msg})`);
         const $cell = $('#login .form-group');
 
         $cell.addClass('has-error');
@@ -237,31 +262,42 @@ class LoginSecondStepView extends View {
         });
 
         Espo.Ui.error(this.translate(msg, 'messages', 'User'));
+		logger.debug(`<<< Exiting onFail(msg=${msg})`);
     }
 
     /** @private */
     onError() {
+		logger.debug('>>> Entering onError()');
         this.onFail('loginError');
+		logger.debug('<<< Exiting onError()');
     }
 
     /** @private */
     onWrongCredentials() {
+		logger.debug('>>> Entering onWrongCredentials()');
         this.onFail('wrongCode');
+		logger.debug('<<< Exiting onWrongCredentials()');
     }
 
     /** @private */
     notifyLoading() {
+		logger.debug('>>> Entering notifyLoading()');
         Espo.Ui.notifyWait();
+		logger.debug('<<< Exiting notifyLoading()');
     }
 
     /** @private */
     disableForm() {
+		logger.debug('>>> Entering disableForm()');
         this.$submit.addClass('disabled').attr('disabled', 'disabled');
+		logger.debug('<<< Exiting disableForm()');
     }
 
     /** @private */
     undisableForm() {
+		logger.debug('>>> Entering undisableForm()');
         this.$submit.removeClass('disabled').removeAttr('disabled');
+		logger.debug('<<< Exiting undisableForm()');
     }
 }
 

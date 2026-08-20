@@ -27,16 +27,20 @@
  ************************************************************************/
 
 import DetailView from 'views/detail';
+const logger = console;
 
 export default class extends DetailView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
+		logger.debug('<<< Exiting setup()');
 
         if (this.getUser().isPortal()) {
             this.rootLinkDisabled = true;
         }
 
+		logger.debug(`setup(): this.rootLinkDisabled → ${this.rootLinkDisabled}`);
         if (this.model.id === this.getUser().id || this.getUser().isAdmin()) {
             if (
                 this.getUserModel().isRegular() ||

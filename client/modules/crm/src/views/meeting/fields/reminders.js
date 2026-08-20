@@ -29,6 +29,7 @@
 import Select from 'ui/select';
 import moment from 'moment';
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 class MeetingRemindersField extends BaseFieldView {
 
@@ -55,14 +56,18 @@ class MeetingRemindersField extends BaseFieldView {
     minAllDaySeconds = 120 * 60
 
     getAttributeList() {
+		logger.debug('>>> Entering getAttributeList()');
+		logger.debug('<<< Exiting getAttributeList()');
         return [this.name];
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('addReminder', () => this.actionAddReminder());
 
         this.addActionHandler('removeReminder', (e, target) => {
             const element = target.closest('.reminder');
+			logger.debug(`setup(): element → ${element}`);
 
             const index = Array.from(element.parentElement.childNodes).indexOf(element);
 
@@ -76,11 +81,14 @@ class MeetingRemindersField extends BaseFieldView {
                 .cloneDeep(this.model.get(this.name) || []);
         });
 
+		logger.debug(`setup(): this.reminderList → ${this.reminderList}`);
         this.typeList = Espo.Utils
             .clone(this.getMetadata().get('entityDefs.Reminder.fields.type.options') || []);
         this.secondsList = Espo.Utils
             .clone(this.getMetadata().get('entityDefs.Reminder.fields.seconds.options') || []);
 
+		logger.debug(`setup(): this.typeList → ${this.typeList}`);
+		logger.debug(`setup(): this.secondsList → ${this.secondsList}`);
         this.dateField = this.model.getFieldParam(this.name, 'dateField') || this.dateField;
 
         this.listenTo(this.model, 'change:' + this.dateField, () => {
@@ -90,14 +98,17 @@ class MeetingRemindersField extends BaseFieldView {
         });
 
         this.isDateTimeOptional = this.model.getFieldParam(this.dateField, 'type') === 'datetimeOptional';
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
      * @private
      */
     setupReminderList() {
+		logger.debug('>>> Entering setupReminderList()');
         if (this.model.isNew() && !this.model.get(this.name) && this.model.entityType !== 'Preferences') {
             let param = 'defaultReminders';
+			logger.debug(`setupReminderList(): param → ${param}`);
 
             if (this.model.entityType === 'Task') {
                 param = 'defaultRemindersTask';
@@ -109,23 +120,28 @@ class MeetingRemindersField extends BaseFieldView {
         }
 
         this.reminderList = Espo.Utils.cloneDeep(this.reminderList);
+		logger.debug('<<< Exiting setupReminderList()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         if (this.isEditMode()) {
             this.$container = this.$el.find('.reminders-container');
 
             this.reminderList.forEach(item => {
                 this.addItemHtml(item);
             });
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
     focusOnButton() {
+		logger.debug('>>> Entering focusOnButton()');
         // noinspection JSUnresolvedReference
         this.$el.find('button[data-action="addReminder"]')
             .get(0)
             .focus({preventScroll: true});
+			logger.debug('<<< Exiting focusOnButton()');
     }
 
     /**
@@ -134,8 +150,10 @@ class MeetingRemindersField extends BaseFieldView {
      * @param {number} index
      */
     updateType(type, index) {
+		logger.debug(`>>> Entering updateType(type=${type},index=${index})`);
         this.reminderList[index].type = type;
         this.trigger('change');
+		logger.debug(`<<< Exiting updateType(type=${type},index=${index})`);
     }
 
     /**
@@ -144,8 +162,10 @@ class MeetingRemindersField extends BaseFieldView {
      * @param {number} index
      */
     updateSeconds(seconds, index) {
+		logger.debug(`>>> Entering updateSeconds(seconds=${seconds},index=${index})`);
         this.reminderList[index].seconds = seconds;
         this.trigger('change');
+		logger.debug(`<<< Exiting updateSeconds(seconds=${seconds},index=${index})`);
     }
 
     /**
@@ -405,6 +425,7 @@ class MeetingRemindersField extends BaseFieldView {
     fetch() {
         const data = {};
 
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
         data[this.name] = Espo.Utils.cloneDeep(this.reminderList);
 
         return data;

@@ -27,10 +27,13 @@
  ************************************************************************/
 
 import ListView from 'views/list';
+const logger = console;
 
 export default class extends ListView {
 
     getHeader() {
+		logger.debug('>>> Entering getHeader()');
+		logger.debug('<<< Exiting getHeader()');
         return this.buildHeaderHtml([
             $('<a>')
                 .attr('href', '#Admin')

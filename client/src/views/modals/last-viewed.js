@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 class LastViewedModalView extends ModalView {
 
@@ -36,6 +37,7 @@ class LastViewedModalView extends ModalView {
     backdrop = true
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.events['click .list .cell > a'] = () => {
             this.close();
         };
@@ -58,6 +60,7 @@ class LastViewedModalView extends ModalView {
 
             collection.fetch();
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     // noinspection JSUnusedGlobalSymbols

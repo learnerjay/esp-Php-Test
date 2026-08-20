@@ -29,16 +29,19 @@
 import EnumFieldView from 'views/fields/enum';
 // noinspection NpmUsedModulesInstalled
 import intlTelInputGlobals from 'intl-tel-input-globals';
+const logger = console;
 
 class LeadCapturePhoneNumberCountry extends EnumFieldView {
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         this.params.options = ['', ...intlTelInputGlobals.getCountryData().map(item => item.iso2)];
 
         this.translatedOptions = intlTelInputGlobals.getCountryData()
             .reduce((map, item) => {
                 map[item.iso2] = `${item.iso2.toUpperCase()} +${item.dialCode}`;
 
+			logger.debug('<<< Exiting setupOptions()');
                 return map;
             }, {});
     }

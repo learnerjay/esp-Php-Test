@@ -27,11 +27,13 @@
  ************************************************************************/
 
 import Controller from 'controller';
+const logger = console;
 
 class EventConfirmationController extends Controller {
 
     // noinspection JSUnusedGlobalSymbols
     actionConfirmEvent(actionData) {
+		logger.debug(`>>> Entering actionConfirmEvent(actionData=${actionData})`);
         const viewName = this.getMetadata().get(['clientDefs', 'EventConfirmation', 'confirmationView']) ||
             'crm:views/event-confirmation/confirmation';
 
@@ -40,6 +42,8 @@ class EventConfirmationController extends Controller {
         }, view => {
             view.render();
         });
+		logger.debug(`actionConfirmEvent(actionData=${actionData}): viewName → ${viewName}`);
+		logger.debug(`<<< Exiting actionConfirmEvent(actionData=${actionData})`);
     }
 }
 

@@ -45,10 +45,13 @@ trait FieldUtilSetter
 
     public function setFieldUtil(FieldUtil $fieldUtil): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->fieldUtil = $fieldUtil;
+		error_log(sprintf('>>> Entering setFieldUtil($fieldUtil=%s)', is_scalar($fieldUtil) ? $fieldUtil : gettype($fieldUtil)));
 
         // for backward compatibility
         // @todo Remove.
         $this->fieldManagerUtil = $fieldUtil;
+		error_log(sprintf('<<< Exiting setFieldUtil($fieldUtil=%s)', is_scalar($fieldUtil) ? $fieldUtil : gettype($fieldUtil)));
     }
 }

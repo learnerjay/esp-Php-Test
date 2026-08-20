@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,7 +28,9 @@
  ************************************************************************/
 
 define('crm:views/meeting/modals/acceptance-status', ['views/modal'], function (Dep) {
+logger.debug(`>>> Entering define(backdrop=${backdrop})`);
 
+	logger.debug(`<<< Exiting define(backdrop=${backdrop})`);
     return Dep.extend({
 
         backdrop: true,
@@ -56,6 +59,7 @@ define('crm:views/meeting/modals/acceptance-status', ['views/modal'], function (
         `,
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
             this.$header = $('<span>').append(
@@ -85,6 +89,7 @@ define('crm:views/meeting/modals/acceptance-status', ['views/modal'], function (
             });
 
             this.message = this.translate('selectAcceptanceStatus', 'messages', 'Meeting')
+			logger.debug('<<< Exiting setup()');
         },
 
         actionSetStatus: function (data) {

@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -38,17 +39,21 @@ class FieldLanguage {
      * @param {module:language} language A language.
      */
     constructor(metadata, language) {
+		logger.debug(`>>> Entering constructor(metadata=${metadata},language=${language})`);
         /**
          * @private
          * @type {module:metadata}
          */
         this.metadata = metadata;
 
+		logger.debug(`constructor(metadata=${metadata},language=${language}): metadata → ${metadata}`);
         /**
          * @private
          * @type {module:language}
          */
         this.language = language;
+		logger.debug(`constructor(metadata=${metadata},language=${language}): this.language → ${this.language}`);
+		logger.debug(`<<< Exiting constructor(metadata=${metadata},language=${language})`);
     }
 
     /**
@@ -59,8 +64,10 @@ class FieldLanguage {
      * @returns {string}
      */
     translateAttribute(scope, name) {
+		logger.debug(`>>> Entering translateAttribute(scope=${scope},name=${name})`);
         let label = this.language.translate(name, 'fields', scope);
 
+		logger.debug(`translateAttribute(scope=${scope},name=${name}): label → ${label}`);
         if (name.indexOf('Id') === name.length - 2) {
             const baseField = name.slice(0, name.length - 2);
 
@@ -104,6 +111,7 @@ class FieldLanguage {
         }
         else if (name.indexOf('Types') === name.length - 5) {
             const baseField = name.slice(0, name.length - 5);
+			logger.debug(`translateAttribute(scope=${scope},name=${name}): baseField → ${baseField}`);
 
             if (this.metadata.get(['entityDefs', scope, 'fields', baseField])) {
                 label = this.language.translate(baseField, 'fields', scope) +
@@ -111,6 +119,7 @@ class FieldLanguage {
             }
         }
 
+		logger.debug(`<<< Exiting translateAttribute(scope=${scope},name=${name})`);
         return label;
     }
 }

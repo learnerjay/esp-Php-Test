@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import EditView from 'views/edit';
+const logger = console;
 
 export default class CurrencyMainView extends EditView {
 
     scope = 'Settings'
 
     getHeader() {
+		logger.debug('>>> Entering getHeader()');
+		logger.debug('<<< Exiting getHeader()');
         return this.buildHeaderHtml([
             (() => {
                 const a = document.createElement('a');

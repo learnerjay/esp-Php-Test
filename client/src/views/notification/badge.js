@@ -31,6 +31,7 @@ import {inject} from 'di';
 import WebSocketManager from 'web-socket-manager';
 import WindowPanelHelper from 'helpers/site/window-panel-helper';
 import ModalBarProvider from 'helpers/site/modal-bar-provider';
+const logger = console;
 
 class NotificationBadgeView extends View {
 
@@ -123,12 +124,14 @@ class NotificationBadgeView extends View {
     closedNotificationIds
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('showNotifications', () => this.showNotifications());
 
         this.soundPath = this.getBasePath() + (this.getConfig().get('notificationSound') || this.soundPath);
         this.useWebSocket = this.webSocketManager.isEnabled();
 
         const clearTimeouts = () => {
+			logger.debug('>>> Entering clearTimeouts()');
             if (this.timeout) {
                 clearTimeout(this.timeout);
             }
@@ -139,6 +142,7 @@ class NotificationBadgeView extends View {
 
             for (const name in this.popupTimeouts) {
                 clearTimeout(this.popupTimeouts[name]);
+				logger.debug('<<< Exiting clearTimeouts()');
             }
         }
 
@@ -153,23 +157,30 @@ class NotificationBadgeView extends View {
 
         this.lastId = 0;
         this.shownNotificationIds = [];
+		logger.debug(`setup(): this.lastId → ${this.lastId}`);
         this.closedNotificationIds = [];
         this.popupTimeouts = {};
+		logger.debug(`setup(): this.shownNotificationIds → ${this.shownNotificationIds}`);
 
         delete localStorage['messageBlockPlayNotificationSound'];
+		logger.debug(`setup(): this.closedNotificationIds → ${this.closedNotificationIds}`);
         delete localStorage['messageClosePopupNotificationId'];
         delete localStorage['messageNotificationRead'];
+		logger.debug(`setup(): this.popupTimeouts → ${this.popupTimeouts}`);
         delete localStorage['messageCollapsePopupNotificationId'];
         delete localStorage['messageExpandPopupNotificationId'];
 
         const onWindowStorageBind = this.onWindowStorage.bind(this);
+		logger.debug(`setup(): onWindowStorageBind → ${onWindowStorageBind}`);
 
         window.addEventListener('storage', onWindowStorageBind, false);
 
         this.on('remove', () => window.removeEventListener('storage', onWindowStorageBind))
+		logger.debug('<<< Exiting setup()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.$badge = this.$el.find('.notifications-button');
         this.$number = this.$el.find('.number-badge');
 
@@ -186,6 +197,7 @@ class NotificationBadgeView extends View {
 
         if (this.hasGroupedPopupNotifications()) {
             this.checkGroupedPopupNotifications();
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
@@ -193,6 +205,7 @@ class NotificationBadgeView extends View {
      * @private
      */
     preparePopupNotificationContainer() {
+		logger.debug('>>> Entering preparePopupNotificationContainer()');
         let popupNotificationsContainer = document.querySelector('#popup-notifications-container');
 
         if (!popupNotificationsContainer) {
@@ -203,7 +216,10 @@ class NotificationBadgeView extends View {
             document.body.append(popupNotificationsContainer);
         }
 
+		logger.debug(`preparePopupNotificationContainer(): popupNotificationsContainer.id → ${popupNotificationsContainer.id}`);
         this.popupNotificationsContainer = popupNotificationsContainer;
+		logger.debug(`preparePopupNotificationContainer(): this.popupNotificationsContainer → ${this.popupNotificationsContainer}`);
+		logger.debug('<<< Exiting preparePopupNotificationContainer()');
     }
 
     /**
@@ -211,6 +227,7 @@ class NotificationBadgeView extends View {
      * @param {StorageEvent} e
      */
     onWindowStorage(e) {
+		logger.debug(`>>> Entering onWindowStorage(e=${e})`);
         if (e.key === 'messageClosePopupNotificationId') {
             const id = localStorage.getItem(e.key);
 
@@ -229,6 +246,7 @@ class NotificationBadgeView extends View {
 
         if (e.key === 'messageExpandPopupNotificationId') {
             const id = localStorage.getItem(e.key);
+			logger.debug(`onWindowStorage(e=${e}): id → ${id}`);
 
             this.expandPopupNotification(id, true);
 
@@ -241,6 +259,7 @@ class NotificationBadgeView extends View {
                 localStorage.getItem('messageNotificationRead')
             ) {
                 this.checkUpdates();
+				logger.debug(`<<< Exiting onWindowStorage(e=${e})`);
             }
         }
     }
@@ -250,12 +269,15 @@ class NotificationBadgeView extends View {
      * @param {string} id
      */
     closePopupNotification(id) {
+		logger.debug(`>>> Entering closePopupNotification(id=${id})`);
         if (!id) {
             return;
         }
 
         const key = `popup-${id}`;
+		logger.warn(`closePopupNotification(id=${id}): key → ${key}`);
         const view = this.getPopupNotificationView(id);
+		logger.debug(`closePopupNotification(id=${id}): view → ${view}`);
 
         if (!view) {
             return;
@@ -264,17 +286,22 @@ class NotificationBadgeView extends View {
         this.modalBarProvider?.get().removeModalView(view);
         this.markPopupRemoved(id);
         this.clearView(key);
+		logger.debug(`<<< Exiting closePopupNotification(id=${id})`);
     }
 
     playSound() {
+		logger.debug('>>> Entering playSound()');
         if (!this.getPreferences().get('notificationSound')) {
             return;
         }
 
         const audio = new Audio(this.soundPath);
+		logger.debug(`playSound(): audio → ${audio}`);
         audio.volume = 0.3;
 
+		logger.debug(`playSound(): audio.volume → ${audio.volume}`);
         audio.play();
+		logger.debug('<<< Exiting playSound()');
     }
 
     /**
@@ -282,29 +309,35 @@ class NotificationBadgeView extends View {
      * @param {number} count
      */
     showNotRead(count) {
+		logger.debug(`>>> Entering showNotRead(count=${count})`);
         this.$badge.attr('title', this.translate('New notifications') + ': ' + count);
 
         this.$number.removeClass('hidden').html(count.toString());
 
         this.getHelper().pageTitle.setNotificationNumber(count);
+		logger.debug(`<<< Exiting showNotRead(count=${count})`);
     }
 
     /**
      * @private
      */
     hideNotRead() {
+		logger.debug('>>> Entering hideNotRead()');
         this.$badge.attr('title', this.translate('Notifications'));
         this.$number.addClass('hidden').html('');
 
         this.getHelper().pageTitle.setNotificationNumber(0);
+		logger.debug('<<< Exiting hideNotRead()');
     }
 
     /**
      * @private
      */
     checkBypass() {
+		logger.debug('>>> Entering checkBypass()');
         const last = this.getRouter().getLast() || {};
 
+		logger.debug(`checkBypass(): last → ${last}`);
         const pageAction = (last.options || {}).page || null;
 
         if (
@@ -312,6 +345,8 @@ class NotificationBadgeView extends View {
             last.action === 'page' &&
             ['upgrade', 'extensions'].includes(pageAction)
         ) {
+			logger.debug(`checkBypass(): pageAction → ${pageAction}`);
+		logger.debug('<<< Exiting checkBypass()');
             return true;
         }
 
@@ -323,15 +358,18 @@ class NotificationBadgeView extends View {
      * @param {boolean} [isFirstCheck]
      */
     async checkUpdates(isFirstCheck) {
+		logger.debug(`>>> Entering checkUpdates(isFirstCheck=${isFirstCheck})`);
         if (this.checkBypass()) {
             return;
         }
 
         /** @type {number} */
         const count = await Espo.Ajax.getRequest('Notification/action/notReadCount');
+		logger.debug(`checkUpdates(isFirstCheck=${isFirstCheck}): count → ${count}`);
 
         if (!isFirstCheck && count > this.unreadCount) {
             const blockSound = localStorage.getItem('messageBlockPlayNotificationSound');
+			logger.debug(`checkUpdates(isFirstCheck=${isFirstCheck}): blockSound → ${blockSound}`);
 
             if (!blockSound) {
                 this.playSound();
@@ -346,6 +384,7 @@ class NotificationBadgeView extends View {
 
         this.unreadCount = count;
 
+		logger.debug(`checkUpdates(isFirstCheck=${isFirstCheck}): this.unreadCount → ${this.unreadCount}`);
         if (count) {
             this.showNotRead(count);
 
@@ -353,9 +392,11 @@ class NotificationBadgeView extends View {
         }
 
         this.hideNotRead();
+		logger.debug(`<<< Exiting checkUpdates(isFirstCheck=${isFirstCheck})`);
     }
 
     runCheckUpdates(isFirstCheck) {
+		logger.debug(`>>> Entering runCheckUpdates(isFirstCheck=${isFirstCheck})`);
         this.checkUpdates(isFirstCheck);
 
         if (this.useWebSocket) {
@@ -368,16 +409,19 @@ class NotificationBadgeView extends View {
             () => this.runCheckUpdates(),
             this.notificationsCheckInterval * 1000
         );
+		logger.debug(`<<< Exiting runCheckUpdates(isFirstCheck=${isFirstCheck})`);
     }
 
     /**
      * @private
      */
     initWebSocketCheckUpdates() {
+		logger.debug('>>> Entering initWebSocketCheckUpdates()');
         let isBlocked = false;
         let hasBeenBlocked = false;
 
         const onWebSocketNewNotification = () => {
+			logger.debug('>>> Entering onWebSocketNewNotification()');
             if (isBlocked) {
                 hasBeenBlocked = true;
 
@@ -399,6 +443,7 @@ class NotificationBadgeView extends View {
                 }
 
             }, this.waitInterval * 1000);
+			logger.debug('<<< Exiting onWebSocketNewNotification()');
         };
 
         this.webSocketManager.subscribe('newNotification', () => onWebSocketNewNotification());
@@ -406,6 +451,7 @@ class NotificationBadgeView extends View {
 
         this.once('remove', () => this.webSocketManager.unsubscribe('newNotification'));
         this.once('remove', () => this.webSocketManager.unsubscribeFromReconnect(onWebSocketNewNotification));
+		logger.debug('<<< Exiting initWebSocketCheckUpdates()');
     }
 
     /**
@@ -413,8 +459,10 @@ class NotificationBadgeView extends View {
      * @return {boolean}
      */
     hasGroupedPopupNotifications() {
+		logger.debug('>>> Entering hasGroupedPopupNotifications()');
         for (const name in this.popupNotificationsData) {
             const data = this.popupNotificationsData[name] || {};
+			logger.debug(`hasGroupedPopupNotifications(): data → ${data}`);
 
             if (!data.grouped) {
                 continue;
@@ -424,6 +472,7 @@ class NotificationBadgeView extends View {
                 continue;
             }
 
+		logger.debug('<<< Exiting hasGroupedPopupNotifications()');
             return true;
         }
 
@@ -434,6 +483,7 @@ class NotificationBadgeView extends View {
      * @private
      */
     checkGroupedPopupNotifications() {
+		logger.debug('>>> Entering checkGroupedPopupNotifications()');
         if (!this.checkBypass()) {
             Espo.Ajax.getRequest('PopupNotification/action/grouped')
                 .then(result => {
@@ -453,11 +503,14 @@ class NotificationBadgeView extends View {
             () => this.checkGroupedPopupNotifications(),
             this.groupedCheckInterval * 1000
         );
+		logger.debug('<<< Exiting checkGroupedPopupNotifications()');
     }
 
     checkPopupNotifications(name, isNotFirstCheck) {
+		logger.debug(`>>> Entering checkPopupNotifications(name=${name},isNotFirstCheck=${isNotFirstCheck})`);
         const data = this.popupNotificationsData[name] || {};
 
+		logger.debug(`checkPopupNotifications(name=${name},isNotFirstCheck=${isNotFirstCheck}): data → ${data}`);
         const url = data.url;
         const interval = data.interval;
         const disabled = data.disabled || false;
@@ -474,6 +527,7 @@ class NotificationBadgeView extends View {
 
         if (useWebSocket) {
             const category = 'popupNotifications.' + (data.webSocketCategory || name);
+			logger.debug(`checkPopupNotifications(name=${name},isNotFirstCheck=${isNotFirstCheck}): category → ${category}`);
 
             this.webSocketManager.subscribe(category, (c, response) => {
                 if (!response.list) {
@@ -526,6 +580,7 @@ class NotificationBadgeView extends View {
                 interval * 1000
             );
         });
+		logger.debug(`<<< Exiting checkPopupNotifications(name=${name},isNotFirstCheck=${isNotFirstCheck})`);
     }
 
     /**
@@ -535,6 +590,7 @@ class NotificationBadgeView extends View {
      * @param {boolean} isNotFirstCheck
      */
     async showPopupNotification(name, data, isNotFirstCheck = false) {
+		logger.debug(`>>> Entering showPopupNotification(name=${name},data=${data},isNotFirstCheck=${isNotFirstCheck})`);
         const viewName = this.popupNotificationsData[name].view;
 
         if (!viewName) {
@@ -550,6 +606,7 @@ class NotificationBadgeView extends View {
 
             if (this.shownNotificationIds.includes(id)) {
                 const notificationView = this.getPopupNotificationView(id);
+				logger.debug(`showPopupNotification(name=${name},data=${data},isNotFirstCheck=${isNotFirstCheck}): notificationView → ${notificationView}`);
 
                 if (notificationView) {
                     notificationView.trigger('update-data', data.data);
@@ -599,6 +656,7 @@ class NotificationBadgeView extends View {
         }
 
         await view.render();
+		logger.debug(`<<< Exiting showPopupNotification(name=${name},data=${data},isNotFirstCheck=${isNotFirstCheck})`);
     }
 
     /**
@@ -607,8 +665,10 @@ class NotificationBadgeView extends View {
      * @param {boolean} silent
      */
     collapsePopupNotification(id, silent = false) {
+		logger.debug(`>>> Entering collapsePopupNotification(id=${id},silent=${silent})`);
         const view = this.getPopupNotificationView(id);
 
+		logger.debug(`collapsePopupNotification(id=${id},silent=${silent}): view → ${view}`);
         if (!view) {
             return;
         }
@@ -628,6 +688,7 @@ class NotificationBadgeView extends View {
         localStorage.setItem('messageCollapsePopupNotificationId', id);
 
         this.getStorage().set('state', this.getCollapsedStorageKey(id), true);
+		logger.debug(`<<< Exiting collapsePopupNotification(id=${id},silent=${silent})`);
     }
 
     /**
@@ -636,8 +697,10 @@ class NotificationBadgeView extends View {
      * @param {boolean} silent
      */
     expandPopupNotification(id, silent = false) {
+		logger.debug(`>>> Entering expandPopupNotification(id=${id},silent=${silent})`);
         const view = this.getPopupNotificationView(id);
 
+		logger.debug(`expandPopupNotification(id=${id},silent=${silent}): view → ${view}`);
         if (!view) {
             return;
         }
@@ -655,6 +718,7 @@ class NotificationBadgeView extends View {
         localStorage.setItem('messageExpandPopupNotificationId', id);
 
         this.getStorage().clear('state', this.getCollapsedStorageKey(id));
+		logger.debug(`<<< Exiting expandPopupNotification(id=${id},silent=${silent})`);
     }
 
     /**
@@ -663,6 +727,8 @@ class NotificationBadgeView extends View {
      * @return {string}
      */
     getCollapsedStorageKey(id) {
+		logger.debug(`>>> Entering getCollapsedStorageKey(id=${id})`);
+		logger.debug(`<<< Exiting getCollapsedStorageKey(id=${id})`);
         return `popupNotificationCollapsed-${id}`;
     }
 
@@ -672,6 +738,8 @@ class NotificationBadgeView extends View {
      * @return {import('views/popup-notification').default}
      */
     getPopupNotificationView(id) {
+		logger.debug(`>>> Entering getPopupNotificationView(id=${id})`);
+		logger.debug(`<<< Exiting getPopupNotificationView(id=${id})`);
         return this.getView(`popup-${id}`);
     }
 
@@ -680,6 +748,7 @@ class NotificationBadgeView extends View {
      * @param {string} id
      */
     markPopupRemoved(id) {
+		logger.debug(`>>> Entering markPopupRemoved(id=${id})`);
         const index = this.shownNotificationIds.indexOf(id);
 
         if (index > -1) {
@@ -691,25 +760,31 @@ class NotificationBadgeView extends View {
         }
 
         this.closedNotificationIds.push(id);
+		logger.debug(`<<< Exiting markPopupRemoved(id=${id})`);
     }
 
     broadcastNotificationsRead() {
+		logger.debug('>>> Entering broadcastNotificationsRead()');
         if (!this.useWebSocket) {
             return;
         }
 
         this.isBroadcastingNotificationRead = true;
 
+		logger.debug(`broadcastNotificationsRead(): this.isBroadcastingNotificationRead → ${this.isBroadcastingNotificationRead}`);
         localStorage.setItem('messageNotificationRead', 'true');
 
         setTimeout(() => {
             this.isBroadcastingNotificationRead = false;
             delete localStorage['messageNotificationRead'];
         }, 500);
+		logger.debug('<<< Exiting broadcastNotificationsRead()');
     }
 
     showNotifications() {
+		logger.debug('>>> Entering showNotifications()');
         this.closeNotifications();
+		logger.debug('<<< Exiting showNotifications()');
 
         const $container = $('<div>').attr('id', 'notifications-panel');
 

@@ -28,12 +28,15 @@
 
 import MultiEnumFieldView from 'views/fields/multi-enum';
 import MultiSelect from 'ui/multi-select';
+const logger = console;
 
 export default class extends MultiEnumFieldView {
 
     getFieldList() {
+		logger.debug('>>> Entering getFieldList()');
         /** @type {Record<string, Record>} */
         const fields = this.getMetadata().get(`entityDefs.${this.options.scope}.fields`);
+		logger.debug(`getFieldList(): fields → ${fields}`);
 
         const filterList = Object.keys(fields).filter(field => {
             const fieldType = fields[field].type || null;
@@ -53,6 +56,7 @@ export default class extends MultiEnumFieldView {
                 return;
             }
 
+		logger.debug(`getFieldList(): filterList → ${filterList}`);
             return true;
         });
 
@@ -63,29 +67,37 @@ export default class extends MultiEnumFieldView {
                 .localeCompare(this.translate(v2, 'fields', this.options.scope));
         });
 
+		logger.debug('<<< Exiting getFieldList()');
         return filterList;
     }
 
     setupTranslatedOptions() {
+		logger.debug('>>> Entering setupTranslatedOptions()');
         this.translatedOptions = {};
 
+		logger.debug(`setupTranslatedOptions(): this.translatedOptions → ${this.translatedOptions}`);
         this.params.options.forEach(item => {
             this.translatedOptions[item] = this.translate(item, 'fields', this.options.scope);
         });
+		logger.debug('<<< Exiting setupTranslatedOptions()');
     }
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         super.setupOptions();
 
         this.params.options = this.getFieldList();
         this.setupTranslatedOptions();
+		logger.debug('<<< Exiting setupOptions()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.$element) {
             MultiSelect.focus(this.$element);
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 }

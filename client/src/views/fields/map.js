@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 class MapFieldView extends BaseFieldView {
 
@@ -45,15 +46,18 @@ class MapFieldView extends BaseFieldView {
 
     // noinspection JSCheckFunctionSignatures
     data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         data.hasAddress = this.hasAddress();
 
         // noinspection JSValidateTypes
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addressField = this.name.slice(0, this.name.length - 3);
 
         this.provider = this.provider || this.getConfig().get('mapProvider') || this.DEFAULT_PROVIDER;
@@ -62,6 +66,8 @@ class MapFieldView extends BaseFieldView {
         const addressAttributeList = Object.keys(this.getMetadata().get('fields.address.fields') || {})
             .map(a => this.addressField + Espo.Utils.upperCaseFirst(a));
 
+		logger.debug(`setup(): addressAttributeList → ${addressAttributeList}`);
+		logger.debug(`setup(): this.height → ${this.height}`);
         this.listenTo(this.model, 'sync', model => {
             let isChanged = false;
 
@@ -79,20 +85,26 @@ class MapFieldView extends BaseFieldView {
         this.listenTo(this.model, 'after:save', () => {
             if (this.isRendered()) {
                 this.reRender();
+				logger.debug('<<< Exiting setup()');
             }
         });
     }
 
     hasAddress() {
+		logger.debug('>>> Entering hasAddress()');
+		logger.debug('<<< Exiting hasAddress()');
         return !!this.model.get(this.addressField + 'City') ||
             !!this.model.get(this.addressField + 'PostalCode');
     }
 
     onRemove() {
+		logger.debug('>>> Entering onRemove()');
         $(window).off('resize.' + this.cid);
+		logger.debug('<<< Exiting onRemove()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.addressData = {
             city: this.model.get(this.addressField + 'City'),
             street: this.model.get(this.addressField + 'Street'),
@@ -101,14 +113,17 @@ class MapFieldView extends BaseFieldView {
             state: this.model.get(this.addressField + 'State'),
         };
 
+		logger.debug(`afterRender(): this.addressData → ${this.addressData}`);
         this.$map = this.$el.find('.map');
 
         if (this.hasAddress()) {
             this.renderMap();
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
     renderMap() {
+		logger.debug('>>> Entering renderMap()');
         this.processSetHeight(true);
 
         if (this.height === 'auto') {
@@ -117,6 +132,7 @@ class MapFieldView extends BaseFieldView {
         }
 
         const rendererId = this.getMetadata().get(['app', 'mapProviders', this.provider, 'renderer']);
+		logger.debug(`renderMap(): rendererId → ${rendererId}`);
 
         if (rendererId) {
             Espo.loader.require(rendererId, Renderer => {
@@ -127,15 +143,19 @@ class MapFieldView extends BaseFieldView {
         }
 
         const methodName = 'afterRender' + this.provider.replace(/\s+/g, '');
+		logger.debug(`renderMap(): methodName → ${methodName}`);
 
         if (typeof this[methodName] === 'function') {
             this[methodName]();
         }
+		logger.debug('<<< Exiting renderMap()');
     }
 
     processSetHeight(init) {
+		logger.debug(`>>> Entering processSetHeight(init=${init})`);
         let height = this.height;
 
+		logger.debug(`processSetHeight(init=${init}): height → ${height}`);
         if (this.height === 'auto') {
             height = this.$el.parent().height();
 
@@ -147,6 +167,7 @@ class MapFieldView extends BaseFieldView {
         }
 
         this.$map.css('height', height + 'px');
+		logger.debug(`<<< Exiting processSetHeight(init=${init})`);
     }
 }
 

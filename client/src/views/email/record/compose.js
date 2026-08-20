@@ -30,6 +30,7 @@
 
 import EditRecordView from 'views/record/edit';
 import EmailDetailRecordView from 'views/email/record/detail';
+const logger = console;
 
 class EmailComposeRecordView extends EditRecordView {
 
@@ -49,6 +50,7 @@ class EmailComposeRecordView extends EditRecordView {
     initialIsHtml
 
     setupBeforeFinal() {
+		logger.debug('>>> Entering setupBeforeFinal()');
         super.setupBeforeFinal();
 
         this.initialBody = this.model.attributes.body;
@@ -59,6 +61,7 @@ class EmailComposeRecordView extends EditRecordView {
             this.getPreferences().get('emailReplyForceHtml')
         ) {
             this.initialBody = (this.initialBody || '').replace(/\n/g, '<br>') || null;
+			logger.debug(`setupBeforeFinal(): this.initialBody → ${this.initialBody}`);
             this.initialIsHtml = true;
         }
 
@@ -76,6 +79,7 @@ class EmailComposeRecordView extends EditRecordView {
 
         this.model.set('body', body, {silent: true});
         this.model.set('isHtml', this.initialIsHtml, {silent: true});
+		logger.debug('<<< Exiting setupBeforeFinal()');
     }
 
     setup() {

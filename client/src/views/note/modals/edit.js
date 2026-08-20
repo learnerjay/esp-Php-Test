@@ -27,22 +27,26 @@
  ************************************************************************/
 
 import EditModalView from 'views/modals/edit';
+const logger = console;
 
 export default class extends EditModalView {
 
     fullFormDisabled = true
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.once('ready', () => {
             const recordView = this.getView('edit') || this.getView('record');
+			logger.debug(`setup(): recordView → ${recordView}`);
 
             if (!recordView) {
                 return;
             }
 
             const fieldView = recordView.getFieldView('post');
+			logger.debug(`setup(): fieldView → ${fieldView}`);
 
             if (!fieldView) {
                 return;
@@ -54,6 +58,7 @@ export default class extends EditModalView {
 
                 if (attachmentsView) {
                     attachmentsView.uploadFiles(files);
+					logger.debug('<<< Exiting setup()');
                 }
             });
         });

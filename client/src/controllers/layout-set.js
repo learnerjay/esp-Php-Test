@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import RecordController from 'controllers/record';
+const logger = console;
 
 class LayoutSetController extends RecordController {
 
@@ -35,9 +36,12 @@ class LayoutSetController extends RecordController {
      * @param {Record} options
      */
     actionEditLayouts(options) {
+		logger.debug(`>>> Entering actionEditLayouts(options=${options})`);
         const id = options.id;
 
+		logger.debug(`actionEditLayouts(options=${options}): id → ${id}`);
         if (!id) {
+			logger.debug(`<<< Exiting actionEditLayouts(options=${options})`);
             throw new Error("ID not passed.");
         }
 

@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,16 +28,20 @@
  ************************************************************************/
 
 define('crm:views/target-list/fields/including-action-list', ['views/fields/multi-enum'], function (Dep) {
+logger.debug(`>>> Entering define(setupOptions=${setupOptions})`);
 
     return Dep.extend({
 
         setupOptions: function () {
+			logger.debug('>>> Entering setupOptions()');
             this.params.options = this.getMetadata().get('entityDefs.CampaignLogRecord.fields.action.options') || [];
             this.translatedOptions = {};
 
             this.params.options.forEach(item => {
                 this.translatedOptions[item] = this.getLanguage().translateOption(item, 'action', 'CampaignLogRecord');
             });
+			logger.debug('<<< Exiting setupOptions()');
         },
     });
+	logger.debug(`<<< Exiting define(setupOptions=${setupOptions})`);
 });

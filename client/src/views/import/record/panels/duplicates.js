@@ -27,21 +27,26 @@
  ************************************************************************/
 
 import ImportImportedPanelView from 'views/import/record/panels/imported';
+const logger = console;
 
 class ImportDuplicatesPanelView extends ImportImportedPanelView {
 
     link = 'duplicates'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.title = this.title || this.translate('Duplicates', 'labels', 'Import');
 
         super.setup();
+		logger.debug('<<< Exiting setup()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionUnmarkAsDuplicate(data) {
+		logger.debug(`>>> Entering actionUnmarkAsDuplicate(data=${data})`);
         const id = data.id;
         const type = data.type;
+		logger.debug(`actionUnmarkAsDuplicate(data=${data}): id → ${id}`);
 
         this.confirm(this.translate('confirmation', 'messages'), () => {
             Espo.Ajax.postRequest(`Import/${this.model.id}/unmarkDuplicates`, {
@@ -51,6 +56,7 @@ class ImportDuplicatesPanelView extends ImportImportedPanelView {
                 this.collection.fetch();
             });
         });
+		logger.debug(`<<< Exiting actionUnmarkAsDuplicate(data=${data})`);
     }
 }
 

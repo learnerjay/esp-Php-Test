@@ -31,6 +31,7 @@ import ModalView from 'views/modal';
 import Collection from 'collection';
 import Ajax from 'ajax';
 import Ui from 'ui';
+const logger = console;
 
 export default class SendInvitationsModalView extends ModalView {
 
@@ -44,15 +45,20 @@ export default class SendInvitationsModalView extends ModalView {
     `
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             message: this.translate('sendInvitationsToSelectedAttendees', 'messages', 'Meeting'),
         };
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.shortcutKeys = {};
+		logger.debug('<<< Exiting setup()');
         this.shortcutKeys['Control+Enter'] = e => {
             if (!this.hasAvailableActionItem('send')) {
+				logger.debug(`setup(): this.shortcutKeys → ${this.shortcutKeys}`);
                 return;
             }
 

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 class AddDashletModalView extends ModalView {
 
@@ -50,24 +51,30 @@ class AddDashletModalView extends ModalView {
     }
 
     data() {
+		logger.debug('>>> Entering data()');
         return {
             dashletList: this.dashletList,
         };
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.headerText = this.translate('Add Dashlet');
 
         const dashletList = Object.keys(this.getMetadata().get('dashlets') || {})
             .sort((v1, v2) => {
+			logger.debug(`setup(): dashletList → ${dashletList}`);
                 return this.translate(v1, 'dashlets').localeCompare(this.translate(v2, 'dashlets'));
             });
 
         this.translations = {};
 
+		logger.debug(`setup(): this.translations → ${this.translations}`);
         this.dashletList = dashletList.filter(item => {
             const aclScope = this.getMetadata().get(['dashlets', item, 'aclScope']) || null;
+			logger.debug(`setup(): aclScope → ${aclScope}`);
             const accessDataList = this.getMetadata().get(['dashlets', item, 'accessDataList']) || null;
+			logger.debug(`setup(): accessDataList → ${accessDataList}`);
 
             if (this.options.parentType === 'Settings') {
                 return true;
@@ -101,19 +108,24 @@ class AddDashletModalView extends ModalView {
         this.dashletList.forEach(item => {
             this.translations[item] = this.translate(item, 'dashlets');
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.$noData = this.$el.find('.no-data');
 
         setTimeout(() => {
             this.$el.find('input[data-name="quick-search"]').focus()
         }, 100);
+		logger.debug('<<< Exiting afterRender()');
     }
 
     processQuickSearch(text) {
+		logger.debug(`>>> Entering processQuickSearch(text=${text})`);
         text = text.trim();
 
+		logger.debug(`processQuickSearch(text=${text}): text → ${text}`);
         const $noData = this.$noData;
 
         $noData.addClass('hidden');
@@ -127,6 +139,7 @@ class AddDashletModalView extends ModalView {
         const matchedList = [];
 
         const lowerCaseText = text.toLowerCase();
+		logger.debug(`processQuickSearch(text=${text}): lowerCaseText → ${lowerCaseText}`);
 
         this.dashletList.forEach(item => {
             if (!(item in this.translations)) {
@@ -134,9 +147,11 @@ class AddDashletModalView extends ModalView {
             }
 
             const label = this.translations[item].toLowerCase();
+			logger.debug(`processQuickSearch(text=${text}): label → ${label}`);
 
             for (const word of label.split(' ')) {
                 const matched = word.indexOf(lowerCaseText) === 0;
+				logger.debug(`processQuickSearch(text=${text}): matched → ${matched}`);
 
                 if (matched) {
                     matchedList.push(item);
@@ -165,6 +180,7 @@ class AddDashletModalView extends ModalView {
 
             $row.removeClass('hidden');
         });
+		logger.debug(`<<< Exiting processQuickSearch(text=${text})`);
     }
 }
 

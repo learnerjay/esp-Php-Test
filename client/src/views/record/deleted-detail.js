@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import DetailRecordView from 'views/record/detail';
+const logger = console;
 
 class DeletedDetailRecordView extends DetailRecordView {
 
@@ -35,9 +36,11 @@ class DeletedDetailRecordView extends DetailRecordView {
     sideView = 'views/record/deleted-detail-side'
 
     setupBeforeFinal() {
+		logger.debug('>>> Entering setupBeforeFinal()');
         super.setupBeforeFinal();
 
         this.buttonList = [];
+		logger.debug('<<< Exiting setupBeforeFinal()');
         this.dropdownItemList = [];
 
         this.addDropdownItem({
@@ -48,6 +51,7 @@ class DeletedDetailRecordView extends DetailRecordView {
 
     // noinspection JSUnusedGlobalSymbols
     actionRestoreDeleted() {
+		logger.debug('>>> Entering actionRestoreDeleted()');
         Espo.Ui.notifyWait();
 
         Espo.Ajax
@@ -58,6 +62,7 @@ class DeletedDetailRecordView extends DetailRecordView {
                 this.model.set('deleted', false);
                 this.model.trigger('after:restore-deleted');
             });
+			logger.debug('<<< Exiting actionRestoreDeleted()');
     }
 }
 

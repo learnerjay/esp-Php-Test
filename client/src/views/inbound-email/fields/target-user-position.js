@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.translatedOptions = {'': `--${this.translate('All')}--`};
@@ -52,6 +54,7 @@ export default class extends EnumFieldView {
         this.listenTo(this.model, 'change:teamId', () => {
             this.loadRoleList(() => this.render());
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
@@ -59,6 +62,7 @@ export default class extends EnumFieldView {
      * @param {function} callback
      */
     loadRoleList(callback) {
+		logger.debug(`>>> Entering loadRoleList(callback=${callback})`);
         const teamId = this.model.attributes.teamId;
 
         if (!teamId) {
@@ -69,11 +73,14 @@ export default class extends EnumFieldView {
             team.id = teamId;
 
             team.fetch().then(() => {
+				const _start = Date.now();
+				logger.info(`loadRoleList(callback=${callback}): API call took ${Date.now() - _start} ms`);
                 this.params.options = team.get('positionList') || [];
                 this.params.options.unshift('');
 
                 callback.call(this);
             });
         });
+		logger.debug(`<<< Exiting loadRoleList(callback=${callback})`);
     }
 }

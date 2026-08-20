@@ -28,6 +28,7 @@
 
 import ModalView from 'views/modal';
 import Model from 'model';
+const logger = console;
 
 class EditDashboardModalView extends ModalView {
 
@@ -37,6 +38,8 @@ class EditDashboardModalView extends ModalView {
     cssName = 'edit-dashboard'
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             hasLocked: this.hasLocked,
         };
@@ -60,10 +63,13 @@ class EditDashboardModalView extends ModalView {
      * @return {module:views/dashboard}
      */
     getParentDashboardView() {
+		logger.debug('>>> Entering getParentDashboardView()');
+		logger.debug('<<< Exiting getParentDashboardView()');
         return /** @type module:views/dashboard */this.getParentView();
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.buttonList = [
             {
                 name: 'save',
@@ -78,6 +84,7 @@ class EditDashboardModalView extends ModalView {
             }
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         const dashboardLayout = this.options.dashboardLayout || [];
 
         const dashboardTabList = [];
@@ -89,12 +96,14 @@ class EditDashboardModalView extends ModalView {
         });
 
         const model = this.model = new Model({}, {entityType: 'Preferences'});
+		logger.debug(`setup(): model → ${model}`);
 
         model.set('dashboardTabList', dashboardTabList);
 
         this.hasLocked = 'dashboardLocked' in this.options;
 
         if (this.hasLocked) {
+			logger.debug(`setup(): this.hasLocked → ${this.hasLocked}`);
             model.set('dashboardLocked', this.options.dashboardLocked || false);
         }
 
@@ -125,6 +134,8 @@ class EditDashboardModalView extends ModalView {
         this.headerText = this.translate('Edit Dashboard');
 
         this.dashboardLayout = this.options.dashboardLayout;
+		logger.debug(`setup(): this.dashboardLayout → ${this.dashboardLayout}`);
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
@@ -132,16 +143,21 @@ class EditDashboardModalView extends ModalView {
      * @return {module:views/fields/base}
      */
     getFieldView(field) {
+		logger.debug(`>>> Entering getFieldView(field=${field})`);
+		logger.debug(`<<< Exiting getFieldView(field=${field})`);
         return this.getView(field);
     }
 
     actionSave() {
+		logger.debug('>>> Entering actionSave()');
         const dashboardTabListView = this.getFieldView('dashboardTabList');
 
+		logger.debug(`actionSave(): dashboardTabListView → ${dashboardTabListView}`);
         dashboardTabListView.fetchToModel();
 
         if (this.hasLocked) {
             const dashboardLockedView = this.getFieldView('dashboardLocked');
+			logger.debug(`actionSave(): dashboardLockedView → ${dashboardLockedView}`);
 
             dashboardLockedView.fetchToModel();
         }
@@ -159,6 +175,7 @@ class EditDashboardModalView extends ModalView {
         }
 
         const names = this.model.get('translatedOptions');
+		logger.debug(`actionSave(): names → ${names}`);
 
         const renameMap = {};
 
@@ -169,10 +186,12 @@ class EditDashboardModalView extends ModalView {
         }
 
         attributes.renameMap = renameMap;
+		logger.debug(`actionSave(): attributes.renameMap → ${attributes.renameMap}`);
 
         this.trigger('after:save', attributes);
 
         this.dialog.close();
+		logger.debug('<<< Exiting actionSave()');
     }
 }
 

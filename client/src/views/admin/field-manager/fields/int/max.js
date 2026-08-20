@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import IntFieldView from 'views/fields/int';
+const logger = console;
 
 export default class extends IntFieldView {
 
     setupAutoNumericOptions() {
+		logger.debug('>>> Entering setupAutoNumericOptions()');
         super.setupAutoNumericOptions();
 
         if (this.params.max == null) {
@@ -39,6 +41,7 @@ export default class extends IntFieldView {
 
         if (this.params.min == null) {
             this.autoNumericOptions.minimumValue = '-9223372036854775808';
+			logger.debug('<<< Exiting setupAutoNumericOptions()');
         }
     }
 }

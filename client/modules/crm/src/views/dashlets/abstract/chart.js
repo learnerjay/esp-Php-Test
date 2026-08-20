@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,6 +28,7 @@
  ************************************************************************/
 
 define('crm:views/dashlets/abstract/chart', ['views/dashlets/abstract/base','lib!flotr2'], function (Dep, Flotr) {
+logger.debug(`>>> Entering define(templateContent=${templateContent})`);
 
     return Dep.extend({
 
@@ -102,6 +104,7 @@ define('crm:views/dashlets/abstract/chart', ['views/dashlets/abstract/base','lib
                 if (this.isNoData()) {
                     this.showNoData();
 
+				logger.debug(`<<< Exiting define(templateContent=${templateContent})`);
                     return;
                 }
 

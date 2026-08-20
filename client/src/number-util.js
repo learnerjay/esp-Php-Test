@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -38,17 +39,21 @@ class NumberUtil {
      * @param {module:models/preferences} preferences Preferences.
      */
     constructor(config, preferences) {
+		logger.debug(`>>> Entering constructor(config=${config},preferences=${preferences})`);
         /**
          * @private
          * @type {module:models/settings}
          */
         this.config = config;
 
+		logger.debug(`constructor(config=${config},preferences=${preferences}): config → ${config}`);
         /**
          * @private
          * @type {module:models/preferences}
          */
         this.preferences = preferences;
+		logger.info(`constructor(config=${config},preferences=${preferences}): config → ${config}`);
+		logger.debug(`constructor(config=${config},preferences=${preferences}): this.config → ${this.config}`);
 
         /**
          * A thousand separator.
@@ -57,6 +62,8 @@ class NumberUtil {
          * @type {string|null}
          */
         this.thousandSeparator = null;
+		logger.debug(`constructor(config=${config},preferences=${preferences}): preferences → ${preferences}`);
+		logger.debug(`constructor(config=${config},preferences=${preferences}): this.preferences → ${this.preferences}`);
 
         /**
          * A decimal mark.
@@ -65,6 +72,8 @@ class NumberUtil {
          * @type {string|null}
          */
         this.decimalMark = null;
+		logger.debug(`constructor(config=${config},preferences=${preferences}): this.thousandSeparator → ${this.thousandSeparator}`);
+		logger.debug(`constructor(config=${config},preferences=${preferences}): this.decimalMark → ${this.decimalMark}`);
 
         this.config.on('change', () => {
             this.thousandSeparator = null;
@@ -83,6 +92,8 @@ class NumberUtil {
          * @type {number}
          */
         this.maxDecimalPlaces = 10;
+		logger.debug(`constructor(config=${config},preferences=${preferences}): this.maxDecimalPlaces → ${this.maxDecimalPlaces}`);
+		logger.debug(`<<< Exiting constructor(config=${config},preferences=${preferences})`);
     }
 
     /**
@@ -92,6 +103,7 @@ class NumberUtil {
      * @returns {string}
      */
     formatInt(value) {
+		logger.debug(`>>> Entering formatInt(value=${value})`);
         if (value === null || value === undefined) {
             return '';
         }
@@ -99,7 +111,9 @@ class NumberUtil {
         let stringValue = value.toString();
 
         stringValue = stringValue.replace(/\B(?=(\d{3})+(?!\d))/g, this.getThousandSeparator());
+		logger.debug(`formatInt(value=${value}): stringValue → ${stringValue}`);
 
+		logger.debug(`<<< Exiting formatInt(value=${value})`);
         return stringValue;
     }
 
@@ -112,6 +126,7 @@ class NumberUtil {
      * @returns {string}
      */
     formatFloat(value, decimalPlaces) {
+		logger.debug(`>>> Entering formatFloat(value=${value},decimalPlaces=${decimalPlaces})`);
         if (value === null || value === undefined) {
             return '';
         }
@@ -155,6 +170,7 @@ class NumberUtil {
             }
         }
 
+		logger.debug(`<<< Exiting formatFloat(value=${value},decimalPlaces=${decimalPlaces})`);
         return parts.join(this.getDecimalMark());
     }
 
@@ -163,11 +179,13 @@ class NumberUtil {
      * @returns {string}
      */
     getThousandSeparator() {
+		logger.debug('>>> Entering getThousandSeparator()');
         if (this.thousandSeparator !== null) {
             return this.thousandSeparator;
         }
 
         let thousandSeparator = '.';
+		logger.debug(`getThousandSeparator(): thousandSeparator → ${thousandSeparator}`);
 
         if (this.preferences.has('thousandSeparator')) {
             thousandSeparator = this.preferences.get('thousandSeparator');
@@ -184,6 +202,8 @@ class NumberUtil {
          */
         this.thousandSeparator = thousandSeparator;
 
+		logger.debug(`getThousandSeparator(): this.thousandSeparator → ${this.thousandSeparator}`);
+		logger.debug('<<< Exiting getThousandSeparator()');
         return thousandSeparator;
     }
 
@@ -192,11 +212,13 @@ class NumberUtil {
      * @returns {string}
      */
     getDecimalMark() {
+		logger.debug('>>> Entering getDecimalMark()');
         if (this.decimalMark !== null) {
             return this.decimalMark;
         }
 
         let decimalMark = '.';
+		logger.debug(`getDecimalMark(): decimalMark → ${decimalMark}`);
 
         if (this.preferences.has('decimalMark')) {
             decimalMark = this.preferences.get('decimalMark');
@@ -215,6 +237,8 @@ class NumberUtil {
          */
         this.decimalMark = decimalMark;
 
+		logger.debug(`getDecimalMark(): this.decimalMark → ${this.decimalMark}`);
+		logger.debug('<<< Exiting getDecimalMark()');
         return decimalMark;
     }
 }

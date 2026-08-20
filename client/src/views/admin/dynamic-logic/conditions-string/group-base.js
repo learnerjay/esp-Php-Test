@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 export default class DynamicLogicConditionsStringGroupBaseView extends View {
 
@@ -73,12 +74,14 @@ export default class DynamicLogicConditionsStringGroupBaseView extends View {
     viewDataList
 
     data() {
+		logger.debug('>>> Entering data()');
         if (!this.conditionList.length) {
             return {
                 isEmpty: true
             };
         }
 
+		logger.debug('<<< Exiting data()');
         return {
             viewDataList: this.viewDataList,
             operator: this.operator,
@@ -87,23 +90,33 @@ export default class DynamicLogicConditionsStringGroupBaseView extends View {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.level = this.options.level || 0;
         this.number = this.options.number || 0;
         this.scope = this.options.scope;
+		logger.debug(`setup(): this.level → ${this.level}`);
 
         this.operator = this.options.operator || this.operator;
+		logger.debug(`setup(): this.number → ${this.number}`);
 
         this.itemData = this.options.itemData || {};
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.viewList = [];
 
+		logger.debug(`setup(): this.operator → ${this.operator}`);
+		logger.debug(`setup(): this.itemData → ${this.itemData}`);
         const conditionList = this.conditionList = this.itemData.value || [];
+		logger.debug(`setup(): conditionList → ${conditionList}`);
 
         this.viewDataList = [];
 
+		logger.debug(`setup(): this.viewList → ${this.viewList}`);
         conditionList.forEach((item, i) => {
             const key = `view-${this.level.toString()}-${this.number.toString()}-${i.toString()}`;
 
+			logger.warn(`setup(): key → ${key}`);
             this.createItemView(i, key, item);
+			logger.debug('<<< Exiting setup()');
             this.viewDataList.push({
                 key: key,
                 isEnd: i === conditionList.length - 1,
@@ -112,6 +125,8 @@ export default class DynamicLogicConditionsStringGroupBaseView extends View {
     }
 
     getFieldType(item) {
+		logger.debug(`>>> Entering getFieldType(item=${item})`);
+		logger.debug(`<<< Exiting getFieldType(item=${item})`);
         return this.getMetadata()
             .get(['entityDefs', this.scope, 'fields', item.attribute, 'type']) || 'base';
     }
@@ -123,6 +138,7 @@ export default class DynamicLogicConditionsStringGroupBaseView extends View {
      * @param {{data?: Record, type?: string}} item
      */
     createItemView(number, key, item) {
+		logger.debug(`>>> Entering createItemView(number=${number},key=${key},item=${item})`);
         this.viewList.push(key);
 
         item = item || {};
@@ -130,13 +146,16 @@ export default class DynamicLogicConditionsStringGroupBaseView extends View {
         const additionalData = item.data || {};
 
         const type = additionalData.type || item.type || 'equals';
+		logger.debug(`createItemView(number=${number},key=${key},item=${item}): type → ${type}`);
         const fieldType = this.getFieldType(item);
+		logger.debug(`createItemView(number=${number},key=${key},item=${item}): fieldType → ${fieldType}`);
 
         const viewName = this.getMetadata()
             .get(['clientDefs', 'DynamicLogic', 'fieldTypes', fieldType, 'conditionTypes', type, 'itemView']) ||
             this.getMetadata()
                 .get(['clientDefs', 'DynamicLogic', 'itemTypes', type, 'view']);
 
+		logger.debug(`createItemView(number=${number},key=${key},item=${item}): viewName → ${viewName}`);
         if (!viewName) {
             return;
         }
@@ -144,6 +163,7 @@ export default class DynamicLogicConditionsStringGroupBaseView extends View {
         const operator = this.getMetadata()
             .get(['clientDefs', 'DynamicLogic', 'itemTypes', type, 'operator']);
 
+		logger.debug(`createItemView(number=${number},key=${key},item=${item}): operator → ${operator}`);
         let operatorString = this.getMetadata()
             .get(['clientDefs', 'DynamicLogic', 'itemTypes', type, 'operatorString']);
 
@@ -164,5 +184,6 @@ export default class DynamicLogicConditionsStringGroupBaseView extends View {
             operator: operator,
             operatorString: operatorString,
         });
+		logger.debug(`<<< Exiting createItemView(number=${number},key=${key},item=${item})`);
     }
 }

@@ -27,14 +27,18 @@
  ************************************************************************/
 
 import LinkFieldView from 'views/fields/link';
+const logger = console;
 
 class LinkOneFieldView extends LinkFieldView {
 
     searchTypeList = ['is', 'isEmpty', 'isNotEmpty', 'isOneOf']
 
     fetchSearch() {
+		logger.debug('>>> Entering fetchSearch()');
         const type = this.$el.find('select.search-type').val();
         const value = this.$el.find('[data-name="' + this.idName + '"]').val();
+		logger.debug(`fetchSearch(): type → ${type}`);
+		logger.debug(`fetchSearch(): value → ${value}`);
 
         if (['isOneOf'].includes(type) && !this.searchData.oneOfIdList.length) {
             return {
@@ -89,6 +93,7 @@ class LinkOneFieldView extends LinkFieldView {
         }
 
         if (type === 'isNotEmpty') {
+			logger.debug('<<< Exiting fetchSearch()');
             return  {
                 type: 'isLinked',
                 data: {

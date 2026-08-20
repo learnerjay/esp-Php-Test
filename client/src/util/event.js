@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -45,11 +46,14 @@
  * @since 10.0.0
  */
 export function onModelChange(params) {
+	logger.debug(`>>> Entering onModelChange(params=${params})`);
     const owner = params.owner;
+	logger.debug('>>> Entering stop()');
     const target = params.target;
     const callback = params.callback;
 
     let event = 'change';
+	logger.debug(`onModelChange(params=${params}): event → ${event}`);
 
     if (params.attributes) {
         event = params.attributes
@@ -59,13 +63,16 @@ export function onModelChange(params) {
 
     /**
      * @param {Record} o
+	logger.debug('<<< Exiting stop()');
      */
     function callCallback(o) {
+		logger.debug(`>>> Entering callCallback(o=${o})`);
         callback({
             ui: o.ui ?? null,
             action: o.action ?? null,
             fromView: o.fromView ?? null,
         });
+		logger.debug(`<<< Exiting callCallback(o=${o})`);
     }
 
     const wrappedCallback = params.attributes ?
@@ -86,6 +93,7 @@ export function onModelChange(params) {
 
     owner.listenTo(target, event, wrappedCallback);
 
+	logger.debug(`<<< Exiting onModelChange(params=${params})`);
     return output;
 }
 
@@ -106,6 +114,7 @@ export function onModelChange(params) {
  * @since 10.0.0
  */
 export function onSync(params) {
+	logger.debug(`>>> Entering onSync(params=${params})`);
     const owner = params.owner;
     const target = params.target;
     const callback = params.callback;
@@ -137,5 +146,6 @@ export function onSync(params) {
 
     owner.listenTo(target, event, wrappedCallback);
 
+	logger.debug(`<<< Exiting onSync(params=${params})`);
     return output;
 }

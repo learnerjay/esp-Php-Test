@@ -35,6 +35,7 @@ import CreateRelatedHelper from 'helpers/record/create-related';
 import SelectRelatedHelper from 'helpers/record/select-related';
 import {inject} from 'di';
 import WebSocketManager from 'web-socket-manager';
+const logger = console;
 
 /**
  * A relationship panel.
@@ -119,10 +120,12 @@ class RelationshipPanelView extends BottomPanelView {
     webSocketManager
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.link = this.link || this.defs.link || this.panelName;
 
+		logger.debug(`setup(): this.link → ${this.link}`);
         if (!this.link) {
             throw new Error(`No link or panelName.`);
         }
@@ -146,13 +149,16 @@ class RelationshipPanelView extends BottomPanelView {
         }
 
         this.entityType = this.entityType || this.model.defs.links[this.link].entity;
+		logger.debug(`setup(): this.entityType → ${this.entityType}`);
 
         // For backward compatibility.
         // noinspection JSDeprecatedSymbols
         this.scope = this.entityType;
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         /** @type {Record} */
         const linkDefs = this.getMetadata().get(`entityDefs.${this.model.entityType}.links.${this.link}`) || {};
+		logger.debug(`setup(): linkDefs → ${linkDefs}`);
 
         const url = this.url = this.url || `${this.model.entityType}/${this.model.id}/${this.link}`;
 
@@ -197,6 +203,7 @@ class RelationshipPanelView extends BottomPanelView {
 
         this.filterList = this.defs.filterList || this.filterList || null;
 
+		logger.debug(`setup(): this.filterList → ${this.filterList}`);
         if (this.filterList && this.filterList.length) {
             this.filter = this.getStoredFilter() || this.filterList[0];
 
@@ -205,6 +212,7 @@ class RelationshipPanelView extends BottomPanelView {
             }
         }
 
+		logger.debug(`setup(): this.filter → ${this.filter}`);
         this.setupCreateAvailability();
 
         this.setupTitle();
@@ -222,6 +230,7 @@ class RelationshipPanelView extends BottomPanelView {
         }
 
         const unlinkDisabled = this.defs.unlinkDisabled || this.model.getLinkParam(this.link, 'readOnly');
+		logger.debug(`setup(): unlinkDisabled → ${unlinkDisabled}`);
 
         let hasCreate = false;
 
@@ -333,10 +342,12 @@ class RelationshipPanelView extends BottomPanelView {
 
             this.setFilter(this.filter);
 
+			const _start = Date.now();
             if (this.fetchOnModelAfterRelate) {
                 this.listenTo(this.model, 'after:relate', () => collection.fetch());
             }
 
+			logger.info(`setup(): API call took ${Date.now() - _start} ms`);
             this.listenTo(this.model, `update-related:${this.link} update-all`, () => collection.fetch());
 
             this.listenTo(this.collection, 'change', () => {
@@ -421,6 +432,7 @@ class RelationshipPanelView extends BottomPanelView {
 
         this.setupFilterActions();
         this.setupLast();
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
@@ -641,6 +653,8 @@ class RelationshipPanelView extends BottomPanelView {
             listView.$el.parent().css('height', '');
         });
 
+		const _startApi = Date.now();
+		logger.info(`actionSelectFilter(data=${data}): API call took ${Date.now() - _startApi} ms`);
         this.setupTitle();
 
         if (this.isRendered()) {
@@ -787,6 +801,8 @@ class RelationshipPanelView extends BottomPanelView {
                     }
 
                     this.collection.fetch();
+					const _start = Date.now();
+					logger.info(`actionViewRelated(data=${data}): API call took ${Date.now() - _start} ms`);
 
                     this.processSyncBack();
                 },
@@ -810,6 +826,8 @@ class RelationshipPanelView extends BottomPanelView {
             id: id,
             afterSave: () => {
                 this.collection.fetch();
+				const _start = Date.now();
+				logger.info(`actionEditRelated(data=${data}): API call took ${Date.now() - _start} ms`);
 
                 this.processSyncBack();
             },
@@ -837,6 +855,8 @@ class RelationshipPanelView extends BottomPanelView {
                     Espo.Ui.success(this.translate('Unlinked'));
 
                     this.collection.fetch();
+					const _start = Date.now();
+					logger.info(`actionUnlinkRelated(data=${data}): API call took ${Date.now() - _start} ms`);
 
                     this.model.trigger('after:unrelate');
                     this.model.trigger('after:unrelate:' + this.link);
@@ -885,6 +905,7 @@ class RelationshipPanelView extends BottomPanelView {
         Espo.Ui.success(this.translate('Removed'));
 
         this.collection.fetch().then(() => {});
+		logger.info(`actionRemoveRelated(data=${data}): API call took ${Date.now() - _startApi} ms`);
 
         this.model.trigger('after:unrelate');
         this.model.trigger(`after:unrelate:${this.link}`);
@@ -911,6 +932,8 @@ class RelationshipPanelView extends BottomPanelView {
                     Espo.Ui.success(this.translate('Unlinked'));
 
                     this.collection.fetch();
+					const _start = Date.now();
+					logger.info(`actionUnlinkAllRelated(data=${data}): API call took ${Date.now() - _start} ms`);
 
                     this.model.trigger('after:unrelate');
                     this.model.trigger('after:unrelate:' + this.link);

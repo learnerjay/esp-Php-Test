@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import NoteStreamView from 'views/stream/note';
+const logger = console;
 
 class UpdateNoteStreamView extends NoteStreamView {
 
@@ -44,10 +45,12 @@ class UpdateNoteStreamView extends NoteStreamView {
     isExpanded = false
 
     data() {
+		logger.debug('>>> Entering data()');
         const fieldsString = this.fieldDataList
             .map(it => it.label)
             .join(', ');
 
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             fieldDataList: this.fieldDataList,
@@ -60,14 +63,18 @@ class UpdateNoteStreamView extends NoteStreamView {
     }
 
     init() {
+		logger.debug('>>> Entering init()');
         if (this.getUser().isAdmin()) {
             this.isRemovable = true;
         }
 
+		logger.debug(`init(): this.isRemovable → ${this.isRemovable}`);
         super.init();
+		logger.debug('<<< Exiting init()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.isExpanded) {
@@ -75,9 +82,11 @@ class UpdateNoteStreamView extends NoteStreamView {
 
             this.toggleDetails()
         }
+			logger.debug('<<< Exiting afterRender()');
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('expandDetails', () => this.toggleDetails());
 
         this.createMessage();
@@ -89,6 +98,7 @@ class UpdateNoteStreamView extends NoteStreamView {
 
         if (data.value != null) {
             const statusField = this.statusField = this.getMetadata().get(`scopes.${parentType}.statusField`) ?? '';
+			logger.debug(`setup(): statusField → ${statusField}`);
             const statusValue = data.value;
 
             this.statusStyle = this.getMetadata()
@@ -104,6 +114,7 @@ class UpdateNoteStreamView extends NoteStreamView {
         this.getModelFactory().create(parentType).then(model => {
             const modelWas = model;
             const modelBecame = model.clone();
+			logger.debug(`setup(): modelBecame → ${modelBecame}`);
 
             data.attributes = data.attributes || {};
 
@@ -177,15 +188,21 @@ class UpdateNoteStreamView extends NoteStreamView {
 
             this.wait(false);
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     toggleDetails() {
+		logger.debug('>>> Entering toggleDetails()');
         const target = this.element.querySelector('[data-action="expandDetails"]');
 
+		logger.debug(`toggleDetails(): target → ${target}`);
         const detailsElement = this.element.querySelector(':scope > .details');
+		logger.debug(`toggleDetails(): detailsElement → ${detailsElement}`);
         const fieldElement = this.element.querySelector(':scope > .stream-details-container > .fields');
+		logger.debug(`toggleDetails(): fieldElement → ${fieldElement}`);
 
         const iconElement = target.querySelector('[data-role="icon"]');
+		logger.debug(`toggleDetails(): iconElement → ${iconElement}`);
 
         if (!this.isExpanded) {
             detailsElement.classList.remove('hidden');
@@ -193,7 +210,9 @@ class UpdateNoteStreamView extends NoteStreamView {
 
             this.fieldList.forEach(field => {
                 const wasField = this.getView(field + 'Was');
+				logger.debug(`toggleDetails(): wasField → ${wasField}`);
                 const becomeField = this.getView(field + 'Became');
+				logger.debug(`toggleDetails(): becomeField → ${becomeField}`);
 
                 if (wasField && becomeField) {
                     wasField.trigger('panel-show-propagated');
@@ -206,6 +225,7 @@ class UpdateNoteStreamView extends NoteStreamView {
 
             this.isExpanded = true;
 
+		logger.debug(`toggleDetails(): this.isExpanded → ${this.isExpanded}`);
             return;
         }
 
@@ -216,6 +236,7 @@ class UpdateNoteStreamView extends NoteStreamView {
         iconElement.classList.add('fa-chevron-down');
 
         this.isExpanded = false;
+		logger.debug('<<< Exiting toggleDetails()');
     }
 }
 

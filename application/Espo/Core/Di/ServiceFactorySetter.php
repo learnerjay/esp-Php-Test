@@ -40,6 +40,9 @@ trait ServiceFactorySetter
 
     public function setServiceFactory(ServiceFactory $serviceFactory): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->serviceFactory = $serviceFactory;
+		error_log(sprintf('>>> Entering setServiceFactory($serviceFactory=%s)', is_scalar($serviceFactory) ? $serviceFactory : gettype($serviceFactory)));
+		error_log(sprintf('<<< Exiting setServiceFactory($serviceFactory=%s)', is_scalar($serviceFactory) ? $serviceFactory : gettype($serviceFactory)));
     }
 }

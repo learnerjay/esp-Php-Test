@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import RecordController from 'controllers/record';
+const logger = console;
 
 class ApiUserController extends RecordController {
 
     entityType ='User'
 
     getCollection(usePreviouslyFetched) {
+		logger.debug(`>>> Entering getCollection(usePreviouslyFetched=${usePreviouslyFetched})`);
+		logger.debug(`<<< Exiting getCollection(usePreviouslyFetched=${usePreviouslyFetched})`);
         return super.getCollection()
             .then(collection => {
                 collection.data.userType = 'api';
@@ -48,6 +51,7 @@ class ApiUserController extends RecordController {
      * @param {string} view
      */
     createViewView(options, model, view) {
+		logger.debug(`>>> Entering createViewView(options=${options},model=${model},view=${view})`);
         if (!model.isApi()) {
             if (model.isPortal()) {
                 this.getRouter().dispatch('PortalUser', 'view', {id: model.id, model: model});
@@ -61,14 +65,18 @@ class ApiUserController extends RecordController {
         }
 
         super.createViewView(options, model, view);
+		logger.debug(`<<< Exiting createViewView(options=${options},model=${model},view=${view})`);
     }
 
     actionCreate(options) {
+		logger.debug(`>>> Entering actionCreate(options=${options})`);
         options = options || {};
         options.attributes = options.attributes  || {};
+		logger.debug(`actionCreate(options=${options}): options.attributes → ${options.attributes}`);
         options.attributes.type = 'api';
 
         super.actionCreate(options);
+		logger.debug(`<<< Exiting actionCreate(options=${options})`);
     }
 }
 

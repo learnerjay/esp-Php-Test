@@ -27,11 +27,14 @@
  ************************************************************************/
 
 import LinkParentFieldView from 'views/fields/link-parent';
+const logger = console;
 
 
 export default class LastViewedTargetFieldView extends LinkParentFieldView {
 
     protected data(): Record<string, any> {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             linkClass: 'text-record',

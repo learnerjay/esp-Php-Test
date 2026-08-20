@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 export default class LastViewedTargetTypeFieldView extends BaseFieldView {
 
@@ -36,8 +37,10 @@ export default class LastViewedTargetTypeFieldView extends BaseFieldView {
     `
 
     protected data(): Record<string, any> {
+		logger.debug('>>> Entering data()');
         const value = this.model.attributes[this.name];
 
+		logger.debug('<<< Exiting data()');
         return {
             value: this.translate(value, 'scopeNames'),
         };

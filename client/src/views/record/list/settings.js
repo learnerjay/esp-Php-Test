@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 /**
  * @typedef {Object} RecordListSettingsViewOnChangeOptions
@@ -109,14 +110,19 @@ class RecordListSettingsView extends View {
     `
 
     data() {
+		logger.debug('>>> Entering data()');
         const columnResize = this.helper.getColumnResize();
         const dataList = this.getDataList();
+		logger.debug(`data(): columnResize → ${columnResize}`);
+		logger.debug(`data(): dataList → ${dataList}`);
         const hasColumnResize = this.columnResize && (columnResize || this.isColumnResizeApplicable());
 
+		logger.debug(`data(): hasColumnResize → ${hasColumnResize}`);
         const isNotDefault =
             dataList.find(item => item.hiddenDefault !== item.hidden) !== undefined ||
             Object.keys(this.helper.getColumnWidthMap()).length > 0;
 
+		logger.debug('<<< Exiting data()');
         return {
             dataList: dataList,
             toDisplay: dataList.length > 0 || columnResize,
@@ -146,15 +152,21 @@ class RecordListSettingsView extends View {
      */
     constructor(options) {
         super();
+		logger.debug(`>>> Entering constructor(options=${options})`);
 
         this.layoutProvider = options.layoutProvider;
         this.helper = options.helper;
+		logger.debug(`constructor(options=${options}): this.layoutProvider → ${this.layoutProvider}`);
         this.entityType = options.entityType;
         this.onChange = options.onChange;
+		logger.debug(`constructor(options=${options}): this.helper → ${this.helper}`);
         this.columnResize = options.columnResize || false;
+		logger.debug(`constructor(options=${options}): this.columnResize → ${this.columnResize}`);
+		logger.debug(`<<< Exiting constructor(options=${options})`);
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('toggleColumn', (e, target) => this.toggleColumn(target.dataset.name));
         this.addActionHandler('toggleColumnResize', () => this.toggleColumnResize());
         this.addActionHandler('resetToDefault', () => this.resetToDefault());
@@ -166,18 +178,23 @@ class RecordListSettingsView extends View {
 
         if (window.innerWidth < this.getThemeManager().getParam('screenWidthXs')) {
             this.columnResize = false;
+			logger.debug('<<< Exiting setup()');
         }
     }
 
     onRemove() {
+		logger.debug('>>> Entering onRemove()');
         this.helper.unsubscribeFromColumnWidthChange(this.onColumnWidthChangeBind);
+		logger.debug('<<< Exiting onRemove()');
     }
 
     /**
      * @private
      */
     onColumnWidthChange() {
+		logger.debug('>>> Entering onColumnWidthChange()');
         this.reRender();
+		logger.debug('<<< Exiting onColumnWidthChange()');
     }
 
     /**
@@ -190,9 +207,13 @@ class RecordListSettingsView extends View {
      * }[]}
      */
     getDataList() {
+		logger.debug('>>> Entering getDataList()');
         const list = this.layoutProvider() || [];
         const map = this.helper.getHiddenColumnMap() || {};
+		logger.debug(`getDataList(): list → ${list}`);
+		logger.debug(`getDataList(): map → ${map}`);
 
+		logger.debug('<<< Exiting getDataList()');
         return list.filter(item => item.name && !item.link && !item.noLabel && item.customLabel !== '')
             .map(item => {
                 const label = item.label || item.name;
@@ -212,7 +233,9 @@ class RecordListSettingsView extends View {
      * @return {boolean}
      */
     isColumnResizeApplicable() {
+		logger.debug('>>> Entering isColumnResizeApplicable()');
         const list = this.layoutProvider().filter(it => {
+		logger.debug(`isColumnResizeApplicable(): list → ${list}`);
             return !this.helper.isColumnHidden(it.name, it.hidden);
         });
 
@@ -221,6 +244,7 @@ class RecordListSettingsView extends View {
         }
 
         if (!list.find(it => !it.widthPx && !it.width)) {
+		logger.debug('<<< Exiting isColumnResizeApplicable()');
             return false;
         }
 
@@ -232,9 +256,12 @@ class RecordListSettingsView extends View {
      * @param {string} name
      */
     toggleColumn(name) {
+		logger.debug(`>>> Entering toggleColumn(name=${name})`);
         const map = /** @type {Object.<string, boolean>} */this.helper.getHiddenColumnMap() || {};
 
+		logger.debug(`toggleColumn(name=${name}): map → ${map}`);
         const item = this.getDataList().find(item => item.name === name);
+		logger.debug(`toggleColumn(name=${name}): item → ${item}`);
 
         const defaultValue = item ? item.hiddenDefault : false;
 
@@ -243,27 +270,33 @@ class RecordListSettingsView extends View {
         this.helper.storeHiddenColumnMap(map);
 
         this.onChange({action: 'toggleColumn', column: name});
+		logger.debug(`<<< Exiting toggleColumn(name=${name})`);
     }
 
     /**
      * @private
      */
     toggleColumnResize() {
+		logger.debug('>>> Entering toggleColumnResize()');
         const value = !this.helper.getColumnResize();
 
+		logger.debug(`toggleColumnResize(): value → ${value}`);
         this.helper.storeColumnResize(value);
 
         this.onChange({action: 'toggleColumnResize'});
+		logger.debug('<<< Exiting toggleColumnResize()');
     }
 
     /**
      * @private
      */
     resetToDefault() {
+		logger.debug('>>> Entering resetToDefault()');
         this.helper.clearHiddenColumnMap();
         this.helper.clearColumnWidthMap();
 
         this.onChange({action: 'resetToDefault'});
+		logger.debug('<<< Exiting resetToDefault()');
     }
 }
 

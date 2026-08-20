@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -49,6 +50,8 @@ export default class extends ModalView {
     }
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             valuePermissionDataList: this.getValuePermissionList(),
             levelListTranslation: this.getLanguage().get('Role', 'options', 'levelList') || {},
@@ -57,8 +60,11 @@ export default class extends ModalView {
     }
 
     getValuePermissionList() {
+		logger.debug('>>> Entering getValuePermissionList()');
         const list = this.getMetadata().get(['app', 'acl', 'valuePermissionList'], []);
         const dataList = [];
+		logger.debug(`getValuePermissionList(): list → ${list}`);
+		logger.debug(`getValuePermissionList(): dataList → ${dataList}`);
 
         list.forEach(item => {
             const o = {};
@@ -68,10 +74,12 @@ export default class extends ModalView {
             dataList.push(o);
         });
 
+		logger.debug('<<< Exiting getValuePermissionList()');
         return dataList;
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.buttonList = [
             {
                 name: 'cancel',
@@ -79,7 +87,9 @@ export default class extends ModalView {
             }
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         const fieldTable = Espo.Utils.cloneDeep(this.options.aclData.fieldTable || {});
+		logger.debug(`setup(): fieldTable → ${fieldTable}`);
 
         for (const scope in fieldTable) {
             const scopeData = fieldTable[scope] || {};
@@ -113,5 +123,6 @@ export default class extends ModalView {
         });
 
         this.headerText = this.translate('Access');
+		logger.debug('<<< Exiting setup()');
     }
 }

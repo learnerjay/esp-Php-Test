@@ -27,16 +27,19 @@
  ************************************************************************/
 
 import AddressFieldView from 'views/fields/address';
+const logger = console;
 
 export default class extends AddressFieldView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         const mainModel = this.model;
         const model = mainModel.clone();
 
         model.entityType = mainModel.entityType;
+		logger.debug(`setup(): model.entityType → ${model.entityType}`);
         model.name = mainModel.name;
 
         model.set({
@@ -47,6 +50,7 @@ export default class extends AddressFieldView {
             addressPreviewCountry: 'Country',
         });
 
+		logger.debug(`setup(): model.name → ${model.name}`);
         this.listenTo(mainModel, 'change:addressFormat', () => {
             model.set('addressFormat', mainModel.get('addressFormat'));
 
@@ -54,9 +58,13 @@ export default class extends AddressFieldView {
         });
 
         this.model = model;
+		logger.debug(`setup(): this.model → ${this.model}`);
+		logger.debug('<<< Exiting setup()');
     }
 
     getAddressFormat() {
+		logger.debug('>>> Entering getAddressFormat()');
+		logger.debug('<<< Exiting getAddressFormat()');
         return this.model.get('addressFormat') || 1;
     }
 }

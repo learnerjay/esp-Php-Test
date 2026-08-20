@@ -27,11 +27,13 @@
  ************************************************************************/
 
 import RelationshipRowActionsView from 'views/record/row-actions/relationship';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class UserRelationshipNoRemoveRowActionsView extends RelationshipRowActionsView {
 
     getActionList() {
+		logger.debug('>>> Entering getActionList()');
         const list = [];
 
         list.push({
@@ -69,6 +71,7 @@ export default class UserRelationshipNoRemoveRowActionsView extends Relationship
             }
         }
 
+		logger.debug('<<< Exiting getActionList()');
         return list;
     }
 }

@@ -42,19 +42,27 @@ trait BaseBuilderTrait
 
     public function __construct()
     {
+	$level = Logger::toMonologLevel($levelCode);
+	error_log(sprintf('>>> Entering __construct()'));
+	error_log(sprintf('<<< Exiting __construct()'));
     }
 
     private function isEmpty(): bool
     {
+		error_log(sprintf('>>> Entering isEmpty()'));
+		error_log(sprintf('<<< Exiting isEmpty()'));
         return empty($this->params);
     }
 
     private function cloneInternal(Query $query): void
     {
+		error_log(sprintf('>>> Entering cloneInternal($query=%s)', is_scalar($query) ? $query : gettype($query)));
         if (!$this->isEmpty()) {
+			error_log(sprintf('Throwing RuntimeException from cloneInternal($query=%s)', is_scalar($query) ? $query : gettype($query)));
             throw new RuntimeException("Clone can be called only on a new empty builder instance.");
         }
 
         $this->params = $query->getRaw();
+		error_log(sprintf('<<< Exiting cloneInternal($query=%s)', is_scalar($query) ? $query : gettype($query)));
     }
 }

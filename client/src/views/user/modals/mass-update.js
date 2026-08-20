@@ -27,16 +27,20 @@
  ************************************************************************/
 
 import MassUpdateModalView from 'views/modals/mass-update';
+const logger = console;
 
 export default class extends MassUpdateModalView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         if (this.options.scope === 'ApiUser') {
             this.layoutName = 'massUpdateApi';
         } else if (this.options.scope === 'PortalUser') {
             this.layoutName = 'massUpdatePortal';
         }
 
+		logger.debug(`setup(): this.layoutName → ${this.layoutName}`);
         super.setup();
+		logger.debug('<<< Exiting setup()');
     }
 }

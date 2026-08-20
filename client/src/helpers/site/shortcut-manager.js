@@ -28,6 +28,7 @@
 
 import {register} from 'di';
 import Ui from 'ui';
+const logger = console;
 
 /** @typedef {import('view').default} View */
 /** @typedef {string|function(KeyboardEvent): void} Key */
@@ -52,9 +53,11 @@ export default class ShortcutManager {
     items
 
     constructor() {
+		logger.debug('>>> Entering constructor()');
         this.items = [];
 
         document.addEventListener('keydown', event => this.handle(event), {capture: true});
+		logger.debug('<<< Exiting constructor()');
     }
 
     /**
@@ -65,12 +68,14 @@ export default class ShortcutManager {
      * @param {{stack: boolean}} [options]
      */
     add(view, keys, options = {}) {
+		logger.debug(`>>> Entering add(view=${view},keys=${keys},options=${options})`);
         if (this.items.find(it => it.view === view)) {
             return;
         }
 
         if (options.stack) {
             this.level ++;
+			logger.debug(`<<< Exiting add(view=${view},keys=${keys},options=${options})`);
         }
 
         this.items.push({
@@ -86,6 +91,7 @@ export default class ShortcutManager {
      * @param {import('view').default<any>} view
      */
     remove(view) {
+		logger.debug(`>>> Entering remove(view=${view})`);
         const index = this.items.findIndex(it => it.view === view);
 
         if (index < 0) {
@@ -103,6 +109,8 @@ export default class ShortcutManager {
         }
 
         this.level = maxLevel;
+		logger.debug(`remove(view=${view}): this.level → ${this.level}`);
+		logger.debug(`<<< Exiting remove(view=${view})`);
     }
 
     /**
@@ -111,8 +119,10 @@ export default class ShortcutManager {
      * @param {KeyboardEvent} event
      */
     handle(event) {
+		logger.debug(`>>> Entering handle(event=${event})`);
         const items = this.items.filter(it => it.level === this.level);
 
+		logger.debug(`handle(event=${event}): items → ${items}`);
         if (items.length === 0) {
             return;
         }
@@ -122,6 +132,7 @@ export default class ShortcutManager {
         }
 
         const key = Espo.Utils.getKeyFromKeyEvent(event);
+		logger.warn(`handle(event=${event}): key → ${key}`);
 
         for (const item of items) {
             const subject = item.keys[key];
@@ -140,10 +151,12 @@ export default class ShortcutManager {
             event.stopPropagation();
 
             const methodName = 'action' + Espo.Utils.upperCaseFirst(subject);
+			logger.debug(`handle(event=${event}): methodName → ${methodName}`);
 
             if (typeof item.view[methodName] === 'function') {
                 item.view[methodName]();
 
+				logger.debug(`<<< Exiting handle(event=${event})`);
                 break;
             }
         }

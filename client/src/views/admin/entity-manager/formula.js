@@ -30,6 +30,7 @@ import View from 'view';
 import Model from 'model';
 import EntityManagerEditFormulaRecordView from 'views/admin/entity-manager/record/edit-formula';
 import _ from 'underscore';
+const logger = console;
 
 class EntityManagerFormulaView extends View {
 
@@ -41,6 +42,8 @@ class EntityManagerFormulaView extends View {
     attributes
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             scope: this.scope,
             type: this.type,
@@ -48,6 +51,7 @@ class EntityManagerFormulaView extends View {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('save', () => this.actionSave());
         this.addActionHandler('close', () => this.actionClose());
         this.addActionHandler('resetToDefault', () => this.actionResetToDefault());
@@ -56,8 +60,10 @@ class EntityManagerFormulaView extends View {
 
         this.scope = this.options.scope;
         this.type = this.options.type;
+		logger.debug(`setup(): this.scope → ${this.scope}`);
 
         if (!this.scope || !this.type) {
+			logger.debug(`setup(): this.type → ${this.type}`);
             throw Error("No scope or type.");
         }
 
@@ -97,9 +103,11 @@ class EntityManagerFormulaView extends View {
 
             this.setIsChanged();
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     async loadFormula() {
+		logger.debug('>>> Entering loadFormula()');
         await Espo.Ajax
             .getRequest('Metadata/action/get', {key: 'formula.' + this.scope})
             .then(formulaData => {
@@ -109,25 +117,35 @@ class EntityManagerFormulaView extends View {
 
                 this.updateAttributes();
             });
+			logger.debug('<<< Exiting loadFormula()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.$save = this.$el.find('[data-action="save"]');
+		logger.debug('<<< Exiting afterRender()');
     }
 
     disableButtons() {
+		logger.debug('>>> Entering disableButtons()');
         this.$save.addClass('disabled').attr('disabled', 'disabled');
+		logger.debug('<<< Exiting disableButtons()');
     }
 
     enableButtons() {
+		logger.debug('>>> Entering enableButtons()');
         this.$save.removeClass('disabled').removeAttr('disabled');
+		logger.debug('<<< Exiting enableButtons()');
     }
 
     updateAttributes() {
+		logger.debug('>>> Entering updateAttributes()');
         this.attributes = Espo.Utils.clone(this.model.attributes);
+		logger.debug('<<< Exiting updateAttributes()');
     }
 
     actionSave() {
+		logger.debug('>>> Entering actionSave()'); const _start = Date.now();
         const data = this.recordView.fetch();
 
         if (_.isEqual(data, this.attributes)) {
@@ -137,6 +155,7 @@ class EntityManagerFormulaView extends View {
         }
 
         if (this.recordView.validate()) {
+			logger.info(`actionSave(): API call took ${Date.now() - _start} ms`);
             return;
         }
 
@@ -157,15 +176,19 @@ class EntityManagerFormulaView extends View {
                 this.updateAttributes();
             })
             .catch(() => this.enableButtons());
+			logger.debug('<<< Exiting actionSave()');
     }
 
     actionClose() {
+		logger.debug('>>> Entering actionClose()');
         this.setIsNotChanged();
 
         this.getRouter().navigate('#Admin/entityManager/scope=' + this.scope, {trigger: true});
+		logger.debug('<<< Exiting actionClose()');
     }
 
     async actionResetToDefault() {
+		logger.debug('>>> Entering actionResetToDefault()');
         await this.confirm(this.translate('confirmation', 'messages'));
 
         this.disableButtons();
@@ -178,6 +201,7 @@ class EntityManagerFormulaView extends View {
             });
         }
         catch (e) {
+			logger.error('Exception in actionResetToDefault():', e.message, e);
             this.enableButtons();
 
             return;
@@ -191,24 +215,33 @@ class EntityManagerFormulaView extends View {
         this.setIsNotChanged();
 
         Espo.Ui.success(this.translate('Done'));
+		logger.debug('<<< Exiting actionResetToDefault()');
     }
 
     setConfirmLeaveOut(value) {
+		logger.debug(`>>> Entering setConfirmLeaveOut(value=${value})`);
         this.getRouter().confirmLeaveOut = value;
+		logger.debug(`<<< Exiting setConfirmLeaveOut(value=${value})`);
     }
 
     setIsChanged() {
+		logger.debug('>>> Entering setIsChanged()');
         this.isChanged = true;
         this.setConfirmLeaveOut(true);
+		logger.debug('<<< Exiting setIsChanged()');
     }
 
     setIsNotChanged() {
+		logger.debug('>>> Entering setIsNotChanged()');
         this.isChanged = false;
         this.setConfirmLeaveOut(false);
+		logger.debug('<<< Exiting setIsNotChanged()');
     }
 
     updatePageTitle() {
+		logger.debug('>>> Entering updatePageTitle()');
         this.setPageTitle(this.getLanguage().translate('Formula', 'labels', 'EntityManager'));
+		logger.debug('<<< Exiting updatePageTitle()');
     }
 
     /**

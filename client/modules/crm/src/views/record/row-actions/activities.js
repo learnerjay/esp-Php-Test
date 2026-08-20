@@ -27,22 +27,28 @@
  ************************************************************************/
 
 import RelationshipRowActionsView from 'views/record/row-actions/relationship';
+const logger = console;
 
 export default class ActivitiesRowActionsView extends RelationshipRowActionsView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.options.unlinkDisabled = true;
+		logger.debug('<<< Exiting setup()');
     }
 
     getActionList() {
+		logger.debug('>>> Entering getActionList()');
         const actionList = super.getActionList();
 
+		logger.debug(`getActionList(): actionList → ${actionList}`);
         if (this.options.acl.edit) {
             if (this.model.entityType === 'Meeting' || this.model.entityType === 'Call') {
                 /** @type {string[]} */
                 const options = this.model.getFieldParam('status', 'options') ?? [];
+				logger.debug(`getActionList(): options → ${options}`);
 
                 const notActualStatuses = [
                     ...this.getMetadata().get(`scopes.${this.model.entityType}.completedStatusList`, []),
@@ -74,6 +80,7 @@ export default class ActivitiesRowActionsView extends RelationshipRowActionsView
             }
         }
 
+		logger.debug('<<< Exiting getActionList()');
         return actionList;
     }
 }

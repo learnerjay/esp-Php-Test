@@ -32,6 +32,7 @@ import {marked} from 'marked';
 import DOMPurify from 'dompurify';
 import JQuery from 'jquery';
 import Dialog from 'ui/dialog';
+const logger = console;
 import {DialogParams} from 'ui/dialog';
 
 const $ = JQuery;
@@ -110,6 +111,7 @@ const Ui = {
         let isResolved = false;
 
         const processCancel = () => {
+			logger.debug('>>> Entering processCancel()');
             if (!options.cancelCallback) {
                 return;
             }
@@ -121,6 +123,7 @@ const Ui = {
             }
 
             options.cancelCallback();
+			logger.debug('<<< Exiting processCancel()');
         };
 
         if (!options.isHtml) {

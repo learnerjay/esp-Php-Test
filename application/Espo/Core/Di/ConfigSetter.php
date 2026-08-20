@@ -40,6 +40,9 @@ trait ConfigSetter
 
     public function setConfig(Config $config): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->config = $config;
+		error_log(sprintf('>>> Entering setConfig($config=%s)', is_scalar($config) ? $config : gettype($config)));
+		error_log(sprintf('<<< Exiting setConfig($config=%s)', is_scalar($config) ? $config : gettype($config)));
     }
 }

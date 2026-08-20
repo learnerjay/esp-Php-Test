@@ -29,6 +29,7 @@
 import RelationshipPanelView from 'views/record/panels/relationship';
 import MultiCollection from 'multi-collection';
 import RecordModal from 'helpers/record-modal';
+const logger = console;
 
 class ActivitiesPanelView extends RelationshipPanelView {
 
@@ -76,6 +77,7 @@ class ActivitiesPanelView extends RelationshipPanelView {
     BUTTON_MAX_COUNT = 3
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.scopeList = this.getConfig().get(this.name + 'EntityList') || [];
 
         this.buttonMaxCount = this.getConfig().get('activitiesCreateButtonMaxCount');
@@ -84,16 +86,20 @@ class ActivitiesPanelView extends RelationshipPanelView {
             this.buttonMaxCount = this.BUTTON_MAX_COUNT;
         }
 
+		logger.debug(`setup(): this.buttonMaxCount → ${this.buttonMaxCount}`);
         this.listLayout = Espo.Utils.cloneDeep(this.listLayout);
 
         this.defs.create = true;
 
         this.createAvailabilityHash = {};
         this.entityTypeLinkMap = {};
+		logger.debug(`setup(): this.createAvailabilityHash → ${this.createAvailabilityHash}`);
         this.createEntityTypeStatusMap = {};
 
+		logger.debug(`setup(): this.entityTypeLinkMap → ${this.entityTypeLinkMap}`);
         this.setupActionList();
         this.setupFinalActionList();
+		logger.debug(`setup(): this.createEntityTypeStatusMap → ${this.createEntityTypeStatusMap}`);
         this.setupSorting();
 
         this.scopeList.forEach(item => {
@@ -105,8 +111,10 @@ class ActivitiesPanelView extends RelationshipPanelView {
         this.url = this.serviceName + '/' + this.model.entityType + '/' + this.model.id + '/' + this.name;
 
         this.seeds = {};
+		logger.debug(`setup(): this.url → ${this.url}`);
 
         this.wait(true);
+		logger.debug(`setup(): this.seeds → ${this.seeds}`);
 
         let i = 0;
 
@@ -128,6 +136,7 @@ class ActivitiesPanelView extends RelationshipPanelView {
 
         this.filterList = [];
 
+		logger.debug(`setup(): this.filterList → ${this.filterList}`);
         /*this.scopeList.forEach(item => {
             if (!this.getAcl().check(item)) {
                 return;
@@ -142,6 +151,7 @@ class ActivitiesPanelView extends RelationshipPanelView {
             }
 
             this.filterList.push(item);
+			logger.debug('<<< Exiting setup()');
         });*/
 
         if (this.filterList.length) {
@@ -191,7 +201,9 @@ class ActivitiesPanelView extends RelationshipPanelView {
     }
 
     translateFilter(name) {
+		logger.debug(`>>> Entering translateFilter(name=${name})`);
         if (name === 'all') {
+		logger.debug(`<<< Exiting translateFilter(name=${name})`);
             return this.translate(name, 'presetFilters');
         }
 
@@ -199,11 +211,15 @@ class ActivitiesPanelView extends RelationshipPanelView {
     }
 
     isCreateAvailable(scope) {
+		logger.debug(`>>> Entering isCreateAvailable(scope=${scope})`);
+		logger.debug(`<<< Exiting isCreateAvailable(scope=${scope})`);
         return this.createAvailabilityHash[scope];
     }
 
     setupActionList() {
+		logger.debug('>>> Entering setupActionList()');
         if (this.name === 'activities' && this.buttonMaxCount) {
+			logger.debug('<<< Exiting setupActionList()');
             this.buttonList.push({
                 action: 'composeEmail',
                 title: 'Compose Email',

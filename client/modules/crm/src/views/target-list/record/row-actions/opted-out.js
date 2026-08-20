@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,10 +28,12 @@
  ************************************************************************/
 
 define('crm:views/target-list/record/row-actions/opted-out', ['views/record/row-actions/default'], function (Dep) {
+logger.debug(`>>> Entering define(getActionList=${getActionList})`);
 
     return Dep.extend({
 
         getActionList: function () {
+			logger.debug('>>> Entering getActionList()');
             return [
                 {
                     action: 'cancelOptOut',
@@ -41,6 +44,8 @@ define('crm:views/target-list/record/row-actions/opted-out', ['views/record/row-
                     },
                 },
             ];
+			logger.debug('<<< Exiting getActionList()');
         },
     });
+	logger.debug(`<<< Exiting define(getActionList=${getActionList})`);
 });

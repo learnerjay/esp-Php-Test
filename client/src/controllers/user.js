@@ -27,10 +27,13 @@
  ************************************************************************/
 
 import RecordController from 'controllers/record';
+const logger = console;
 
 class UserController extends RecordController {
 
     getCollection(usePreviouslyFetched) {
+		logger.debug(`>>> Entering getCollection(usePreviouslyFetched=${usePreviouslyFetched})`);
+		logger.debug(`<<< Exiting getCollection(usePreviouslyFetched=${usePreviouslyFetched})`);
         return super.getCollection()
             .then(collection => {
                 collection.data.userType = 'internal';
@@ -46,9 +49,11 @@ class UserController extends RecordController {
      * @param {string} view
      */
     createViewView(options, model, view) {
+		logger.debug(`>>> Entering createViewView(options=${options},model=${model},view=${view})`);
         if (model.get('deleted')) {
             view = 'views/deleted-detail';
 
+			logger.debug(`createViewView(options=${options},model=${model},view=${view}): view → ${view}`);
             super.createViewView(options, model, view);
 
             return;
@@ -67,6 +72,7 @@ class UserController extends RecordController {
         }
 
         super.createViewView(options, model, view);
+		logger.debug(`<<< Exiting createViewView(options=${options},model=${model},view=${view})`);
     }
 }
 

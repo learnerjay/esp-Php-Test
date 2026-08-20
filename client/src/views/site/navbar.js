@@ -29,6 +29,7 @@
 import View from 'view';
 import $ from 'jquery';
 import TabsHelper from 'helpers/site/tabs';
+const logger = console;
 
 class NavbarSiteView extends View {
 
@@ -94,6 +95,8 @@ class NavbarSiteView extends View {
     }
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             tabDefsList1: this.tabDefsList.filter(item => !item.isInMore),
             tabDefsList2: this.tabDefsList.filter(item => item.isInMore),
@@ -109,6 +112,7 @@ class NavbarSiteView extends View {
      * @private
      */
     handleGroupDropdownClick(e) {
+		logger.debug(`>>> Entering handleGroupDropdownClick(e=${e})`);
         const $target = $(e.currentTarget).parent();
 
         if ($target.parent().hasClass('more-dropdown-menu')) {
@@ -130,12 +134,14 @@ class NavbarSiteView extends View {
         }
 
         this.handleGroupDropdownOpen($target);
+		logger.debug(`<<< Exiting handleGroupDropdownClick(e=${e})`);
     }
 
     /**
      * @private
      */
     handleGroupMenuPosition($menu, $target) {
+		logger.debug('>>> Entering handleGroupMenuPosition()');
         if (this.navbarAdjustmentHandler && this.navbarAdjustmentHandler.handleGroupMenuPosition()) {
             this.handleGroupMenuPosition($menu, $target);
 
@@ -143,6 +149,7 @@ class NavbarSiteView extends View {
         }
 
         const rectItem = $target.get(0).getBoundingClientRect();
+		logger.debug(`handleGroupMenuPosition(): rectItem → ${rectItem}`);
 
         const windowHeight = window.innerHeight;
 
@@ -160,6 +167,7 @@ class NavbarSiteView extends View {
         }
 
         const itemCount = $menu.children().length;
+		logger.debug(`handleGroupMenuPosition(): itemCount → ${itemCount}`);
 
         const tabHeight = isSide ?
             this.$tabs.find('> .tab:not(.tab-divider)').height() :
@@ -182,12 +190,14 @@ class NavbarSiteView extends View {
         const maxHeight = windowHeight - top;
 
         this.handleGroupMenuScrolling($menu, $target, maxHeight);
+		logger.debug('<<< Exiting handleGroupMenuPosition()');
     }
 
     /**
      * @private
      */
     handleGroupMenuScrolling($menu, $target, maxHeight) {
+		logger.debug(`>>> Entering handleGroupMenuScrolling(maxHeight=${maxHeight})`);
         $menu.css({
             maxHeight: maxHeight + 'px',
         });
@@ -207,12 +217,14 @@ class NavbarSiteView extends View {
 
             $menu.scrollTop($window.scrollTop());
         });
+		logger.debug(`<<< Exiting handleGroupMenuScrolling(maxHeight=${maxHeight})`);
     }
 
     /**
      * @private
      */
     handleGroupDropdownOpen($target) {
+		logger.debug('>>> Entering handleGroupDropdownOpen()');
         const $menu = $target.find('.dropdown-menu');
 
         this.handleGroupMenuPosition($menu, $target);
@@ -226,12 +238,14 @@ class NavbarSiteView extends View {
         $target.on('hidden.bs.dropdown', () => {
             this.adjustBodyMinHeight();
         });
+		logger.debug('<<< Exiting handleGroupDropdownOpen()');
     }
 
     /**
      * @private
      */
     handleGroupDropdownInMoreOpen($target) {
+		logger.debug('>>> Entering handleGroupDropdownInMoreOpen()');
         this.$el.find('.tab-group.tab.dropdown').removeClass('open');
 
         const $parentDropdown = this.$el.find('.more-dropdown-menu');
@@ -241,6 +255,7 @@ class NavbarSiteView extends View {
         const $menu = $target.find('.dropdown-menu');
 
         const rectDropdown = $parentDropdown.get(0).getBoundingClientRect();
+		logger.debug(`handleGroupDropdownInMoreOpen(): rectDropdown → ${rectDropdown}`);
 
         const left = rectDropdown.right;
 
@@ -254,6 +269,7 @@ class NavbarSiteView extends View {
 
         if (!this.isSide()) {
             if (left + $menu.width() > window.innerWidth) {
+				logger.debug('<<< Exiting handleGroupDropdownInMoreOpen()');
                 $menu.css({
                     left: rectDropdown.left - $menu.width() - 2,
                 });
@@ -265,6 +281,8 @@ class NavbarSiteView extends View {
      * @private
      */
     isCollapsibleVisible() {
+		logger.debug('>>> Entering isCollapsibleVisible()');
+		logger.debug('<<< Exiting isCollapsibleVisible()');
         return this.$el.find('.navbar-body').hasClass('in');
     }
 
@@ -272,10 +290,12 @@ class NavbarSiteView extends View {
      * @private
      */
     toggleCollapsable() {
+		logger.debug('>>> Entering toggleCollapsable()');
         if (this.isCollapsibleVisible()) {
             this.hideCollapsable();
         } else {
             this.showCollapsable();
+			logger.debug('<<< Exiting toggleCollapsable()');
         }
     }
 
@@ -283,21 +303,27 @@ class NavbarSiteView extends View {
      * @private
      */
     hideCollapsable() {
+		logger.debug('>>> Entering hideCollapsable()');
         this.$el.find('.navbar-body').removeClass('in');
+		logger.debug('<<< Exiting hideCollapsable()');
     }
 
     /**
      * @private
      */
     showCollapsable() {
+		logger.debug('>>> Entering showCollapsable()');
         this.$el.find('.navbar-body').addClass('in');
+		logger.debug('<<< Exiting showCollapsable()');
     }
 
     /**
      * @private
      */
     xsCollapse() {
+		logger.debug('>>> Entering xsCollapse()');
         this.hideCollapsable();
+		logger.debug('<<< Exiting xsCollapse()');
     }
 
     /**
@@ -305,23 +331,30 @@ class NavbarSiteView extends View {
      * @return {boolean}
      */
     isMinimized() {
+		logger.debug('>>> Entering isMinimized()');
+		logger.debug('<<< Exiting isMinimized()');
         return document.body.classList.contains('minimized');
     }
 
     switchSideMenu() {
+		logger.debug('>>> Entering switchSideMenu()');
         if (!this.isMinimized()) return;
 
         if (this.isSideMenuOpened) {
             this.closeSideMenu();
         } else {
             this.openSideMenu();
+			logger.debug('<<< Exiting switchSideMenu()');
         }
     }
 
     openSideMenu() {
+		logger.debug('>>> Entering openSideMenu()');
         this.isSideMenuOpened = true;
+		logger.debug('<<< Exiting openSideMenu()');
 
         document.body.classList.add('side-menu-opened');
+		logger.debug(`openSideMenu(): this.isSideMenuOpened → ${this.isSideMenuOpened}`);
 
         this.$sideMenuBackdrop =
             $('<div>')

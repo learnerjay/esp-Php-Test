@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import TextFieldView from 'views/fields/text';
+const logger = console;
 
 /**
  * @type {{
@@ -57,10 +58,12 @@ class TemplateStyleFieldView extends TextFieldView {
     maxLineEditCount = 200
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.height = this.options.height || this.params.height || this.height;
 
+		logger.debug(`setup(): this.height → ${this.height}`);
         this.maxLineDetailCount =
             this.options.maxLineDetailCount ||
             this.params.maxLineDetailCount ||
@@ -82,11 +85,14 @@ class TemplateStyleFieldView extends TextFieldView {
         this.on('remove', () => {
             if (this.editor) {
                 this.editor.destroy();
+				logger.debug('<<< Exiting setup()');
             }
         });
     }
 
     requireAce() {
+		logger.debug('>>> Entering requireAce()');
+		logger.debug('<<< Exiting requireAce()');
         return Espo.loader.requirePromise('lib!ace')
             .then(lib => {
                 ace = lib;
@@ -107,14 +113,18 @@ class TemplateStyleFieldView extends TextFieldView {
     }
 
     data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         data.containerId = this.containerId;
+		logger.debug(`data(): data.containerId → ${data.containerId}`);
 
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         this.$editor = this.$el.find('#' + this.containerId);
@@ -134,6 +144,7 @@ class TemplateStyleFieldView extends TextFieldView {
             }
 
             const editor = this.editor = ace.edit(this.containerId);
+			logger.debug(`afterRender(): editor → ${editor}`);
 
             editor.setOptions({fontFamily: 'var(--font-family-monospace)'});
             editor.setFontSize('var(--font-size-base)');
@@ -171,16 +182,21 @@ class TemplateStyleFieldView extends TextFieldView {
             editor.setHighlightActiveLine(false);
 
             const Mode = ace.require('ace/mode/css').Mode;
+			logger.debug(`afterRender(): Mode → ${Mode}`);
 
             editor.session.setMode(new Mode());
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const data = {};
 
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
         data[this.name] = this.editor.getValue() || null;
 
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 }

@@ -28,20 +28,27 @@
 
 import DateFieldView from 'views/fields/date';
 import moment from 'moment';
+const logger = console;
 
 export default class extends DateFieldView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.validations.push(() => this.validateAfterOrSame());
+		logger.debug('<<< Exiting setup()');
     }
 
     validateAfterOrSame() {
+		logger.debug('>>> Entering validateAfterOrSame()');
         const field = 'dateStart';
 
+		logger.debug(`validateAfterOrSame(): field → ${field}`);
         const value = this.model.get(this.name);
+		logger.debug(`validateAfterOrSame(): value → ${value}`);
         const otherValue = this.model.get(field);
+		logger.debug(`validateAfterOrSame(): otherValue → ${otherValue}`);
 
         if (value && otherValue) {
             if (moment(value).unix() < moment(otherValue).unix()) {
@@ -49,12 +56,14 @@ export default class extends DateFieldView {
                     .replace('{field}', this.getLabelText())
                     .replace('{otherField}', this.translate(field, 'fields', this.model.entityType));
 
+				logger.debug(`validateAfterOrSame(): msg → ${msg}`);
                 this.showValidationMessage(msg);
 
                 return true;
             }
         }
 
+		logger.debug('<<< Exiting validateAfterOrSame()');
         return false;
     }
 }

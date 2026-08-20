@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -136,13 +137,18 @@ class Dialog {
      * @param options Options.
      */
     constructor(options: DialogParams) {
+		logger.debug(`>>> Entering constructor(options=${options})`);
         options = options ?? {};
+		logger.debug(`<<< Exiting constructor(options=${options})`);
 
         this.buttonList = [];
         this.dropdownItemList = [];
         this.options = options;
+		logger.debug(`constructor(options=${options}): this.buttonList → ${this.buttonList}`);
 
         this.activeElement = document.activeElement;
+		logger.debug(`constructor(options=${options}): this.dropdownItemList → ${this.dropdownItemList}`);
+		logger.debug(`constructor(options=${options}): this.options → ${this.options}`);
 
         const params = [
             'className',
@@ -168,6 +174,7 @@ class Dialog {
             'backdropClassName',
         ];
 
+		logger.debug(`constructor(options=${options}): this.activeElement → ${this.activeElement}`);
         params.forEach(param => {
             if (!(param in options)) {
                 return;
@@ -180,10 +187,12 @@ class Dialog {
             this.onMaximize = options.onMaximize;
         }
 
+		logger.debug(`constructor(options=${options}): this.onMaximize → ${this.onMaximize}`);
         if (options.onMinimize) {
             this.onMinimize = options.onMinimize;
         }
 
+		logger.debug(`constructor(options=${options}): this.onMinimize → ${this.onMinimize}`);
         if ((options as Record<string, any>).buttons) {
             this.buttonList = ((options as any).buttons) as DialogButton[];
         }
@@ -194,6 +203,7 @@ class Dialog {
             this.backdrop = 'static';
         }
 
+		logger.debug(`constructor(options=${options}): this.backdrop → ${this.backdrop}`);
         const hasFooter = !!(this.buttonList.length || this.dropdownItemList.length);
 
         this.footerComponent = new FooterComponent({
@@ -205,6 +215,7 @@ class Dialog {
 
         if (hasFooter) {
             this.footerElement = document.createElement('footer');
+			logger.debug(`constructor(options=${options}): hasFooter → ${hasFooter}`);
 
             this.footerVNode = patch(this.footerElement, this.footerComponent.node());
         }
@@ -402,6 +413,7 @@ class Dialog {
     }
 
     private getHeader(): JQuery | null {
+		logger.debug('>>> Entering getHeader()');
         if (!this.header) {
             return null;
         }
@@ -466,12 +478,14 @@ class Dialog {
 
             {
                 const a = document.createElement('a');
+				logger.debug(`getHeader(): a → ${a}`);
                 a.classList.add('minimize-button', 'hidden');
                 a.role = 'button';
                 a.tabIndex = -1;
                 a.setAttribute('data-action', 'minimizeModal');
 
                 const icon = document.createElement('span');
+				logger.debug(`getHeader(): icon → ${icon}`);
                 icon.classList.add('far', 'fa-window-minimize')
 
                 a.append(icon);
@@ -509,6 +523,8 @@ class Dialog {
             );
         }
 
+		logger.debug(`getHeader(): this.maximizeButtonElement → ${this.maximizeButtonElement}`);
+		logger.debug('<<< Exiting getHeader()');
         return $header;
     }
 
@@ -516,17 +532,20 @@ class Dialog {
      * @internal
      */
     reRenderFooter() {
+		logger.debug('>>> Entering reRenderFooter()');
         if (!this.footerElement) {
             return;
         }
 
         this.footerVNode = patch(this.footerVNode ?? this.footerElement, this.footerComponent.node());
+		logger.debug('<<< Exiting reRenderFooter()');
     }
 
     /**
      * Show.
      */
     show() {
+		logger.debug('>>> Entering show()');
         shownDialogList.push(this);
 
         // noinspection JSUnresolvedReference,JSUnusedGlobalSymbols
@@ -544,6 +563,7 @@ class Dialog {
             },
         });
 
+		logger.debug(`show(): this._backdropElement → ${this._backdropElement}`);
         this.$el.find('.modal-content').removeClass('hidden');
 
         for (const [i, dialog] of shownDialogList.entries()) {
@@ -594,6 +614,7 @@ class Dialog {
         });
 
         $('body > .popover').addClass('hidden');
+		logger.debug('<<< Exiting show()');
     }
 
     /**
@@ -602,13 +623,16 @@ class Dialog {
      * @todo Check usage. Deprecate?
      */
     hide() {
+		logger.debug('>>> Entering hide()');
         this.$el.find('.modal-content').addClass('hidden');
+		logger.debug('<<< Exiting hide()');
     }
 
     /**
      * Hide with a backdrop.
      */
     hideWithBackdrop() {
+		logger.debug('>>> Entering hideWithBackdrop()');
         if (this._backdropElement) {
             this._backdropElement.classList.add('hidden');
         }
@@ -617,20 +641,24 @@ class Dialog {
 
         this.skipRemove = true;
 
+		logger.debug(`hideWithBackdrop(): this.skipRemove → ${this.skipRemove}`);
         setTimeout(() => this.skipRemove = false, 50);
 
         // noinspection JSUnresolvedReference
         // @ts-ignore
         this.$el.modal('hide');
         this.$el.find('.modal-content').addClass('hidden');
+		logger.debug('<<< Exiting hideWithBackdrop()');
     }
 
     /**
      * @private
      */
     _hideInternal() {
+		logger.debug('>>> Entering _hideInternal()');
         const findIndex = shownDialogList.findIndex(it => it === this);
 
+		logger.debug(`_hideInternal(): findIndex → ${findIndex}`);
         if (findIndex >= 0) {
             shownDialogList.splice(findIndex, 1);
         }
@@ -644,13 +672,16 @@ class Dialog {
         if (last && last.getElement() && last.getElement().parentElement) {
             last.getElement().parentElement?.classList.remove('overlaid')
         }
+			logger.debug('<<< Exiting _hideInternal()');
     }
 
     /**
      * @private
      */
     _close() {
+		logger.debug('>>> Entering _close()');
         this._hideInternal();
+		logger.debug('<<< Exiting _close()');
     }
 
     private _findClosestFocusableElement(element: Element): Element | null {
@@ -662,9 +693,11 @@ class Dialog {
         );
 
         if (isVisible &&  element instanceof HTMLElement) {
+			logger.debug(`>>> Entering _findClosestFocusableElement(element=${element})`);
             // noinspection JSUnresolvedReference
             element.focus({preventScroll: true});
 
+			logger.debug(`<<< Exiting _findClosestFocusableElement(element=${element})`);
             return element;
         }
 
@@ -688,6 +721,7 @@ class Dialog {
      * Close.
      */
     close() {
+		logger.debug('>>> Entering close()');
         if (!this.onCloseIsCalled) {
             this.callOnClose();
             this.onCloseIsCalled = true;
@@ -701,6 +735,7 @@ class Dialog {
                     }
 
                     const element = this._findClosestFocusableElement(activeElement);
+					logger.debug(`close(): element → ${element}`);
 
                     if (element && element instanceof HTMLElement) {
                         // noinspection JSUnresolvedReference
@@ -710,17 +745,20 @@ class Dialog {
             }
         }
 
+		logger.debug(`close(): this.onCloseIsCalled → ${this.onCloseIsCalled}`);
         this._close();
         // noinspection JSUnresolvedReference
         // @ts-ignore
         this.$el.modal('hide');
         $(this).trigger('dialog:close');
+		logger.debug('<<< Exiting close()');
     }
 
     /**
      * Remove.
      */
     remove() {
+		logger.debug('>>> Entering remove()');
         this.callOnRemove();
 
         // Hack allowing multiple backdrops.
@@ -730,6 +768,7 @@ class Dialog {
 
         $(this).off();
         $(window).off('resize.modal-height');
+		logger.debug('<<< Exiting remove()');
     }
 }
 
@@ -749,9 +788,12 @@ class FooterComponent {
     ) {}
 
     protected getPreparedData() {
+		logger.debug('>>> Entering getPreparedData()');
         const data = this.options.dataProvider();
 
+		logger.debug(`getPreparedData(): data → ${data}`);
         const buttonList = data.buttonList.filter(it => !it.hidden);
+		logger.debug(`getPreparedData(): buttonList → ${buttonList}`);
 
         const dropdownItemList = data.dropdownItemList
             .filter(it => it === false || !it.hidden)
@@ -764,6 +806,7 @@ class FooterComponent {
                     return false;
                 }
 
+		logger.debug('<<< Exiting getPreparedData()');
                 return true;
             });
 
@@ -771,8 +814,10 @@ class FooterComponent {
     }
 
     node() {
+		logger.debug('>>> Entering node()');
         const data = this.getPreparedData();
 
+		logger.debug(`node(): data → ${data}`);
         const elements: any[] = [];
 
         const left: any[] = [];
@@ -789,6 +834,8 @@ class FooterComponent {
         });
 
         const prepareButton = (it: DialogButton) => {
+			logger.debug(`>>> Entering prepareButton(it=${it})`);
+			logger.debug(`<<< Exiting prepareButton(it=${it})`);
             return new ButtonComponent({
                 name: it.name,
                 className: it.className ?? 'btn-xs-wide',
@@ -811,6 +858,7 @@ class FooterComponent {
             buttonList.forEach((it) => {
                 output.push(prepareButton(it));
             });
+			logger.debug(`<<< Exiting prepareButtons(buttonList=${buttonList},output=${output})`);
         }
 
         prepareButtons(leftButtonList, left);
@@ -869,6 +917,7 @@ class FooterComponent {
             h('div', {props: {className: 'btn-group additional-btn-group'}}, right),
         );
 
+		logger.debug('<<< Exiting node()');
         return h('footer', {props: {className: 'modal-footer'}}, elements);
     }
 }

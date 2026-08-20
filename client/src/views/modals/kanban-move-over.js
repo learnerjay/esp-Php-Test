@@ -29,6 +29,7 @@
 import ModalView from 'views/modal';
 import OptionsProvider from 'helpers/field/options-provider';
 import PipelinesHelper from 'helpers/misc/pipelines';
+const logger = console;
 
 class KanbanMoveOverModalView extends ModalView {
 
@@ -38,6 +39,8 @@ class KanbanMoveOverModalView extends ModalView {
     backdrop = true
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             optionDataList: this.optionDataList,
         };
@@ -53,12 +56,16 @@ class KanbanMoveOverModalView extends ModalView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.scope = this.model.entityType;
 
         const iconHtml = this.getHelper().getScopeColorIconHtml(this.scope);
+		logger.debug(`setup(): iconHtml → ${iconHtml}`);
+		logger.debug(`setup(): this.scope → ${this.scope}`);
 
         this.statusField = this.options.statusField;
 
+		logger.debug(`setup(): this.statusField → ${this.statusField}`);
         this.$header = $('<span>');
 
         this.$header.append(
@@ -81,6 +88,7 @@ class KanbanMoveOverModalView extends ModalView {
             },
         ];
         this.setupGroupDataList();
+		logger.debug('<<< Exiting setup()');
     }
 
     /**

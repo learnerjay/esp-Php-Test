@@ -28,10 +28,12 @@
 
 import MultiEnumFieldView from 'views/fields/multi-enum';
 import MultiSelect from 'ui/multi-select';
+const logger = console;
 
 export default class FormulaAttributeFieldView extends MultiEnumFieldView {
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         super.setupOptions();
 
         if (this.options.attributeList) {
@@ -45,7 +47,9 @@ export default class FormulaAttributeFieldView extends MultiEnumFieldView {
             .concat(['id'])
             .sort();
 
+		logger.debug(`setupOptions(): attributeList → ${attributeList}`);
         const links = this.getMetadata().get(['entityDefs', this.options.scope, 'links']) || {};
+		logger.debug(`setupOptions(): links → ${links}`);
 
         const linkList = [];
 
@@ -81,19 +85,23 @@ export default class FormulaAttributeFieldView extends MultiEnumFieldView {
             const linkAttributeList = this.getFieldManager().getEntityTypeAttributeList(scope)
                 .sort();
 
+			logger.debug(`setupOptions(): linkAttributeList → ${linkAttributeList}`);
             linkAttributeList.forEach(item => {
                 attributeList.push(link + '.' + item);
             });
         });
 
         this.params.options = attributeList;
+		logger.debug('<<< Exiting setupOptions()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.$element) {
             MultiSelect.focus(this.$element);
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 }

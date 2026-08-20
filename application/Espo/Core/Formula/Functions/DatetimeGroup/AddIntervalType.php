@@ -47,7 +47,9 @@ abstract class AddIntervalType extends BaseFunction implements Di\DateTimeAware
 
     public function process(ArgumentList $args)
     {
+		$level = Logger::toMonologLevel($levelCode);
         $args = $this->evaluate($args);
+		error_log(sprintf('>>> Entering process($args=%s)', is_scalar($args) ? $args : gettype($args)));
 
         if (count($args) < 2) {
             $this->throwTooFewArguments();
@@ -82,6 +84,7 @@ abstract class AddIntervalType extends BaseFunction implements Di\DateTimeAware
         try {
             $dateTime = new DateTime($dateTimeString);
         } catch (Exception) {
+			error_log(sprintf('Exception in process($args=%s): %s', is_scalar($args) ? $args : gettype($args), $e->getMessage()));
             throw new FunctionRuntimeError("Bad date-time value '$dateTimeString'.");
         }
 
@@ -96,6 +99,7 @@ abstract class AddIntervalType extends BaseFunction implements Di\DateTimeAware
         if ($isTime) {
             return $dateTime->format(DateTimeUtil::SYSTEM_DATE_TIME_FORMAT);
         } else {
+			error_log(sprintf('<<< Exiting process($args=%s)', is_scalar($args) ? $args : gettype($args)));
             return $dateTime->format(DateTimeUtil::SYSTEM_DATE_FORMAT);
         }
     }

@@ -27,15 +27,19 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class FormThemeFieldView extends EnumFieldView {
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         const list = Object.keys(this.getMetadata().get('themes') || {})
             .sort(
                 (v1, v2) => this.translate(v1, 'theme').localeCompare(this.translate(v2, 'theme'))
             );
 
+		logger.debug(`setupOptions(): list → ${list}`);
         this.params.options = ['', ...list];
+		logger.debug('<<< Exiting setupOptions()');
     }
 }

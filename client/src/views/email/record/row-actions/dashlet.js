@@ -27,18 +27,22 @@
  ************************************************************************/
 
 import DefaultRowActionsView from 'views/record/row-actions/default';
+const logger = console;
 
 export default class extends DefaultRowActionsView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.listenTo(this.model, 'change:isImportant', () => {
             setTimeout(() => this.reRender(), 10);
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     getActionList() {
+		logger.debug('>>> Entering getActionList()');
         let list = [{
             action: 'quickView',
             label: 'View',
@@ -121,6 +125,7 @@ export default class extends DefaultRowActionsView {
             }
         }
 
+		logger.debug('<<< Exiting getActionList()');
         return list;
     }
 }

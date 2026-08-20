@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ImportImportedPanelView from 'views/import/record/panels/imported';
+const logger = console;
 
 class ImportUpdatedPanelView extends ImportImportedPanelView {
 
@@ -34,9 +35,11 @@ class ImportUpdatedPanelView extends ImportImportedPanelView {
     rowActionsView = 'views/record/row-actions/relationship-view-and-edit'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.title = this.title || this.translate('Updated', 'labels', 'Import');
 
         super.setup();
+		logger.debug('<<< Exiting setup()');
     }
 }
 
