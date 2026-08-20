@@ -29,6 +29,7 @@
 import {inject} from 'di';
 import Metadata from 'metadata';
 import AssignmentHelper from 'helpers/assignment';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class LockViewSetup {
@@ -63,11 +64,16 @@ export default class LockViewSetup {
      * @param {import('views/record/detail').default} view
      */
     constructor(view) {
+		logger.debug(`>>> Entering constructor(view=${view})`);
         this.view = view;
         this.model = view.model;
+		logger.debug(`constructor(view=${view}): this.model → ${this.model}`);
+		logger.debug(`constructor(view=${view}): view → ${view}`);
+		logger.debug(`<<< Exiting constructor(view=${view})`);
     }
 
     process() {
+		logger.debug('>>> Entering process()');
         const entityType = this.model.entityType;
 
         if (this.metadata.get(`scopes.${entityType}.lockable`) !== true) {
@@ -78,6 +84,7 @@ export default class LockViewSetup {
         const lockedMap = {};
 
         const ignoreFieldList = this.getIgnoreFieldList();
+		logger.debug(`process(): ignoreFieldList → ${ignoreFieldList}`);
 
         const fieldsDefs = /** @type {Record.<string, Record>} */
             this.metadata.get(`entityDefs.${entityType}.fields`) ?? {};
@@ -85,6 +92,7 @@ export default class LockViewSetup {
         const lockableFields = Object.keys(fieldsDefs)
             .filter(field => {
                 if (ignoreFieldList.includes(field)) {
+					logger.debug(`process(): lockableFields → ${lockableFields}`);
                     return false;
                 }
 
@@ -96,6 +104,7 @@ export default class LockViewSetup {
             });
 
         const controlLocked = () => {
+			logger.debug('>>> Entering controlLocked()');
             const isLocked = this.model.attributes.isLocked;
 
             if (!isLocked && !wasLocked) {
@@ -130,10 +139,12 @@ export default class LockViewSetup {
 
                 this.view.setFieldNotReadOnly(field);
             });
+			logger.debug('<<< Exiting controlLocked()');
         }
 
         controlLocked();
         this.view.listenTo(this.model, 'change:isLocked', () => controlLocked());
+		logger.debug('<<< Exiting process()');
     }
 
     /**
@@ -141,6 +152,7 @@ export default class LockViewSetup {
      * @return {string[]}
      */
     getIgnoreFieldList() {
+		logger.debug('>>> Entering getIgnoreFieldList()');
         const entityType = this.model.entityType;
 
         const ignoreFieldList = [...this.ignoreFieldList];
@@ -158,6 +170,7 @@ export default class LockViewSetup {
                 }
             }
         }
+		logger.debug('<<< Exiting getIgnoreFieldList()');
         return ignoreFieldList;
     }
 }

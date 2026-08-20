@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 export default class SelectOneAttachmentModalView extends ModalView {
 
@@ -58,11 +59,15 @@ export default class SelectOneAttachmentModalView extends ModalView {
      */
     constructor(options) {
         super(options);
+		logger.debug(`>>> Entering constructor(options=${options})`);
 
         this.options = options;
+		logger.debug(`constructor(options=${options}): this.options → ${this.options}`);
+		logger.debug(`<<< Exiting constructor(options=${options})`);
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.headerText = this.translate('Select');
 
         if (this.options.fieldLabel) {
@@ -74,5 +79,6 @@ export default class SelectOneAttachmentModalView extends ModalView {
 
             this.close();
         });
+		logger.debug('<<< Exiting setup()');
     }
 }

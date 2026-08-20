@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import LinkMultipleFieldView from 'views/fields/link-multiple';
+const logger = console;
 
 class CalendarUsersFieldView extends LinkMultipleFieldView {
 
@@ -34,12 +35,16 @@ class CalendarUsersFieldView extends LinkMultipleFieldView {
     sortable = true
 
     getSelectBoolFilterList() {
+		logger.debug('>>> Entering getSelectBoolFilterList()');
         if (this.getAcl().getPermissionLevel('userCalendar') === 'team') {
+			logger.debug('<<< Exiting getSelectBoolFilterList()');
             return ['onlyMyTeam'];
         }
     }
 
     getSelectPrimaryFilterName() {
+		logger.debug('>>> Entering getSelectPrimaryFilterName()');
+		logger.debug('<<< Exiting getSelectPrimaryFilterName()');
         return 'active';
     }
 }

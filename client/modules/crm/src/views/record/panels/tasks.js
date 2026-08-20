@@ -28,6 +28,7 @@
 
 import RelationshipPanelView from 'views/record/panels/relationship';
 import CreateRelatedHelper from 'helpers/record/create-related';
+const logger = console;
 
 export default class TasksRelationshipPanelView extends RelationshipPanelView {
 
@@ -122,9 +123,11 @@ export default class TasksRelationshipPanelView extends RelationshipPanelView {
         this.once('show', () => {
             if (!this.isRendered() && !this.isBeingRendered()) {
                 this.collection.fetch();
+				const _startApi = Date.now();
             }
         });
 
+		logger.info(`setup(): API call took ${Date.now() - _startApi} ms`);
         let events = `update-related:${this.link} update-all`;
 
         if (this.parentScope === 'Account') {
@@ -177,6 +180,8 @@ export default class TasksRelationshipPanelView extends RelationshipPanelView {
 
                 if (!this.disabled) {
                     this.collection.fetch();
+					const _start = Date.now();
+					logger.info(`afterRender(): API call took ${Date.now() - _start} ms`);
 
                     return;
                 }

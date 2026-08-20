@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import SidePanelView from 'views/record/panels/side';
+const logger = console;
 
 export default class OAuthAccountConnectionPanelView extends SidePanelView {
 
@@ -64,6 +65,7 @@ export default class OAuthAccountConnectionPanelView extends SidePanelView {
     inProcess = false
 
     data() {
+		logger.debug('>>> Entering data()');
         const isSet = this.model.attributes.hasAccessToken !== undefined;
 
         const hasDisconnect = !this.inProcess &&
@@ -81,24 +83,29 @@ export default class OAuthAccountConnectionPanelView extends SidePanelView {
             hasDisconnect,
             hasConnect,
         }
+		logger.debug('<<< Exiting data()');
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.listenTo(this.model, 'sync', () => this.reRender());
 
         this.addActionHandler('connect', () => this.actionConnect());
         this.addActionHandler('disconnect', () => this.actionDisconnect());
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
      * @private
      */
     async actionDisconnect() {
+		logger.debug('>>> Entering actionDisconnect()'); const _start = Date.now();
         this.inProcess = true;
 
         await this.reRender();
+		logger.debug(`actionDisconnect(): this.inProcess → ${this.inProcess}`);
 
         Espo.Ui.notifyWait();
 
@@ -106,17 +113,20 @@ export default class OAuthAccountConnectionPanelView extends SidePanelView {
 
         await this.model.fetch();
 
+		logger.info(`actionDisconnect(): API call took ${Date.now() - _start} ms`);
         Espo.Ui.notify();
 
         this.inProcess = false;
 
         await this.reRender();
+		logger.debug('<<< Exiting actionDisconnect()');
     }
 
     /**
      * @private
      */
     async actionConnect() {
+		logger.debug('>>> Entering actionConnect()'); const _start = Date.now();
         const data = this.model.attributes.data || {};
 
         const endpoint = data.endpoint;
@@ -145,14 +155,18 @@ export default class OAuthAccountConnectionPanelView extends SidePanelView {
 
         try {
             await Espo.Ajax.postRequest(`OAuth/${this.model.id}/connection`, {code: info.code});
+			logger.debug(`actionConnect(): proxy → ${proxy}`);
+			logger.debug(`actionConnect(): this.inProcess → ${this.inProcess}`);
         } catch (e) {
             this.inProcess = false;
 
             await this.reRender();
 
+			logger.info(`actionConnect(): API call took ${Date.now() - _start} ms`);
             return;
         }
 
+		logger.error('Exception in actionConnect():', e.message, e);
         await this.model.fetch();
 
         Espo.Ui.notify();
@@ -160,6 +174,7 @@ export default class OAuthAccountConnectionPanelView extends SidePanelView {
         this.inProcess = false;
 
         await this.reRender();
+		logger.debug('<<< Exiting actionConnect()');
     }
 
     /**
@@ -176,6 +191,7 @@ export default class OAuthAccountConnectionPanelView extends SidePanelView {
      * @return {Promise<{code: string}>}
      */
     processWithData(data, proxy) {
+		logger.debug(`>>> Entering processWithData(data=${data},proxy=${proxy})`);
         const state = undefined;
 
         const params = {
@@ -189,6 +205,7 @@ export default class OAuthAccountConnectionPanelView extends SidePanelView {
             params.scope = data.scope;
         }
 
+		logger.debug(`processWithData(data=${data},proxy=${proxy}): params.scope → ${params.scope}`);
         if (data.params) {
             for (const name in data.params) {
                 params[name] = data.params[name];
@@ -197,11 +214,14 @@ export default class OAuthAccountConnectionPanelView extends SidePanelView {
 
         const partList = Object.entries(params)
             .map(([key, value]) => {
+			logger.debug(`processWithData(data=${data},proxy=${proxy}): partList → ${partList}`);
                 return key + '=' + encodeURIComponent(value);
             });
 
         const url = data.endpoint + '?' + partList.join('&');
+		logger.debug(`processWithData(data=${data},proxy=${proxy}): url → ${url}`);
 
+		logger.debug(`<<< Exiting processWithData(data=${data},proxy=${proxy})`);
         return this.processWindow(url, state, proxy);
     }
 
@@ -213,8 +233,10 @@ export default class OAuthAccountConnectionPanelView extends SidePanelView {
      * @return {Promise<{code: string}>}
      */
     processWindow(url, state, proxy) {
+		logger.debug(`>>> Entering processWindow(url=${url},state=${state},proxy=${proxy})`);
         proxy.location.href = url;
 
+		logger.debug(`<<< Exiting processWindow(url=${url},state=${state},proxy=${proxy})`);
         return new Promise((resolve, reject) => {
             const fail = () => {
                 window.clearInterval(interval);
@@ -291,6 +313,7 @@ export default class OAuthAccountConnectionPanelView extends SidePanelView {
      * }}
      */
     parseWindowUrl(url) {
+		logger.debug(`>>> Entering parseWindowUrl(url=${url})`);
         try {
             const params = new URL(url).searchParams;
 
@@ -301,6 +324,7 @@ export default class OAuthAccountConnectionPanelView extends SidePanelView {
                 errorDescription: params.get('errorDescription'),
             };
         } catch (e) {
+			logger.debug(`<<< Exiting parseWindowUrl(url=${url})`);
             return null;
         }
     }

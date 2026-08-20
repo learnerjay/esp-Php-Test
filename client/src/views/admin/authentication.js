@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import SettingsEditRecordView from 'views/settings/record/edit';
+const logger = console;
 
 class AdminAuthenticationRecordView extends SettingsEditRecordView {
 
@@ -71,9 +72,12 @@ class AdminAuthenticationRecordView extends SettingsEditRecordView {
     hasModifyDetailLayout = true
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.methodList = [];
 
         const defs = this.getMetadata().get(['authenticationMethods']) || {};
+		logger.debug(`setup(): defs → ${defs}`);
+		logger.debug(`setup(): this.methodList → ${this.methodList}`);
 
         for (const method in defs) {
             if (defs[method].settings && defs[method].settings.isAvailable) {
@@ -83,6 +87,7 @@ class AdminAuthenticationRecordView extends SettingsEditRecordView {
 
         this.authFields = {};
 
+		logger.debug(`setup(): this.authFields → ${this.authFields}`);
         super.setup();
 
         if (this.getHelper().getAppParam('isRestrictedMode') && !this.getUser().isSuperAdmin()) {
@@ -108,13 +113,16 @@ class AdminAuthenticationRecordView extends SettingsEditRecordView {
         this.listenTo(this.model, 'change:passwordRecoveryDisabled', () => {
             this.managePasswordRecoveryFields();
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     setupBeforeFinal() {
+		logger.debug('>>> Entering setupBeforeFinal()');
         this.dynamicLogicDefs = Espo.Utils.cloneDeep(this.dynamicLogicDefs);
 
         this.methodList.forEach(method => {
             const fieldList = this.getMetadata().get(['authenticationMethods', method, 'settings', 'fieldList']);
+			logger.debug(`setupBeforeFinal(): fieldList → ${fieldList}`);
 
             if (fieldList) {
                 this.authFields[method] = fieldList;
@@ -123,6 +131,7 @@ class AdminAuthenticationRecordView extends SettingsEditRecordView {
             const mDynamicLogicFieldsDefs = this.getMetadata()
                 .get(['authenticationMethods', method, 'settings', 'dynamicLogic', 'fields']);
 
+			logger.debug(`setupBeforeFinal(): mDynamicLogicFieldsDefs → ${mDynamicLogicFieldsDefs}`);
             if (mDynamicLogicFieldsDefs) {
                 for (const f in mDynamicLogicFieldsDefs) {
                     this.dynamicLogicDefs.fields[f] = Espo.Utils.cloneDeep(mDynamicLogicFieldsDefs[f]);
@@ -131,11 +140,14 @@ class AdminAuthenticationRecordView extends SettingsEditRecordView {
         });
 
         super.setupBeforeFinal();
+		logger.debug('<<< Exiting setupBeforeFinal()');
     }
 
     modifyDetailLayout(layout) {
+		logger.debug(`>>> Entering modifyDetailLayout(layout=${layout})`);
         this.methodList.forEach(method => {
             let mLayout = this.getMetadata().get(['authenticationMethods', method, 'settings', 'layout']);
+			logger.debug(`modifyDetailLayout(layout=${layout}): mLayout → ${mLayout}`);
 
             if (!mLayout) {
                 return;
@@ -152,9 +164,11 @@ class AdminAuthenticationRecordView extends SettingsEditRecordView {
 
             layout.push(mLayout);
         });
+		logger.debug(`<<< Exiting modifyDetailLayout(layout=${layout})`);
     }
 
     prepareLayout(layout, method) {
+		logger.debug(`>>> Entering prepareLayout(layout=${layout},method=${method})`);
         layout.rows.forEach(row => {
             row
                 .filter(item => !item.noLabel && !item.labelText && item.name)
@@ -163,16 +177,20 @@ class AdminAuthenticationRecordView extends SettingsEditRecordView {
 
                     if (labelText && labelText.toLowerCase().indexOf(method.toLowerCase() + ' ') === 0) {
                         item.labelText = labelText.substring(method.length + 1);
+						logger.debug(`<<< Exiting prepareLayout(layout=${layout},method=${method})`);
                     }
                 });
         });
     }
 
     handlePanelsVisibility() {
+		logger.debug('>>> Entering handlePanelsVisibility()');
         const authenticationMethod = this.model.get('authenticationMethod');
 
+		logger.debug(`handlePanelsVisibility(): authenticationMethod → ${authenticationMethod}`);
         this.methodList.forEach(method => {
             const fieldList = (this.authFields[method] || []);
+			logger.debug(`handlePanelsVisibility(): fieldList → ${fieldList}`);
 
             if (method !== authenticationMethod) {
                 this.hidePanel(method);
@@ -192,9 +210,11 @@ class AdminAuthenticationRecordView extends SettingsEditRecordView {
 
             this.processDynamicLogic();
         });
+		logger.debug('<<< Exiting handlePanelsVisibility()');
     }
 
     manage2FAFields() {
+		logger.debug('>>> Entering manage2FAFields()');
         if (this.model.get('auth2FA')) {
             this.showField('auth2FAForced');
             this.showField('auth2FAMethodList');
@@ -208,9 +228,11 @@ class AdminAuthenticationRecordView extends SettingsEditRecordView {
         this.hideField('auth2FAMethodList');
         this.hideField('auth2FAInPortal');
         this.setFieldNotRequired('auth2FAMethodList');
+		logger.debug('<<< Exiting manage2FAFields()');
     }
 
     managePasswordRecoveryFields() {
+		logger.debug('>>> Entering managePasswordRecoveryFields()');
         if (!this.model.get('passwordRecoveryDisabled')) {
             this.showField('passwordRecoveryForAdminDisabled');
             this.showField('passwordRecoveryForInternalUsersDisabled');
@@ -222,6 +244,7 @@ class AdminAuthenticationRecordView extends SettingsEditRecordView {
         this.hideField('passwordRecoveryForAdminDisabled');
         this.hideField('passwordRecoveryForInternalUsersDisabled');
         this.hideField('passwordRecoveryNoExposure');
+		logger.debug('<<< Exiting managePasswordRecoveryFields()');
     }
 }
 

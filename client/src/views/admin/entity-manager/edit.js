@@ -28,6 +28,7 @@
 
 import View from 'view';
 import Model from 'model';
+const logger = console;
 
 class EntityManagerEditView extends View {
 
@@ -58,6 +59,8 @@ class EntityManagerEditView extends View {
     scope
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             isNew: this.isNew,
             scope: this.scope,
@@ -65,11 +68,14 @@ class EntityManagerEditView extends View {
     }
 
     setupData() {
+		logger.debug('>>> Entering setupData()');
         const scope = this.scope;
         const templateType = this.getMetadata().get(['scopes', scope, 'type']) || null;
+		logger.debug(`setupData(): templateType → ${templateType}`);
 
         this.hasStreamField = true;
 
+		logger.debug(`setupData(): this.hasStreamField → ${this.hasStreamField}`);
         if (scope) {
             this.hasStreamField = (
                 this.getMetadata().get(['scopes', scope, 'customizable']) &&
@@ -89,6 +95,7 @@ class EntityManagerEditView extends View {
 
             /** @type {Record.<string, Record>} */
             const fieldDefs = this.getMetadata().get(`entityDefs.${scope}.fields`) || {};
+			logger.debug(`setupData(): fieldDefs → ${fieldDefs}`);
 
             this.orderableFieldList = Object.keys(fieldDefs)
                 .filter(item => {
@@ -120,11 +127,14 @@ class EntityManagerEditView extends View {
             this.filtersOptionList.forEach(item => {
                 if (~item.indexOf('.')) {
                     const link = item.split('.')[0];
+					logger.debug(`setupData(): link → ${link}`);
                     const foreignField = item.split('.')[1];
+					logger.debug(`setupData(): foreignField → ${foreignField}`);
 
                     const foreignEntityType = this.getMetadata()
                         .get(['entityDefs', scope, 'links', link, 'entity']);
 
+					logger.debug(`setupData(): foreignEntityType → ${foreignEntityType}`);
                     this.textFilterFieldsTranslation[item] =
                         this.translate(link, 'links', scope) + ' . ' +
                         this.translate(foreignField, 'fields', foreignEntityType);
@@ -171,13 +181,16 @@ class EntityManagerEditView extends View {
             this.translatedStatusOptions = {};
         }
 
+		logger.debug(`setupData(): this.sortByTranslation → ${this.sortByTranslation}`);
         this.setupDetailLayout();
+		logger.debug('<<< Exiting setupData()');
     }
 
     /**
      * @private
      */
     setupDetailLayout() {
+		logger.debug('>>> Entering setupDetailLayout()');
         this.detailLayout = [
             {
                 rows: [
@@ -264,6 +277,7 @@ class EntityManagerEditView extends View {
             },
         ];
 
+		logger.debug(`setupDetailLayout(): this.detailLayout → ${this.detailLayout}`);
         if (!this.scope) {
             return;
         }
@@ -283,6 +297,7 @@ class EntityManagerEditView extends View {
         }
 
         const add = function (rows, list) {
+			logger.debug(`>>> Entering add(rows=${rows},list=${list})`);
             list.forEach((param, i) => {
                 if (i % 2 === 0) {
                     rows.push([]);
@@ -297,6 +312,7 @@ class EntityManagerEditView extends View {
                     row.length === 1
                 ) {
                     row.push(false);
+					logger.debug(`<<< Exiting add(rows=${rows},list=${list})`);
                 }
             });
         };
@@ -310,12 +326,14 @@ class EntityManagerEditView extends View {
                 this.detailLayout.push({rows: rows});
             }
         });
+		logger.debug('<<< Exiting setupDetailLayout()');
     }
 
     /**
      * @private
      */
     setupModelValues() {
+		logger.debug('>>> Entering setupModelValues()');
         const scope = this.scope;
 
         this.model.set('name', scope);
@@ -363,11 +381,14 @@ class EntityManagerEditView extends View {
             const defs = this.additionalParams[param];
             const location = defs.location || this.defaultParamLocation;
             const defaultValue = defs.fieldDefs.type === 'bool' ? false : null;
+			logger.debug(`setupModelValues(): defaultValue → ${defaultValue}`);
             const actualParam = defs.param || param;
 
             const value = this.getMetadata().get([location, scope, actualParam]) || defaultValue;
+			logger.debug(`setupModelValues(): value → ${value}`);
 
             this.model.set(param, value);
+			logger.debug('<<< Exiting setupModelValues()');
         }
     }
 
@@ -375,17 +396,23 @@ class EntityManagerEditView extends View {
      * @private
      */
     setupAdditionalParams() {
+		logger.debug('>>> Entering setupAdditionalParams()');
         const scope = this.scope;
         const templateType = this.getMetadata().get(`scopes.${this.scope}.type`) ?? null;
+		logger.debug(`setupAdditionalParams(): templateType → ${templateType}`);
 
         const tKey = '@' + (templateType ?? '_');
+		logger.debug(`setupAdditionalParams(): tKey → ${tKey}`);
 
         /** @var {Record.<string, *>} */
         const globalParams = Espo.Utils.cloneDeep(this.getMetadata().get('app.entityManagerParams.Global', {}));
+		logger.debug(`setupAdditionalParams(): globalParams → ${globalParams}`);
         /** @var {Record.<string, *>} */
         const templateParams = Espo.Utils.cloneDeep(this.getMetadata().get(`app.entityManagerParams.${tKey}`, {}));
+		logger.debug(`setupAdditionalParams(): templateParams → ${templateParams}`);
         /** @var {Record.<string, *>} */
         const scopeParams = Espo.Utils.cloneDeep(this.getMetadata().get(`app.entityManagerParams.${scope}`, {}));
+		logger.debug(`setupAdditionalParams(): scopeParams → ${scopeParams}`);
 
         for (const [, it] of Object.entries(globalParams)) {
             it.groupIndex ??= -100;
@@ -400,13 +427,18 @@ class EntityManagerEditView extends View {
         }
 
         this.additionalParams = {...globalParams, ...templateParams, ...scopeParams};
+		logger.debug(`setupAdditionalParams(): this.additionalParams → ${this.additionalParams}`);
+		logger.debug('<<< Exiting setupAdditionalParams()');
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         const scope = this.scope = this.options.scope ?? null;
         this.isNew = !scope;
+		logger.debug(`setup(): scope → ${scope}`);
 
         this.model = new Model();
+		logger.debug(`setup(): this.isNew → ${this.isNew}`);
         this.model.name = 'EntityManager';
 
         if (!this.isNew) {
@@ -429,14 +461,17 @@ class EntityManagerEditView extends View {
         this.model.fetchedAttributes = this.model.getClonedAttributes();
 
         this.createRecordView();
+		logger.debug('<<< Exiting setup()');
     }
 
     setupDefs() {
+		logger.debug('>>> Entering setupDefs()');
         const scope = this.scope;
 
         const typeList = (this.getMetadata().get('app.entityTemplateList') || ['Base'])
             .filter(it => !this.getMetadata().get(`app.entityTemplates.${it}.isNotCreatable`));
 
+		logger.debug(`setupDefs(): typeList → ${typeList}`);
         const defs = {
             fields: {
                 type: {
@@ -525,9 +560,12 @@ class EntityManagerEditView extends View {
         }
 
         this.model.setDefs(defs);
+		logger.debug('<<< Exiting setupDefs()');
     }
 
     createRecordView() {
+		logger.debug('>>> Entering createRecordView()');
+		logger.debug('<<< Exiting createRecordView()');
         return this.createView('record', 'views/admin/entity-manager/record/edit', {
             selector: '.record',
             model: this.model,
@@ -546,19 +584,25 @@ class EntityManagerEditView extends View {
     }
 
     hideField(name) {
+		logger.debug(`>>> Entering hideField(name=${name})`);
         this.getRecordView().hideField(name);
+		logger.debug(`<<< Exiting hideField(name=${name})`);
     }
 
     showField(name) {
+		logger.debug(`>>> Entering showField(name=${name})`);
         this.getRecordView().showField(name);
+		logger.debug(`<<< Exiting showField(name=${name})`);
     }
 
     toPlural(string) {
+		logger.debug(`>>> Entering toPlural(string=${string})`);
         if (string.slice(-1) === 'y') {
             return string.substr(0, string.length - 1) + 'ies';
         }
 
         if (string.slice(-1) === 's') {
+		logger.debug(`<<< Exiting toPlural(string=${string})`);
             return string + 'es';
         }
 
@@ -566,10 +610,12 @@ class EntityManagerEditView extends View {
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.getFieldView('name').on('change', () => {
             let name = this.model.get('name');
 
             name = name.charAt(0).toUpperCase() + name.slice(1);
+			logger.debug(`afterRender(): name → ${name}`);
 
             this.model.set('labelSingular', name);
             this.model.set('labelPlural', this.toPlural(name)) ;
@@ -591,9 +637,11 @@ class EntityManagerEditView extends View {
 
             this.model.set('name', name);
         });
+		logger.debug('<<< Exiting afterRender()');
     }
 
     actionSave() {
+		logger.debug('>>> Entering actionSave()');
         let fieldList = [
             'name',
             'type',
@@ -604,6 +652,7 @@ class EntityManagerEditView extends View {
             'iconClass',
         ];
 
+		logger.debug(`actionSave(): fieldList → ${fieldList}`);
         if (this.hasStreamField) {
             fieldList.push('stream');
         }
@@ -622,8 +671,10 @@ class EntityManagerEditView extends View {
         }
 
         const fetchedAttributes = Espo.Utils.cloneDeep(this.model.fetchedAttributes) || {};
+		logger.debug(`actionSave(): fetchedAttributes → ${fetchedAttributes}`);
 
         let notValid = false;
+		logger.debug(`actionSave(): notValid → ${notValid}`);
 
         fieldList.forEach(item => {
             if (!this.getFieldView(item)) {
@@ -656,12 +707,14 @@ class EntityManagerEditView extends View {
         this.disableButtons();
 
         let url = 'EntityManager/action/createEntity';
+		logger.debug(`actionSave(): url → ${url}`);
 
         if (this.scope) {
             url = 'EntityManager/action/updateEntity';
         }
 
         const name = this.model.get('name');
+		logger.debug(`actionSave(): name → ${name}`);
 
         const data = {
             name: name,
@@ -685,6 +738,7 @@ class EntityManagerEditView extends View {
             data.statusField = null;
         }
 
+		logger.debug(`actionSave(): data.statusField → ${data.statusField}`);
         if (this.scope) {
             data.sortBy = this.model.get('sortBy');
             data.sortDirection = this.model.get('sortDirection');
@@ -763,9 +817,11 @@ class EntityManagerEditView extends View {
         .catch(() => {
             this.enableButtons();
         });
+		logger.debug('<<< Exiting actionSave()');
     }
 
     actionCancel() {
+		logger.debug('>>> Entering actionCancel()');
         this.getRecordView().setConfirmLeaveOut(false);
 
         if (!this.isNew) {
@@ -775,9 +831,11 @@ class EntityManagerEditView extends View {
         }
 
         this.getRouter().navigate('#Admin/entityManager', {trigger: true});
+		logger.debug('<<< Exiting actionCancel()');
     }
 
     actionResetToDefault() {
+		logger.debug('>>> Entering actionResetToDefault()');
         this.confirm(this.translate('confirmation', 'messages'), () => {
             Espo.Ui.notify(this.translate('pleaseWait', 'messages'));
 
@@ -802,18 +860,23 @@ class EntityManagerEditView extends View {
                         });
                 });
         });
+		logger.debug('<<< Exiting actionResetToDefault()');
     }
 
     /**
      * @return {module:views/record/edit}
      */
     getRecordView() {
+		logger.debug('>>> Entering getRecordView()');
+		logger.debug('<<< Exiting getRecordView()');
         return this.getView('record');
     }
 
     getTextFiltersOptionList(scope) {
+		logger.debug(`>>> Entering getTextFiltersOptionList(scope=${scope})`);
         const fieldDefs = this.getMetadata().get(['entityDefs', scope, 'fields']) || {};
 
+		logger.debug(`getTextFiltersOptionList(scope=${scope}): fieldDefs → ${fieldDefs}`);
         const filtersOptionList = Object.keys(fieldDefs).filter(item => {
             const fieldType = fieldDefs[item].type;
 
@@ -829,12 +892,14 @@ class EntityManagerEditView extends View {
                 return false;
             }
 
+		logger.debug(`getTextFiltersOptionList(scope=${scope}): filtersOptionList → ${filtersOptionList}`);
             return true;
         });
 
         filtersOptionList.unshift('id');
 
         const linkList = Object.keys(this.getMetadata().get(['entityDefs', scope, 'links']) || {});
+		logger.debug(`getTextFiltersOptionList(scope=${scope}): linkList → ${linkList}`);
 
         linkList.sort((v1, v2) => {
             return this.translate(v1, 'links', scope).localeCompare(this.translate(v2, 'links', scope));
@@ -842,12 +907,14 @@ class EntityManagerEditView extends View {
 
         linkList.forEach((link) => {
             const linkType = this.getMetadata().get(['entityDefs', scope, 'links', link, 'type']);
+			logger.debug(`getTextFiltersOptionList(scope=${scope}): linkType → ${linkType}`);
 
             if (linkType !== 'belongsTo') {
                 return;
             }
 
             const foreignEntityType = this.getMetadata().get(['entityDefs', scope, 'links', link, 'entity']);
+			logger.debug(`getTextFiltersOptionList(scope=${scope}): foreignEntityType → ${foreignEntityType}`);
 
             if (!foreignEntityType) {
                 return;
@@ -858,8 +925,10 @@ class EntityManagerEditView extends View {
             }
 
             const fields = this.getMetadata().get(['entityDefs', foreignEntityType, 'fields']) || {};
+			logger.debug(`getTextFiltersOptionList(scope=${scope}): fields → ${fields}`);
 
             const fieldList = Object.keys(fields);
+			logger.debug(`getTextFiltersOptionList(scope=${scope}): fieldList → ${fieldList}`);
 
             fieldList.sort((v1, v2) => {
                 return this.translate(v1, 'fields', foreignEntityType)
@@ -904,25 +973,34 @@ class EntityManagerEditView extends View {
                 });
         });
 
+		logger.debug(`<<< Exiting getTextFiltersOptionList(scope=${scope})`);
         return filtersOptionList;
     }
 
     getFieldView(name) {
+		logger.debug(`>>> Entering getFieldView(name=${name})`);
+		logger.debug(`<<< Exiting getFieldView(name=${name})`);
         return this.getRecordView().getFieldView(name);
     }
 
     disableButtons() {
+		logger.debug('>>> Entering disableButtons()');
         this.getRecordView().disableActionItems();
+		logger.debug('<<< Exiting disableButtons()');
     }
 
     enableButtons() {
+		logger.debug('>>> Entering enableButtons()');
         this.getRecordView().enableActionItems();
+		logger.debug('<<< Exiting enableButtons()');
     }
 
     broadcastUpdate() {
+		logger.debug('>>> Entering broadcastUpdate()');
         this.getHelper().broadcastChannel.postMessage('update:metadata');
         this.getHelper().broadcastChannel.postMessage('update:language');
         this.getHelper().broadcastChannel.postMessage('update:config');
+		logger.debug('<<< Exiting broadcastUpdate()');
     }
 }
 

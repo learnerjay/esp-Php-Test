@@ -29,6 +29,7 @@
 import ModalView from 'views/modal';
 import Model from 'model';
 import EditForModalRecordView from 'views/record/edit-for-modal';
+const logger = console;
 
 class BaseDashletOptionsModalView extends ModalView {
 
@@ -101,12 +102,15 @@ class BaseDashletOptionsModalView extends ModalView {
     }
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             options: this.optionsData,
         };
     }
 
     getDetailLayout() {
+		logger.debug('>>> Entering getDetailLayout()');
         let layout = this.getMetadata().get(['dashlets', this.name, 'options', 'layout']);
 
         if (layout) {
@@ -130,37 +134,50 @@ class BaseDashletOptionsModalView extends ModalView {
             i++;
         }
 
+		logger.debug('<<< Exiting getDetailLayout()');
         return layout;
     }
 
     init() {
+		logger.debug('>>> Entering init()');
         super.init();
 
         this.fields = Espo.Utils.cloneDeep(this.options.fields);
         this.fieldList = Object.keys(this.fields);
         this.optionsData = this.options.optionsData;
         this.name = this.options.name;
+		logger.debug(`init(): this.name → ${this.name}`);
+		logger.debug('<<< Exiting init()');
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.id = 'dashlet-options';
+		logger.debug('<<< Exiting setup()');
 
         const model = this.model = new Model();
+		logger.debug(`setup(): model → ${model}`);
 
         model.name = 'DashletOptions';
+		logger.debug(`setup(): this.id → ${this.id}`);
         model.setDefs({fields: this.fields});
         model.set(this.optionsData);
+		logger.debug(`setup(): model.name → ${model.name}`);
 
         this.dataObject = {
             dashletName: this.name,
             userId: this.options.userId,
         };
 
+		logger.debug(`setup(): this.dataObject → ${this.dataObject}`);
+		logger.debug(`setup(): model.userId → ${model.userId}`);
         model.dashletName = this.name;
+		logger.debug(`setup(): model.dashletName → ${model.dashletName}`);
         model.userId = this.options.userId;
 
         this.middlePanelDefs = {};
         this.middlePanelDefsList = [];
+		logger.debug(`setup(): this.middlePanelDefs → ${this.middlePanelDefs}`);
 
         this.setupBeforeFinal();
 
@@ -170,6 +187,7 @@ class BaseDashletOptionsModalView extends ModalView {
             dataObject: this.dataObject,
         });
 
+		logger.debug(`setup(): this.middlePanelDefsList → ${this.middlePanelDefsList}`);
         this.assignView('record', this.recordView, '.record');
 
         this.$header =

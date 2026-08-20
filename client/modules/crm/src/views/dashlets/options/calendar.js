@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,25 +28,32 @@
  ************************************************************************/
 
 define('crm:views/dashlets/options/calendar', ['views/dashlets/options/base'], function (Dep) {
+logger.debug(`>>> Entering define(setup=${setup})`);
 
     return Dep.extend({
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
             this.manageFields();
             this.listenTo(this.model, 'change:mode', this.manageFields, this);
+			logger.debug('<<< Exiting setup()');
         },
 
 
         init: function () {
+			logger.debug('>>> Entering init()');
             Dep.prototype.init.call(this);
 
             this.fields.enabledScopeList.options = this.getConfig().get('calendarEntityList') || [];
+			logger.debug('<<< Exiting init()');
         },
 
         manageFields: function (model, value, o) {
+			logger.debug(`>>> Entering manageFields(model=${model},value=${value},o=${o})`);
             if (this.model.get('mode') === 'timeline') {
+				logger.debug(`<<< Exiting define(setup=${setup})`);
                 this.showField('users');
             } else {
                 this.hideField('users');
@@ -63,6 +71,7 @@ define('crm:views/dashlets/options/calendar', ['views/dashlets/options/base'], f
                 }
 
                 this.hideField('teams');
+				logger.debug(`<<< Exiting manageFields(model=${model},value=${value},o=${o})`);
             }
         },
     });

@@ -31,6 +31,7 @@ import {DataSet} from 'vis-data';
 import {Timeline} from 'vis-timeline';
 import moment from 'moment';
 import $ from 'jquery';
+const logger = console;
 
 class SchedulerView extends View {
 
@@ -47,6 +48,7 @@ class SchedulerView extends View {
     rangeMultiplierRight = 3
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.startField = this.options.startField || 'dateStart';
         this.endField = this.options.endField || 'dateEnd';
         this.assignedUserField = this.options.assignedUserField || 'assignedUser';
@@ -55,21 +57,28 @@ class SchedulerView extends View {
         this.endDateField = this.endField + 'Date';
 
         this.colors = Espo.Utils.clone(this.getMetadata().get('clientDefs.Calendar.colors') || {});
+		logger.debug(`setup(): this.startField → ${this.startField}`);
 
         this.colors = {...this.colors, ...this.getHelper().themeManager.getParam('calendarColors')};
 
         let usersFieldDefault = 'users';
+		logger.debug(`setup(): usersFieldDefault → ${usersFieldDefault}`);
+		logger.debug(`setup(): this.endField → ${this.endField}`);
 
         if (!this.model.hasLink('users') && this.model.hasLink('assignedUsers')) {
             usersFieldDefault = 'assignedUsers';
         }
 
+		logger.debug(`setup(): this.assignedUserField → ${this.assignedUserField}`);
+		logger.debug(`setup(): this.startDateField → ${this.startDateField}`);
         this.eventAssignedUserIsAttendeeDisabled =
             this.getConfig().get('eventAssignedUserIsAttendeeDisabled') || false;
 
+		logger.debug(`setup(): this.endDateField → ${this.endDateField}`);
         this.usersField = this.options.usersField || usersFieldDefault;
         this.userIdList = [];
 
+		logger.debug(`setup(): this.usersField → ${this.usersField}`);
         this.listenTo(this.model, 'change', (m) => {
             let isChanged =
                 m.hasChanged('isAllDay') ||
@@ -123,22 +132,29 @@ class SchedulerView extends View {
             this.reRender();
         });
 
+		logger.debug(`setup(): this.userIdList → ${this.userIdList}`);
         this.once('remove', () => {
             this.destroyTimeline();
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     destroyTimeline() {
+		logger.debug('>>> Entering destroyTimeline()');
         if (this.timeline) {
             this.timeline.destroy();
             this.timeline = null;
+			logger.debug('<<< Exiting destroyTimeline()');
         }
     }
 
     showNoData() {
+		logger.debug('>>> Entering showNoData()');
         this.noDataShown = true;
+		logger.debug('<<< Exiting showNoData()');
 
         this.destroyTimeline();
+		logger.debug(`showNoData(): this.noDataShown → ${this.noDataShown}`);
 
         this.$timeline.empty();
         this.$timeline.append(
@@ -236,6 +252,8 @@ class SchedulerView extends View {
             this.timeline.on('rangechanged', (e) => {
                 e.skipClick = true;
 
+				const _startApi = Date.now();
+				logger.info(`afterRender(): API call took ${Date.now() - _startApi} ms`);
                 this.blockClick = true;
 
                 setTimeout(function () {this.blockClick = false}.bind(this), 100);
@@ -333,6 +351,7 @@ class SchedulerView extends View {
     fetch(from, to, callback) {
         from = from.clone().add((-1) * this.leftMargin, 'seconds');
         to = to.clone().add(this.rightMargin, 'seconds');
+		logger.info(`fetch(from=${from}, to=${to}, callback=${callback}): API call took ${Date.now() - _start} ms`);
 
         let fromString = from.utc().format(this.getDateTime().internalDateTimeFormat);
         let toString = to.utc().format(this.getDateTime().internalDateTimeFormat);

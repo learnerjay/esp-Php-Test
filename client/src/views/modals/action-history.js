@@ -28,6 +28,7 @@
 
 import ModalView from 'views/modal';
 import SearchManager from 'search-manager';
+const logger = console;
 
 class ActionHistoryModalView extends ModalView {
 
@@ -38,6 +39,7 @@ class ActionHistoryModalView extends ModalView {
     backdrop = true
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.buttonList = [
@@ -47,8 +49,10 @@ class ActionHistoryModalView extends ModalView {
             },
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.scope = this.entityType = this.options.scope || this.scope;
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.$header = $('<a>')
             .attr('href', '#ActionHistoryRecord')
             .addClass('action')
@@ -66,6 +70,7 @@ class ActionHistoryModalView extends ModalView {
 
             collection.fetch();
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     // noinspection JSUnusedGlobalSymbols

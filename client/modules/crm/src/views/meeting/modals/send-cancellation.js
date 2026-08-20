@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,7 +28,9 @@
  ************************************************************************/
 
 define('crm:views/meeting/modals/send-cancellation', ['views/modal', 'collection'], function (Dep, Collection) {
+	logger.debug(`>>> Entering define(module=${module})`); const _start = Date.now();
     /**
+	logger.debug(`<<< Exiting define(module=${module})`);
      * @module crm_views/meeting/modals/send-cancellation
      */
 
@@ -49,13 +52,17 @@ define('crm:views/meeting/modals/send-cancellation', ['views/modal', 'collection
         `,
 
         data: function () {
+			logger.debug('>>> Entering data()');
             return {
                 message: this.translate('sendCancellationsToSelectedAttendees', 'messages', 'Meeting'),
             };
+			logger.debug('<<< Exiting data()');
         },
 
         setup: function () {
+			logger.debug('>>> Entering setup()'); const _start = Date.now();
             Dep.prototype.setup.call(this);
+			logger.debug('<<< Exiting setup()');
 
             this.shortcutKeys = {};
             this.shortcutKeys['Control+Enter'] = e => {
@@ -140,6 +147,7 @@ define('crm:views/meeting/modals/send-cancellation', ['views/modal', 'collection
                                     return false;
                                 }
 
+								logger.info(`setup(): API call took ${Date.now() - _start} ms`);
                                 return true;
                             })
                             .forEach(model => {
@@ -172,6 +180,7 @@ define('crm:views/meeting/modals/send-cancellation', ['views/modal', 'collection
             Espo.Ui.notifyWait();
 
             let targets = this.getListView().checkedList.map(id => {
+				logger.info(`define(module=${module}): API call took ${Date.now() - _start} ms`);
                 return {
                     entityType: this.collection.get(id).entityType,
                     id: id,

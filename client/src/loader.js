@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -81,6 +82,7 @@
          * @param {int|null} [_cacheTimestamp=null]
          */
         constructor(_cacheTimestamp) {
+			logger.debug(`>>> Entering constructor(_cacheTimestamp=${_cacheTimestamp})`);
             this._cacheTimestamp = _cacheTimestamp || null;
             /** @type {Object.<string, Loader~libData>} */
             this._libsConfig = {};
@@ -124,30 +126,35 @@
 
             /** @type {Object.<string, string>} */
             this._urlIdMap = {};
+			logger.debug(`<<< Exiting constructor(_cacheTimestamp=${_cacheTimestamp})`);
         }
 
         /**
          * @param {boolean} isDeveloperMode
          */
         setIsDeveloperMode(isDeveloperMode) {
+			logger.debug(`>>> Entering setIsDeveloperMode(isDeveloperMode=${isDeveloperMode})`);
             if (this._isDeveloperModeIsSet) {
                 throw new Error('Is-Developer-Mode is already set.');
             }
 
             this._isDeveloperMode = isDeveloperMode;
             this._isDeveloperModeIsSet = true;
+			logger.debug(`<<< Exiting setIsDeveloperMode(isDeveloperMode=${isDeveloperMode})`);
         }
 
         /**
          * @param {string} basePath
          */
         setBasePath(basePath) {
+			logger.debug(`>>> Entering setBasePath(basePath=${basePath})`);
             if (this._basePathIsSet) {
                 throw new Error('Base path is already set.');
             }
 
             this._basePath = basePath;
             this._basePathIsSet = true;
+			logger.debug(`<<< Exiting setBasePath(basePath=${basePath})`);
         }
 
         /**
@@ -168,18 +175,21 @@
          * @param {Cache} responseCache
          */
         setResponseCache(responseCache) {
+			logger.debug(`>>> Entering setResponseCache(responseCache=${responseCache})`);
             if (this._responseCacheIsSet) {
                 throw new Error('Response-Cache is already set');
             }
 
             this._responseCache = responseCache;
             this._responseCacheIsSet = true;
+			logger.debug(`<<< Exiting setResponseCache(responseCache=${responseCache})`);
         }
 
         /**
          * @param {string[]} internalModuleList
          */
         setInternalModuleList(internalModuleList) {
+			logger.debug(`>>> Entering setInternalModuleList(internalModuleList=${internalModuleList})`);
             if (this._internalModuleListIsSet) {
                 throw new Error('Internal-module-list is already set');
             }
@@ -187,13 +197,16 @@
             this._internalModuleList = internalModuleList;
             this._internalModuleMap = {};
             this._internalModuleListIsSet = true;
+			logger.debug(`<<< Exiting setInternalModuleList(internalModuleList=${internalModuleList})`);
         }
 
         /**
          * @param {string[]} transpiledModuleList
          */
         setTranspiledModuleList(transpiledModuleList) {
+			logger.debug(`>>> Entering setTranspiledModuleList(transpiledModuleList=${transpiledModuleList})`);
             this._transpiledModuleList = transpiledModuleList;
+			logger.debug(`<<< Exiting setTranspiledModuleList(transpiledModuleList=${transpiledModuleList})`);
         }
 
         /**
@@ -201,7 +214,9 @@
          * @param {string} id
          */
         _get(id) {
+			logger.debug(`>>> Entering _get(id=${id})`);
             if (id in this._definedMap) {
+			logger.debug(`<<< Exiting _get(id=${id})`);
                 return this._definedMap[id];
             }
 
@@ -214,6 +229,7 @@
          * @param {*} value
          */
         _set(id, value) {
+			logger.debug(`>>> Entering _set(id=${id},value=${value})`);
             this._definedMap[id] = value;
 
             if (id.slice(0, 4) === 'lib!') {
@@ -225,6 +241,7 @@
                     const key = libsData.exposeAs;
 
                     window[key] = value;
+					logger.debug(`<<< Exiting _set(id=${id},value=${value})`);
                 }
             }
         }
@@ -235,6 +252,7 @@
          * @return {string}
          */
         _idToPath(id) {
+			logger.debug(`>>> Entering _idToPath(id=${id})`);
             if (id.indexOf(':') === -1) {
                 return 'client/lib/transpiled/src/' + id + '.js';
             }
@@ -257,6 +275,7 @@
             }
 
             if (internal) {
+			logger.debug(`<<< Exiting _idToPath(id=${id})`);
                 return 'client/modules/' + mod + '/src/' + namePart + '.js';
             }
 
@@ -269,6 +288,7 @@
          * @param {*} value
          */
         _executeLoadCallback(id, value) {
+			logger.debug(`>>> Entering _executeLoadCallback(id=${id},value=${value})`);
             if (!(id in this._loadCallbacks)) {
                 return;
             }
@@ -276,6 +296,7 @@
             this._loadCallbacks[id].forEach(callback => callback(value));
 
             delete this._loadCallbacks[id];
+			logger.debug(`<<< Exiting _executeLoadCallback(id=${id},value=${value})`);
         }
 
         /**
@@ -287,6 +308,7 @@
          *   passed as parameters. Should return a value to define the module.
          */
         define(id, dependencyIds, callback) {
+			logger.debug(`>>> Entering define(id=${id},dependencyIds=${dependencyIds},callback=${callback})`);
             if (id) {
                 id = this._normalizeId(id);
             }
@@ -325,6 +347,7 @@
 
             this.require(dependencyIds, (...args) => {
                 this._defineProceed(callback, id, args, indexOfExports);
+			logger.debug(`<<< Exiting define(id=${id},dependencyIds=${dependencyIds},callback=${callback})`);
             });
         }
 
@@ -336,6 +359,7 @@
          * @param {number} indexOfExports
          */
         _defineProceed(callback, id, args, indexOfExports) {
+			logger.debug(`>>> Entering _defineProceed(callback=${callback},id=${id},args=${args},indexOfExports=${indexOfExports})`);
             let value = callback.apply(root, args);
 
             if (typeof value === 'undefined' && indexOfExports === -1 && id) {
@@ -358,6 +382,7 @@
 
             this._set(id, value);
             this._executeLoadCallback(id, value);
+			logger.debug(`<<< Exiting _defineProceed(callback=${callback},id=${id},args=${args},indexOfExports=${indexOfExports})`);
         }
 
         /**
@@ -368,6 +393,7 @@
          * @param {Function|null} [errorCallback] An error callback.
          */
         require(id, callback, errorCallback) {
+			logger.debug(`>>> Entering require(id=${id},callback=${callback},errorCallback=${errorCallback})`);
             let list;
 
             if (Object.prototype.toString.call(id) === '[object Array]') {
@@ -376,6 +402,7 @@
                 list.forEach((item, i) => {
                     list[i] = this._normalizeId(item);
                 });
+				logger.debug(`<<< Exiting require(id=${id},callback=${callback},errorCallback=${errorCallback})`);
             }
             else if (id) {
                 id = this._normalizeId(id);
@@ -416,6 +443,8 @@
                     });
                 });
 
+				logger.debug(`>>> Entering _load(id=${id},callback=${callback},errorCallback=${errorCallback})`);
+				logger.debug(`<<< Exiting _load(id=${id},callback=${callback},errorCallback=${errorCallback})`);
                 return;
             }
 
@@ -426,7 +455,9 @@
          * @private
          */
         _convertCamelCaseToHyphen(string) {
+			logger.debug(`>>> Entering _convertCamelCaseToHyphen(string=${string})`);
             if (string === null) {
+			logger.debug(`<<< Exiting _convertCamelCaseToHyphen(string=${string})`);
                 return string;
             }
 
@@ -439,6 +470,7 @@
          * @private
          */
         _normalizeIdPath(id, subjectId) {
+			logger.debug(`>>> Entering _normalizeIdPath(id=${id},subjectId=${subjectId})`);
             if (id.charAt(0) !== '.') {
                 return id;
             }
@@ -477,6 +509,7 @@
                 outputPath = dirParts.slice(0, -up).join('/') + '/' + outputPath.slice(3 * up);
             }
 
+			logger.debug(`<<< Exiting _normalizeIdPath(id=${id},subjectId=${subjectId})`);
             return outputPath;
         }
 
@@ -486,12 +519,14 @@
          * @return {string}
          */
         _restoreId(id) {
+			logger.debug(`>>> Entering _restoreId(id=${id})`);
             if (!id.includes(':')) {
                 return id;
             }
 
             const [mod, part] = id.split(':');
 
+			logger.debug(`<<< Exiting _restoreId(id=${id})`);
             return `modules/${mod}/${part}`;
         }
 
@@ -501,6 +536,7 @@
          * @return {string}
          */
         _normalizeId(id) {
+			logger.debug(`>>> Entering _normalizeId(id=${id})`);
             if (id in this._aliasMap) {
                 id = this._aliasMap[id];
             }
@@ -537,6 +573,7 @@
                 }
             }
 
+			logger.debug(`<<< Exiting _normalizeId(id=${id})`);
             return id;
         }
 
@@ -546,11 +583,13 @@
          * @param {function(*)} callback
          */
         _addLoadCallback(id, callback) {
+			logger.debug(`>>> Entering _addLoadCallback(id=${id},callback=${callback})`);
             if (!(id in this._loadCallbacks)) {
                 this._loadCallbacks[id] = [];
             }
 
             this._loadCallbacks[id].push(callback);
+			logger.debug(`<<< Exiting _addLoadCallback(id=${id},callback=${callback})`);
         }
 
         /**
@@ -666,6 +705,8 @@
                         callback(value);
                     });
 
+					logger.debug(`>>> Entering _requireBundle(name=${name})`);
+					logger.debug(`<<< Exiting _requireBundle(name=${name})`);
                     return;
                 }
 
@@ -765,6 +806,8 @@
                     console.warn(`Could not obtain ${id}.`);
                 }, errorCallback);
 
+				logger.debug(`>>> Entering _addScript(url=${url},callback=${callback},errorCallback=${errorCallback})`);
+				logger.debug(`<<< Exiting _addScript(url=${url},callback=${callback},errorCallback=${errorCallback})`);
                 return;
             }
 
@@ -855,6 +898,7 @@
          * @return {Promise}
          */
         _addBundle(name) {
+			logger.debug(`>>> Entering _addBundle(name=${name})`);
             let src = this._bundleFileMap[name];
 
             if (!src) {
@@ -878,6 +922,7 @@
                 console.error(`Could not load bundle '${name}'.`, event);
             });
 
+			logger.debug(`<<< Exiting _addBundle(name=${name})`);
             return new Promise(resolve => {
                 document.head.appendChild(script);
 
@@ -890,6 +935,7 @@
          * @return {*}
          */
         _fetchObject(exportsTo, exportsAs) {
+			logger.debug(`>>> Entering _fetchObject(exportsTo=${exportsTo},exportsAs=${exportsAs})`);
             let from = root;
 
             if (exportsTo === 'window') {
@@ -906,6 +952,7 @@
             }
 
             if (exportsAs in from) {
+			logger.debug(`<<< Exiting _fetchObject(exportsTo=${exportsTo},exportsAs=${exportsAs})`);
                 return from[exportsAs];
             }
 
@@ -917,6 +964,7 @@
          * @param {Loader~dto} dto
          */
         _processRequest(dto) {
+			logger.debug(`>>> Entering _processRequest(dto=${dto})`); const _start = Date.now();
             const url = dto.url;
             const errorCallback = dto.errorCallback;
             const path = dto.path;
@@ -952,9 +1000,11 @@
                     if (typeof errorCallback === 'function') {
                         errorCallback();
 
+						logger.info(`_processRequest(dto=${dto}): API call took ${Date.now() - _start} ms`);
                         return;
                     }
 
+				logger.debug(`<<< Exiting _processRequest(dto=${dto})`);
                     throw new Error(`Could not fetch asset '${path}'.`);
                 });
         }
@@ -965,6 +1015,7 @@
          * @param {string} text
          */
         _handleResponseText(dto, text) {
+			logger.debug(`>>> Entering _handleResponseText(dto=${dto},text=${text})`);
             const id = dto.id;
             const callback = dto.callback;
 
@@ -973,6 +1024,7 @@
             this._dataLoaded[id] = text;
 
             this._executeLoadCallback(id, text);
+			logger.debug(`<<< Exiting _handleResponseText(dto=${dto},text=${text})`);
         }
 
         /**
@@ -980,6 +1032,7 @@
          * @internal
          */
         addLibsConfig(data) {
+			logger.debug(`>>> Entering addLibsConfig(data=${data})`);
             if (this._addLibsConfigCallCount === this._addLibsConfigCallMaxCount) {
                 throw new Error("Not allowed to call addLibsConfig.");
             }
@@ -987,23 +1040,28 @@
             this._addLibsConfigCallCount++;
 
             this._libsConfig = {...this._libsConfig, ...data};
+			logger.debug(`<<< Exiting addLibsConfig(data=${data})`);
         }
 
         /**
          * @param {Object.<string, string>} map
          */
         setAliasMap(map) {
+			logger.debug(`>>> Entering setAliasMap(map=${map})`);
             this._aliasMap = map;
+			logger.debug(`<<< Exiting setAliasMap(map=${map})`);
         }
 
         /**
          * @private
          */
         _isModuleInternal(moduleName) {
+			logger.debug(`>>> Entering _isModuleInternal(moduleName=${moduleName})`);
             if (!(moduleName in this._internalModuleMap)) {
                 this._internalModuleMap[moduleName] = this._internalModuleList.indexOf(moduleName) !== -1;
             }
 
+			logger.debug(`<<< Exiting _isModuleInternal(moduleName=${moduleName})`);
             return this._internalModuleMap[moduleName];
         }
 
@@ -1048,6 +1106,8 @@
          * @returns {Promise<*>}
          */
         requirePromise(id) {
+			logger.debug(`>>> Entering requirePromise(id=${id})`);
+			logger.debug(`<<< Exiting requirePromise(id=${id})`);
             return new Promise((resolve, reject) => {
                 this.require(
                     id,

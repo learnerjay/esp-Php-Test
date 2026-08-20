@@ -28,6 +28,7 @@
 
 import View from 'view';
 import Select from 'ui/select';
+const logger = console;
 
 class LabelManagerView extends  View {
 
@@ -41,11 +42,13 @@ class LabelManagerView extends  View {
     events = {
         /** @this LabelManagerView */
         'click [data-action="selectScope"]': function (e) {
+			logger.debug(`>>> Entering function(e=${e})`);
             const scope = $(e.currentTarget).data('name');
 
             this.getRouter().checkConfirmLeaveOut(() => {
                 this.selectScope(scope);
             });
+			logger.debug(`<<< Exiting function(e=${e})`);
         },
         /** @this LabelManagerView */
         'change select[data-name="language"]': function (e) {
@@ -58,6 +61,8 @@ class LabelManagerView extends  View {
     }
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             scopeList: this.scopeList,
             languageList: this.languageList,
@@ -67,6 +72,7 @@ class LabelManagerView extends  View {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.languageList = this.getMetadata().get(['app', 'language', 'list']) || ['en_US'];
 
         this.languageList.sort((v1, v2) => {
@@ -103,24 +109,31 @@ class LabelManagerView extends  View {
             this.wait(false);
         });
 
+		logger.debug(`setup(): this.scopeList → ${this.scopeList}`);
         this.scope = this.options.scope || 'Global';
         this.language = this.options.language || this.getConfig().get('language');
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.once('after:render', () => {
             this.selectScope(this.scope, true);
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         Select.init(
             this.element.querySelector(`select[data-name="language"]`)
         );
+		logger.debug('<<< Exiting afterRender()');
     }
 
     selectLanguage(language) {
+		logger.debug(`>>> Entering selectLanguage(language=${language})`);
         this.language = language;
 
         if (this.scope) {
+			logger.debug(`selectLanguage(language=${language}): this.language → ${this.language}`);
             this.getRouter().navigate(
                 '#Admin/labelManager/scope=' + this.scope + '&language=' + this.language,
                 {trigger: false}
@@ -129,12 +142,17 @@ class LabelManagerView extends  View {
             this.getRouter().navigate('#Admin/labelManager/language=' + this.language, {trigger: false});
         }
 
+		logger.debug(`selectLanguage(language=${language}): language → ${language}`);
         this.createRecordView();
+		logger.debug(`<<< Exiting selectLanguage(language=${language})`);
     }
 
     selectScope(scope, skipRouter) {
+		logger.debug(`>>> Entering selectScope(scope=${scope},skipRouter=${skipRouter})`);
         this.scope = scope;
 
+		logger.debug(`selectScope(scope=${scope},skipRouter=${skipRouter}): scope → ${scope}`);
+		logger.debug(`selectScope(scope=${scope},skipRouter=${skipRouter}): this.scope → ${this.scope}`);
         if (!skipRouter) {
             this.getRouter().navigate('#Admin/labelManager/scope=' + scope + '&language=' + this.language,
                 {trigger: false});
@@ -149,9 +167,11 @@ class LabelManagerView extends  View {
             .attr('disabled', 'disabled');
 
         this.createRecordView();
+		logger.debug(`<<< Exiting selectScope(scope=${scope},skipRouter=${skipRouter})`);
     }
 
     createRecordView() {
+		logger.debug('>>> Entering createRecordView()');
         Espo.Ui.notifyWait();
 
         this.createView('record', 'views/admin/label-manager/edit', {
@@ -165,10 +185,13 @@ class LabelManagerView extends  View {
 
             $(window).scrollTop(0);
         });
+		logger.debug('<<< Exiting createRecordView()');
     }
 
     updatePageTitle() {
+		logger.debug('>>> Entering updatePageTitle()');
         this.setPageTitle(this.getLanguage().translate('Label Manager', 'labels', 'Admin'));
+		logger.debug('<<< Exiting updatePageTitle()');
     }
 }
 

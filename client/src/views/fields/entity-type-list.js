@@ -27,23 +27,29 @@
  ************************************************************************/
 
 import MultiEnumFieldView from 'views/fields/multi-enum';
+const logger = console;
 
 class EntityTypeListFieldView extends MultiEnumFieldView {
 
     checkAvailability(entityType) {
+		logger.debug(`>>> Entering checkAvailability(entityType=${entityType})`);
         const defs = this.scopesMetadataDefs[entityType] || {};
 
         if (defs.entity && defs.object) {
+			logger.debug(`<<< Exiting checkAvailability(entityType=${entityType})`);
             return true;
         }
     }
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         const scopes = this.scopesMetadataDefs = this.getMetadata().get('scopes');
 
         this.params.options = Object.keys(scopes)
             .filter(scope => {
                 if (this.checkAvailability(scope)) {
+					logger.debug('<<< Exiting setupOptions()');
+					logger.debug(`setupOptions(): scopes → ${scopes}`);
                     return true;
                 }
             })
@@ -54,6 +60,7 @@ class EntityTypeListFieldView extends MultiEnumFieldView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         if (!this.params.translation) {
             this.params.translation = 'Global.scopeNames';
         }
@@ -61,6 +68,7 @@ class EntityTypeListFieldView extends MultiEnumFieldView {
         this.setupOptions();
 
         super.setup();
+		logger.debug('<<< Exiting setup()');
     }
 }
 

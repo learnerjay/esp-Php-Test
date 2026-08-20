@@ -28,12 +28,14 @@
 
 import DatetimeOptionalFieldView from 'views/fields/datetime-optional';
 import moment from 'moment';
+const logger = console;
 
 class DateStartMeetingFieldView extends DatetimeOptionalFieldView {
 
     emptyTimeInInlineEditDisabled = true
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.noneOption = this.translate('All-Day', 'labels', 'Meeting');
@@ -42,9 +44,12 @@ class DateStartMeetingFieldView extends DatetimeOptionalFieldView {
             ...(this.getMetadata().get(`scopes.${this.entityType}.completedStatusList`) || []),
             ...(this.getMetadata().get(`scopes.${this.entityType}.canceledStatusList`) || []),
         ];
+			logger.debug('<<< Exiting setup()');
     }
 
     getAttributeList() {
+		logger.debug('>>> Entering getAttributeList()');
+		logger.debug('<<< Exiting getAttributeList()');
         return [
             ...super.getAttributeList(),
             'dateEnd',
@@ -54,6 +59,7 @@ class DateStartMeetingFieldView extends DatetimeOptionalFieldView {
     }
 
     data() {
+		logger.debug('>>> Entering data()');
         let style;
 
         const status = this.model.get('status');
@@ -63,6 +69,7 @@ class DateStartMeetingFieldView extends DatetimeOptionalFieldView {
             !this.notActualStatusList.includes(status) &&
             (this.mode === this.MODE_DETAIL || this.mode === this.MODE_LIST)
         ) {
+			logger.debug(`data(): status → ${status}`);
             if (this.isDateInPast('dateEnd')) {
                 style = 'danger';
             } else if (this.isDateInPast('dateStart', true)) {
@@ -70,7 +77,9 @@ class DateStartMeetingFieldView extends DatetimeOptionalFieldView {
             }
         }
 
+		logger.debug(`data(): style → ${style}`);
         // noinspection JSValidateTypes
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             style: style,
@@ -84,11 +93,13 @@ class DateStartMeetingFieldView extends DatetimeOptionalFieldView {
      * @return {boolean}
      */
     isDateInPast(field, isFrom) {
+		logger.debug(`>>> Entering isDateInPast(field=${field},isFrom=${isFrom})`);
         if (this.isDate()) {
             const value = this.model.get(field + 'Date');
 
             if (value) {
                 const timeValue = isFrom ? value + ' 00:00' : value + ' 23:59';
+				logger.debug(`isDateInPast(field=${field},isFrom=${isFrom}): timeValue → ${timeValue}`);
 
                 const d = moment.tz(timeValue, this.getDateTime().getTimeZone());
                 const now = this.getDateTime().getNowMoment();
@@ -102,28 +113,35 @@ class DateStartMeetingFieldView extends DatetimeOptionalFieldView {
         }
 
         const value = this.model.get(field);
+		logger.debug(`isDateInPast(field=${field},isFrom=${isFrom}): value → ${value}`);
 
         if (value) {
             const d = this.getDateTime().toMoment(value);
+			logger.debug(`isDateInPast(field=${field},isFrom=${isFrom}): d → ${d}`);
             const now = moment().tz(this.getDateTime().timeZone || 'UTC');
+			logger.debug(`isDateInPast(field=${field},isFrom=${isFrom}): now → ${now}`);
 
             if (d.unix() < now.unix()) {
                 return true;
             }
         }
 
+		logger.debug(`<<< Exiting isDateInPast(field=${field},isFrom=${isFrom})`);
         return false;
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.isEditMode()) {
             this.controlTimePartVisibility();
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()'); const _start = Date.now();
         const data = super.fetch();
 
         if (data[this.nameDate]) {
@@ -132,10 +150,13 @@ class DateStartMeetingFieldView extends DatetimeOptionalFieldView {
             data.isAllDay = false;
         }
 
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 
     controlTimePartVisibility() {
+		logger.debug('>>> Entering controlTimePartVisibility()');
         if (!this.isEditMode()) {
             return;
         }
@@ -151,6 +172,7 @@ class DateStartMeetingFieldView extends DatetimeOptionalFieldView {
             this.$time.removeClass('hidden');
             this.$el.find('.time-picker-btn').removeClass('hidden');
         }
+		logger.debug('<<< Exiting controlTimePartVisibility()');
     }
 }
 

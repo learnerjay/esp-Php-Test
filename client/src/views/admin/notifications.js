@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import SettingsEditRecordView from 'views/settings/record/edit';
+const logger = console;
 
 export default class extends SettingsEditRecordView {
 
@@ -70,6 +71,7 @@ export default class extends SettingsEditRecordView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.controlStreamEmailNotificationsEntityList();
@@ -77,17 +79,20 @@ export default class extends SettingsEditRecordView {
         this.listenTo(this.model, 'change', (model) => {
             if (model.hasChanged('streamEmailNotifications') || model.hasChanged('portalStreamEmailNotifications')) {
                 this.controlStreamEmailNotificationsEntityList();
+				logger.debug('<<< Exiting setup()');
             }
         });
     }
 
     controlStreamEmailNotificationsEntityList() {
+		logger.debug('>>> Entering controlStreamEmailNotificationsEntityList()');
         if (this.model.get('streamEmailNotifications') || this.model.get('portalStreamEmailNotifications')) {
             this.showField('streamEmailNotificationsEntityList');
             this.showField('streamEmailNotificationsTypeList');
         } else {
             this.hideField('streamEmailNotificationsEntityList');
             this.hideField('streamEmailNotificationsTypeList');
+			logger.debug('<<< Exiting controlStreamEmailNotificationsEntityList()');
         }
     }
 }

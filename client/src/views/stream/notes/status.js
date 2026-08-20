@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import NoteStreamView from 'views/stream/note';
+const logger = console;
 
 /**
  * Legacy as of v9.2.0.
@@ -37,6 +38,8 @@ class StatusNoteStreamView extends NoteStreamView {
     messageName = 'status'
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             style: this.style,
@@ -46,19 +49,24 @@ class StatusNoteStreamView extends NoteStreamView {
     }
 
     init() {
+		logger.debug('>>> Entering init()');
         if (this.getUser().isAdmin()) {
             this.isRemovable = true;
         }
 
+		logger.debug(`init(): this.isRemovable → ${this.isRemovable}`);
         super.init();
+		logger.debug('<<< Exiting init()');
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         const data = this.model.get('data');
 
         const parentType = this.model.attributes.parentType;
 
         const field = this.getMetadata().get(`scopes.${parentType}.statusField`) ?? '';
+		logger.debug(`setup(): field → ${field}`);
         const value = data.value;
 
         this.style = data.style || 'default';
@@ -68,7 +76,9 @@ class StatusNoteStreamView extends NoteStreamView {
             .get(`entityDefs.${parentType}.fields.${field}.style.${value}`) ||
             'default';
 
+		logger.debug(`setup(): this.style → ${this.style}`);
         let fieldLabel = this.translate(field, 'fields', parentType);
+		logger.debug(`setup(): fieldLabel → ${fieldLabel}`);
 
         if (!this.isToUpperCaseStringItems()) {
             fieldLabel = fieldLabel.toLowerCase();
@@ -77,6 +87,7 @@ class StatusNoteStreamView extends NoteStreamView {
         this.messageData['field'] = fieldLabel;
 
         this.createMessage();
+		logger.debug('<<< Exiting setup()');
     }
 }
 

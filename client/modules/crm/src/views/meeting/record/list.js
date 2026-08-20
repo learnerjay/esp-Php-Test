@@ -27,12 +27,14 @@
  ************************************************************************/
 
 import ListRecordView from 'views/record/list';
+const logger = console;
 
 export default class extends ListRecordView {
 
     rowActionsView = 'modules/crm/views/meeting/record/row-actions/default'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         if (
@@ -41,6 +43,7 @@ export default class extends ListRecordView {
         ) {
             this.massActionList.push('setHeld');
             this.massActionList.push('setNotHeld');
+			logger.debug('<<< Exiting setup()');
         }
     }
 
@@ -49,13 +52,16 @@ export default class extends ListRecordView {
      * @param {Record} data
      */
     async actionSetHeld(data) {
+		logger.debug(`>>> Entering actionSetHeld(data=${data})`);
         const id = data.id;
 
+		logger.debug(`actionSetHeld(data=${data}): id → ${id}`);
         if (!id) {
             return;
         }
 
         const model = this.collection.get(id);
+		logger.debug(`actionSetHeld(data=${data}): model → ${model}`);
 
         if (!model) {
             return;
@@ -66,6 +72,7 @@ export default class extends ListRecordView {
         await model.save({status: 'Held'}, {patch: true});
 
         Espo.Ui.success(this.translate('Saved'));
+		logger.debug(`<<< Exiting actionSetHeld(data=${data})`);
     }
 
     /**
@@ -73,13 +80,16 @@ export default class extends ListRecordView {
      * @param {Record} data
      */
     async actionSetNotHeld(data) {
+		logger.debug(`>>> Entering actionSetNotHeld(data=${data})`);
         const id = data.id;
 
+		logger.debug(`actionSetNotHeld(data=${data}): id → ${id}`);
         if (!id) {
             return;
         }
 
         const model = this.collection.get(id);
+		logger.debug(`actionSetNotHeld(data=${data}): model → ${model}`);
 
         if (!model) {
             return;
@@ -90,13 +100,17 @@ export default class extends ListRecordView {
         await model.save({status: 'Not Held'}, {patch: true});
 
         Espo.Ui.success(this.translate('Saved'));
+		logger.debug(`<<< Exiting actionSetNotHeld(data=${data})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     async massActionSetHeld() {
+		logger.debug('>>> Entering massActionSetHeld()'); const _start = Date.now();
         const data = {};
 
+		logger.debug(`massActionSetHeld(): data → ${data}`);
         data.ids = this.checkedList;
+		logger.debug(`massActionSetHeld(): data.ids → ${data.ids}`);
 
         Espo.Ui.notify(this.translate('saving', 'messages'));
 
@@ -106,18 +120,23 @@ export default class extends ListRecordView {
 
         await this.collection.fetch();
 
+		logger.info(`massActionSetHeld(): API call took ${Date.now() - _start} ms`);
         data.ids.forEach(id => {
             if (this.collection.get(id)) {
                 this.checkRecord(id);
+				logger.debug('<<< Exiting massActionSetHeld()');
             }
         });
     }
 
     // noinspection JSUnusedGlobalSymbols
     async massActionSetNotHeld() {
+		logger.debug('>>> Entering massActionSetNotHeld()'); const _start = Date.now();
         const data = {};
 
+		logger.debug(`massActionSetNotHeld(): data → ${data}`);
         data.ids = this.checkedList;
+		logger.debug(`massActionSetNotHeld(): data.ids → ${data.ids}`);
 
         Espo.Ui.notify(this.translate('saving', 'messages'));
 
@@ -127,9 +146,11 @@ export default class extends ListRecordView {
 
         await this.collection.fetch();
 
+		logger.info(`massActionSetNotHeld(): API call took ${Date.now() - _start} ms`);
         data.ids.forEach(id => {
             if (this.collection.get(id)) {
                 this.checkRecord(id);
+				logger.debug('<<< Exiting massActionSetNotHeld()');
             }
         });
     }

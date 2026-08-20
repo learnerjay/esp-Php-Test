@@ -30,6 +30,7 @@ import EditModalView from 'views/modals/edit';
 import MailtoHelper from 'helpers/misc/mailto';
 import EmailScheduleSendModalView from 'views/email/modals/schedule-send';
 import ActionItemSetup from 'helpers/action-item-setup';
+const logger = console;
 
 class ComposeEmailModalView extends EditModalView {
 
@@ -86,6 +87,7 @@ class ComposeEmailModalView extends EditModalView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.buttonList.unshift({
@@ -131,6 +133,7 @@ class ComposeEmailModalView extends EditModalView {
             const attributes = this.options.attributes || {};
 
             this.once('after:render', () => document.location.href = helper.composeLink(attributes));
+			logger.debug('<<< Exiting setup()');
         }
     }
 

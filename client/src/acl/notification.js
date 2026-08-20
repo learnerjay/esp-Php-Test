@@ -27,11 +27,14 @@
  ************************************************************************/
 
 import Acl from 'acl';
+const logger = console;
 
 class NotificationAcl extends Acl {
 
     checkIsOwner(model) {
+		logger.debug(`>>> Entering checkIsOwner(model=${model})`);
         if (this.getUser().id === model.get('userId')) {
+		logger.debug(`<<< Exiting checkIsOwner(model=${model})`);
             return true;
         }
 

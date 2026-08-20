@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import EditRecordView from 'views/record/edit';
+const logger = console;
 
 export default class extends EditRecordView {
 
@@ -34,6 +35,7 @@ export default class extends EditRecordView {
     isWide = true
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.controlRequiredFields();
@@ -41,13 +43,16 @@ export default class extends EditRecordView {
         this.listenTo(this.model, 'change:attachmentsIds', () => {
             this.controlRequiredFields();
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     controlRequiredFields() {
+		logger.debug('>>> Entering controlRequiredFields()');
         if (!(this.model.get('attachmentsIds') || []).length) {
             this.setFieldRequired('post');
         } else {
             this.setFieldNotRequired('post');
+			logger.debug('<<< Exiting controlRequiredFields()');
         }
     }
 }

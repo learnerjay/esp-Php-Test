@@ -27,17 +27,21 @@
  ************************************************************************/
 
 import AclPortal from 'acl-portal';
+const logger = console;
 
 class AccountAclPortal extends AclPortal {
 
     checkInAccount(model) {
+		logger.debug(`>>> Entering checkInAccount(model=${model})`);
         const accountIdList = this.getUser().getLinkMultipleIdList('accounts');
 
+		logger.debug(`checkInAccount(model=${model}): accountIdList → ${accountIdList}`);
         if (!accountIdList.length) {
             return false;
         }
 
         if (~accountIdList.indexOf(model.id)) {
+		logger.debug(`<<< Exiting checkInAccount(model=${model})`);
             return true;
         }
 

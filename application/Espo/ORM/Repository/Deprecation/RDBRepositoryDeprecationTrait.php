@@ -45,7 +45,10 @@ trait RDBRepositoryDeprecationTrait
      */
     public function get(?string $id = null): ?Entity
     {
+		$level = Logger::toMonologLevel($levelCode);
         if (is_null($id)) {
+			error_log(sprintf('>>> Entering get($id=%s)', is_scalar($id) ? $id : gettype($id)));
+		error_log(sprintf('<<< Exiting get($id=%s)', is_scalar($id) ? $id : gettype($id)));
             return $this->getNew();
         }
 

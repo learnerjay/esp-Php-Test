@@ -28,18 +28,24 @@
 
 import DynamicLogicConditionFieldTypeBaseView from 'views/admin/dynamic-logic/conditions/field-types/base';
 import Model from 'model';
+const logger = console;
 
 export default class extends DynamicLogicConditionFieldTypeBaseView {
 
     getValueViewName() {
+		logger.debug('>>> Entering getValueViewName()');
+		logger.debug('<<< Exiting getValueViewName()');
         return 'views/fields/user';
     }
 
     getValueFieldName() {
+		logger.debug('>>> Entering getValueFieldName()');
+		logger.debug('<<< Exiting getValueFieldName()');
         return 'link';
     }
 
     createModel() {
+		logger.debug('>>> Entering createModel()');
         const model = new Model();
 
         model.setDefs({
@@ -51,29 +57,40 @@ export default class extends DynamicLogicConditionFieldTypeBaseView {
             }
         });
 
+		logger.debug(`createModel(): model → ${model}`);
+		logger.debug('<<< Exiting createModel()');
         return Promise.resolve(model);
     }
 
     populateValues() {
+		logger.debug('>>> Entering populateValues()');
         if (this.itemData.attribute) {
             this.model.set('linkId', this.itemData.value);
         }
 
         const name = (this.additionalData.values || {}).name;
+		logger.debug(`populateValues(): name → ${name}`);
 
         this.model.set('linkName', name);
+		logger.debug('<<< Exiting populateValues()');
     }
 
     translateLeftString() {
+		logger.debug('>>> Entering translateLeftString()');
+		logger.debug('<<< Exiting translateLeftString()');
         return '$' + this.translate('User', 'scopeNames');
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         /** @type {import('views/fields/base').default} */
         const valueView = this.getView('value');
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
+		logger.debug(`fetch(): valueView → ${valueView}`);
 
         valueView.fetchToModel();
 
+		logger.debug('<<< Exiting fetch()');
         return {
             type: this.type,
             attribute: '$user.id',

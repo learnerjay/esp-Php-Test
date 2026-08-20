@@ -28,34 +28,42 @@
 
 import RecordController from 'controllers/record';
 import Preferences from 'models/preferences';
+const logger = console;
 
 class PreferencesController extends RecordController {
 
     defaultAction = 'own'
 
     getModel(callback, context) {
+		logger.debug(`>>> Entering getModel(callback=${callback},context=${context})`);
         const model = new Preferences({}, {
             defs: this.getMetadata().get('entityDefs.Preferences') || {},
         });
 
+		logger.debug(`getModel(callback=${callback},context=${context}): model → ${model}`);
         model.setSettings(this.getConfig());
 
         if (callback) {
             callback.call(this, model);
         }
 
+		logger.debug(`<<< Exiting getModel(callback=${callback},context=${context})`);
         return new Promise(resolve => {
             resolve(model);
         });
     }
 
     checkAccess(action) {
+		logger.debug(`>>> Entering checkAccess(action=${action})`);
+		logger.debug(`<<< Exiting checkAccess(action=${action})`);
         return true;
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionOwn() {
+		logger.debug('>>> Entering actionOwn()');
         this.actionEdit({id: this.getUser().id});
+		logger.debug('<<< Exiting actionOwn()');
     }
 
     actionList(options) {}

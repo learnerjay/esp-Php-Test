@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import LinkParentFieldView from 'views/fields/link-parent';
+const logger = console;
 
 export default class extends LinkParentFieldView {
 
@@ -42,6 +43,7 @@ export default class extends LinkParentFieldView {
     displayEntityType = true
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.foreignScopeList = this.getMetadata().getScopeEntityList().filter(item => {
@@ -63,5 +65,6 @@ export default class extends LinkParentFieldView {
         this.getLanguage().sortEntityList(this.foreignScopeList);
 
         this.foreignScope = this.model.get(this.typeName) || this.foreignScopeList[0];
+		logger.debug('<<< Exiting setup()');
     }
 }

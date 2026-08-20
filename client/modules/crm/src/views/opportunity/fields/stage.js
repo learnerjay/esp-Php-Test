@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,10 +28,12 @@
  ************************************************************************/
 
 define('crm:views/opportunity/fields/stage', ['views/fields/enum'], function (Dep) {
+logger.debug(`>>> Entering define(setup=${setup})`);
 
     return Dep.extend({
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
             this.probabilityMap = this.getMetadata().get('entityDefs.Opportunity.fields.stage.probabilityMap') || {};
@@ -41,9 +44,11 @@ define('crm:views/opportunity/fields/stage', ['views/fields/enum'], function (De
 
                     if (probability !== null && probability !== undefined) {
                         this.model.set('probability', probability);
+						logger.debug('<<< Exiting setup()');
                     }
                 });
             }
         },
     });
+	logger.debug(`<<< Exiting define(setup=${setup})`);
 });

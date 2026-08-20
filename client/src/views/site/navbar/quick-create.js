@@ -28,6 +28,7 @@
 
 import View from 'view';
 import RecordModal from 'helpers/record-modal';
+const logger = console;
 
 class QuickCreateNavbarView extends View {
 
@@ -63,6 +64,8 @@ class QuickCreateNavbarView extends View {
     `
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             list: this.list.map(it => {
                 return {
@@ -75,6 +78,7 @@ class QuickCreateNavbarView extends View {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('quickCreate', (e, element) => {
             e.preventDefault();
 
@@ -82,9 +86,11 @@ class QuickCreateNavbarView extends View {
         });
 
         const scopes = this.getMetadata().get('scopes') || {};
+		logger.debug(`setup(): scopes → ${scopes}`);
 
         /** @type {string[]} */
         const list = this.getConfig().get('quickCreateList') || [];
+		logger.debug(`setup(): list → ${list}`);
 
         this.list = list.filter(scope => {
             if (!scopes[scope]) {
@@ -96,6 +102,7 @@ class QuickCreateNavbarView extends View {
             }
 
             if ((scopes[scope] || {}).acl) {
+			logger.debug('<<< Exiting setup()');
                 return this.getAcl().check(scope, 'create');
             }
 
@@ -104,6 +111,8 @@ class QuickCreateNavbarView extends View {
     }
 
     isAvailable() {
+		logger.debug('>>> Entering isAvailable()');
+		logger.debug('<<< Exiting isAvailable()');
         return this.list.length > 0;
     }
 
@@ -112,15 +121,19 @@ class QuickCreateNavbarView extends View {
      * @param {string} scope
      */
     async processCreate(scope) {
+		logger.debug(`>>> Entering processCreate(scope=${scope})`);
         Espo.Ui.notifyWait();
 
         const type = this.getMetadata().get(`clientDefs.${scope}.quickCreateModalType`);
+		logger.debug(`processCreate(scope=${scope}): type → ${type}`);
 
         if (type) {
             const viewName = this.getMetadata().get(`clientDefs.${scope}.modalViews.${type}`);
+			logger.debug(`processCreate(scope=${scope}): viewName → ${viewName}`);
 
             if (viewName) {
                 const view = await this.createView('modal', viewName , {scope: scope});
+				logger.debug(`processCreate(scope=${scope}): view → ${view}`);
 
                 await view.render();
 
@@ -135,6 +148,7 @@ class QuickCreateNavbarView extends View {
         await helper.showCreate(this, {
             entityType: scope,
         });
+		logger.debug(`<<< Exiting processCreate(scope=${scope})`);
     }
 }
 

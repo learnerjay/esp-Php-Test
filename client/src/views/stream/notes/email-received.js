@@ -29,6 +29,7 @@
 import NoteStreamView from 'views/stream/note';
 import EmailBodyFieldView from 'views/email/fields/body';
 import AttachmentMultipleFieldView from 'views/fields/attachment-multiple';
+const logger = console;
 
 class EmailReceivedNoteStreamView extends NoteStreamView {
 
@@ -83,6 +84,8 @@ class EmailReceivedNoteStreamView extends NoteStreamView {
     emailNotLoaded = false
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             emailId: this.emailId,
@@ -99,6 +102,7 @@ class EmailReceivedNoteStreamView extends NoteStreamView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('expandDetails', () => this.toggleDetails());
 
         const data =
@@ -123,6 +127,8 @@ class EmailReceivedNoteStreamView extends NoteStreamView {
                 this.model.attributes.parentId === this.parentModel.id
             )
         ) {
+			logger.debug(`setup(): this.emailId → ${this.emailId}`);
+			logger.debug(`setup(): this.emailName → ${this.emailName}`);
             if (this.model.attributes.post) {
                 this.createField('post', null, null, 'views/stream/fields/post');
                 this.hasPost = true;
@@ -144,6 +150,8 @@ class EmailReceivedNoteStreamView extends NoteStreamView {
             }
         }
 
+		logger.debug(`setup(): this.hasPost → ${this.hasPost}`);
+		logger.debug(`setup(): this.hasAttachments → ${this.hasAttachments}`);
         this.messageData['email'] =
             $('<a>')
                 .attr('href', `#Email/view/${data.emailId}`)
@@ -158,6 +166,7 @@ class EmailReceivedNoteStreamView extends NoteStreamView {
         }
 
         this.createMessage();
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
@@ -237,6 +246,8 @@ class EmailReceivedNoteStreamView extends NoteStreamView {
 
         try {
             await this.formModel.fetch();
+			const _startApi = Date.now();
+			logger.info(`toggleDetails(): API call took ${Date.now() - _startApi} ms`);
         } catch (e) {
             this.emailNotLoaded = true;
 

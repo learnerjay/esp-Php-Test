@@ -39,11 +39,16 @@ readonly class CurrencyRateUpdate implements CrossInstanceEvent
 {
     public function toPayload(): stdClass
     {
+		$level = Logger::toMonologLevel($levelCode);
+		error_log(sprintf('>>> Entering toPayload()'));
+		error_log(sprintf('<<< Exiting toPayload()'));
         return (object) [];
     }
 
     public static function fromPayload(stdClass $payload): self
     {
+		error_log(sprintf('>>> Entering fromPayload($payload=%s)', is_scalar($payload) ? $payload : gettype($payload)));
+		error_log(sprintf('<<< Exiting fromPayload($payload=%s)', is_scalar($payload) ? $payload : gettype($payload)));
         return new self();
     }
 }

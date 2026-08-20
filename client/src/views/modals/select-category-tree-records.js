@@ -28,21 +28,28 @@
 
 import SelectRecordsModalView from 'views/modals/select-records';
 import SearchManager from 'search-manager';
+const logger = console;
 
 class SelectCategoryTreeRecordsModalView extends SelectRecordsModalView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.filters = this.options.filters || {};
         this.boolFilterList = this.options.boolFilterList || {};
         this.primaryFilterName = this.options.primaryFilterName || null;
+		logger.debug(`setup(): this.filters → ${this.filters}`);
 
         if ('multiple' in this.options) {
+			logger.debug(`setup(): this.boolFilterList → ${this.boolFilterList}`);
             this.multiple = this.options.multiple;
         }
 
+		logger.debug(`setup(): this.primaryFilterName → ${this.primaryFilterName}`);
+		logger.debug(`setup(): this.multiple → ${this.multiple}`);
         this.createButton = false;
         this.massRelateEnabled = this.options.massRelateEnabled;
 
+		logger.debug(`setup(): this.createButton → ${this.createButton}`);
         this.buttonList = [
             {
                 name: 'cancel',
@@ -50,6 +57,8 @@ class SelectCategoryTreeRecordsModalView extends SelectRecordsModalView {
             }
         ];
 
+		logger.debug(`setup(): this.massRelateEnabled → ${this.massRelateEnabled}`);
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         if (this.multiple) {
             this.buttonList.unshift({
                 name: 'select',
@@ -57,6 +66,7 @@ class SelectCategoryTreeRecordsModalView extends SelectRecordsModalView {
                 label: 'Select',
                 onClick: dialog => {
                     const listView = this.getRecordView();
+					logger.debug(`setup(): listView → ${listView}`);
 
                     if (listView.allResultIsChecked) {
                         const data = {
@@ -65,6 +75,7 @@ class SelectCategoryTreeRecordsModalView extends SelectRecordsModalView {
                             searchParams: this.collection.data,
                         };
 
+						logger.debug(`setup(): data → ${data}`);
                         this.trigger('select', data);
 
                         if (this.options.onMassSelect) {
@@ -72,6 +83,7 @@ class SelectCategoryTreeRecordsModalView extends SelectRecordsModalView {
                         }
                     } else {
                         const list = listView.getSelected();
+						logger.debug(`setup(): list → ${list}`);
 
                         if (list.length) {
                             this.trigger('select', list);
@@ -90,6 +102,7 @@ class SelectCategoryTreeRecordsModalView extends SelectRecordsModalView {
         // noinspection JSUnresolvedReference
         this.scope = this.entityType = this.options.entityType || this.options.scope;
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.$header = $('<span>');
 
         this.$header.append(
@@ -163,6 +176,7 @@ class SelectCategoryTreeRecordsModalView extends SelectRecordsModalView {
 
             collection.fetch();
         });
+		logger.debug('<<< Exiting setup()');
     }
 }
 

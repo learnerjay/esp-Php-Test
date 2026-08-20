@@ -29,6 +29,7 @@
 /** @module views/record/panels/bottom */
 
 import View from 'view';
+const logger = console;
 
 /**
  * @typedef {Object} module:views/record/panels/bottom~defs
@@ -96,6 +97,8 @@ class BottomPanelView extends View {
     }
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             scope: this.scope,
             entityType: this.entityType,
@@ -106,21 +109,29 @@ class BottomPanelView extends View {
     }
 
     init() {
+		logger.debug('>>> Entering init()');
         this.panelName = this.options.panelName;
         this.defs = this.options.defs || {};
         this.recordHelper = this.options.recordHelper;
+		logger.debug(`init(): this.panelName → ${this.panelName}`);
 
         if ('disabled' in this.options) {
+			logger.debug(`init(): this.defs → ${this.defs}`);
             this.disabled = this.options.disabled;
         }
 
+		logger.debug(`init(): this.recordHelper → ${this.recordHelper}`);
+		logger.debug(`init(): this.disabled → ${this.disabled}`);
         this.mode = this.options.mode || this.mode;
 
         this.readOnlyLocked = this.options.readOnlyLocked || this.readOnly;
+		logger.debug(`init(): this.mode → ${this.mode}`);
         this.readOnly = this.readOnly || this.options.readOnly;
         this.inlineEditDisabled = this.inlineEditDisabled || this.options.inlineEditDisabled;
+		logger.debug(`init(): this.readOnlyLocked → ${this.readOnlyLocked}`);
 
         this.buttonList = Espo.Utils.clone(this.defs.buttonList || this.buttonList || []);
+		logger.debug(`init(): this.readOnly → ${this.readOnly}`);
         this.actionList = Espo.Utils.clone(this.defs.actionList || this.actionList || []);
 
         this.actionList.forEach(it => {
@@ -129,16 +140,23 @@ class BottomPanelView extends View {
             }
         });
 
+		logger.debug(`init(): this.inlineEditDisabled → ${this.inlineEditDisabled}`);
+		logger.debug(`init(): it.action → ${it.action}`);
+		logger.debug(`init(): this.recordViewObject → ${this.recordViewObject}`);
         this.fieldList = this.options.fieldList || this.fieldList || [];
+		logger.debug(`init(): this.fieldList → ${this.fieldList}`);
 
         this.recordViewObject = this.options.recordViewObject;
+		logger.debug('<<< Exiting init()');
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.setupFields();
 
         this.fieldList = this.fieldList.map((d) => {
             let item = d;
+			logger.debug(`setup(): item → ${item}`);
 
             if (typeof item !== 'object') {
                 item = {
@@ -174,6 +192,7 @@ class BottomPanelView extends View {
         });
 
         this.createFields();
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
@@ -187,6 +206,8 @@ class BottomPanelView extends View {
      * @return {module:views/record/panels-container~button[]}
      */
     getButtonList() {
+		logger.debug('>>> Entering getButtonList()');
+		logger.debug('<<< Exiting getButtonList()');
         return this.buttonList || [];
     }
 
@@ -194,6 +215,8 @@ class BottomPanelView extends View {
      * @return {module:views/record/panels-container~action[]}
      */
     getActionList() {
+		logger.debug('>>> Entering getActionList()');
+		logger.debug('<<< Exiting getActionList()');
         return this.actionList || [];
     }
 
@@ -204,6 +227,7 @@ class BottomPanelView extends View {
      * @return {Object.<string,module:views/fields/base>}
      */
     getFieldViews() {
+		logger.debug('>>> Entering getFieldViews()');
         const fields = {};
 
         this.getFieldList().forEach(item => {
@@ -212,6 +236,8 @@ class BottomPanelView extends View {
             }
         });
 
+		logger.debug('>>> Entering getFieldList()');
+		logger.debug('<<< Exiting getFieldViews()');
         return fields;
     }
 
@@ -236,6 +262,7 @@ class BottomPanelView extends View {
      * @private
      */
     createFields() {
+		logger.debug('>>> Entering createFields()');
         this.getFieldList().forEach(item => {
             let view = null;
             let field;
@@ -253,12 +280,14 @@ class BottomPanelView extends View {
                 field = item;
             }
 
+			logger.debug(`createFields(): field → ${field}`);
             if (!(field in this.model.defs.fields)) {
                 return;
             }
 
             this.createField(field, view, null, null, readOnly);
         });
+		logger.debug('<<< Exiting createFields()');
     }
 
     /**
@@ -273,11 +302,13 @@ class BottomPanelView extends View {
      * @param {Object<string,*>} [options] View options.
      */
     createField(field, viewName, params, mode, readOnly, options) {
+		logger.debug(`>>> Entering createField(field=${field},viewName=${viewName},params=${params},mode=${mode},readOnly=${readOnly},options=${options})`);
         const type = this.model.getFieldType(field) || 'base';
 
         viewName = viewName ||
             this.model.getFieldParam(field, 'view') ||
             this.getFieldManager().getViewName(type);
+			logger.debug(`createField(field=${field},viewName=${viewName},params=${params},mode=${mode},readOnly=${readOnly},options=${options}): type → ${type}`);
 
         const o = {
             model: this.model,
@@ -302,6 +333,7 @@ class BottomPanelView extends View {
             o.readOnly = true;
         }
         else {
+			logger.debug(`createField(field=${field},viewName=${viewName},params=${params},mode=${mode},readOnly=${readOnly},options=${options}): o.readOnly → ${o.readOnly}`);
             if (readOnly !== null) {
                 o.readOnly = readOnly;
             }
@@ -315,13 +347,16 @@ class BottomPanelView extends View {
             o.inlineEditDisabled = true;
         }
 
+		logger.debug(`createField(field=${field},viewName=${viewName},params=${params},mode=${mode},readOnly=${readOnly},options=${options}): o.inlineEditDisabled → ${o.inlineEditDisabled}`);
         if (this.recordHelper.getFieldStateParam(field, 'hidden')) {
             o.disabled = true;
         }
         if (this.recordHelper.getFieldStateParam(field, 'hiddenLocked')) {
+			logger.debug(`createField(field=${field},viewName=${viewName},params=${params},mode=${mode},readOnly=${readOnly},options=${options}): o.disabled → ${o.disabled}`);
             o.disabledLocked = true;
         }
 
+		logger.debug(`createField(field=${field},viewName=${viewName},params=${params},mode=${mode},readOnly=${readOnly},options=${options}): o.disabledLocked → ${o.disabledLocked}`);
         if (this.recordHelper.getFieldStateParam(field, 'readOnly')) {
             o.readOnly = true;
         }
@@ -338,6 +373,7 @@ class BottomPanelView extends View {
             o.readOnlyLocked = readOnlyLocked;
         }
 
+		logger.debug(`createField(field=${field},viewName=${viewName},params=${params},mode=${mode},readOnly=${readOnly},options=${options}): o.readOnlyLocked → ${o.readOnlyLocked}`);
         if (this.recordHelper.hasFieldOptionList(field)) {
             o.customOptionList = this.recordHelper.getFieldOptionList(field);
         }
@@ -347,8 +383,10 @@ class BottomPanelView extends View {
         }
 
         const viewKey = field + 'Field';
+		logger.debug(`createField(field=${field},viewName=${viewName},params=${params},mode=${mode},readOnly=${readOnly},options=${options}): viewKey → ${viewKey}`);
 
         this.createView(viewKey, viewName, o);
+		logger.debug(`<<< Exiting createField(field=${field},viewName=${viewName},params=${params},mode=${mode},readOnly=${readOnly},options=${options})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -358,11 +396,13 @@ class BottomPanelView extends View {
      * @return {boolean}
      */
     isTabHidden() {
+		logger.debug('>>> Entering isTabHidden()');
         if (this.defs.tabNumber === -1 || typeof this.defs.tabNumber === 'undefined') {
             return false;
         }
 
         const parentView = this.getParentView();
+		logger.debug(`isTabHidden(): parentView → ${parentView}`);
 
         if (!parentView) {
             return this.defs.tabNumber > 0;
@@ -370,6 +410,7 @@ class BottomPanelView extends View {
 
         // noinspection JSUnresolvedReference
         if (parentView && parentView.hasTabs) {
+		logger.debug('<<< Exiting isTabHidden()');
             return parentView.currentTab !== this.defs.tabNumber;
         }
 

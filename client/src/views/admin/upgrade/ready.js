@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -36,6 +37,8 @@ export default class extends ModalView {
     createButton = true
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             version: this.upgradeData.version,
             text: this.translate('upgradeVersion', 'messages', 'Admin')
@@ -44,6 +47,7 @@ export default class extends ModalView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.buttonList = [
             {
                 name: 'run',
@@ -57,13 +61,18 @@ export default class extends ModalView {
             },
         ]
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.upgradeData = this.options.upgradeData;
 
+		logger.debug(`setup(): this.upgradeData → ${this.upgradeData}`);
         this.headerText = this.getLanguage().translate('Ready for upgrade', 'labels', 'Admin');
+		logger.debug('<<< Exiting setup()');
     }
 
     actionRun() {
+		logger.debug('>>> Entering actionRun()');
         this.trigger('run');
         this.remove();
+		logger.debug('<<< Exiting actionRun()');
     }
 }

@@ -43,7 +43,10 @@ abstract class Base extends BaseFunction
      */
     public function process(ArgumentList $args)
     {
+		$level = Logger::toMonologLevel($levelCode);
         if (count($args) < 2) {
+			error_log(sprintf('>>> Entering process($args=%s)', is_scalar($args) ? $args : gettype($args)));
+			error_log(sprintf('<<< Exiting process($args=%s)', is_scalar($args) ? $args : gettype($args)));
             $this->throwTooFewArguments();
         }
 

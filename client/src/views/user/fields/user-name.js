@@ -27,24 +27,31 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 export default class extends VarcharFieldView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.validations.push(() => this.validateUserName());
+		logger.debug('<<< Exiting setup()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         const userNameRegularExpression = this.getUserNameRegularExpression();
+		logger.debug(`afterRender(): userNameRegularExpression → ${userNameRegularExpression}`);
 
         if (this.isEditMode()) {
             this.$element.on('change', () => {
                 let value = this.$element.val();
+				logger.debug(`afterRender(): value → ${value}`);
                 const re = new RegExp(userNameRegularExpression, 'gi');
+				logger.debug(`afterRender(): re → ${re}`);
 
                 value = value
                     .replace(re, '')
@@ -54,32 +61,41 @@ export default class extends VarcharFieldView {
                 this.$element.val(value);
                 this.trigger('change');
             });
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
     getUserNameRegularExpression() {
+		logger.debug('>>> Entering getUserNameRegularExpression()');
+		logger.debug('<<< Exiting getUserNameRegularExpression()');
         return this.getConfig().get('userNameRegularExpression') || '[^a-z0-9\-@_\.\s]';
     }
 
     validateUserName() {
+		logger.debug('>>> Entering validateUserName()');
         const value = this.model.get(this.name);
 
+		logger.debug(`validateUserName(): value → ${value}`);
         if (!value) {
             return;
         }
 
         const userNameRegularExpression = this.getUserNameRegularExpression();
+		logger.debug(`validateUserName(): userNameRegularExpression → ${userNameRegularExpression}`);
 
         const re = new RegExp(userNameRegularExpression, 'gi');
+		logger.debug(`validateUserName(): re → ${re}`);
 
         if (!re.test(value)) {
             return;
         }
 
         const msg = this.translate('fieldInvalid', 'messages').replace('{field}', this.getLabelText());
+		logger.debug(`validateUserName(): msg → ${msg}`);
 
         this.showValidationMessage(msg);
 
+		logger.debug('<<< Exiting validateUserName()');
         return true;
     }
 }

@@ -28,6 +28,7 @@
 
 import BaseFieldView from 'views/fields/base';
 import Select from 'ui/select';
+const logger = console;
 
 export default class extends BaseFieldView {
 
@@ -38,7 +39,9 @@ export default class extends BaseFieldView {
 
     // noinspection JSCheckFunctionSignatures
     data() {
+		logger.debug('>>> Entering data()');
         // noinspection JSValidateTypes
+		logger.debug('<<< Exiting data()');
         return {
             attributeList: this.attributeList,
             entityType: this.model.get('entityType'),
@@ -47,8 +50,10 @@ export default class extends BaseFieldView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addHandler('change', '[data-name="variables"]', () => {
             const attribute = this.$el.find('[data-name="variables"]').val();
+			logger.debug(`setup(): attribute → ${attribute}`);
 
             const $copy = this.$el.find('[data-name="copy"]');
 
@@ -71,12 +76,16 @@ export default class extends BaseFieldView {
             this.setupTranslatedOptions();
             this.reRender();
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     setupAttributeList() {
+		logger.debug('>>> Entering setupAttributeList()');
         this.translatedOptions = {};
 
         const entityType = this.model.get('entityType');
+		logger.debug(`setupAttributeList(): entityType → ${entityType}`);
+		logger.debug(`setupAttributeList(): this.translatedOptions → ${this.translatedOptions}`);
         const fieldList = this.getFieldManager().getEntityTypeFieldList(entityType);
         const ignoreFieldList = [];
 
@@ -141,6 +150,8 @@ export default class extends BaseFieldView {
         this.attributeList = attributeList;
 
         this.textVariables = {};
+		logger.debug(`setupAttributeList(): this.attributeList → ${this.attributeList}`);
+		logger.debug(`setupAttributeList(): this.textVariables → ${this.textVariables}`);
 
         this.attributeList.forEach((item) => {
             if (
@@ -165,8 +176,10 @@ export default class extends BaseFieldView {
         this.attributeList.unshift('');
 
         const links = /** @type {Record<string, Record>} */this.getMetadata().get(`entityDefs.${entityType}.links`) || {};
+		logger.debug(`setupAttributeList(): links → ${links}`);
 
         const linkList = Object.keys(links).sort((v1, v2) => {
+		logger.debug(`setupAttributeList(): linkList → ${linkList}`);
             return this.translate(v1, 'links', entityType).localeCompare(this.translate(v2, 'links', entityType));
         });
 
@@ -196,6 +209,7 @@ export default class extends BaseFieldView {
             }
 
             const fieldList = this.getFieldManager().getEntityTypeFieldList(scope);
+			logger.debug(`setupAttributeList(): fieldList → ${fieldList}`);
 
             const ignoreFieldList = [];
 
@@ -220,8 +234,10 @@ export default class extends BaseFieldView {
             });
 
             let attributeList = this.getFieldManager().getEntityTypeAttributeList(scope) || [];
+			logger.debug(`setupAttributeList(): attributeList → ${attributeList}`);
             const forbiddenList = Espo.Utils.clone(this.getAcl().getScopeForbiddenAttributeList(scope));
 
+			logger.debug(`setupAttributeList(): forbiddenList → ${forbiddenList}`);
             ignoreFieldList.forEach((field) => {
                 this.getFieldManager().getEntityTypeFieldAttributeList(scope, field).forEach((attribute) => {
                     forbiddenList.push(attribute);
@@ -249,6 +265,7 @@ export default class extends BaseFieldView {
             }
 
             const originalAttributeList = Espo.Utils.clone(attributeList);
+			logger.debug(`setupAttributeList(): originalAttributeList → ${originalAttributeList}`);
 
             this.addAdditionalPlaceholders(scope, attributeList, link, entityType);
 
@@ -276,21 +293,26 @@ export default class extends BaseFieldView {
             });
         });
 
+		logger.debug('<<< Exiting setupAttributeList()');
         return this.attributeList;
     }
 
     addAdditionalPlaceholders(entityType, attributeList, link, superEntityType) {
+		logger.debug(`>>> Entering addAdditionalPlaceholders(entityType=${entityType},attributeList=${attributeList},link=${link},superEntityType=${superEntityType})`);
         let value;
 
         function removeItem(attributeList, item) {
+			logger.debug(`>>> Entering removeItem(attributeList=${attributeList},item=${item})`);
             for (let i = 0; i < attributeList.length; i++) {
                 if (attributeList[i] === item) {
                     attributeList.splice(i, 1);
+					logger.debug(`<<< Exiting removeItem(attributeList=${attributeList},item=${item})`);
                 }
             }
         }
 
         const fieldDefs = this.getMetadata().get(['entityDefs', entityType, 'fields']) || {};
+		logger.debug(`addAdditionalPlaceholders(entityType=${entityType},attributeList=${attributeList},link=${link},superEntityType=${superEntityType}): fieldDefs → ${fieldDefs}`);
 
         for (const field in fieldDefs) {
             const fieldType = fieldDefs[field].type;
@@ -317,24 +339,30 @@ export default class extends BaseFieldView {
                 removeItem(attributeList, field);
 
                 const barcodeType = this.getMetadata().get(['entityDefs', entityType, 'fields', field, 'codeType']);
+				logger.debug(`addAdditionalPlaceholders(entityType=${entityType},attributeList=${attributeList},link=${link},superEntityType=${superEntityType}): barcodeType → ${barcodeType}`);
                 value = `barcodeImage ${item} type='${barcodeType}'`;
 
+				logger.debug(`addAdditionalPlaceholders(entityType=${entityType},attributeList=${attributeList},link=${link},superEntityType=${superEntityType}): value → ${value}`);
                 attributeList.push(value);
 
                 this.translatedOptions[value] = this.translate(field, 'fields', entityType);
                 if (link) {
                     this.translatedOptions[value] = this.translate(link, 'links', superEntityType) + ' . ' +
                         this.translatedOptions[value];
+						logger.debug(`<<< Exiting addAdditionalPlaceholders(entityType=${entityType},attributeList=${attributeList},link=${link},superEntityType=${superEntityType})`);
                 }
             }
         }
     }
 
     setupTranslatedOptions() {
+		logger.debug('>>> Entering setupTranslatedOptions()');
         const entityType = this.model.get('entityType');
 
+		logger.debug(`setupTranslatedOptions(): entityType → ${entityType}`);
         this.attributeList.forEach((item) => {
             const link = item.split('.')[0];
+			logger.debug(`setupTranslatedOptions(): link → ${link}`);
 
             // noinspection SpellCheckingInspection
             if (~['today', 'now', 'pagebreak'].indexOf(item)) {
@@ -347,7 +375,9 @@ export default class extends BaseFieldView {
             }
 
             let field = item;
+			logger.debug(`setupTranslatedOptions(): field → ${field}`);
             let scope = entityType;
+			logger.debug(`setupTranslatedOptions(): scope → ${scope}`);
             let isForeign = false;
 
             if (~item.indexOf('.')) {
@@ -405,6 +435,7 @@ export default class extends BaseFieldView {
             }
             else if (field.indexOf('Types') === field.length - 5) {
                 const baseField = field.substr(0, field.length - 5);
+				logger.debug(`setupTranslatedOptions(): baseField → ${baseField}`);
 
                 if (this.getMetadata().get(['entityDefs', scope, 'fields', baseField])) {
                     this.translatedOptions[item] = this.translate(baseField, 'fields', scope) +
@@ -415,19 +446,24 @@ export default class extends BaseFieldView {
             if (isForeign) {
                 this.translatedOptions[item] =  this.translate(link, 'links', entityType) + ' . ' +
                     this.translatedOptions[item];
+					logger.debug('<<< Exiting setupTranslatedOptions()');
             }
         });
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.mode === this.MODE_EDIT) {
             Select.init(this.$el.find('[data-name="variables"]'));
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
+		logger.debug('<<< Exiting fetch()');
         return {};
     }
 }

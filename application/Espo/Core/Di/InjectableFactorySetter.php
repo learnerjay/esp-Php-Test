@@ -40,6 +40,9 @@ trait InjectableFactorySetter
 
     public function setInjectableFactory(InjectableFactory $injectableFactory): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->injectableFactory = $injectableFactory;
+		error_log(sprintf('>>> Entering setInjectableFactory($injectableFactory=%s)', is_scalar($injectableFactory) ? $injectableFactory : gettype($injectableFactory)));
+		error_log(sprintf('<<< Exiting setInjectableFactory($injectableFactory=%s)', is_scalar($injectableFactory) ? $injectableFactory : gettype($injectableFactory)));
     }
 }

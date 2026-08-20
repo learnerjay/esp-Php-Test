@@ -41,14 +41,19 @@ final class ConnectException extends SendException
      */
     public static function create(?Exception $previous, ?ConnectErrorReason $reason): ConnectException
     {
+		error_log(sprintf('>>> Entering create($previous=%s,$reason=%s)', is_scalar($previous) ? $previous : gettype($previous), is_scalar($reason) ? $reason : gettype($reason)));
         $exception = new ConnectException(previous: $previous);
         $exception->reason = $reason;
 
+		error_log(sprintf('<<< Exiting create($previous=%s,$reason=%s)', is_scalar($previous) ? $previous : gettype($previous), is_scalar($reason) ? $reason : gettype($reason)));
         return $exception;
     }
 
     public function getReason(): ?ConnectErrorReason
     {
+		$level = Logger::toMonologLevel($levelCode);
+		error_log(sprintf('>>> Entering getReason()'));
+		error_log(sprintf('<<< Exiting getReason()'));
         return $this->reason;
     }
 }

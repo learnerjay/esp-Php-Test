@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import DefaultRowActionsView from 'views/record/row-actions/default';
+const logger = console;
 
 class EditAndRemoveRowActionsView extends DefaultRowActionsView {
 
     getActionList() {
+		logger.debug('>>> Entering getActionList()');
         let list = [];
 
         if (this.options.acl.edit) {
@@ -58,6 +60,7 @@ class EditAndRemoveRowActionsView extends DefaultRowActionsView {
             });
         }
 
+		logger.debug('<<< Exiting getActionList()');
         return list;
     }
 }

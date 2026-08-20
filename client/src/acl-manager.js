@@ -30,6 +30,7 @@
 
 import Acl from 'acl';
 import Utils from 'utils';
+const logger = console;
 import {View as BullView} from 'bullbone';
 
 /**
@@ -54,28 +55,39 @@ class AclManager {
      *   role access level.
      */
     constructor(user, implementationClassMap, aclAllowDeleteCreated) {
+		logger.debug(`>>> Entering constructor(user=${user},implementationClassMap=${implementationClassMap},aclAllowDeleteCreated=${aclAllowDeleteCreated})`);
         this.setEmpty();
 
         /** @protected */
         this.user = user || null;
         this.implementationClassMap = implementationClassMap || {};
+		logger.debug(`constructor(user=${user},implementationClassMap=${implementationClassMap},aclAllowDeleteCreated=${aclAllowDeleteCreated}): user → ${user}`);
+		logger.debug(`constructor(user=${user},implementationClassMap=${implementationClassMap},aclAllowDeleteCreated=${aclAllowDeleteCreated}): implementationClassMap → ${implementationClassMap}`);
         this.aclAllowDeleteCreated = aclAllowDeleteCreated;
+		logger.debug(`constructor(user=${user},implementationClassMap=${implementationClassMap},aclAllowDeleteCreated=${aclAllowDeleteCreated}): this.aclAllowDeleteCreated → ${this.aclAllowDeleteCreated}`);
+		logger.debug(`<<< Exiting constructor(user=${user},implementationClassMap=${implementationClassMap},aclAllowDeleteCreated=${aclAllowDeleteCreated})`);
     }
 
     /**
      * @protected
      */
     setEmpty() {
+		logger.debug('>>> Entering setEmpty()');
         this.data = {
             table: {},
             fieldTable:  {},
             fieldTableQuickAccess: {},
         };
 
+		logger.debug(`setEmpty(): this.data → ${this.data}`);
         this.implementationHash = {};
         this.forbiddenFieldsCache = {};
+		logger.debug(`setEmpty(): this.implementationHash → ${this.implementationHash}`);
         this.implementationClassMap = {};
         this.forbiddenAttributesCache = {};
+		logger.debug(`setEmpty(): implementationClassMap → ${implementationClassMap}`);
+		logger.debug(`setEmpty(): this.forbiddenAttributesCache → ${this.forbiddenAttributesCache}`);
+		logger.debug('<<< Exiting setEmpty()');
     }
 
     /**
@@ -86,6 +98,7 @@ class AclManager {
      * @returns {module:acl}
      */
     getImplementation(scope) {
+		logger.debug(`>>> Entering getImplementation(scope=${scope})`);
         if (!(scope in this.implementationHash)) {
             let implementationClass = Acl;
 
@@ -94,6 +107,7 @@ class AclManager {
             }
 
             const forbiddenFieldList = this.getScopeForbiddenFieldList(scope);
+			logger.debug(`getImplementation(scope=${scope}): forbiddenFieldList → ${forbiddenFieldList}`);
 
             const params = {
                 aclAllowDeleteCreated: this.aclAllowDeleteCreated,
@@ -104,6 +118,7 @@ class AclManager {
             this.implementationHash[scope] = new implementationClass(this.getUser(), scope, params, this);
         }
 
+		logger.debug(`<<< Exiting getImplementation(scope=${scope})`);
         return this.implementationHash[scope];
     }
 
@@ -112,6 +127,8 @@ class AclManager {
      * @protected
      */
     getUser() {
+		logger.debug('>>> Entering getUser()');
+		logger.debug('<<< Exiting getUser()');
         return this.user;
     }
 
@@ -119,12 +136,15 @@ class AclManager {
      * @internal
      */
     set(data) {
+		logger.debug(`>>> Entering set(data=${data})`);
         data = data || {};
 
         this.data = data;
         this.data.table = this.data.table || {};
         this.data.fieldTable = this.data.fieldTable || {};
+		logger.debug(`set(data=${data}): data → ${data}`);
         this.data.attributeTable = this.data.attributeTable || {};
+		logger.debug(`<<< Exiting set(data=${data})`);
     }
 
     /**
@@ -133,6 +153,8 @@ class AclManager {
      * @returns {string|null}
      */
     get(name) {
+		logger.debug(`>>> Entering get(name=${name})`);
+		logger.debug(`<<< Exiting get(name=${name})`);
         return this.data[name] || null;
     }
 
@@ -143,12 +165,15 @@ class AclManager {
      * @returns {'yes'|'all'|'team'|'no'}
      */
     getPermissionLevel(permission) {
+		logger.debug(`>>> Entering getPermissionLevel(permission=${permission})`);
         let permissionKey = permission;
 
+		logger.debug(`getPermissionLevel(permission=${permission}): permissionKey → ${permissionKey}`);
         if (permission.slice(-10) !== 'Permission') {
             permissionKey = permission + 'Permission';
         }
 
+		logger.debug(`<<< Exiting getPermissionLevel(permission=${permission})`);
         return this.data[permissionKey] || 'no';
     }
 
@@ -160,6 +185,7 @@ class AclManager {
      * @returns {'yes'|'all'|'team'|'own'|'no'|null}
      */
     getLevel(scope, action) {
+		logger.debug(`>>> Entering getLevel(scope=${scope},action=${action})`);
         if (!(scope in this.data.table)) {
             return null;
         }
@@ -170,6 +196,7 @@ class AclManager {
             typeof scopeItem !== 'object' ||
             !(action in scopeItem)
         ) {
+		logger.debug(`<<< Exiting getLevel(scope=${scope},action=${action})`);
             return null;
         }
 
@@ -182,7 +209,9 @@ class AclManager {
      * @internal
      */
     clear() {
+		logger.debug('>>> Entering clear()');
         this.setEmpty();
+		logger.debug('<<< Exiting clear()');
     }
 
     /**
@@ -192,9 +221,12 @@ class AclManager {
      * @returns {boolean}
      */
     checkScopeHasAcl(scope) {
+		logger.debug(`>>> Entering checkScopeHasAcl(scope=${scope})`);
         const data = (this.data.table || {})[scope];
 
+		logger.debug(`checkScopeHasAcl(scope=${scope}): data → ${data}`);
         if (typeof data === 'undefined') {
+		logger.debug(`<<< Exiting checkScopeHasAcl(scope=${scope})`);
             return false;
         }
 
@@ -210,12 +242,15 @@ class AclManager {
      * @returns {boolean} True if access allowed.
      */
     checkScope(scope, action, precise) {
+		logger.debug(`>>> Entering checkScope(scope=${scope},action=${action},precise=${precise})`);
         let data = (this.data.table || {})[scope];
 
+		logger.debug(`checkScope(scope=${scope},action=${action},precise=${precise}): data → ${data}`);
         if (typeof data === 'undefined') {
             data = null;
         }
 
+		logger.debug(`<<< Exiting checkScope(scope=${scope},action=${action},precise=${precise})`);
         return this.getImplementation(scope).checkScope(data, action, precise);
     }
 
@@ -229,6 +264,7 @@ class AclManager {
      * @returns {boolean|null} True if access allowed, null if not enough data to determine.
      */
     checkModel(model, action, precise) {
+		logger.debug(`>>> Entering checkModel(model=${model},action=${action},precise=${precise})`);
         const scope = model.entityType;
 
         // todo move this to custom acl
@@ -245,21 +281,25 @@ class AclManager {
         }
 
         let data = (this.data.table || {})[scope];
+		logger.debug(`checkModel(model=${model},action=${action},precise=${precise}): data → ${data}`);
 
         if (typeof data === 'undefined') {
             data = null;
         }
 
         const impl = this.getImplementation(scope);
+		logger.debug(`checkModel(model=${model},action=${action},precise=${precise}): impl → ${impl}`);
 
         if (action) {
             const methodName = 'checkModel' + Utils.upperCaseFirst(action);
+			logger.debug(`checkModel(model=${model},action=${action},precise=${precise}): methodName → ${methodName}`);
 
             if (methodName in impl) {
                 return impl[methodName](model, data, precise);
             }
         }
 
+		logger.debug(`<<< Exiting checkModel(model=${model},action=${action},precise=${precise})`);
         return impl.checkModel(model, data, action, precise);
     }
 
@@ -291,6 +331,8 @@ class AclManager {
      * @returns {boolean|null} True if owner, null if not clear.
      */
     checkIsOwner(model) {
+		logger.debug(`>>> Entering checkIsOwner(model=${model})`);
+		logger.debug(`<<< Exiting checkIsOwner(model=${model})`);
         return this.getImplementation(model.entityType).checkIsOwner(model);
     }
 
@@ -302,6 +344,8 @@ class AclManager {
      * @returns {boolean|null} True if in a team, null if not clear.
      */
     checkInTeam(model) {
+		logger.debug(`>>> Entering checkInTeam(model=${model})`);
+		logger.debug(`<<< Exiting checkInTeam(model=${model})`);
         return this.getImplementation(model.entityType).checkInTeam(model);
     }
 
@@ -313,6 +357,8 @@ class AclManager {
      * @returns {boolean|null} True if shared, null if not clear.
      */
     checkIsShared(model) {
+		logger.debug(`>>> Entering checkIsShared(model=${model})`);
+		logger.debug(`<<< Exiting checkIsShared(model=${model})`);
         return this.getImplementation(model.entityType).checkIsShared(model);
     }
 
@@ -324,6 +370,8 @@ class AclManager {
      * @returns {boolean} True if access allowed.
      */
     checkAssignmentPermission(user) {
+		logger.debug(`>>> Entering checkAssignmentPermission(user=${user})`);
+		logger.debug(`<<< Exiting checkAssignmentPermission(user=${user})`);
         return this.checkPermission('assignmentPermission', user);
     }
 
@@ -334,6 +382,8 @@ class AclManager {
      * @returns {boolean} True if access allowed.
      */
     checkUserPermission(user) {
+		logger.debug(`>>> Entering checkUserPermission(user=${user})`);
+		logger.debug(`<<< Exiting checkUserPermission(user=${user})`);
         return this.checkPermission('userPermission', user);
     }
 
@@ -345,11 +395,13 @@ class AclManager {
      * @returns {boolean|null} True if access allowed. Null if not enough data loaded to know for sure.
      */
     checkPermission(permission, user) {
+		logger.debug(`>>> Entering checkPermission(permission=${permission},user=${user})`);
         if (this.getUser().isAdmin()) {
             return true;
         }
 
         const level = this.getPermissionLevel(permission);
+		logger.debug(`checkPermission(permission=${permission},user=${user}): level → ${level}`);
 
         if (level === 'no') {
             if (user.id === this.getUser().id) {
@@ -365,8 +417,10 @@ class AclManager {
             }
 
             let result = false;
+			logger.debug(`checkPermission(permission=${permission},user=${user}): result → ${result}`);
 
             const teamsIds = user.get('teamsIds') || [];
+			logger.debug(`checkPermission(permission=${permission},user=${user}): teamsIds → ${teamsIds}`);
 
             teamsIds.forEach(id => {
                 if ((this.getUser().get('teamsIds') || []).includes(id)) {
@@ -382,6 +436,7 @@ class AclManager {
         }
 
         if (level === 'yes') {
+		logger.debug(`<<< Exiting checkPermission(permission=${permission},user=${user})`);
             return true;
         }
 
@@ -397,16 +452,21 @@ class AclManager {
      * @returns {string[]} A forbidden field list.
      */
     getScopeForbiddenFieldList(scope, action, thresholdLevel) {
+		logger.debug(`>>> Entering getScopeForbiddenFieldList(scope=${scope},action=${action},thresholdLevel=${thresholdLevel})`);
         action = action || 'read';
         thresholdLevel = thresholdLevel || 'no';
+		logger.debug(`getScopeForbiddenFieldList(scope=${scope},action=${action},thresholdLevel=${thresholdLevel}): action → ${action}`);
+		logger.debug(`getScopeForbiddenFieldList(scope=${scope},action=${action},thresholdLevel=${thresholdLevel}): thresholdLevel → ${thresholdLevel}`);
 
         const key = scope + '_' + action + '_' + thresholdLevel;
+		logger.warn(`getScopeForbiddenFieldList(scope=${scope},action=${action},thresholdLevel=${thresholdLevel}): key → ${key}`);
 
         if (key in this.forbiddenFieldsCache) {
             return Utils.clone(this.forbiddenFieldsCache[key]);
         }
 
         const levelList = this.fieldLevelList.slice(this.fieldLevelList.indexOf(thresholdLevel));
+		logger.debug(`getScopeForbiddenFieldList(scope=${scope},action=${action},thresholdLevel=${thresholdLevel}): levelList → ${levelList}`);
 
         const fieldTableQuickAccess = this.data.fieldTableQuickAccess || {};
         const scopeData = fieldTableQuickAccess[scope] || {};
@@ -429,6 +489,7 @@ class AclManager {
 
         this.forbiddenFieldsCache[key] = fieldList;
 
+		logger.debug(`<<< Exiting getScopeForbiddenFieldList(scope=${scope},action=${action},thresholdLevel=${thresholdLevel})`);
         return Utils.clone(fieldList);
     }
 
@@ -441,16 +502,21 @@ class AclManager {
      * @returns {string[]} A forbidden attribute list.
      */
     getScopeForbiddenAttributeList(scope, action, thresholdLevel) {
+		logger.debug(`>>> Entering getScopeForbiddenAttributeList(scope=${scope},action=${action},thresholdLevel=${thresholdLevel})`);
         action = action || 'read';
         thresholdLevel = thresholdLevel || 'no';
+		logger.debug(`getScopeForbiddenAttributeList(scope=${scope},action=${action},thresholdLevel=${thresholdLevel}): action → ${action}`);
+		logger.debug(`getScopeForbiddenAttributeList(scope=${scope},action=${action},thresholdLevel=${thresholdLevel}): thresholdLevel → ${thresholdLevel}`);
 
         const key = scope + '_' + action + '_' + thresholdLevel;
+		logger.warn(`getScopeForbiddenAttributeList(scope=${scope},action=${action},thresholdLevel=${thresholdLevel}): key → ${key}`);
 
         if (key in this.forbiddenAttributesCache) {
             return Utils.clone(this.forbiddenAttributesCache[key]);
         }
 
         const levelList = this.fieldLevelList.slice(this.fieldLevelList.indexOf(thresholdLevel));
+		logger.debug(`getScopeForbiddenAttributeList(scope=${scope},action=${action},thresholdLevel=${thresholdLevel}): levelList → ${levelList}`);
 
         const fieldTableQuickAccess = this.data.fieldTableQuickAccess || {};
         const scopeData = fieldTableQuickAccess[scope] || {};
@@ -474,6 +540,7 @@ class AclManager {
 
         this.forbiddenAttributesCache[key] = attributeList;
 
+		logger.debug(`<<< Exiting getScopeForbiddenAttributeList(scope=${scope},action=${action},thresholdLevel=${thresholdLevel})`);
         return Utils.clone(attributeList);
     }
 
@@ -484,7 +551,9 @@ class AclManager {
      * @returns {boolean} True if access allowed.
      */
     checkTeamAssignmentPermission(teamId) {
+		logger.debug(`>>> Entering checkTeamAssignmentPermission(teamId=${teamId})`);
         if (this.getPermissionLevel('assignmentPermission') === 'all') {
+		logger.debug(`<<< Exiting checkTeamAssignmentPermission(teamId=${teamId})`);
             return true;
         }
 

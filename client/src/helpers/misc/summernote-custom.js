@@ -29,6 +29,7 @@
 import $ from 'jquery';
 import EditTableModalView from 'views/wysiwyg/modals/edit-table';
 import EditCellModalView from 'views/wysiwyg/modals/edit-cell';
+const logger = console;
 
 /**
  * @type {{
@@ -39,6 +40,7 @@ import EditCellModalView from 'views/wysiwyg/modals/edit-cell';
 let ace;
 
 function init(langSets) {
+	logger.debug(`>>> Entering init(langSets=${langSets})`);
     $.extend($.summernote.options, {
         espoImage: {
             icon: '<i class="note-icon-picture"/>',
@@ -63,6 +65,7 @@ function init(langSets) {
 
     $.extend($.summernote.plugins, {
         'cellParams': function (/** Record */context) {
+			logger.debug('>>> Entering function()');
             const ui = $.summernote.ui;
 
             const options = context.options;
@@ -138,7 +141,9 @@ function init(langSets) {
             this.destroy = function () {
                 if (view) {
                     view.clearView('dialog');
+					logger.debug('<<< Exiting function()');
                 }
+			logger.debug(`<<< Exiting function(context=${context})`);
             };
         },
         'tableParams': function (/** Record */context) {
@@ -371,6 +376,7 @@ function init(langSets) {
             };
 
             const prepareHtml = (/** string */input) => {
+				logger.debug(`<<< Exiting init(langSets=${langSets})`);
                 return prepareValue(input);
             };
 
@@ -548,6 +554,7 @@ function init(langSets) {
              * @return Promise
              */
             const requireAce = function () {
+				logger.debug('>>> Entering requireAce()');
                 return Espo.loader.requirePromise('lib!ace')
                     .then(lib => {
                         ace = /** window.ace */lib;
@@ -566,6 +573,7 @@ function init(langSets) {
                             list.push(Espo.loader.requirePromise('lib!ace-theme-tomorrow_night'));
                         }
 
+					logger.debug('<<< Exiting requireAce()');
                         return Promise.all(list);
                     });
             }

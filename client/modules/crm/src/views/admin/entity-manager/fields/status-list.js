@@ -27,15 +27,20 @@
  ************************************************************************/
 
 import MultiEnumFieldView from 'views/fields/multi-enum';
+const logger = console;
 
 export default class extends MultiEnumFieldView {
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         const entityType = this.model.get('name');
 
+		logger.debug(`setupOptions(): entityType → ${entityType}`);
         const options = this.getMetadata().get(['entityDefs', entityType, 'fields', 'status', 'options']) || [];
 
         this.params.options = [...options];
         this.params.translation = `${entityType}.options.status`;
+		logger.debug(`setupOptions(): options → ${options}`);
+		logger.debug('<<< Exiting setupOptions()');
     }
 }

@@ -33,6 +33,7 @@ import Language from 'language';
 import User from 'models/user';
 import DateTime from 'date-time';
 import AclManager from 'acl-manager';
+const logger = console;
 
 /**
  * An email helper.
@@ -68,8 +69,11 @@ class EmailHelper {
     acl
 
     constructor() {
+		logger.debug('>>> Entering constructor()');
         /** @private */
         this.erasedPlaceholder = 'ERASED:';
+		logger.debug(`constructor(): this.erasedPlaceholder → ${this.erasedPlaceholder}`);
+		logger.debug('<<< Exiting constructor()');
     }
 
     /**
@@ -80,18 +84,21 @@ class EmailHelper {
      * @returns {Object.<string, *>}
      */
     getReplyAttributes(model, cc) {
+		logger.debug(`>>> Entering getReplyAttributes(model=${model},cc=${cc})`);
         const attributes = {
             status: 'Draft',
             isHtml: model.attributes.isHtml,
         };
 
         const subject = model.attributes.name || '';
+		logger.debug(`getReplyAttributes(model=${model},cc=${cc}): subject → ${subject}`);
 
         attributes['name'] = subject.toUpperCase().indexOf('RE:') !== 0 ?
             'Re: ' + subject :
             subject;
 
         let to = '';
+		logger.debug(`getReplyAttributes(model=${model},cc=${cc}): to → ${to}`);
         let isReplyOnSent = false;
         const nameHash = model.attributes.nameHash || {};
         const replyToAddressString = model.attributes.replyTo || null;
@@ -102,6 +109,7 @@ class EmailHelper {
 
         if (replyToAddressString) {
             const replyToAddressList = replyToAddressString.split(';');
+			logger.debug(`getReplyAttributes(model=${model},cc=${cc}): replyToAddressList → ${replyToAddressList}`);
 
             to = replyToAddressList.join(';');
         }
@@ -264,6 +272,7 @@ class EmailHelper {
 
         this.addReplyBodyAttributes(model, attributes);
 
+		logger.debug(`<<< Exiting getReplyAttributes(model=${model},cc=${cc})`);
         return attributes;
     }
 
@@ -274,12 +283,14 @@ class EmailHelper {
      * @returns {Object}
      */
     getForwardAttributes(model) {
+		logger.debug(`>>> Entering getForwardAttributes(model=${model})`);
         const attributes = {
             status: 'Draft',
             isHtml: model.get('isHtml'),
         };
 
         const subject = model.get('name');
+		logger.debug(`getForwardAttributes(model=${model}): subject → ${subject}`);
 
         if (~!subject.toUpperCase().indexOf('FWD:') && ~!subject.toUpperCase().indexOf('FW:')) {
             attributes['name'] = 'Fwd: ' + subject;
@@ -296,6 +307,7 @@ class EmailHelper {
 
         this.addForwardBodyAttributes(model, attributes);
 
+		logger.debug(`<<< Exiting getForwardAttributes(model=${model})`);
         return attributes;
     }
 
@@ -306,8 +318,10 @@ class EmailHelper {
      * @param {Object} attributes
      */
     addForwardBodyAttributes(model, attributes) {
+		logger.debug(`>>> Entering addForwardBodyAttributes(model=${model},attributes=${attributes})`);
         let prepending = '';
 
+		logger.debug(`addForwardBodyAttributes(model=${model},attributes=${attributes}): prepending → ${prepending}`);
         if (model.get('isHtml')) {
             prepending = '<br>' + '------' +
                 this.language.translate('Forwarded message', 'labels', 'Email') + '------';
@@ -400,6 +414,7 @@ class EmailHelper {
             const bodyPlain = model.get('body') || model.get('bodyPlain') || '';
 
             attributes['bodyPlain'] = attributes['body'] = prepending + '\n\n' + bodyPlain;
+			logger.debug(`<<< Exiting addForwardBodyAttributes(model=${model},attributes=${attributes})`);
         }
     }
 

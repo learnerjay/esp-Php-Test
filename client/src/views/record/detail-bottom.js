@@ -29,6 +29,7 @@
 /** @module views/record/detail-bottom */
 
 import PanelsContainerRecordView from 'views/record/panels-container';
+const logger = console;
 
 /**
  * A detail-bottom record view.
@@ -48,6 +49,7 @@ class DetailBottomRecordView extends PanelsContainerRecordView {
 
     /** @inheritDoc */
     setupPanels() {
+		logger.debug('>>> Entering setupPanels()');
         const scope = this.scope;
 
         this.panelList = this.getMetadata().get(['clientDefs', scope, 'bottomPanels', this.type]) ||
@@ -78,8 +80,10 @@ class DetailBottomRecordView extends PanelsContainerRecordView {
             }
         });
 
+		logger.debug(`setupPanels(): item.index → ${item.index}`);
         if (this.streamPanel && this.getMetadata().get(['scopes', scope, 'stream'])) {
             this.setupStreamPanel();
+			logger.debug('<<< Exiting setupPanels()');
         }
     }
 
@@ -87,8 +91,10 @@ class DetailBottomRecordView extends PanelsContainerRecordView {
      * Set up a stream panel.
      */
     setupStreamPanel() {
+		logger.debug('>>> Entering setupStreamPanel()');
         let streamAllowed = this.getAcl().checkModel(this.model, 'stream', true);
 
+		logger.debug(`setupStreamPanel(): streamAllowed → ${streamAllowed}`);
         if (streamAllowed === null) {
             this.listenToOnce(this.model, 'sync', () => {
                 streamAllowed = this.getAcl().checkModel(this.model, 'stream', true);
@@ -113,33 +119,44 @@ class DetailBottomRecordView extends PanelsContainerRecordView {
 
             if (!streamAllowed) {
                 this.recordHelper.setPanelStateParam('stream', 'hiddenAclLocked', true);
+				logger.debug('<<< Exiting setupStreamPanel()');
             }
         }
     }
 
     init() {
+		logger.debug('>>> Entering init()');
         this.recordHelper = this.options.recordHelper;
         this.scope = this.entityType = this.model.name;
 
+		logger.debug(`init(): this.recordHelper → ${this.recordHelper}`);
         this.readOnlyLocked = this.options.readOnlyLocked || this.readOnly;
         this.readOnly = this.options.readOnly || this.readOnly;
+		logger.debug(`init(): this.scope → ${this.scope}`);
         this.inlineEditDisabled = this.options.inlineEditDisabled || this.inlineEditDisabled;
 
+		logger.debug(`init(): this.readOnlyLocked → ${this.readOnlyLocked}`);
         this.portalLayoutDisabled = this.options.portalLayoutDisabled || this.portalLayoutDisabled;
 
+		logger.debug(`init(): this.readOnly → ${this.readOnly}`);
         this.recordViewObject = this.options.recordViewObject;
+		logger.debug(`init(): this.recordViewObject → ${this.recordViewObject}`);
+		logger.debug('<<< Exiting init()');
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.type = this.mode;
 
         if ('type' in this.options) {
             this.type = this.options.type;
+			logger.debug(`setup(): this.type → ${this.type}`);
         }
 
         this.panelList = [];
 
         this.setupInitial();
+		logger.debug(`setup(): this.panelList → ${this.panelList}`);
 
         this.setupPanels();
 
@@ -180,6 +197,7 @@ class DetailBottomRecordView extends PanelsContainerRecordView {
 
             if (this.relationshipPanels) {
                 const linkDefs = (this.model.defs || {}).links || {};
+				logger.debug(`setup(): linkDefs → ${linkDefs}`);
 
                 if (this.layoutData) {
                     for (const name in this.layoutData) {
@@ -219,19 +237,24 @@ class DetailBottomRecordView extends PanelsContainerRecordView {
 
             this.wait(false);
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
      * Set read-only.
      */
     setReadOnly() {
+		logger.debug('>>> Entering setReadOnly()');
         this.readOnly = true;
+		logger.debug('<<< Exiting setReadOnly()');
     }
 
     /** @private */
     addRelationshipPanel(name, item) {
+		logger.debug(`>>> Entering addRelationshipPanel(name=${name},item=${item})`);
         const scope = this.scope;
         const scopesDefs = this.getMetadata().get('scopes') || {};
+		logger.debug(`addRelationshipPanel(name=${name},item=${item}): scopesDefs → ${scopesDefs}`);
 
         let p;
 
@@ -242,7 +265,9 @@ class DetailBottomRecordView extends PanelsContainerRecordView {
             p = Espo.Utils.clone(item || {});
         }
 
+		logger.debug(`addRelationshipPanel(name=${name},item=${item}): p → ${p}`);
         p.name = p.name || name;
+		logger.debug(`addRelationshipPanel(name=${name},item=${item}): p.name → ${p.name}`);
 
         if (!p.name) {
             return;
@@ -252,7 +277,9 @@ class DetailBottomRecordView extends PanelsContainerRecordView {
 
         name = p.name;
 
+		logger.debug(`addRelationshipPanel(name=${name},item=${item}): name → ${name}`);
         const links = (this.model.defs || {}).links || {};
+		logger.debug(`addRelationshipPanel(name=${name},item=${item}): links → ${links}`);
 
         if (!(name in links)) {
             return;
@@ -271,6 +298,7 @@ class DetailBottomRecordView extends PanelsContainerRecordView {
         let defs = this.getMetadata().get(['clientDefs', scope, 'relationshipPanels', name]) || {};
 
         defs = Espo.Utils.clone(defs);
+		logger.debug(`addRelationshipPanel(name=${name},item=${item}): defs → ${defs}`);
 
         for (const i in defs) {
             if (i in p) {
@@ -284,6 +312,7 @@ class DetailBottomRecordView extends PanelsContainerRecordView {
             p.view = 'views/record/panels/relationship';
         }
 
+		logger.debug(`addRelationshipPanel(name=${name},item=${item}): p.view → ${p.view}`);
         if (this.recordHelper.getPanelStateParam(p.name, 'hidden') !== null) {
             p.hidden = this.recordHelper.getPanelStateParam(p.name, 'hidden');
         }
@@ -292,6 +321,7 @@ class DetailBottomRecordView extends PanelsContainerRecordView {
         }
 
         this.panelList.push(p);
+		logger.debug(`<<< Exiting addRelationshipPanel(name=${name},item=${item})`);
     }
 }
 

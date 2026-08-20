@@ -28,6 +28,7 @@
 
 import LinkMultipleFieldView from 'views/fields/link-multiple';
 import Select from 'ui/select';
+const logger = console;
 
 /**
  * A link-multiple field with a relation column.
@@ -78,11 +79,13 @@ class LinkMultipleWithRoleFieldView extends LinkMultipleFieldView {
     columns
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.columnsName = this.name + 'Columns';
         this.columns = Espo.Utils.cloneDeep(this.model.get(this.columnsName) || {});
 
+		logger.debug(`setup(): this.columnsName → ${this.columnsName}`);
         this.listenTo(this.model, 'change:' + this.columnsName, () => {
             this.columns = Espo.Utils.cloneDeep(this.model.get(this.columnsName) || {});
         });
@@ -95,6 +98,7 @@ class LinkMultipleWithRoleFieldView extends LinkMultipleFieldView {
 
         this.roleFieldScope = this.roleFieldIsForeign ? this.foreignScope : this.model.entityType;
 
+		logger.debug(`setup(): this.roleFieldScope → ${this.roleFieldScope}`);
         if (this.roleType === this.ROLE_TYPE_ENUM && !this.forceRoles) {
             this.roleList = this.getMetadata()
                 .get(['entityDefs', this.roleFieldScope, 'fields', this.roleField, 'options']);
@@ -105,21 +109,27 @@ class LinkMultipleWithRoleFieldView extends LinkMultipleFieldView {
             }
         }
 
+		logger.debug(`setup(): this.roleList → ${this.roleList}`);
         if (this.roleType === this.ROLE_TYPE_ENUM) {
+			logger.debug('<<< Exiting setup()');
             this.styleMap = /** @type {Record<string>}*/ this.getMetadata()
                 .get(['entityDefs', this.model.entityType, 'fields', this.roleField, 'style']) || {};
         }
     }
 
     getAttributeList() {
+		logger.debug('>>> Entering getAttributeList()');
         const list = super.getAttributeList();
 
+		logger.debug(`getAttributeList(): list → ${list}`);
         list.push(this.name + 'Columns');
 
+		logger.debug('<<< Exiting getAttributeList()');
         return list;
     }
 
     getDetailLinkHtml(id, name) {
+		logger.debug(`>>> Entering getDetailLinkHtml(id=${id},name=${name})`);
         // Do not use the `html` method to avoid XSS.
 
         name = name || this.nameHash[id] || id;
@@ -128,7 +138,9 @@ class LinkMultipleWithRoleFieldView extends LinkMultipleFieldView {
             name = this.translate(this.foreignScope, 'scopeNames');
         }
 
+		logger.debug(`getDetailLinkHtml(id=${id},name=${name}): name → ${name}`);
         let role = (this.columns[id] || {})[this.columnName] || '';
+		logger.debug(`getDetailLinkHtml(id=${id},name=${name}): role → ${role}`);
 
         if (this.emptyRoleValue && role === this.emptyRoleValue) {
             role = '';
@@ -185,6 +197,7 @@ class LinkMultipleWithRoleFieldView extends LinkMultipleFieldView {
             );
         }
 
+		logger.debug(`<<< Exiting getDetailLinkHtml(id=${id},name=${name})`);
         return $el.get(0).outerHTML;
     }
 
@@ -329,8 +342,10 @@ class LinkMultipleWithRoleFieldView extends LinkMultipleFieldView {
 
             $role.on('change', e => {
                 fetch($(e.currentTarget));
+				const _startApi = Date.now();
                 this.trigger('change');
             });
+			logger.info(`addLinkHtml(id=${id}, name=${name}): API call took ${Date.now() - _startApi} ms`);
 
             fetch($role);
         }

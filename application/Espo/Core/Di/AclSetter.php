@@ -40,6 +40,9 @@ trait AclSetter
 
     public function setAcl(Acl $acl): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->acl = $acl;
+		error_log(sprintf('>>> Entering setAcl($acl=%s)', is_scalar($acl) ? $acl : gettype($acl)));
+		error_log(sprintf('<<< Exiting setAcl($acl=%s)', is_scalar($acl) ? $acl : gettype($acl)));
     }
 }

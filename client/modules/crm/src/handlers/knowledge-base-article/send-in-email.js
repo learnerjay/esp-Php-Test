@@ -27,27 +27,36 @@
  ************************************************************************/
 
 import RowActionHandler from 'handlers/row-action';
+const logger = console;
 
 class SendInEmailHandler extends RowActionHandler {
 
     isAvailable(model, action) {
+		logger.debug(`>>> Entering isAvailable(model=${model},action=${action})`);
+		logger.debug(`<<< Exiting isAvailable(model=${model},action=${action})`);
         return this.view.getAcl().checkScope('Email', 'create');
     }
 
     process(model, action) {
+		logger.debug(`>>> Entering process(model=${model},action=${action})`);
         const parentModel = this.view.getParentView().model;
         const modelFactory = this.view.getModelFactory();
+		logger.debug(`process(model=${model},action=${action}): parentModel → ${parentModel}`);
+		logger.debug(`process(model=${model},action=${action}): modelFactory → ${modelFactory}`);
         const collectionFactory = this.view.getCollectionFactory();
 
+		logger.debug(`process(model=${model},action=${action}): collectionFactory → ${collectionFactory}`);
         Espo.Ui.notifyWait();
 
         model.fetch()
             .then(() => {
                 return new Promise(resolve => {
+				const _startApi = Date.now();
                     if (
                         parentModel.get('contactsIds') &&
                         parentModel.get('contactsIds').length
                     ) {
+						logger.info(`process(model=${model}, action=${action}): API call took ${Date.now() - _startApi} ms`);
                         collectionFactory.create('Contact', contactList => {
                             const contactListFinal = [];
                             contactList.url = 'Case/' + parentModel.id + '/contacts';
@@ -143,6 +152,7 @@ class SendInEmailHandler extends RowActionHandler {
             .catch(() => {
                 Espo.Ui.notify(false);
             });
+			logger.debug(`<<< Exiting process(model=${model},action=${action})`);
     }
 }
 

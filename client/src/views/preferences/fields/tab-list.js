@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import TabListFieldView from 'views/settings/fields/tab-list';
+const logger = console;
 
 export default class extends TabListFieldView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.params.options = this.params.options.filter(scope => {
@@ -39,6 +41,7 @@ export default class extends TabListFieldView {
             }
 
             const defs = this.getMetadata().get(['scopes', scope]);
+			logger.debug(`setup(): defs → ${defs}`);
 
             if (!defs) {
                 return;
@@ -54,7 +57,9 @@ export default class extends TabListFieldView {
 
             if (defs.tabAclPermission) {
                 const level = this.getAcl().getPermissionLevel(defs.tabAclPermission);
+				logger.debug(`setup(): level → ${level}`);
 
+			logger.debug('<<< Exiting setup()');
                 return level && level !== 'no';
             }
 

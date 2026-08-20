@@ -43,6 +43,9 @@ trait CryptSetter
 
     public function setCrypt(Crypt $crypt): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->crypt = $crypt;
+		error_log(sprintf('>>> Entering setCrypt($crypt=%s)', is_scalar($crypt) ? $crypt : gettype($crypt)));
+		error_log(sprintf('<<< Exiting setCrypt($crypt=%s)', is_scalar($crypt) ? $crypt : gettype($crypt)));
     }
 }

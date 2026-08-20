@@ -28,6 +28,7 @@
 
 import BaseFieldView from 'views/fields/base';
 import Select from 'ui/select';
+const logger = console;
 
 export default class extends BaseFieldView {
 
@@ -37,13 +38,18 @@ export default class extends BaseFieldView {
     editTemplate = 'email-template/fields/insert-field/edit'
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {};
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('insert', () => {
             const entityType = this.$entityType.val();
+			logger.debug(`setup(): entityType → ${entityType}`);
             const field = this.$field.val();
+			logger.debug(`setup(): field → ${field}`);
 
             if (!field) {
                 return;
@@ -54,6 +60,7 @@ export default class extends BaseFieldView {
 
         if (this.mode !== this.MODE_LIST) {
             const defs = this.getMetadata().get('scopes');
+			logger.debug(`setup(): defs → ${defs}`);
 
             const entityList = Object.keys(defs).filter(scope => {
                 if (scope === 'Email') {
@@ -136,7 +143,9 @@ export default class extends BaseFieldView {
 
             this.entityList = entityList;
             this.entityFields = entityPlaceholders;
+			logger.debug(`setup(): entityList → ${entityList}`);
         }
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
@@ -146,8 +155,10 @@ export default class extends BaseFieldView {
      * @return {string[]}
      */
     getScopeAttributeList(scope, isForeign = false) {
+		logger.debug(`>>> Entering getScopeAttributeList(scope=${scope},isForeign=${isForeign})`);
         let fieldList = this.getFieldManager().getEntityTypeFieldList(scope);
 
+		logger.debug(`getScopeAttributeList(scope=${scope},isForeign=${isForeign}): fieldList → ${fieldList}`);
         let list = [];
 
         fieldList = fieldList.sort((v1, v2) => {
@@ -156,9 +167,11 @@ export default class extends BaseFieldView {
 
         fieldList.forEach(field => {
             const fieldType = this.getMetadata().get(['entityDefs', scope, 'fields', field, 'type']);
+			logger.debug(`getScopeAttributeList(scope=${scope},isForeign=${isForeign}): fieldType → ${fieldType}`);
 
             /** @type {Record} */
             const aclDefs = this.getMetadata().get(['entityAcl', scope, 'fields', field]) || {};
+			logger.debug(`getScopeAttributeList(scope=${scope},isForeign=${isForeign}): aclDefs → ${aclDefs}`);
             /** @type {Record} */
             const fieldDefs = this.getMetadata().get(['entityDefs', scope, 'fields', field]) || {};
 
@@ -171,6 +184,7 @@ export default class extends BaseFieldView {
                 fieldDefs.directAccessDisabled && (isForeign || !fieldDefs.loaderClassName) ||
                 fieldDefs.templatePlaceholderDisabled
             ) {
+				logger.debug(`getScopeAttributeList(scope=${scope},isForeign=${isForeign}): fieldDefs → ${fieldDefs}`);
                 return false;
             }
 
@@ -195,6 +209,7 @@ export default class extends BaseFieldView {
             }
 
             const fieldAttributeList = this.getFieldManager().getAttributeList(fieldType, field);
+			logger.debug(`getScopeAttributeList(scope=${scope},isForeign=${isForeign}): fieldAttributeList → ${fieldAttributeList}`);
 
             fieldAttributeList.forEach(attribute => {
                 if (list.includes(attribute)) {
@@ -206,6 +221,7 @@ export default class extends BaseFieldView {
         });
 
         const forbiddenList = this.getAcl().getScopeForbiddenAttributeList(scope);
+		logger.debug(`getScopeAttributeList(scope=${scope},isForeign=${isForeign}): forbiddenList → ${forbiddenList}`);
 
         list = list.filter((item) => {
             if (~forbiddenList.indexOf(item)) {
@@ -221,6 +237,7 @@ export default class extends BaseFieldView {
             list.unshift('name');
         }
 
+		logger.debug(`<<< Exiting getScopeAttributeList(scope=${scope},isForeign=${isForeign})`);
         return list;
     }
 
@@ -231,8 +248,11 @@ export default class extends BaseFieldView {
      * @return {string}
      */
     translatePlaceholder(entityType, item) {
+		logger.debug(`>>> Entering translatePlaceholder(entityType=${entityType},item=${item})`);
         let field = item;
         let scope = entityType;
+		logger.debug(`translatePlaceholder(entityType=${entityType},item=${item}): field → ${field}`);
+		logger.debug(`translatePlaceholder(entityType=${entityType},item=${item}): scope → ${scope}`);
         let isForeign = false;
         let link;
 
@@ -241,10 +261,12 @@ export default class extends BaseFieldView {
             field = item.split('.')[1];
             link = item.split('.')[0];
 
+			logger.debug(`translatePlaceholder(entityType=${entityType},item=${item}): link → ${link}`);
             scope = this.getMetadata().get(`entityDefs.${entityType}.links.${link}.entity`);
         }
 
         let label = this.translate(field, 'fields', scope);
+		logger.debug(`translatePlaceholder(entityType=${entityType},item=${item}): label → ${label}`);
 
         if (field.indexOf('Id') === field.length - 2) {
             const baseField = field.substr(0, field.length - 2);
@@ -284,6 +306,7 @@ export default class extends BaseFieldView {
         }
         else if (field.indexOf('Types') === field.length - 5) {
             const baseField = field.substr(0, field.length - 5);
+			logger.debug(`translatePlaceholder(entityType=${entityType},item=${item}): baseField → ${baseField}`);
 
             if (this.getMetadata().get(['entityDefs', scope, 'fields', baseField])) {
                 label = this.translate(baseField, 'fields', scope) + ' (' + this.translate('types', 'fields') + ')';
@@ -294,10 +317,12 @@ export default class extends BaseFieldView {
             label = this.translate(link, 'links', entityType) + ' . ' + label;
         }
 
+		logger.debug(`<<< Exiting translatePlaceholder(entityType=${entityType},item=${item})`);
         return label;
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.mode === this.MODE_EDIT) {
@@ -338,6 +363,7 @@ export default class extends BaseFieldView {
             this.changeEntityType();
 
             Select.init(this.$entityType);
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 

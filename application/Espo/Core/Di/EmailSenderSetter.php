@@ -43,6 +43,9 @@ trait EmailSenderSetter
 
     public function setEmailSender(EmailSender $emailSender): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->emailSender = $emailSender;
+		error_log(sprintf('>>> Entering setEmailSender($emailSender=%s)', is_scalar($emailSender) ? $emailSender : gettype($emailSender)));
+		error_log(sprintf('<<< Exiting setEmailSender($emailSender=%s)', is_scalar($emailSender) ? $emailSender : gettype($emailSender)));
     }
 }

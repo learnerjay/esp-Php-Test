@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import NoteStreamView from 'views/stream/note';
+const logger = console;
 
 /** @module views/stream/notes/assign */
 
@@ -36,14 +37,19 @@ class AssignNoteStreamView extends NoteStreamView {
     messageName = 'assign'
 
     init() {
+		logger.debug('>>> Entering init()');
         if (this.getUser().isAdmin()) {
             this.isRemovable = true;
         }
 
+		logger.debug(`init(): this.isRemovable → ${this.isRemovable}`);
         super.init();
+		logger.debug('<<< Exiting init()');
     }
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             iconHtml: this.getIconHtml(),
@@ -60,18 +66,22 @@ class AssignNoteStreamView extends NoteStreamView {
      */
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.setupData();
 
         this.createMessage();
+		logger.debug('<<< Exiting setup()');
     }
 
     setupData() {
+		logger.debug('>>> Entering setupData()');
         /** @type {module:views/stream/notes/assign~data} */
         const data = this.model.get('data') || {};
 
         this.assignedUserId = data.assignedUserId || null;
         this.assignedUserName = data.assignedUserName || data.assignedUserId || null;
 
+		logger.debug(`setupData(): this.assignedUserId → ${this.assignedUserId}`);
         if (data.addedAssignedUsers) {
             this.setupDataMulti(data);
 
@@ -79,6 +89,7 @@ class AssignNoteStreamView extends NoteStreamView {
                 this.messageName += 'This';
             }
 
+		logger.debug(`setupData(): this.assignedUserName → ${this.assignedUserName}`);
             return;
         }
 
@@ -119,6 +130,7 @@ class AssignNoteStreamView extends NoteStreamView {
         }
 
         this.messageName += 'Void';
+		logger.debug('<<< Exiting setupData()');
     }
 
     /**

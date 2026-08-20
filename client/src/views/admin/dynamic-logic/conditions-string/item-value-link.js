@@ -27,19 +27,23 @@
  ************************************************************************/
 
 import DynamicLogicConditionsStringItemBaseView from 'views/admin/dynamic-logic/conditions-string/item-base';
+const logger = console;
 
 export default class extends DynamicLogicConditionsStringItemBaseView {
 
     template = 'admin/dynamic-logic/conditions-string/item-base'
 
     createValueFieldView() {
+		logger.debug('>>> Entering createValueFieldView()');
         const key = this.getValueViewKey();
 
+		logger.warn(`createValueFieldView(): key → ${key}`);
         const viewName = 'views/fields/link';
 
         const foreignScope = this.getMetadata().get(['entityDefs', this.scope, 'fields', this.field, 'entity']) ||
             this.getMetadata().get(['entityDefs', this.scope, 'links', this.field, 'entity'])
 
+			logger.debug(`createValueFieldView(): viewName → ${viewName}`);
         this.createView('value', viewName, {
             model: this.model,
             name: 'link',
@@ -47,5 +51,6 @@ export default class extends DynamicLogicConditionsStringItemBaseView {
             readOnly: true,
             foreignScope: foreignScope,
         });
+		logger.debug('<<< Exiting createValueFieldView()');
     }
 }

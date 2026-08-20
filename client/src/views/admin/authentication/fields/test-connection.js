@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 export default class extends BaseFieldView {
 
@@ -39,17 +40,23 @@ export default class extends BaseFieldView {
     `
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
+		logger.debug('<<< Exiting fetch()');
         return {};
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.addActionHandler('testConnection', () => this.testConnection());
+		logger.debug('<<< Exiting setup()');
     }
 
 
     getConnectionData() {
+		logger.debug('>>> Entering getConnectionData()');
+		logger.debug('<<< Exiting getConnectionData()');
         return {
             'host': this.model.get('ldapHost'),
             'port': this.model.get('ldapPort'),
@@ -65,8 +72,10 @@ export default class extends BaseFieldView {
     }
 
     testConnection() {
+		logger.debug('>>> Entering testConnection()');
         const data = this.getConnectionData();
 
+		logger.debug(`testConnection(): data → ${data}`);
         this.$el.find('button').prop('disabled', true);
 
         Espo.Ui.notify(this.translate('Connecting', 'labels', 'Settings'));
@@ -81,8 +90,10 @@ export default class extends BaseFieldView {
                 let statusReason = xhr.getResponseHeader('X-Status-Reason') || '';
                 statusReason = statusReason.replace(/ $/, '');
                 statusReason = statusReason.replace(/,$/, '');
+				logger.debug(`testConnection(): statusReason → ${statusReason}`);
 
                 let msg = this.translate('Error') + ' ' + xhr.status;
+				logger.debug(`testConnection(): msg → ${msg}`);
 
                 if (statusReason) {
                     msg += ': ' + statusReason;
@@ -96,5 +107,6 @@ export default class extends BaseFieldView {
 
                 this.$el.find('button').prop('disabled', false);
             });
+			logger.debug('<<< Exiting testConnection()');
     }
 }

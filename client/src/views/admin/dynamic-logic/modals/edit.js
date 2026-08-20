@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -35,10 +36,13 @@ export default class extends ModalView {
     className = 'dialog dialog-record'
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {};
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.conditionGroup = Espo.Utils.cloneDeep(this.options.conditionGroup || []);
         this.scope = this.options.scope;
 
@@ -54,6 +58,7 @@ export default class extends ModalView {
                 label: 'Cancel',
             }
         ];
+		logger.debug('<<< Exiting setup()');
 
         this.createView('conditionGroup', 'views/admin/dynamic-logic/conditions/and', {
             selector: '.top-group-container',
@@ -65,14 +70,18 @@ export default class extends ModalView {
     }
 
     actionApply() {
+		logger.debug('>>> Entering actionApply()'); const _start = Date.now();
         const conditionGroupView = /** @type {import('../conditions/and').default} */
             this.getView('conditionGroup');
+			logger.debug(`actionApply(): conditionGroupView → ${conditionGroupView}`);
 
         const data = conditionGroupView.fetch();
 
+		logger.info(`actionApply(): API call took ${Date.now() - _start} ms`);
         const conditionGroup = data.value;
 
         this.trigger('apply', conditionGroup);
         this.close();
+		logger.debug('<<< Exiting actionApply()');
     }
 }

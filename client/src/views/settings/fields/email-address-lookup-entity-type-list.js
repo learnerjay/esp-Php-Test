@@ -27,11 +27,13 @@
  ************************************************************************/
 
 import EntityTypeListFieldView from 'views/fields/entity-type-list';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends EntityTypeListFieldView {
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         super.setupOptions();
 
         this.params.options = this.params.options.filter(scope => {
@@ -48,8 +50,10 @@ export default class extends EntityTypeListFieldView {
             }
 
             const type = this.getMetadata().get(['scopes', scope, 'type']);
+			logger.debug(`setupOptions(): type → ${type}`);
 
             if (type === 'Company' || type === 'Person') {
+				logger.debug('<<< Exiting setupOptions()');
                 return true;
             }
         })

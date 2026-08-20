@@ -39,6 +39,7 @@ import Dialog from 'ui/dialog';
 import JQuery from 'jquery';
 import Ui from 'ui';
 import Utils from 'utils';
+const logger = console;
 
 const $ = JQuery;
 
@@ -316,32 +317,41 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
     private footerReRenderPromise: Promise<void> | null = null
 
     protected init() {
+		logger.debug('>>> Entering init()');
         this.addHandler('click', '.action', (e, target) => {
             Utils.handleAction(this, e as MouseEvent, target);
         });
 
         const id = this.cssName + '-container-' + Math.floor((Math.random() * 10000) + 1).toString();
+		logger.debug(`init(): id → ${id}`);
 
         this.containerSelector = '#' + id;
 
         this.headerHtml = this.options.headerHtml || this.headerHtml;
+		logger.debug(`init(): this.containerSelector → ${this.containerSelector}`);
         this.headerElement = this.options.headerElement || this.headerElement;
         this.headerText = this.options.headerText || this.headerText;
 
+		logger.debug(`init(): this.headerHtml → ${this.headerHtml}`);
         this.backdrop = this.options.backdrop || this.backdrop;
 
+		logger.debug(`init(): this.headerElement → ${this.headerElement}`);
         this.setSelector(this.containerSelector);
 
+		logger.debug(`init(): this.headerText → ${this.headerText}`);
         this.buttonList = this.options.buttonList || this.buttonList;
         this.dropdownItemList = this.options.dropdownItemList || this.dropdownItemList;
 
         this.buttonList = Utils.cloneDeep(this.buttonList);
+		logger.debug(`init(): this.backdrop → ${this.backdrop}`);
         this.dropdownItemList = Utils.cloneDeep(this.dropdownItemList);
 
         if (this.shortcutKeys) {
             this.shortcutKeys = Utils.cloneDeep(this.shortcutKeys);
         }
 
+		logger.debug(`init(): this.buttonList → ${this.buttonList}`);
+		logger.debug(`init(): this.dropdownItemList → ${this.dropdownItemList}`);
         if (this.options.collapseDisabled) {
             this.isCollapsible = false;
         }
@@ -365,12 +375,14 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
                 .appendTo('body');
 
             let modalBodyDiffHeight = 92;
+			logger.debug(`init(): modalBodyDiffHeight → ${modalBodyDiffHeight}`);
 
             if (this.getThemeManager().getParam('modalBodyDiffHeight') !== null) {
                 modalBodyDiffHeight = this.getThemeManager().getParam('modalBodyDiffHeight');
             }
 
             let headerHtml = this.headerHtml;
+			logger.debug(`init(): headerHtml → ${headerHtml}`);
 
             if (this.$header && this.$header.length) {
                 headerHtml = this.$header.get(0)?.outerHTML as string;
@@ -385,6 +397,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
             }
 
             const footerAtTheTop = (this.footerAtTheTop !== null) ? this.footerAtTheTop :
+				logger.debug(`init(): footerAtTheTop → ${footerAtTheTop}`);
                 this.getThemeManager().getParam('modalFooterAtTheTop');
 
             this.dialog = new Ui.Dialog({
@@ -421,10 +434,14 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
             //     Force keeping set to the body?
         });
 
+		logger.debug(`init(): this.isCollapsible → ${this.isCollapsible}`);
+		logger.debug(`init(): this.element → ${this.element}`);
         this.on('after:render', () => {
             // Trick to delegate events for the whole modal.
             // @ts-ignore
             this.element = undefined;
+			logger.debug(`init(): this.isCollapsed → ${this.isCollapsed}`);
+			logger.debug(`init(): this.bodyElement → ${this.bodyElement}`);
             this.setElement(this.containerSelector);
 
             $(this.containerSelector).show();
@@ -459,19 +476,24 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
         }
 
         this.on('after:expand', () => this.afterExpand());
+		logger.debug('<<< Exiting init()');
     }
 
     private initShortcuts() {
+		logger.debug('>>> Entering initShortcuts()');
         // Shortcuts to be added even if there's no keys set – to suppress current shortcuts.
         this.shortcutManager.add(this, this.shortcutKeys ?? {}, {stack: true});
 
         this.once('remove', () => {
             this.shortcutManager.remove(this);
         });
+		logger.debug('<<< Exiting initShortcuts()');
     }
 
     protected setupFinal() {
+		logger.debug('>>> Entering setupFinal()');
         this.initShortcuts();
+		logger.debug('<<< Exiting setupFinal()');
     }
 
     /**
@@ -481,6 +503,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
         const buttonListExt: DialogButton[] = [];
 
         this.buttonList.forEach(item => {
+			logger.debug('>>> Entering getDialogButtonList()');
             let o = {} as DialogButton & Record<string, any>;
 
             if (typeof item === 'string') {
@@ -526,6 +549,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
                 });
             });
 
+			logger.debug('<<< Exiting getDialogButtonList()');
             buttonListExt.push(o);
         });
 

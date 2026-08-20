@@ -27,17 +27,21 @@
  ************************************************************************/
 
 import ArrayFieldView from 'views/fields/array';
+const logger = console;
 
 export default class FieldManagerOptionsFieldView extends ArrayFieldView {
 
     maxItemLength = 100
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.translatedOptions = {};
 
+		logger.debug(`setup(): this.translatedOptions → ${this.translatedOptions}`);
         const list = this.model.get(this.name) || [];
+		logger.debug(`setup(): list → ${list}`);
 
         list.forEach(value => {
             this.translatedOptions[value] = this.getLanguage()
@@ -45,12 +49,15 @@ export default class FieldManagerOptionsFieldView extends ArrayFieldView {
         });
 
         this.model.fetchedAttributes.translatedOptions = this.translatedOptions;
+		logger.debug('<<< Exiting setup()');
     }
 
     getItemHtml(value) {
+		logger.debug(`>>> Entering getItemHtml(value=${value})`);
         // Do not use the `html` method to avoid XSS.
 
         const text = (this.translatedOptions[value] || value);
+		logger.debug(`getItemHtml(value=${value}): text → ${text}`);
 
         const $div = $('<div>')
             .addClass('list-group-item link-with-role form-inline')
@@ -96,6 +103,7 @@ export default class FieldManagerOptionsFieldView extends ArrayFieldView {
                 $('<br>').css('clear', 'both')
             );
 
+		logger.debug(`<<< Exiting getItemHtml(value=${value})`);
         return $div.get(0).outerHTML;
     }
 

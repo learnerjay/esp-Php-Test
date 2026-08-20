@@ -29,6 +29,7 @@
 import View from 'view';
 import Ajax from 'ajax';
 import Ui from 'ui';
+const logger = console;
 
 class NotificationListView extends View {
 
@@ -41,6 +42,7 @@ class NotificationListView extends View {
     groupingEnabled
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('refresh', () => this.actionRefresh());
 
         this.addActionHandler('markAllNotificationsRead', () => this.actionMarkAllRead());
@@ -54,10 +56,13 @@ class NotificationListView extends View {
                     this.collection.maxSize = this.getConfig().get('recordsPerPage') || 20;
                 })
 
+		logger.debug(`setup(): this.collection → ${this.collection}`);
         this.wait(promise);
+		logger.debug('<<< Exiting setup()');
     }
 
     actionRefresh() {
+		logger.debug('>>> Entering actionRefresh()');
         Ui.notifyWait();
 
         const $btn = this.$el.find('[data-action="refresh"]');
@@ -70,22 +75,28 @@ class NotificationListView extends View {
                 Ui.notify(false);
             })
             .finally(() => $btn.removeClass('disabled').removeAttr('disabled'));
+			logger.debug('<<< Exiting actionRefresh()');
     }
 
     animateRefreshButton() {
+		logger.debug('>>> Entering animateRefreshButton()');
         const iconEl = this.element.querySelector('button[data-action="refresh"] span');
 
+		logger.debug(`animateRefreshButton(): iconEl → ${iconEl}`);
         if (iconEl) {
             iconEl.classList.add('animation-spin-fast');
 
             setTimeout(() => iconEl.classList.remove('animation-spin-fast'), 500);
+			logger.debug('<<< Exiting animateRefreshButton()');
         }
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         const viewName = this.getMetadata().get(['clientDefs', 'Notification', 'recordViews', 'list']) ||
             'views/notification/record/list';
 
+		logger.debug(`afterRender(): viewName → ${viewName}`);
         const options = {
             selector: '.notification-list',
             collection: this.collection,
@@ -114,9 +125,11 @@ class NotificationListView extends View {
             .then(view => {
                 view.$el.find('> .list > .list-group');
             });
+			logger.debug('<<< Exiting afterRender()');
     }
 
     actionMarkAllRead() {
+		logger.debug('>>> Entering actionMarkAllRead()');
         this.collection.trigger('all-read');
 
         Ui.notifyWait();
@@ -136,12 +149,15 @@ class NotificationListView extends View {
         this.collection.models.forEach(model => {
             model.set('read', true, {sync: true});
         });
+		logger.debug('<<< Exiting actionMarkAllRead()');
     }
 
     /**
      * @return {module:views/notification/record/list}
      */
     getRecordView() {
+		logger.debug('>>> Entering getRecordView()');
+		logger.debug('<<< Exiting getRecordView()');
         return this.getView('list');
     }
 }

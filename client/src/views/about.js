@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class AboutView extends View {
 
     template = 'about'
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             version: this.version,
             text: this.getHelper().transformMarkdownText(this.text)
@@ -40,6 +43,7 @@ class AboutView extends View {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.wait(
             Espo.Ajax.getRequest('App/about')
                 .then(data => {
@@ -47,6 +51,7 @@ class AboutView extends View {
                     this.version = data.version;
                 })
         );
+		logger.debug('<<< Exiting setup()');
     }
 }
 

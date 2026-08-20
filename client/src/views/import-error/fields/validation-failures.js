@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 class ValidationFailuresFieldView extends BaseFieldView {
 
@@ -65,41 +66,53 @@ class ValidationFailuresFieldView extends BaseFieldView {
     `
 
     data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         data.itemList = this.getDataList();
 
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     afterRenderDetail() {
+		logger.debug('>>> Entering afterRenderDetail()');
         this.$el.find('.popover-anchor').each((i, /** HTMLElement */el) => {
             const text = this.getHelper().transformMarkdownText(el.dataset.text).toString();
+			logger.debug(`afterRenderDetail(): text → ${text}`);
 
             Espo.Ui.popover($(el), {content: text}, this);
         });
+		logger.debug('<<< Exiting afterRenderDetail()');
     }
 
     /**
      * @return {Object[]}
      */
     getDataList() {
+		logger.debug('>>> Entering getDataList()');
         const itemList = Espo.Utils.cloneDeep(this.model.get(this.name)) || [];
 
+		logger.debug(`getDataList(): itemList → ${itemList}`);
         const entityType = this.model.get('entityType');
+		logger.debug(`getDataList(): entityType → ${entityType}`);
 
         if (Array.isArray(itemList)) {
             itemList.forEach(item => {
                 const fieldManager = this.getFieldManager();
+				logger.debug(`getDataList(): fieldManager → ${fieldManager}`);
                 const language = this.getLanguage();
+				logger.debug(`getDataList(): language → ${language}`);
 
                 const fieldType = fieldManager.getEntityTypeFieldParam(entityType, item.field, 'type');
+				logger.debug(`getDataList(): fieldType → ${fieldType}`);
 
                 if (!fieldType) {
                     return;
                 }
 
                 const key = fieldType + '_' + item.type;
+				logger.warn(`getDataList(): key → ${key}`);
 
                 if (!language.has(key, 'fieldValidationExplanations', 'Global')) {
                     if (!language.has(item.type, 'fieldValidationExplanations', 'Global')) {
@@ -115,6 +128,7 @@ class ValidationFailuresFieldView extends BaseFieldView {
             });
         }
 
+		logger.debug('<<< Exiting getDataList()');
         return itemList;
     }
 }

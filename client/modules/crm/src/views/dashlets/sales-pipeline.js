@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -28,17 +29,22 @@
 
 define('crm:views/dashlets/sales-pipeline', ['crm:views/dashlets/abstract/chart', 'lib!espo-funnel-chart'],
 function (Dep) {
+logger.debug(`>>> Entering function(Dep=${Dep})`);
 
+	logger.debug(`<<< Exiting function(Dep=${Dep})`);
     return Dep.extend({
 
         name: 'SalesPipeline',
 
         setupDefaultOptions: function () {
+			logger.debug('>>> Entering setupDefaultOptions()');
             this.defaultOptions['dateFrom'] = this.defaultOptions['dateFrom'] || moment().format('YYYY') + '-01-01';
             this.defaultOptions['dateTo'] = this.defaultOptions['dateTo'] || moment().format('YYYY') + '-12-31';
+			logger.debug('<<< Exiting setupDefaultOptions()');
         },
 
         url: function () {
+			logger.debug('>>> Entering url()');
             var url = 'Opportunity/action/reportSalesPipeline?dateFilter='+ this.getDateFilter();
 
             if (this.getDateFilter() === 'between') {
@@ -53,14 +59,18 @@ function (Dep) {
                 url += '&teamId=' + this.getOption('teamId');
             }
 
+			logger.debug('<<< Exiting url()');
             return url;
         },
 
         isNoData: function () {
+			logger.debug('>>> Entering isNoData()');
+			logger.debug('<<< Exiting isNoData()');
             return this.isEmpty;
         },
 
         prepareData: function (response) {
+			logger.debug(`>>> Entering prepareData(response=${response})`);
             let list = [];
 
             this.isEmpty = true;
@@ -77,17 +87,21 @@ function (Dep) {
                 });
             });
 
+			logger.debug(`<<< Exiting prepareData(response=${response})`);
             return list;
         },
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             this.currency = this.getConfig().get('defaultCurrency');
             this.currencySymbol = this.getMetadata().get(['app', 'currency', 'symbolMap', this.currency]) || '';
 
             this.chartData = [];
+			logger.debug('<<< Exiting setup()');
         },
 
         draw: function () {
+			logger.debug('>>> Entering draw()');
             let colors = Espo.Utils.clone(this.colorList);
 
             this.chartData.forEach((item, i) => {
@@ -133,6 +147,7 @@ function (Dep) {
 
             this.drawLegend();
             this.adjustLegend();
+			logger.debug('<<< Exiting draw()');
         },
 
         drawLegend: function () {

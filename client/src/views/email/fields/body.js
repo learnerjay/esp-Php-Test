@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import WysiwygFieldView from 'views/fields/wysiwyg';
+const logger = console;
 
 class EmailBodyFieldView extends WysiwygFieldView {
 
@@ -41,13 +42,18 @@ class EmailBodyFieldView extends WysiwygFieldView {
     replyPart
 
     getAttributeList() {
+		logger.debug('>>> Entering getAttributeList()');
+		logger.debug('<<< Exiting getAttributeList()');
         return ['body', 'bodyPlain'];
     }
 
     setupToolbar() {
+		logger.debug('>>> Entering setupToolbar()');
         super.setupToolbar();
+		logger.debug('<<< Exiting setupToolbar()');
 
         const attachmentItem = this.toolbar.find(it => it[0] === 'attachment');
+		logger.debug(`setupToolbar(): attachmentItem → ${attachmentItem}`);
 
         if (attachmentItem) {
             attachmentItem[1].push('insert-field');

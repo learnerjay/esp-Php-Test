@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 export default class ReactionsRowActionView extends View {
 
@@ -60,11 +61,16 @@ export default class ReactionsRowActionView extends View {
      */
     constructor(options) {
         super(options);
+		logger.debug(`>>> Entering constructor(options=${options})`);
 
         this.reactions = options.reactions;
+		logger.debug(`constructor(options=${options}): this.reactions → ${this.reactions}`);
+		logger.debug(`<<< Exiting constructor(options=${options})`);
     }
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             reactions: this.reactions,
         };

@@ -30,6 +30,7 @@ import View from 'view';
 import Model from 'model';
 // noinspection NpmUsedModulesInstalled
 import intlTelInputGlobals from 'intl-tel-input-globals';
+const logger = console;
 
 class Step1ImportView extends View {
 
@@ -55,9 +56,11 @@ class Step1ImportView extends View {
     }
 
     getEntityList() {
+		logger.debug('>>> Entering getEntityList()');
         const list = [];
         /** @type {Object.<string, Record>} */
         const scopes = this.getMetadata().get('scopes');
+		logger.debug(`getEntityList(): scopes → ${scopes}`);
 
         for (const scopeName in scopes) {
             if (scopes[scopeName].importable) {
@@ -74,21 +77,26 @@ class Step1ImportView extends View {
                  .localeCompare(this.translate(v2, 'scopeNamesPlural'));
         });
 
+		logger.debug('<<< Exiting getEntityList()');
         return list;
     }
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             entityList: this.getEntityList(),
         };
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.attributeList = [
             'entityType',
             'action',
         ];
 
+		logger.debug(`setup(): this.attributeList → ${this.attributeList}`);
         this.paramList = [
             'headerRow',
             'decimalMark',
@@ -106,6 +114,7 @@ class Step1ImportView extends View {
             'phoneNumberCountry',
         ];
 
+		logger.debug(`setup(): this.paramList → ${this.paramList}`);
         this.paramList.forEach(item => {
             this.attributeList.push(item);
         });
@@ -131,6 +140,7 @@ class Step1ImportView extends View {
         const defaults = Espo.Utils.cloneDeep(
             (this.getPreferences().get('importParams') || {}).default || {});
 
+		logger.debug(`setup(): this.formData → ${this.formData}`);
         if (!this.options.formData) {
             for (const p in defaults) {
                 this.formData[p] = defaults[p];
@@ -138,6 +148,7 @@ class Step1ImportView extends View {
         }
 
         const model = this.model = new Model;
+		logger.debug(`setup(): model → ${model}`);
 
         this.attributeList.forEach(a => {
             model.set(a, this.formData[a]);
@@ -162,6 +173,7 @@ class Step1ImportView extends View {
         ];
 
         const personNameFormat = this.getConfig().get('personNameFormat') || 'firstLast';
+		logger.debug(`setup(): personNameFormat → ${personNameFormat}`);
 
         if (~personNameFormat.toString().toLowerCase().indexOf('middle')) {
             personNameFormatList.push('f m l');
@@ -169,7 +181,9 @@ class Step1ImportView extends View {
         }
 
         const dateFormatDataList = this.getDateFormatDataList();
+		logger.debug(`setup(): dateFormatDataList → ${dateFormatDataList}`);
         const timeFormatDataList = this.getTimeFormatDataList();
+		logger.debug(`setup(): timeFormatDataList → ${timeFormatDataList}`);
 
         const dateFormatList = [];
         const dateFormatOptions = {};
@@ -416,9 +430,11 @@ class Step1ImportView extends View {
 
             this.getRouter().confirmLeaveOut = true;
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.setupFormData();
 
         if (this.getParentIndexView() && this.getParentIndexView().fileContents) {
@@ -427,32 +443,42 @@ class Step1ImportView extends View {
         }
 
         this.controlFieldVisibility();
+		logger.debug('<<< Exiting afterRender()');
     }
 
     /**
      * @return {import('./index').default}
      */
     getParentIndexView() {
+		logger.debug('>>> Entering getParentIndexView()');
         // noinspection JSValidateTypes
+		logger.debug('<<< Exiting getParentIndexView()');
         return this.getParentView();
     }
 
     showSaveAsDefaultButton() {
+		logger.debug('>>> Entering showSaveAsDefaultButton()');
         this.$el.find('[data-action="saveAsDefault"]').removeClass('hidden');
+		logger.debug('<<< Exiting showSaveAsDefaultButton()');
     }
 
     hideSaveAsDefaultButton() {
+		logger.debug('>>> Entering hideSaveAsDefaultButton()');
         this.$el.find('[data-action="saveAsDefault"]').addClass('hidden');
+		logger.debug('<<< Exiting hideSaveAsDefaultButton()');
     }
 
     /**
      * @return {module:views/fields/base}
      */
     getFieldView(field) {
+		logger.debug(`>>> Entering getFieldView(field=${field})`);
+		logger.debug(`<<< Exiting getFieldView(field=${field})`);
         return this.getView(field + 'Field');
     }
 
     next() {
+		logger.debug('>>> Entering next()');
         this.attributeList.forEach(field => {
             this.getFieldView(field).fetchToModel();
 
@@ -474,23 +500,30 @@ class Step1ImportView extends View {
         this.getParentIndexView().formData = this.formData;
         this.getParentIndexView().trigger('change');
         this.getParentIndexView().changeStep(2);
+		logger.debug('<<< Exiting next()');
     }
 
     setupFormData() {
+		logger.debug('>>> Entering setupFormData()');
         this.attributeList.forEach(field => {
             this.model.set(field, this.formData[field]);
         });
+		logger.debug('<<< Exiting setupFormData()');
     }
 
     /**
      * @param {File} file
      */
     loadFile(file) {
+		logger.debug(`>>> Entering loadFile(file=${file})`);
         const blob = file.slice(0, 1024 * 512);
 
+		logger.debug(`loadFile(file=${file}): blob → ${blob}`);
         const readerPreview = new FileReader();
+		logger.debug(`loadFile(file=${file}): readerPreview → ${readerPreview}`);
 
         readerPreview.onloadend = e => {
+			logger.debug(`loadFile(file=${file}): readerPreview.onloadend → ${readerPreview.onloadend}`);
             if (e.target.readyState === FileReader.DONE) {
                 this.formData.previewString = e.target.result;
 
@@ -501,8 +534,10 @@ class Step1ImportView extends View {
         readerPreview.readAsText(blob);
 
         const reader = new FileReader();
+		logger.debug(`loadFile(file=${file}): reader → ${reader}`);
 
         reader.onloadend = e => {
+			logger.debug(`loadFile(file=${file}): reader.onloadend → ${reader.onloadend}`);
             if (e.target.readyState === FileReader.DONE) {
                 this.getParentIndexView().fileContents = e.target.result;
 
@@ -513,21 +548,27 @@ class Step1ImportView extends View {
         };
 
         reader.readAsText(file);
+		logger.debug(`<<< Exiting loadFile(file=${file})`);
     }
 
     /**
      * @param {string} name
      */
     setFileName(name) {
+		logger.debug(`>>> Entering setFileName(name=${name})`);
         this.$el.find('.import-file-name').text(name);
         this.$el.find('.import-file-info').text('');
+		logger.debug(`<<< Exiting setFileName(name=${name})`);
     }
 
     setFileIsLoaded() {
+		logger.debug('>>> Entering setFileIsLoaded()');
         this.$el.find('button[data-action="next"]').removeClass('hidden');
+		logger.debug('<<< Exiting setFileIsLoaded()');
     }
 
     preview() {
+		logger.debug('>>> Entering preview()');
         if (!this.formData.previewString) {
             return;
         }
@@ -562,6 +603,7 @@ class Step1ImportView extends View {
         const $container = $('#import-preview');
 
         $container.empty().append($table);
+		logger.debug('<<< Exiting preview()');
     }
 
     /**

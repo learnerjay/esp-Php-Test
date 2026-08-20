@@ -29,6 +29,7 @@
 /** @module views/fields/url */
 
 import VarcharFieldView, {VarcharOptions, VarcharParams} from 'views/fields/varchar';
+const logger = console;
 import {BaseViewSchema, FieldValidator} from 'views/fields/base';
 
 
@@ -89,44 +90,56 @@ class UrlFieldView<
     readonly DEFAULT_MAX_LENGTH = 255
 
     protected data(): Record<string, unknown> {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         data.url = this.getUrl();
 
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     protected setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         if (this.params.protocolRequired) {
             this.optionalProtocol = false;
+			logger.debug('<<< Exiting setup()');
         }
     }
 
     protected afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.isEditMode()) {
             this.$element?.on('change', () => {
                 const value = (this.$element?.val() || '') as string;
+				logger.debug(`afterRender(): value → ${value}`);
 
                 const parsedValue = this.parse(value);
+				logger.debug(`afterRender(): parsedValue → ${parsedValue}`);
 
                 if (parsedValue === value) {
                     return;
                 }
 
                 const decoded = parsedValue ? this.decodeURI(parsedValue) : '';
+				logger.debug(`afterRender(): decoded → ${decoded}`);
 
                 this.$element?.val(decoded);
             });
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
     protected getValueForDisplay(): string | null {
+		logger.debug('>>> Entering getValueForDisplay()');
         const value = this.model.get(this.name);
+		logger.debug(`getValueForDisplay(): value → ${value}`);
 
+		logger.debug('<<< Exiting getValueForDisplay()');
         return value ? this.decodeURI(value) : null;
     }
 
@@ -134,8 +147,10 @@ class UrlFieldView<
         try {
             return decodeURI(value);
         } catch (e) {
+			logger.debug(`>>> Entering decodeURI(value=${value})`);
             console.warn(`Malformed URI ${value}.`);
 
+			logger.debug(`<<< Exiting decodeURI(value=${value})`);
             return value;
         }
     }
@@ -144,6 +159,8 @@ class UrlFieldView<
         value = value.trim();
 
         if (this.params.strip && !this.params.protocolRequired) {
+			logger.debug(`>>> Entering parse(value=${value})`);
+			logger.debug(`<<< Exiting parse(value=${value})`);
             value = this.strip(value);
         }
 
@@ -162,20 +179,26 @@ class UrlFieldView<
 
     private strip(value: string): string {
         if (value.indexOf('//') !== -1) {
+			logger.debug(`>>> Entering strip(value=${value})`);
+			logger.debug(`<<< Exiting strip(value=${value})`);
             value = value.substring(value.indexOf('//') + 2);
         }
 
         value = value.replace(/\/+$/, '');
 
+		logger.debug(`strip(value=${value}): value → ${value}`);
         return value;
     }
 
     protected getUrl(): string {
         let url = this.model.get(this.name);
+		logger.debug(`getUrl(): url → ${url}`);
 
         if (url && url !== '') {
+			logger.debug('>>> Entering getUrl()');
             if (url.indexOf('//') === -1) {
                 url = this.defaultProtocol + '//' + url;
+			logger.debug('<<< Exiting getUrl()');
             }
 
             return url;
@@ -185,8 +208,10 @@ class UrlFieldView<
     }
 
     validateValid() {
+		logger.debug('>>> Entering validateValid()');
         const value = this.model.get(this.name);
 
+		logger.debug(`validateValid(): value → ${value}`);
         if (!value) {
             return false;
         }
@@ -198,8 +223,10 @@ class UrlFieldView<
         const msg = this.translate('fieldInvalid', 'messages')
             .replace('{field}', this.getLabelText());
 
+		logger.debug(`validateValid(): msg → ${msg}`);
         this.showValidationMessage(msg);
 
+		logger.debug('<<< Exiting validateValid()');
         return true;
     }
 
@@ -227,9 +254,11 @@ class UrlFieldView<
 
     // noinspection JSUnusedGlobalSymbols
     validateMaxLength() {
+		logger.debug('>>> Entering validateMaxLength()');
         const maxLength = this.params.maxLength || this.DEFAULT_MAX_LENGTH;
 
         const value = this.model.get(this.name);
+		logger.debug(`validateMaxLength(): value → ${value}`);
 
         if (!value || !value.length) {
             return false;
@@ -243,8 +272,10 @@ class UrlFieldView<
             .replace('{maxLength}', maxLength.toString())
             .replace('{field}', this.getLabelText());
 
+		logger.debug(`validateMaxLength(): msg → ${msg}`);
         this.showValidationMessage(msg);
 
+		logger.debug('<<< Exiting validateMaxLength()');
         return true;
     }
 
@@ -254,11 +285,14 @@ class UrlFieldView<
         const value = data[this.name];
 
         if (!value) {
+			logger.debug('>>> Entering fetch()'); const _start = Date.now();
+			logger.debug('<<< Exiting fetch()');
             return data;
         }
 
         data[this.name] = this.parse(value);
 
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
         return data;
     }
 }

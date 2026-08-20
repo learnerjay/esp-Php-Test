@@ -27,12 +27,14 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 class EmailSubjectFieldView extends VarcharFieldView {
 
     listLinkTemplate = 'email/fields/subject/list-link'
 
     data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         data.isRead = (this.model.get('sentById') === this.getUser().id) || this.model.get('isRead');
@@ -42,6 +44,7 @@ class EmailSubjectFieldView extends VarcharFieldView {
         data.isAutoReply = this.model.has('isAutoReply') && this.model.attributes.isAutoReply;
 
         data.hasIcon = data.hasAttachment || data.isAutoReply;
+		logger.debug(`data(): data.hasIcon → ${data.hasIcon}`);
 
         if (data.hasIcon) {
             data.iconCount = 1;
@@ -51,6 +54,7 @@ class EmailSubjectFieldView extends VarcharFieldView {
             }
         }
 
+		logger.debug(`data(): data.iconCount → ${data.iconCount}`);
         data.inTrash = this.model.attributes.groupFolderId ?
             this.model.attributes.groupStatusFolder === 'Trash' :
             this.model.attributes.inTrash;
@@ -60,6 +64,7 @@ class EmailSubjectFieldView extends VarcharFieldView {
             this.model.attributes.inArchive;
 
         data.style = null;
+		logger.debug(`data(): data.style → ${data.style}`);
 
         if (data.isImportant) {
             data.style = 'warning';
@@ -73,6 +78,7 @@ class EmailSubjectFieldView extends VarcharFieldView {
             data.isRead = true;
         }
 
+		logger.debug(`data(): data.isRead → ${data.isRead}`);
         if (!data.isNotEmpty) {
             if (
                 this.model.get('name') !== null &&
@@ -83,14 +89,20 @@ class EmailSubjectFieldView extends VarcharFieldView {
             }
         }
 
+		logger.debug(`data(): data.isNotEmpty → ${data.isNotEmpty}`);
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     getValueForDisplay() {
+		logger.debug('>>> Entering getValueForDisplay()');
+		logger.debug('<<< Exiting getValueForDisplay()');
         return this.model.get('name');
     }
 
     getAttributeList() {
+		logger.debug('>>> Entering getAttributeList()');
+		logger.debug('<<< Exiting getAttributeList()');
         return [
             'name',
             'subject',
@@ -104,6 +116,7 @@ class EmailSubjectFieldView extends VarcharFieldView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.events['click [data-action="showAttachments"]'] = e => {
@@ -115,19 +128,25 @@ class EmailSubjectFieldView extends VarcharFieldView {
         this.listenTo(this.model, 'change:isRead change:isImportant change:groupStatusFolder', () => {
             if (this.mode === this.MODE_LIST || this.mode === this.MODE_LIST_LINK) {
                 this.reRender();
+				logger.debug('<<< Exiting setup()');
             }
         });
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()'); const _start = Date.now();
         const data = super.fetch();
 
         data.name = data.subject;
+		logger.debug(`fetch(): data.name → ${data.name}`);
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
 
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 
     showAttachments() {
+		logger.debug('>>> Entering showAttachments()');
         Espo.Ui.notifyWait();
 
         this.createView('dialog', 'views/email/modals/attachments', {model: this.model})
@@ -136,6 +155,7 @@ class EmailSubjectFieldView extends VarcharFieldView {
 
                 Espo.Ui.notify(false);
             });
+			logger.debug('<<< Exiting showAttachments()');
     }
 }
 

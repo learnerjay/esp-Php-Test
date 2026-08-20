@@ -27,13 +27,16 @@
  ************************************************************************/
 
 import EmailReceivedNoteStreamView from 'views/stream/notes/email-received';
+const logger = console;
 
 class EmailSentNoteStreamView extends EmailReceivedNoteStreamView {
 
     isSystemAvatar = false
 
     setupEmailMessage(data) {
+		logger.debug(`>>> Entering setupEmailMessage(data=${data})`);
         this.messageName = 'emailSent';
+		logger.debug(`<<< Exiting setupEmailMessage(data=${data})`);
 
         this.messageData['by'] =
             $('<a>')

@@ -27,14 +27,17 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         this.params.options = Espo.Utils.clone(this.getConfig().get('currencyList') || []);
         this.params.options.unshift('');
 
         this.translatedOptions = this.translatedOptions || {};
         this.translatedOptions[''] = `${this.translate('Default')} · ${this.getConfig().get('defaultCurrency')}`;
+		logger.debug('<<< Exiting setupOptions()');
     }
 }

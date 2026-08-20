@@ -28,12 +28,15 @@
 
 import DatetimeOptionalFieldView from 'views/fields/datetime-optional';
 import moment from 'moment';
+const logger = console;
 
 class TaskDateEndFieldView extends DatetimeOptionalFieldView {
 
     isEnd = true
 
     getAttributeList() {
+		logger.debug('>>> Entering getAttributeList()');
+		logger.debug('<<< Exiting getAttributeList()');
         return [
             ...super.getAttributeList(),
             'status',
@@ -41,11 +44,16 @@ class TaskDateEndFieldView extends DatetimeOptionalFieldView {
     }
 
     data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         const status = this.model.attributes.status;
+		logger.debug(`data(): status → ${status}`);
 
         if (!status || this.notActualStatusList.includes(status)) {
+			logger.debug(`data(): data.isOverdue → ${data.isOverdue}`);
+			logger.debug(`data(): data.style → ${data.style}`);
+			logger.debug('<<< Exiting data()');
             return data;
         }
 
@@ -65,6 +73,7 @@ class TaskDateEndFieldView extends DatetimeOptionalFieldView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.notActualStatusList = [
@@ -72,10 +81,12 @@ class TaskDateEndFieldView extends DatetimeOptionalFieldView {
             ...(this.getMetadata().get(`scopes.${this.entityType}.canceledStatusList`) || []),
         ];
 
+		logger.debug(`setup(): this.notActualStatusList → ${this.notActualStatusList}`);
         if (this.isEditMode() || this.isDetailMode()) {
             this.on('change', () => {
                 if (!this.model.get('dateEnd') && this.model.get('reminders')) {
                     this.model.set('reminders', []);
+					logger.debug('<<< Exiting setup()');
                 }
             });
         }
@@ -86,6 +97,7 @@ class TaskDateEndFieldView extends DatetimeOptionalFieldView {
      * @return {boolean}
      */
     isDateInPast() {
+		logger.debug('>>> Entering isDateInPast()');
         if (this.isDate()) {
             const value = this.model.get(this.nameDate);
 
@@ -100,16 +112,20 @@ class TaskDateEndFieldView extends DatetimeOptionalFieldView {
         }
 
         const value = this.model.get(this.name);
+		logger.debug(`isDateInPast(): value → ${value}`);
 
         if (value) {
             const d = this.getDateTime().toMoment(value);
+			logger.debug(`isDateInPast(): d → ${d}`);
             const now = moment().tz(this.getDateTime().timeZone || 'UTC');
+			logger.debug(`isDateInPast(): now → ${now}`);
 
             if (d.unix() < now.unix()) {
                 return true;
             }
         }
 
+		logger.debug('<<< Exiting isDateInPast()');
         return false;
     }
 
@@ -118,10 +134,12 @@ class TaskDateEndFieldView extends DatetimeOptionalFieldView {
      * @return {boolean}
      */
     isDateToday() {
+		logger.debug('>>> Entering isDateToday()');
         if (!this.isDate()) {
             return false;
         }
 
+		logger.debug('<<< Exiting isDateToday()');
         return this.getDateTime().getToday() === this.model.attributes[this.nameDate];
     }
 }

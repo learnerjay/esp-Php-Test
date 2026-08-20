@@ -28,11 +28,13 @@
 
 import RowActionHandler from 'handlers/row-action';
 import UserSelectPositionModalView from 'views/user/modals/select-position';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class ChangeUserTeamPositionRowActionHandler extends RowActionHandler {
 
     async process(model, action) {
+		logger.debug(`>>> Entering process(model=${model},action=${action})`);
         if (!model.collection || !model.collection.parentModel) {
             console.error(`Team model cannot be obtained.`);
 
@@ -56,9 +58,11 @@ export default class ChangeUserTeamPositionRowActionHandler extends RowActionHan
 
         await this.view.assignView('dialog', view);
         await view.render();
+		logger.debug(`<<< Exiting process(model=${model},action=${action})`);
     }
 
     isAvailable(model, action) {
+		logger.debug(`>>> Entering isAvailable(model=${model},action=${action})`);
         if (!model.collection || !model.collection.parentModel) {
             return false;
         }
@@ -68,6 +72,7 @@ export default class ChangeUserTeamPositionRowActionHandler extends RowActionHan
         }
 
         if (!this.view.getUser().isAdmin()) {
+		logger.debug(`<<< Exiting isAvailable(model=${model},action=${action})`);
             return false;
         }
 
@@ -81,6 +86,7 @@ export default class ChangeUserTeamPositionRowActionHandler extends RowActionHan
      * @param {string|null} position
      */
     async savePosition(teamId, model, position) {
+		logger.debug(`>>> Entering savePosition(teamId=${teamId},model=${model},position=${position})`);
         Espo.Ui.notifyWait();
 
         await Espo.Ajax.putRequest(`Team/${teamId}/userPosition`, {
@@ -91,5 +97,6 @@ export default class ChangeUserTeamPositionRowActionHandler extends RowActionHan
         model.setMultiple({teamRole: position});
 
         Espo.Ui.success(this.view.translate('Saved'));
+		logger.debug(`<<< Exiting savePosition(teamId=${teamId},model=${model},position=${position})`);
     }
 }

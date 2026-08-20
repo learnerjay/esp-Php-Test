@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import LayoutRowsView from 'views/admin/layouts/rows';
+const logger = console;
 
 class LayoutFiltersView extends LayoutRowsView {
 
@@ -35,14 +36,17 @@ class LayoutFiltersView extends LayoutRowsView {
     ignoreList = []
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.wait(true);
 
         this.loadLayout(() => this.wait(false));
+		logger.debug('<<< Exiting setup()');
     }
 
     loadLayout(callback) {
+		logger.debug(`>>> Entering loadLayout(callback=${callback})`);
         this.getModelFactory().create(this.scope, model => {
             this.getHelper().layoutManager.getOriginal(this.scope, this.type, this.setId, layout => {
                 const allFields = [];
@@ -93,19 +97,25 @@ class LayoutFiltersView extends LayoutRowsView {
                 callback();
             });
         });
+		logger.debug(`<<< Exiting loadLayout(callback=${callback})`);
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const layout = [];
 
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
         $("#layout ul.enabled > li").each((i, el) => {
             layout.push($(el).data('name'));
         });
 
+		logger.debug('<<< Exiting fetch()');
         return layout;
     }
 
     checkFieldType(type) {
+		logger.debug(`>>> Entering checkFieldType(type=${type})`);
+		logger.debug(`<<< Exiting checkFieldType(type=${type})`);
         return this.getFieldManager().checkFilter(type);
     }
 
@@ -114,6 +124,7 @@ class LayoutFiltersView extends LayoutRowsView {
     }
 
     isFieldEnabled(model, name) {
+		logger.debug(`>>> Entering isFieldEnabled(model=${model},name=${name})`);
         if (this.ignoreList.indexOf(name) !== -1) {
             return false;
         }
@@ -125,12 +136,14 @@ class LayoutFiltersView extends LayoutRowsView {
             layoutList &&
             !layoutList.includes(this.type)
         ) {
+			logger.debug(`isFieldEnabled(model=${model},name=${name}): layoutList → ${layoutList}`);
             return false;
         }
 
         return !model.getFieldParam(name, 'disabled') &&
             !model.getFieldParam(name, 'utility') &&
             !model.getFieldParam(name, 'layoutFiltersDisabled');
+			logger.debug(`<<< Exiting isFieldEnabled(model=${model},name=${name})`);
     }
 }
 

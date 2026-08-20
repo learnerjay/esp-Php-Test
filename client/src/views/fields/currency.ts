@@ -32,6 +32,7 @@
 
 import FloatFieldView from 'views/fields/float';
 import Select from 'ui/select';
+const logger = console;
 import {BaseOptions, BaseParams, BaseViewSchema, FieldValidator} from 'views/fields/base';
 
 /**
@@ -135,12 +136,15 @@ class CurrencyFieldView<
     private $currency: JQuery
 
     protected data() {
+		logger.debug('>>> Entering data()');
         const currencyValue = this.model.get(this.currencyFieldName) ||
             this.getPreferences().get('defaultCurrency') ||
             this.getConfig().get('defaultCurrency');
 
+		logger.debug(`data(): currencyValue → ${currencyValue}`);
         const multipleCurrencies = !this.isSingleCurrency || currencyValue !== this.defaultCurrency;
 
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             currencyFieldName: this.currencyFieldName,
@@ -153,6 +157,7 @@ class CurrencyFieldView<
     }
 
     protected setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.currencyFieldName = this.currencyAttribute ?? this.name + 'Currency';
@@ -160,26 +165,32 @@ class CurrencyFieldView<
         this.currencyList = this.getConfig().get('currencyList') || [this.defaultCurrency];
         this.decimalPlaces = this.getConfig().get('currencyDecimalPlaces');
 
+		logger.debug(`setup(): this.currencyFieldName → ${this.currencyFieldName}`);
         if (typeof this.params.decimalPlaces === 'number') {
             this.decimalPlaces = this.params.decimalPlaces;
         }
 
         if (this.params.onlyDefaultCurrency) {
+			logger.debug(`setup(): this.decimalPlaces → ${this.decimalPlaces}`);
             this.currencyList = [this.defaultCurrency];
         }
 
+		logger.debug(`setup(): this.currencyList → ${this.currencyList}`);
         this.isSingleCurrency = this.currencyList.length <= 1;
 
         const currencyValue = this.model.get(this.currencyFieldName) ||
             this.defaultCurrency;
 
+		logger.debug(`setup(): currencyValue → ${currencyValue}`);
         if (!this.currencyList.includes(currencyValue)) {
             this.currencyList = Espo.Utils.clone(this.currencyList);
             this.currencyList.push(currencyValue);
         }
+		logger.debug('<<< Exiting setup()');
     }
 
     protected setupAutoNumericOptions() {
+		logger.debug('>>> Entering setupAutoNumericOptions()');
         this.autoNumericOptions = {
             digitGroupSeparator: this.thousandSeparator || '',
             decimalCharacter: this.decimalMark,
@@ -192,18 +203,23 @@ class CurrencyFieldView<
             formulaMode: true,
         };
 
+		logger.debug(`setupAutoNumericOptions(): this.autoNumericOptions → ${this.autoNumericOptions}`);
         if (this.decimalPlaces === null) {
             this.autoNumericOptions.decimalPlaces = this.decimalPlacesRawValue;
             this.autoNumericOptions.decimalPlacesRawValue = this.decimalPlacesRawValue;
             this.autoNumericOptions.allowDecimalPadding = false;
+			logger.debug('<<< Exiting setupAutoNumericOptions()');
         }
     }
 
     protected getCurrencyFormat(): number {
+		logger.debug('>>> Entering getCurrencyFormat()');
+		logger.debug('<<< Exiting getCurrencyFormat()');
         return this.getConfig().get('currencyFormat') || 1;
     }
 
     _getTemplateName() {
+		logger.debug('>>> Entering _getTemplateName()');
         if (this.mode === this.MODE_DETAIL || this.mode === this.MODE_LIST) {
             let prop: string;
 
@@ -223,15 +239,20 @@ class CurrencyFieldView<
         }
 
         // @ts-ignore
+		logger.debug('<<< Exiting _getTemplateName()');
         return super._getTemplateName();
     }
 
     protected formatNumber(value: number | null): string | null {
+		logger.debug(`>>> Entering formatNumber(value=${value})`);
+		logger.debug(`<<< Exiting formatNumber(value=${value})`);
         return this.formatNumberDetail(value);
     }
 
     protected formatNumberDetail(value: number | null): string {
         if (value === null) {
+			logger.debug(`>>> Entering formatNumberDetail(value=${value})`);
+			logger.debug(`<<< Exiting formatNumberDetail(value=${value})`);
             return '';
         }
 
@@ -249,7 +270,9 @@ class CurrencyFieldView<
             );
         }
 
+		logger.debug(`formatNumberDetail(value=${value}): value → ${value}`);
         const parts = value.toString().split('.');
+		logger.debug(`formatNumberDetail(value=${value}): parts → ${parts}`);
 
         parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, this.thousandSeparator);
 
@@ -257,6 +280,7 @@ class CurrencyFieldView<
             return parts[0];
         } else if (currencyDecimalPlaces) {
             let decimalPartLength = 0;
+			logger.debug(`formatNumberDetail(value=${value}): decimalPartLength → ${decimalPartLength}`);
 
             if (parts.length > 1) {
                 decimalPartLength = parts[1].length;
@@ -278,8 +302,11 @@ class CurrencyFieldView<
 
     protected parse(input: string): number | string | null {
         let value = (input !== '') ? input : null;
+		logger.debug(`parse(input=${input}): value → ${value}`);
 
         if (value === null) {
+			logger.debug(`>>> Entering parse(input=${input})`);
+			logger.debug(`<<< Exiting parse(input=${input})`);
             return null;
         }
 
@@ -291,8 +318,10 @@ class CurrencyFieldView<
             const scale = this.params.scale || 4;
 
             const parts = value.split('.');
+			logger.debug(`parse(input=${input}): parts → ${parts}`);
 
             const decimalPart = parts[1] || '';
+			logger.debug(`parse(input=${input}): decimalPart → ${decimalPart}`);
 
             if (decimalPart.length < scale) {
                 value = parts[0] + '.' + decimalPart.padEnd(scale, '0');
@@ -307,6 +336,7 @@ class CurrencyFieldView<
     }
 
     protected afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.mode === this.MODE_EDIT) {
@@ -318,24 +348,29 @@ class CurrencyFieldView<
                 });
 
                 Select.init(this.$currency);
+				logger.debug('<<< Exiting afterRender()');
             }
         }
     }
 
     // noinspection JSUnusedGlobalSymbols
     validateNumber() {
+		logger.debug('>>> Entering validateNumber()');
         if (!this.params.decimal) {
             return this.validateFloat();
         }
 
         const value = this.model.get(this.name);
+		logger.debug(`validateNumber(): value → ${value}`);
 
         if (Number.isNaN(Number(value))) {
             const msg = this.translate('fieldShouldBeNumber', 'messages')
                 .replace('{field}', this.getLabelText());
 
+			logger.debug(`validateNumber(): msg → ${msg}`);
             this.showValidationMessage(msg);
 
+		logger.debug('<<< Exiting validateNumber()');
             return true;
         }
 
@@ -344,8 +379,11 @@ class CurrencyFieldView<
 
     fetch(): Record<string, any> {
         const valueString = ((this.$element?.val() ?? '') as string).trim();
+		logger.debug(`fetch(): valueString → ${valueString}`);
+		logger.info(`fetch(): API call took ${Date.now() - _start} ms`);
 
         const value = this.parse(valueString);
+		logger.debug(`fetch(): value → ${value}`);
 
         const data = {} as Record<string, any>;
 
@@ -354,6 +392,8 @@ class CurrencyFieldView<
             this.defaultCurrency;
 
         if (value === null) {
+			logger.debug('>>> Entering fetch()');
+			logger.debug('<<< Exiting fetch()');
             currencyValue = null;
         }
 

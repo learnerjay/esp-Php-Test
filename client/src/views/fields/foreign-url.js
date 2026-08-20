@@ -28,6 +28,7 @@
 
 import UrlFieldView from 'views/fields/url';
 import Helper from 'helpers/misc/foreign-field';
+const logger = console;
 
 class ForeignUrlFieldView extends UrlFieldView {
 
@@ -35,14 +36,18 @@ class ForeignUrlFieldView extends UrlFieldView {
     readOnly = true
 
     setup() {
+		logger.debug('>>> Entering setup()');
         const helper = new Helper(this);
         const foreignParams = helper.getForeignParams();
+		logger.debug(`setup(): helper → ${helper}`);
+		logger.debug(`setup(): foreignParams → ${foreignParams}`);
 
         for (const param in foreignParams) {
             this.params[param] = foreignParams[param];
         }
 
         super.setup();
+		logger.debug('<<< Exiting setup()');
     }
 }
 

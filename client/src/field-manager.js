@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -41,6 +42,7 @@ class FieldManager {
      * @param {module:acl-manager} [acl] An ACL.
      */
     constructor(defs, metadata, acl) {
+	logger.debug(`>>> Entering constructor(defs=${defs},metadata=${metadata},acl=${acl})`);
 
         /**
          * @typedef {Object} FieldManager~defs
@@ -61,12 +63,15 @@ class FieldManager {
          */
         this.defs = defs || /** @type {FieldManager~defs} */ {};
 
+		logger.debug(`constructor(defs=${defs},metadata=${metadata},acl=${acl}): defs → ${defs}`);
         /**
          * @public
          * @internal
          * @type {module:metadata}
          */
         this.metadata = metadata;
+		logger.debug(`constructor(defs=${defs},metadata=${metadata},acl=${acl}): this.defs → ${this.defs}`);
+		logger.debug(`constructor(defs=${defs},metadata=${metadata},acl=${acl}): metadata → ${metadata}`);
 
         /**
          * @public
@@ -74,6 +79,8 @@ class FieldManager {
          * @type {module:acl-manager}
          */
         this.acl = acl;
+		logger.debug(`constructor(defs=${defs},metadata=${metadata},acl=${acl}): this.acl → ${this.acl}`);
+		logger.debug(`<<< Exiting constructor(defs=${defs},metadata=${metadata},acl=${acl})`);
     }
 
     /**
@@ -83,7 +90,9 @@ class FieldManager {
      * @returns {Object.<string, *>[]}
      */
     getParamList(fieldType) {
+		logger.debug(`>>> Entering getParamList(fieldType=${fieldType})`);
         if (fieldType in this.defs) {
+		logger.debug(`<<< Exiting getParamList(fieldType=${fieldType})`);
             return this.defs[fieldType].params || [];
         }
 
@@ -97,11 +106,13 @@ class FieldManager {
      * @returns {boolean}
      */
     checkFilter(fieldType) {
+		logger.debug(`>>> Entering checkFilter(fieldType=${fieldType})`);
         if (fieldType in this.defs) {
             if ('filter' in this.defs[fieldType]) {
                 return this.defs[fieldType].filter;
             }
 
+		logger.debug(`<<< Exiting checkFilter(fieldType=${fieldType})`);
             return false;
         }
 
@@ -115,7 +126,9 @@ class FieldManager {
      * @returns {boolean}
      */
     isMergeable(fieldType) {
+		logger.debug(`>>> Entering isMergeable(fieldType=${fieldType})`);
         if (fieldType in this.defs) {
+		logger.debug(`<<< Exiting isMergeable(fieldType=${fieldType})`);
             return !this.defs[fieldType].notMergeable;
         }
 
@@ -130,9 +143,11 @@ class FieldManager {
      * @returns {string[]}
      */
     getEntityTypeAttributeList(entityType, options) {
+		logger.debug(`>>> Entering getEntityTypeAttributeList(entityType=${entityType},options=${options})`);
         const list = [];
 
         const defs = this.metadata.get(`entityDefs.${entityType}.fields`) || {};
+		logger.debug(`getEntityTypeAttributeList(entityType=${entityType},options=${options}): defs → ${defs}`);
 
         this.getEntityTypeFieldList(entityType, options).forEach(field => {
             const fieldDefs = /** @type {Record} */defs[field] || {};
@@ -144,6 +159,9 @@ class FieldManager {
             });
         });
 
+		logger.debug(`>>> Entering getEntityTypeFieldList(entityType=${entityType},options=${options})`);
+		logger.debug(`<<< Exiting getEntityTypeFieldList(entityType=${entityType},options=${options})`);
+		logger.debug(`<<< Exiting getEntityTypeAttributeList(entityType=${entityType},options=${options})`);
         return list;
     }
 
@@ -157,6 +175,7 @@ class FieldManager {
      * @returns {string[]}
      */
     getActualAttributeList(fieldType, fieldName) {
+		logger.debug(`>>> Entering getActualAttributeList(fieldType=${fieldType},fieldName=${fieldName})`);
         const output = [];
 
         if (!(fieldType in this.defs)) {
@@ -181,6 +200,7 @@ class FieldManager {
             output.push(fieldName);
         }
 
+		logger.debug(`<<< Exiting getActualAttributeList(fieldType=${fieldType},fieldName=${fieldName})`);
         return output;
     }
 
@@ -194,6 +214,7 @@ class FieldManager {
      * @returns {string[]}
      */
     getNotActualAttributeList(fieldType, fieldName) {
+		logger.debug(`>>> Entering getNotActualAttributeList(fieldType=${fieldType},fieldName=${fieldName})`);
         if (!(fieldType in this.defs)) {
             return [];
         }
@@ -224,6 +245,7 @@ class FieldManager {
             notActualFields.forEach(it => output.push(fieldName + Espo.Utils.upperCaseFirst(it)));
         }
 
+		logger.debug(`<<< Exiting getNotActualAttributeList(fieldType=${fieldType},fieldName=${fieldName})`);
         return output;
     }
 
@@ -235,9 +257,12 @@ class FieldManager {
      * @returns {string[]}
      */
     getEntityTypeFieldAttributeList(entityType, field) {
+		logger.debug(`>>> Entering getEntityTypeFieldAttributeList(entityType=${entityType},field=${field})`);
         const type = this.metadata.get(['entityDefs', entityType, 'fields', field, 'type']);
 
+		logger.debug(`getEntityTypeFieldAttributeList(entityType=${entityType},field=${field}): type → ${type}`);
         if (!type) {
+		logger.debug(`<<< Exiting getEntityTypeFieldAttributeList(entityType=${entityType},field=${field})`);
             return [];
         }
 
@@ -256,9 +281,12 @@ class FieldManager {
      * @returns {string[]}
      */
     getEntityTypeFieldActualAttributeList(entityType, field) {
+		logger.debug(`>>> Entering getEntityTypeFieldActualAttributeList(entityType=${entityType},field=${field})`);
         const type = this.metadata.get(['entityDefs', entityType, 'fields', field, 'type']);
 
+		logger.debug(`getEntityTypeFieldActualAttributeList(entityType=${entityType},field=${field}): type → ${type}`);
         if (!type) {
+		logger.debug(`<<< Exiting getEntityTypeFieldActualAttributeList(entityType=${entityType},field=${field})`);
             return [];
         }
 
@@ -273,8 +301,10 @@ class FieldManager {
      * @private
      */
     _getEntityTypeFieldAdditionalAttributeList(entityType, field) {
+		logger.debug(`>>> Entering _getEntityTypeFieldAdditionalAttributeList(entityType=${entityType},field=${field})`);
         const type = this.metadata.get(['entityDefs', entityType, 'fields', field, 'type']);
 
+		logger.debug(`_getEntityTypeFieldAdditionalAttributeList(entityType=${entityType},field=${field}): type → ${type}`);
         if (!type) {
             return [];
         }
@@ -287,6 +317,7 @@ class FieldManager {
         }
 
         const isPrefix = (this.defs[type] || {}).naming === 'prefix';
+		logger.debug(`_getEntityTypeFieldAdditionalAttributeList(entityType=${entityType},field=${field}): isPrefix → ${isPrefix}`);
 
         const list = [];
 
@@ -300,6 +331,7 @@ class FieldManager {
             list.push(field + Espo.Utils.upperCaseFirst(item));
         });
 
+		logger.debug(`<<< Exiting _getEntityTypeFieldAdditionalAttributeList(entityType=${entityType},field=${field})`);
         return list;
     }
 
@@ -311,6 +343,8 @@ class FieldManager {
      * @returns {string[]}
      */
     getAttributeList(fieldType, fieldName) {
+		logger.debug(`>>> Entering getAttributeList(fieldType=${fieldType},fieldName=${fieldName})`);
+		logger.debug(`<<< Exiting getAttributeList(fieldType=${fieldType},fieldName=${fieldName})`);
         return _.union(
             this.getActualAttributeList(fieldType, fieldName),
             this.getNotActualAttributeList(fieldType, fieldName)
@@ -393,6 +427,8 @@ class FieldManager {
      * @returns {*}
      */
     getEntityTypeFieldParam(entityType, field, param) {
+		logger.debug(`>>> Entering getEntityTypeFieldParam(entityType=${entityType},field=${field},param=${param})`);
+		logger.debug(`<<< Exiting getEntityTypeFieldParam(entityType=${entityType},field=${field},param=${param})`);
         return this.metadata.get(['entityDefs', entityType, 'fields', field, param]);
     }
 
@@ -403,12 +439,14 @@ class FieldManager {
      * @returns {string}
      */
     getViewName(fieldType) {
+		logger.debug(`>>> Entering getViewName(fieldType=${fieldType})`);
         if (fieldType in this.defs) {
             if ('view' in this.defs[fieldType]) {
                 return this.defs[fieldType].view;
             }
         }
 
+		logger.debug(`<<< Exiting getViewName(fieldType=${fieldType})`);
         return 'views/fields/' + Espo.Utils.camelCaseToHyphen(fieldType);
     }
 
@@ -420,6 +458,7 @@ class FieldManager {
      * @returns {boolean}
      */
     isEntityTypeFieldAvailable(entityType, field) {
+		logger.debug(`>>> Entering isEntityTypeFieldAvailable(entityType=${entityType},field=${field})`);
         /** @type {Record} */
         const defs = this.metadata.get(['entityDefs', entityType, 'fields', field]) || {};
 
@@ -427,6 +466,7 @@ class FieldManager {
             defs.disabled ||
             defs.utility
         ) {
+			logger.debug(`isEntityTypeFieldAvailable(entityType=${entityType},field=${field}): defs → ${defs}`);
             return false;
         }
 
@@ -438,6 +478,8 @@ class FieldManager {
             aclDefs.forbidden ||
             aclDefs.internal
         ) {
+			logger.debug(`isEntityTypeFieldAvailable(entityType=${entityType},field=${field}): aclDefs → ${aclDefs}`);
+		logger.debug(`<<< Exiting isEntityTypeFieldAvailable(entityType=${entityType},field=${field})`);
             return false;
         }
 
@@ -451,6 +493,8 @@ class FieldManager {
      * @private
      */
     _getEntityTypeFieldFullNameAdditionalAttributeList(entityType, field) {
+		logger.debug(`>>> Entering _getEntityTypeFieldFullNameAdditionalAttributeList(entityType=${entityType},field=${field})`);
+		logger.debug(`<<< Exiting _getEntityTypeFieldFullNameAdditionalAttributeList(entityType=${entityType},field=${field})`);
         return this.metadata.get(`entityDefs.${entityType}.fields.${field}.fullNameAdditionalAttributeList`) ?? [];
     }
 }

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import RecordListDashletView from 'views/dashlets/abstract/record-list';
+const logger = console;
 
 class EmailsDashletView extends RecordListDashletView {
 
@@ -37,19 +38,23 @@ class EmailsDashletView extends RecordListDashletView {
     listView = 'views/email/record/list-expanded'
 
     setupActionList() {
+		logger.debug('>>> Entering setupActionList()');
         if (this.getAcl().checkScope(this.scope, 'create')) {
             this.actionList.unshift({
                 name: 'compose',
                 text: this.translate('Compose Email', 'labels', this.scope),
                 iconClass: 'fas fa-plus',
             });
+			logger.debug('<<< Exiting setupActionList()');
         }
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionCompose() {
+		logger.debug('>>> Entering actionCompose()');
         const attributes = this.getCreateAttributes() || {};
 
+		logger.debug(`actionCompose(): attributes → ${attributes}`);
         Espo.Ui.notifyWait();
 
         const viewName = this.getMetadata().get('clientDefs.' + this.scope + '.modalViews.compose') ||
@@ -60,6 +65,7 @@ class EmailsDashletView extends RecordListDashletView {
             attributes: attributes,
         }, view => {
             view.render();
+			logger.debug(`actionCompose(): viewName → ${viewName}`);
 
             Espo.Ui.notify(false);
 
@@ -67,12 +73,15 @@ class EmailsDashletView extends RecordListDashletView {
                 this.actionRefresh();
             });
         });
+		logger.debug('<<< Exiting actionCompose()');
     }
 
     /**
      * @return {module:search-manager~data}
      */
     getSearchData() {
+		logger.debug('>>> Entering getSearchData()');
+		logger.debug('<<< Exiting getSearchData()');
         return {
             'advanced': [
                 {

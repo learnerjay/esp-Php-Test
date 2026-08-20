@@ -30,16 +30,20 @@
 
 import EditRecordView from 'views/record/edit';
 import EmailDetailRecordView from 'views/email/record/detail';
+const logger = console;
 
 class EmailEditRecordView extends EditRecordView {
 
     init() {
+		logger.debug('>>> Entering init()');
         super.init();
 
         EmailDetailRecordView.prototype.layoutNameConfigure.call(this);
+		logger.debug('<<< Exiting init()');
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         if (['Archived', 'Sent'].includes(this.model.get('status'))) {
@@ -52,6 +56,7 @@ class EmailEditRecordView extends EditRecordView {
             onClick: () => this.actionSend(),
         });
 
+		logger.debug(`setup(): this.shortcutKeyCtrlEnterAction → ${this.shortcutKeyCtrlEnterAction}`);
         this.controlSendButton();
 
         if (this.model.get('status') === 'Draft') {
@@ -68,9 +73,11 @@ class EmailEditRecordView extends EditRecordView {
         this.listenTo(this.model, 'change:attachmentsIds', () => this.handleAttachmentField());
         this.listenTo(this.model, 'change:cc', () => this.handleCcField());
         this.listenTo(this.model, 'change:bcc', () => this.handleBccField());
+		logger.debug('<<< Exiting setup()');
     }
 
     handleAttachmentField() {
+		logger.debug('>>> Entering handleAttachmentField()');
         if (
             (this.model.get('attachmentsIds') || []).length === 0 &&
             !this.isNew &&
@@ -82,30 +89,38 @@ class EmailEditRecordView extends EditRecordView {
         }
 
         this.showField('attachments');
+		logger.debug('<<< Exiting handleAttachmentField()');
     }
 
     handleCcField() {
+		logger.debug('>>> Entering handleCcField()');
         if (!this.model.get('cc') && this.model.get('status') !== 'Draft') {
             this.hideField('cc');
         } else {
             this.showField('cc');
+			logger.debug('<<< Exiting handleCcField()');
         }
     }
 
     handleBccField() {
+		logger.debug('>>> Entering handleBccField()');
         if (!this.model.get('bcc') && this.model.get('status') !== 'Draft') {
             this.hideField('bcc');
         } else {
             this.showField('bcc');
+			logger.debug('<<< Exiting handleBccField()');
         }
     }
 
     controlSendButton()  {
         const status = this.model.get('status');
+		logger.debug(`controlSendButton(): status → ${status}`);
 
         if (status === 'Draft') {
+			logger.debug('>>> Entering controlSendButton()');
             this.showActionItem('send');
 
+			logger.debug('<<< Exiting controlSendButton()');
             return;
         }
 
@@ -114,14 +129,18 @@ class EmailEditRecordView extends EditRecordView {
 
     // noinspection JSUnusedGlobalSymbols
     actionSaveDraft() {
+		logger.debug('>>> Entering actionSaveDraft()');
         this.actionSaveAndContinueEditing();
+		logger.debug('<<< Exiting actionSaveDraft()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionSend() {
+		logger.debug('>>> Entering actionSend()');
         EmailDetailRecordView.prototype.send.call(this)
             .then(() => this.exit())
             .catch(() => {});
+			logger.debug('<<< Exiting actionSend()');
     }
 
     /**
@@ -129,6 +148,7 @@ class EmailEditRecordView extends EditRecordView {
      * @param {KeyboardEvent} e
      */
     handleShortcutKeyCtrlS(e) {
+		logger.debug(`>>> Entering handleShortcutKeyCtrlS(e=${e})`);
         if (this.inlineEditModeIsOn || this.buttonsDisabled) {
             return;
         }
@@ -149,6 +169,7 @@ class EmailEditRecordView extends EditRecordView {
         }
 
         this.actionSaveAndContinueEditing();
+		logger.debug(`<<< Exiting handleShortcutKeyCtrlS(e=${e})`);
     }
 }
 

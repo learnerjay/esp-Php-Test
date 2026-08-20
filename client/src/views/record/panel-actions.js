@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class PanelActionsView extends View {
 
     template = 'record/panel-actions'
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             defs: this.options.defs,
             buttonList: this.getButtonList(),
@@ -43,12 +46,16 @@ class PanelActionsView extends View {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.buttonList = this.options.defs.buttonList || [];
         this.actionList = this.options.defs.actionList || [];
         this.defs = this.options.defs;
+		logger.debug(`setup(): this.defs → ${this.defs}`);
+		logger.debug('<<< Exiting setup()');
     }
 
     getButtonList() {
+		logger.debug('>>> Entering getButtonList()');
         const list = [];
 
         this.buttonList.forEach(item => {
@@ -59,10 +66,13 @@ class PanelActionsView extends View {
             list.push(item);
         });
 
+		logger.debug('<<< Exiting getButtonList()');
         return list;
     }
 
     getActionList() {
+		logger.debug('>>> Entering getActionList()');
+		logger.debug('<<< Exiting getActionList()');
         return this.actionList
             .filter(item => !item.hidden)
             .map(item => {

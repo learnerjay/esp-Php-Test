@@ -29,6 +29,7 @@
 /** @module date-time */
 
 import moment from 'moment';
+const logger = console;
 
 /**
  * A date-time util.
@@ -111,6 +112,8 @@ class DateTime {
      * @returns {boolean}
      */
     hasMeridian() {
+		logger.debug('>>> Entering hasMeridian()');
+		logger.debug('<<< Exiting hasMeridian()');
         return (new RegExp('A', 'i')).test(this.timeFormat);
     }
 
@@ -120,6 +123,8 @@ class DateTime {
      * @returns {string}
      */
     getDateFormat() {
+		logger.debug('>>> Entering getDateFormat()');
+		logger.debug('<<< Exiting getDateFormat()');
         return this.dateFormat;
     }
 
@@ -129,6 +134,8 @@ class DateTime {
      * @returns {string}
      */
     getTimeFormat() {
+		logger.debug('>>> Entering getTimeFormat()');
+		logger.debug('<<< Exiting getTimeFormat()');
         return this.timeFormat;
     }
 
@@ -138,6 +145,8 @@ class DateTime {
      * @returns {string}
      */
     getDateTimeFormat() {
+		logger.debug('>>> Entering getDateTimeFormat()');
+		logger.debug('<<< Exiting getDateTimeFormat()');
         return this.dateFormat + ' ' + this.timeFormat;
     }
 
@@ -147,6 +156,8 @@ class DateTime {
      * @returns {string}
      */
     getReadableDateFormat() {
+		logger.debug('>>> Entering getReadableDateFormat()');
+		logger.debug('<<< Exiting getReadableDateFormat()');
         return this.readableDateFormatMap[this.getDateFormat()] || 'MMM DD';
     }
 
@@ -156,6 +167,8 @@ class DateTime {
      * @returns {string}
      */
     getReadableShortDateFormat() {
+		logger.debug('>>> Entering getReadableShortDateFormat()');
+		logger.debug('<<< Exiting getReadableShortDateFormat()');
         return this.readableShortDateFormatMap[this.getDateFormat()] || 'MMM D';
     }
 
@@ -166,6 +179,8 @@ class DateTime {
      * @returns {string}
      */
     getReadableDateTimeFormat() {
+		logger.debug('>>> Entering getReadableDateTimeFormat()');
+		logger.debug('<<< Exiting getReadableDateTimeFormat()');
         return this.getReadableDateFormat() + ' ' + this.timeFormat;
     }
 
@@ -175,6 +190,8 @@ class DateTime {
      * @returns {string}
      */
     getReadableShortDateTimeFormat() {
+		logger.debug('>>> Entering getReadableShortDateTimeFormat()');
+		logger.debug('<<< Exiting getReadableShortDateTimeFormat()');
         return this.getReadableShortDateFormat() + ' ' + this.timeFormat;
     }
 
@@ -185,9 +202,12 @@ class DateTime {
      * @returns {string|-1} A system date value.
      */
     fromDisplayDate(string) {
+		logger.debug(`>>> Entering fromDisplayDate(string=${string})`);
         const m = moment(string, this.dateFormat);
 
+		logger.debug(`fromDisplayDate(string=${string}): m → ${m}`);
         if (!m.isValid()) {
+		logger.debug(`<<< Exiting fromDisplayDate(string=${string})`);
             return -1;
         }
 
@@ -200,6 +220,8 @@ class DateTime {
      * @returns {string}
      */
     getTimeZone() {
+		logger.debug('>>> Entering getTimeZone()');
+		logger.debug('<<< Exiting getTimeZone()');
         return this.timeZone ? this.timeZone : 'UTC';
     }
 
@@ -210,13 +232,16 @@ class DateTime {
      * @returns {string} A display date value.
      */
     toDisplayDate(string) {
+		logger.debug(`>>> Entering toDisplayDate(string=${string})`);
         if (!string || (typeof string !== 'string')) {
             return '';
         }
 
         const m = moment(string, this.internalDateFormat);
+		logger.debug(`toDisplayDate(string=${string}): m → ${m}`);
 
         if (!m.isValid()) {
+		logger.debug(`<<< Exiting toDisplayDate(string=${string})`);
             return '';
         }
 
@@ -230,6 +255,7 @@ class DateTime {
      * @returns {string|-1} A display date-time value.
      */
     fromDisplay(string) {
+		logger.debug(`>>> Entering fromDisplay(string=${string})`);
         let m;
 
         if (this.timeZone) {
@@ -240,6 +266,7 @@ class DateTime {
         }
 
         if (!m.isValid()) {
+		logger.debug(`<<< Exiting fromDisplay(string=${string})`);
             return -1;
         }
 
@@ -253,7 +280,9 @@ class DateTime {
      * @returns {string} A display date-time value.
      */
     toDisplay(string) {
+		logger.debug(`>>> Entering toDisplay(string=${string})`);
         if (!string) {
+		logger.debug(`<<< Exiting toDisplay(string=${string})`);
             return '';
         }
 
@@ -266,6 +295,8 @@ class DateTime {
      * @returns {moment.Moment}
      */
     getNowMoment() {
+		logger.debug('>>> Entering getNowMoment()');
+		logger.debug('<<< Exiting getNowMoment()');
         return moment().tz(this.getTimeZone())
     }
 
@@ -277,6 +308,8 @@ class DateTime {
      * @internal
      */
     toMomentDate(string) {
+		logger.debug(`>>> Entering toMomentDate(string=${string})`);
+		logger.debug(`<<< Exiting toMomentDate(string=${string})`);
         return moment.tz(string, this.internalDateFormat, this.systemTimeZone);
     }
 
@@ -288,13 +321,16 @@ class DateTime {
      * @internal
      */
     toMoment(string) {
+		logger.debug(`>>> Entering toMoment(string=${string})`);
         let m = moment.utc(string, this.internalDateTimeFullFormat);
 
+		logger.debug(`toMoment(string=${string}): m → ${m}`);
         if (this.timeZone) {
             // noinspection JSUnresolvedReference
             m = m.tz(this.timeZone);
         }
 
+		logger.debug(`<<< Exiting toMoment(string=${string})`);
         return m;
     }
 
@@ -305,12 +341,15 @@ class DateTime {
      * @returns {string} A date-time value in a system representation.
      */
     fromIso(string) {
+		logger.debug(`>>> Entering fromIso(string=${string})`);
         if (!string) {
             return '';
         }
 
         const m = moment(string).utc();
+		logger.debug(`fromIso(string=${string}): m → ${m}`);
 
+		logger.debug(`<<< Exiting fromIso(string=${string})`);
         return m.format(this.internalDateTimeFormat);
     }
 
@@ -322,6 +361,8 @@ class DateTime {
      * @returns {string} An ISO date-time value.
      */
     toIso(string) {
+		logger.debug(`>>> Entering toIso(string=${string})`);
+		logger.debug(`<<< Exiting toIso(string=${string})`);
         return this.toMoment(string).format();
     }
 
@@ -331,6 +372,8 @@ class DateTime {
      * @returns {string}
      */
     getToday() {
+		logger.debug('>>> Entering getToday()');
+		logger.debug('<<< Exiting getToday()');
         return moment().tz(this.getTimeZone()).format(this.internalDateFormat);
     }
 
@@ -343,6 +386,7 @@ class DateTime {
      * @returns {string} A date-time value in a system representation
      */
     getDateTimeShiftedFromNow(shift, type, multiplicity) {
+		logger.debug(`>>> Entering getDateTimeShiftedFromNow(shift=${shift},type=${type},multiplicity=${multiplicity})`);
         if (!multiplicity) {
             return moment.utc().add(shift, type).format(this.internalDateTimeFormat);
         }
@@ -350,7 +394,9 @@ class DateTime {
         let unix = moment().unix();
 
         unix = unix - (unix % (multiplicity * 60));
+		logger.debug(`getDateTimeShiftedFromNow(shift=${shift},type=${type},multiplicity=${multiplicity}): unix → ${unix}`);
 
+		logger.debug(`<<< Exiting getDateTimeShiftedFromNow(shift=${shift},type=${type},multiplicity=${multiplicity})`);
         return moment.unix(unix).utc().add(shift, type).format(this.internalDateTimeFormat);
     }
 
@@ -362,6 +408,8 @@ class DateTime {
      * @returns {string} A date value in a system representation
      */
     getDateShiftedFromToday(shift, type) {
+		logger.debug(`>>> Entering getDateShiftedFromToday(shift=${shift},type=${type})`);
+		logger.debug(`<<< Exiting getDateShiftedFromToday(shift=${shift},type=${type})`);
         return moment.tz(this.getTimeZone()).add(shift, type).format(this.internalDateFormat);
     }
 
@@ -372,6 +420,7 @@ class DateTime {
      * @returns {string}
      */
     getNow(multiplicity) {
+		logger.debug(`>>> Entering getNow(multiplicity=${multiplicity})`);
         if (!multiplicity) {
             return moment.utc().format(this.internalDateTimeFormat);
         }
@@ -379,7 +428,9 @@ class DateTime {
         let unix = moment().unix();
 
         unix = unix - (unix % (multiplicity * 60));
+		logger.debug(`getNow(multiplicity=${multiplicity}): unix → ${unix}`);
 
+		logger.debug(`<<< Exiting getNow(multiplicity=${multiplicity})`);
         return moment.unix(unix).utc().format(this.internalDateTimeFormat);
     }
 
@@ -391,6 +442,7 @@ class DateTime {
      * @internal
      */
     setSettingsAndPreferences(settings, preferences) {
+		logger.debug(`>>> Entering setSettingsAndPreferences(settings=${settings},preferences=${preferences})`);
         if (settings.has('dateFormat')) {
             this.dateFormat = settings.get('dateFormat');
         }
@@ -409,6 +461,8 @@ class DateTime {
             }
         }
 
+		logger.debug(`setSettingsAndPreferences(settings=${settings},preferences=${preferences}): this.systemTimeZone → ${this.systemTimeZone}`);
+		logger.debug(`setSettingsAndPreferences(settings=${settings},preferences=${preferences}): this.timeZone → ${this.timeZone}`);
         if (settings.has('weekStart')) {
             this.weekStart = settings.get('weekStart');
         }
@@ -433,6 +487,7 @@ class DateTime {
 
             if (this.timeZone === 'UTC') {
                 this.timeZone = null;
+				logger.debug(`<<< Exiting setSettingsAndPreferences(settings=${settings},preferences=${preferences})`);
             }
         });
     }
@@ -444,6 +499,7 @@ class DateTime {
      * @internal
      */
     setLanguage(language) {
+		logger.debug(`>>> Entering setLanguage(language=${language})`);
         moment.updateLocale('en', {
             months: language.translatePath(['Global', 'lists', 'monthNames']),
             monthsShort: language.translatePath(['Global', 'lists', 'monthNamesShort']),
@@ -453,6 +509,7 @@ class DateTime {
         });
 
         moment.locale('en');
+		logger.debug(`<<< Exiting setLanguage(language=${language})`);
     }
 }
 

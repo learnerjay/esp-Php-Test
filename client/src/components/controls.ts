@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import Language from 'language';
+const logger = console;
 import {inject} from 'di';
 import {h, VNode, toVNode} from 'bullbone';
 
@@ -92,9 +93,12 @@ export class ButtonComponent {
         };
 
         const style = this.options.style ?? 'default';
+		logger.debug(`node(): style → ${style}`);
         classes['btn-' + style] = true;
 
         if (this.options.className) {
+			logger.debug('>>> Entering node()');
+			logger.debug('<<< Exiting node()');
             this.options.className.split(' ').forEach(it => classes[it.trim()] = true);
         }
 
@@ -108,14 +112,18 @@ export class ButtonComponent {
             attrs.type = 'button';
         }
 
+		logger.debug(`node(): attrs.href → ${attrs.href}`);
+		logger.debug(`node(): attrs.type → ${attrs.type}`);
         if (this.options.disabled) {
             attrs.disabled = 'disabled';
         }
 
+		logger.debug(`node(): attrs.disabled → ${attrs.disabled}`);
         if (this.options.title) {
             attrs.title = this.options.title;
         }
 
+		logger.debug(`node(): attrs.title → ${attrs.title}`);
         if (!this.options.title && this.options.titleTranslation) {
             attrs.title = this.language.translatePath(this.options.titleTranslation);
         }

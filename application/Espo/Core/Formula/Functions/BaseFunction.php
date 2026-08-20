@@ -50,6 +50,8 @@ abstract class BaseFunction
 {
     protected function getVariables(): stdClass
     {
+		error_log(sprintf('>>> Entering getVariables()'));
+		error_log(sprintf('<<< Exiting getVariables()'));
         return $this->variables ?? (object) [];
     }
 
@@ -60,7 +62,10 @@ abstract class BaseFunction
      */
     protected function getEntity(): Entity
     {
+		error_log(sprintf('>>> Entering getEntity()'));
         if (!$this->entity) {
+			error_log(sprintf('Throwing NotPassedEntity from getEntity()'));
+		error_log(sprintf('<<< Exiting getEntity()'));
             throw new NotPassedEntity('function: ' . $this->name);
         }
 
@@ -94,6 +99,9 @@ abstract class BaseFunction
      */
     protected function evaluate(Evaluatable $item)
     {
+		$level = Logger::toMonologLevel($levelCode);
+		error_log(sprintf('>>> Entering evaluate($item=%s)', is_scalar($item) ? $item : gettype($item)));
+		error_log(sprintf('<<< Exiting evaluate($item=%s)', is_scalar($item) ? $item : gettype($item)));
         return $this->processor->process($item);
     }
 
@@ -105,12 +113,15 @@ abstract class BaseFunction
      */
     protected function throwTooFewArguments(?int $number = null)
     {
+		error_log(sprintf('>>> Entering throwTooFewArguments($number=%s)', is_scalar($number) ? $number : gettype($number)));
         $msg = 'function: ' . $this->name;
 
         if ($number !== null) {
             $msg .= ', needs: ' . $number;
         }
 
+		error_log(sprintf('<<< Exiting throwTooFewArguments($number=%s)', is_scalar($number) ? $number : gettype($number)));
+		error_log(sprintf('Throwing TooFewArguments from throwTooFewArguments($number=%s)', is_scalar($number) ? $number : gettype($number)));
         throw new TooFewArguments($msg);
     }
 
@@ -122,6 +133,7 @@ abstract class BaseFunction
      */
     protected function throwBadArgumentType(?int $index = null, ?string $type = null)
     {
+		error_log(sprintf('>>> Entering throwBadArgumentType($index=%s,$type=%s)', is_scalar($index) ? $index : gettype($index), is_scalar($type) ? $type : gettype($type)));
         $msg = 'function: ' . $this->name;
 
         if ($index !== null) {
@@ -132,6 +144,8 @@ abstract class BaseFunction
             }
         }
 
+		error_log(sprintf('<<< Exiting throwBadArgumentType($index=%s,$type=%s)', is_scalar($index) ? $index : gettype($index), is_scalar($type) ? $type : gettype($type)));
+		error_log(sprintf('Throwing BadArgumentType from throwBadArgumentType($index=%s,$type=%s)', is_scalar($index) ? $index : gettype($index), is_scalar($type) ? $type : gettype($type)));
         throw new BadArgumentType($msg);
     }
 
@@ -143,6 +157,7 @@ abstract class BaseFunction
      */
     protected function throwBadArgumentValue(?int $index = null, ?string $msg = null)
     {
+		error_log(sprintf('>>> Entering throwBadArgumentValue($index=%s,$msg=%s)', is_scalar($index) ? $index : gettype($index), is_scalar($msg) ? $msg : gettype($msg)));
         $string = 'function: ' . $this->name;
 
         if ($index !== null) {
@@ -153,6 +168,8 @@ abstract class BaseFunction
             }
         }
 
+		error_log(sprintf('<<< Exiting throwBadArgumentValue($index=%s,$msg=%s)', is_scalar($index) ? $index : gettype($index), is_scalar($msg) ? $msg : gettype($msg)));
+		error_log(sprintf('Throwing BadArgumentValue from throwBadArgumentValue($index=%s,$msg=%s)', is_scalar($index) ? $index : gettype($index), is_scalar($msg) ? $msg : gettype($msg)));
         throw new BadArgumentValue($string);
     }
 
@@ -164,12 +181,15 @@ abstract class BaseFunction
      */
     protected function throwError(?string $msg = null)
     {
+		error_log(sprintf('>>> Entering throwError($msg=%s)', is_scalar($msg) ? $msg : gettype($msg)));
         $string = 'function: ' . $this->name;
 
         if ($msg) {
             $string .= ', ' . $msg;
         }
 
+		error_log(sprintf('<<< Exiting throwError($msg=%s)', is_scalar($msg) ? $msg : gettype($msg)));
+		error_log(sprintf('Throwing Error from throwError($msg=%s)', is_scalar($msg) ? $msg : gettype($msg)));
         throw new Error($string);
     }
 
@@ -178,11 +198,13 @@ abstract class BaseFunction
      */
     protected function logBadArgumentType(int $index, string $type): void
     {
+		error_log(sprintf('>>> Entering logBadArgumentType($index=%s,$type=%s)', is_scalar($index) ? $index : gettype($index), is_scalar($type) ? $type : gettype($type)));
         if (!$this->log) {
             return;
         }
 
         $this->log->warning("Formula function: $this->name, argument $index should be '$type'.");
+		error_log(sprintf('<<< Exiting logBadArgumentType($index=%s,$type=%s)', is_scalar($index) ? $index : gettype($index), is_scalar($type) ? $type : gettype($type)));
     }
 
     /**
@@ -190,10 +212,12 @@ abstract class BaseFunction
      */
     protected function log(string $msg, string $level = 'notice'): void
     {
+		error_log(sprintf('>>> Entering log($msg=%s,$level=%s)', is_scalar($msg) ? $msg : gettype($msg), is_scalar($level) ? $level : gettype($level)));
         if (!$this->log) {
             return;
         }
 
         $this->log->log($level, 'Formula function: ' . $this->name . ', ' . $msg);
+		error_log(sprintf('<<< Exiting log($msg=%s,$level=%s)', is_scalar($msg) ? $msg : gettype($msg), is_scalar($level) ? $level : gettype($level)));
     }
 }

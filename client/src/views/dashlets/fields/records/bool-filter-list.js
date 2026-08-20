@@ -27,21 +27,26 @@
  ************************************************************************/
 
 import MultiEnumFieldView from 'views/fields/multi-enum';
+const logger = console;
 
 export default class extends MultiEnumFieldView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.listenTo(this.model, 'change:entityType', () => {
             this.setupOptions();
             this.reRender();
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         const entityType = this.model.get('entityType');
 
+		logger.debug(`setupOptions(): entityType → ${entityType}`);
         if (!entityType) {
             this.params.options = [];
 
@@ -49,6 +54,7 @@ export default class extends MultiEnumFieldView {
         }
 
         const filterList = this.getMetadata().get(['clientDefs', entityType, 'boolFilterList']) || [];
+		logger.debug(`setupOptions(): filterList → ${filterList}`);
 
         this.params.options = [];
 
@@ -82,8 +88,10 @@ export default class extends MultiEnumFieldView {
 
         this.translatedOptions = {};
 
+		logger.debug(`setupOptions(): this.translatedOptions → ${this.translatedOptions}`);
         this.params.options.forEach(item => {
             this.translatedOptions[item] = this.translate(item, 'boolFilters', entityType);
         });
+		logger.debug('<<< Exiting setupOptions()');
     }
 }

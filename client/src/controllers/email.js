@@ -27,18 +27,23 @@
  ************************************************************************/
 
 import RecordController from 'controllers/record';
+const logger = console;
 
 class EmailController extends RecordController {
 
     prepareModelView(model, options) {
+		logger.debug(`>>> Entering prepareModelView(model=${model},options=${options})`);
         super.prepareModelView(model, options);
 
         this.listenToOnce(model, 'after:send', () => {
             const key = 'list';
+			logger.warn(`prepareModelView(model=${model},options=${options}): key → ${key}`);
             const stored = this.getStoredMainView(key);
+			logger.debug(`prepareModelView(model=${model},options=${options}): stored → ${stored}`);
 
             if (stored) {
                 this.clearStoredMainView(key);
+				logger.debug(`<<< Exiting prepareModelView(model=${model},options=${options})`);
             }
         });
     }

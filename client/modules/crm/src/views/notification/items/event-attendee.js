@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,7 +28,9 @@
  ************************************************************************/
 
 define('crm:views/notification/items/event-attendee', ['views/notification/items/base'], function (Dep) {
+logger.debug(`>>> Entering define(messageName=${messageName})`);
 
+	logger.debug(`<<< Exiting define(messageName=${messageName})`);
     return Dep.extend({
 
         messageName: 'eventAttendee',
@@ -45,6 +48,7 @@ define('crm:views/notification/items/event-attendee', ['views/notification/items
         `,
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             let data = this.model.get('data') || {};
 
             this.userId = data.userId;
@@ -66,6 +70,7 @@ define('crm:views/notification/items/event-attendee', ['views/notification/items
                     .text(data.userName);
 
             this.createMessage();
+			logger.debug('<<< Exiting setup()');
         },
     });
 });

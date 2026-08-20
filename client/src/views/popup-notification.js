@@ -28,6 +28,7 @@
 
 import View from 'view';
 import $ from 'jquery';
+const logger = console;
 
 /**
  * To be extended with an own template.
@@ -73,15 +74,19 @@ class PopupNotificationView extends View {
      */
     constructor(options) {
         super(options);
+		logger.debug('>>> Entering onExpand()');
 
         this.options = options;
+		logger.debug(`<<< Exiting constructor(options=${options})`);
     }
 
     init() {
+		logger.debug('>>> Entering init()');
         super.init();
 
         const id = this.options.id;
         const containerSelector = this.containerSelector = `#${id}`;
+		logger.debug(`init(): containerSelector → ${containerSelector}`);
 
         this.setSelector(containerSelector);
 
@@ -130,6 +135,7 @@ class PopupNotificationView extends View {
         }
 
         this.addActionHandler('collapse', () => this.collapse());
+		logger.debug('<<< Exiting init()');
     }
 
     data() {

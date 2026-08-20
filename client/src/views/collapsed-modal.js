@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class CollapsedModalView extends View {
 
@@ -71,34 +72,46 @@ class CollapsedModalView extends View {
      */
     constructor(options) {
         super(options);
+		logger.debug(`>>> Entering constructor(options=${options})`);
 
         this.options = options;
 
+		logger.debug(`constructor(options=${options}): options → ${options}`);
         this.modalView = options.modalView;
+		logger.debug(`constructor(options=${options}): this.modalView → ${this.modalView}`);
+		logger.debug(`<<< Exiting constructor(options=${options})`);
     }
 
     data() {
+		logger.debug('>>> Entering data()');
         let title = this.title;
 
         if (this.options.duplicateNumber) {
             title = `${this.title} ${this.options.duplicateNumber}`;
         }
 
+		logger.debug('<<< Exiting data()');
         return {
             title: title,
         };
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.title = this.options.title || 'no-title';
+		logger.debug('<<< Exiting setup()');
     }
 
     expand() {
+		logger.debug('>>> Entering expand()');
         this.options.onExpand();
+		logger.debug('<<< Exiting expand()');
     }
 
     close() {
+		logger.debug('>>> Entering close()');
         this.options.onClose();
+		logger.debug('<<< Exiting close()');
     }
 }
 

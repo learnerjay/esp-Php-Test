@@ -43,6 +43,9 @@ trait TemplateFileManagerSetter
 
     public function setTemplateFileManager(TemplateFileManager $templateFileManager): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->templateFileManager = $templateFileManager;
+		error_log(sprintf('>>> Entering setTemplateFileManager($templateFileManager=%s)', is_scalar($templateFileManager) ? $templateFileManager : gettype($templateFileManager)));
+		error_log(sprintf('<<< Exiting setTemplateFileManager($templateFileManager=%s)', is_scalar($templateFileManager) ? $templateFileManager : gettype($templateFileManager)));
     }
 }

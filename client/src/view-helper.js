@@ -31,6 +31,7 @@
 import {marked, Lexer} from 'marked';
 import DOMPurify from 'dompurify';
 import Handlebars from 'handlebars';
+const logger = console;
 
 /**
  * A view helper.
@@ -38,6 +39,7 @@ import Handlebars from 'handlebars';
 class ViewHelper {
 
     constructor() {
+		logger.debug('>>> Entering constructor()');
         this._registerHandlebarsHelpers();
 
         /** @private */
@@ -68,9 +70,12 @@ class ViewHelper {
         marked.use({
             tokenizer: {
                 tag(src) {
+					logger.debug(`>>> Entering tag(src=${src})`);
                     const cap = Lexer.rules.inline.tag.exec(src);
 
+					logger.debug(`tag(src=${src}): cap → ${cap}`);
                     if (!cap) {
+					logger.debug(`<<< Exiting tag(src=${src})`);
                         return;
                     }
 
@@ -83,8 +88,10 @@ class ViewHelper {
                     };
                 },
                 html(src) {
+					logger.debug(`>>> Entering html(src=${src})`);
                     const cap = Lexer.rules.block.html.exec(src);
 
+					logger.debug(`html(src=${src}): cap → ${cap}`);
                     if (!cap) {
                         return;
                     }
@@ -99,12 +106,14 @@ class ViewHelper {
                     token.tokens = [];
                     this.lexer.inline(token.text, token.tokens);
 
+					logger.debug(`<<< Exiting html(src=${src})`);
                     return token;
                 },
             },
         });
 
         DOMPurify.addHook('beforeSanitizeAttributes', function (node) {
+			logger.debug('>>> Entering addHook()');
             if (node instanceof HTMLAnchorElement) {
                 if (node.getAttribute('target')) {
                     node.targetBlank = true;
@@ -131,13 +140,16 @@ class ViewHelper {
             if (node instanceof HTMLButtonElement) {
                 if (node.type === 'submit') {
                     node.type = 'button';
+					logger.debug('<<< Exiting addHook()');
                 }
             }
         });
 
         DOMPurify.addHook('afterSanitizeAttributes', function (node) {
+			logger.debug(`addHook(): node.targetBlank → ${node.targetBlank}`);
             if (node instanceof HTMLAnchorElement) {
                 const href = node.getAttribute('href');
+				logger.debug(`addHook(href=${href}): href → ${href}`);
 
                 if (href && !href.startsWith('#')) {
                     node.setAttribute('rel', 'noopener noreferrer');
@@ -172,6 +184,7 @@ class ViewHelper {
                 data.attrValue = style.join('; ');
             }
         });
+		logger.debug('<<< Exiting constructor()');
     }
 
     /**
@@ -339,6 +352,7 @@ class ViewHelper {
      * @private
      */
     _registerHandlebarsHelpers() {
+		logger.debug('>>> Entering _registerHandlebarsHelpers()');
         Handlebars.registerHelper('img', img => {
             return new Handlebars.SafeString(`<img src="img/${img}" alt="img">`);
         });
@@ -706,6 +720,7 @@ class ViewHelper {
         });
 
         Handlebars.registerHelper('basePath', () => {
+		logger.debug('<<< Exiting _registerHandlebarsHelpers()');
             return this.basePath || '';
         });
     }

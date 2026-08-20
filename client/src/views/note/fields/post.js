@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import TextFieldView from 'views/fields/text';
+const logger = console;
 import {Textcomplete} from '@textcomplete/core';
 import {TextareaEditor}  from '@textcomplete/textarea';
 
@@ -39,18 +40,23 @@ class NotePostFieldView extends TextFieldView {
     textcomplete
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.insertedImagesData = {};
 
+		logger.debug(`setup(): this.insertedImagesData → ${this.insertedImagesData}`);
         this.addHandler('paste', 'textarea', (/** ClipboardEvent */event) => this.handlePaste(event));
+		logger.debug('<<< Exiting setup()');
     }
 
     onRemove() {
+		logger.debug('>>> Entering onRemove()');
         super.onRemove();
 
         if (this.textcomplete) {
             this.textcomplete.destroy();
+			logger.debug('<<< Exiting onRemove()');
         }
     }
 
@@ -58,6 +64,8 @@ class NotePostFieldView extends TextFieldView {
      * @return {HTMLTextAreaElement}
      */
     getTextAreaElement() {
+		logger.debug('>>> Entering getTextAreaElement()');
+		logger.debug('<<< Exiting getTextAreaElement()');
         return this.$textarea.get(0);
     }
 
@@ -66,11 +74,13 @@ class NotePostFieldView extends TextFieldView {
      * @param {ClipboardEvent} event
      */
     handlePaste(event) {
+		logger.debug(`>>> Entering handlePaste(event=${event})`);
         if (!event.clipboardData) {
             return;
         }
 
         let text = event.clipboardData.getData('text/plain');
+		logger.debug(`handlePaste(event=${event}): text → ${text}`);
 
         if (!text) {
             return;
@@ -83,9 +93,11 @@ class NotePostFieldView extends TextFieldView {
         }
 
         this.handlePastedText(text);
+		logger.debug(`<<< Exiting handlePaste(event=${event})`);
     }
 
     afterRenderEdit() {
+		logger.debug('>>> Entering afterRenderEdit()');
         const placeholderText = this.options.placeholderText ||
             this.translate('writeMessage', 'messages', 'Note');
 
@@ -113,6 +125,7 @@ class NotePostFieldView extends TextFieldView {
         });
 
         const originalPlaceholderText = this.$textarea.attr('placeholder');
+		logger.debug(`afterRenderEdit(): originalPlaceholderText → ${originalPlaceholderText}`);
 
         this.$textarea.on('dragover', e => {
             e.preventDefault();
@@ -127,16 +140,20 @@ class NotePostFieldView extends TextFieldView {
         });
 
         this.initMentions();
+		logger.debug('<<< Exiting afterRenderEdit()');
     }
 
     initMentions() {
+		logger.debug('>>> Entering initMentions()');
         const mentionPermissionLevel = this.getAcl().getPermissionLevel('mention');
 
+		logger.debug(`initMentions(): mentionPermissionLevel → ${mentionPermissionLevel}`);
         if (mentionPermissionLevel === 'no' /*|| this.model.isNew()*/) {
             return;
         }
 
         const maxSize = this.getConfig().get('recordsPerPage');
+		logger.debug(`initMentions(): maxSize → ${maxSize}`);
 
         const buildUserListUrl = term => {
             let url = `User?` +
@@ -154,6 +171,7 @@ class NotePostFieldView extends TextFieldView {
         };
 
         const editor = new TextareaEditor(this.textAreaElement);
+		logger.debug(`initMentions(): editor → ${editor}`);
 
         let bypass = false;
 
@@ -217,6 +235,7 @@ class NotePostFieldView extends TextFieldView {
                 this.textcomplete?.hide();
             }, 150);
         });
+		logger.debug('<<< Exiting initMentions()');
     }
 
     validateRequired() {

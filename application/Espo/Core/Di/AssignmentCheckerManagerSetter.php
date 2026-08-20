@@ -40,6 +40,9 @@ trait AssignmentCheckerManagerSetter
 
     public function setAssignmentCheckerManager(AssignmentCheckerManager $assignmentCheckerManager): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->assignmentCheckerManager = $assignmentCheckerManager;
+		error_log(sprintf('>>> Entering setAssignmentCheckerManager($assignmentCheckerManager=%s)', is_scalar($assignmentCheckerManager) ? $assignmentCheckerManager : gettype($assignmentCheckerManager)));
+		error_log(sprintf('<<< Exiting setAssignmentCheckerManager($assignmentCheckerManager=%s)', is_scalar($assignmentCheckerManager) ? $assignmentCheckerManager : gettype($assignmentCheckerManager)));
     }
 }

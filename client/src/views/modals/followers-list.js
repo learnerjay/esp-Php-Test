@@ -28,6 +28,7 @@
 
 import RelatedListModalView from 'views/modals/related-list';
 import SelectRelatedHelper from 'helpers/record/select-related';
+const logger = console;
 
 class FollowersListModalView extends RelatedListModalView {
 
@@ -36,6 +37,7 @@ class FollowersListModalView extends RelatedListModalView {
     mandatorySelectAttributeList = ['type']
 
     setup() {
+		logger.debug('>>> Entering setup()');
         if (
             !this.getUser().isAdmin() &&
             this.getAcl().getPermissionLevel('followerManagementPermission') === 'no' &&
@@ -44,10 +46,13 @@ class FollowersListModalView extends RelatedListModalView {
             this.unlinkDisabled = true;
         }
 
+		logger.debug(`setup(): this.unlinkDisabled → ${this.unlinkDisabled}`);
         super.setup();
+		logger.debug('<<< Exiting setup()');
     }
 
     actionSelectRelated() {
+		logger.debug('>>> Entering actionSelectRelated()');
         let filter = 'active';
 
         if (
@@ -58,7 +63,9 @@ class FollowersListModalView extends RelatedListModalView {
             filter = 'activePortal';
         }
 
+		logger.debug(`actionSelectRelated(): filter → ${filter}`);
         const helper = new SelectRelatedHelper(this);
+		logger.debug('<<< Exiting actionSelectRelated()');
 
         helper.process(this.model, this.link, {
             primaryFilterName: filter,

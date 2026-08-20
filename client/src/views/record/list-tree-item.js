@@ -29,6 +29,7 @@
 /** @module views/record/list-tree-item */
 
 import View from 'view';
+const logger = console;
 
 class ListTreeRecordItemView extends View {
 
@@ -50,6 +51,8 @@ class ListTreeRecordItemView extends View {
     isUnfolded = false
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             name: this.model.attributes.name,
             isUnfolded: this.isUnfolded,
@@ -76,20 +79,27 @@ class ListTreeRecordItemView extends View {
      */
     constructor(options) {
         super(options);
+		logger.debug(`>>> Entering constructor(options=${options})`);
 
         this.options = options;
+		logger.debug(`constructor(options=${options}): this.options → ${this.options}`);
+		logger.debug(`<<< Exiting constructor(options=${options})`);
     }
 
     setIsSelected() {
+		logger.debug('>>> Entering setIsSelected()');
         this.isSelected = true;
         this.selectedData.id = this.model.id;
 
+		logger.debug(`setIsSelected(): this.isSelected → ${this.isSelected}`);
         const path = this.selectedData.path;
         const names = this.selectedData.names;
 
         path.length = 0;
+		logger.debug(`setIsSelected(): path.length → ${path.length}`);
 
         let view = this;
+		logger.debug(`setIsSelected(): view → ${view}`);
 
         while (1) {
             path.unshift(view.model.id);
@@ -98,12 +108,14 @@ class ListTreeRecordItemView extends View {
             if (view.getParentListView().level) {
                 view = view.getParentView().getParentView();
             } else {
+				logger.debug('<<< Exiting setIsSelected()');
                 break;
             }
         }
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('unfold', e => {
             this.unfold();
 
@@ -126,34 +138,44 @@ class ListTreeRecordItemView extends View {
             this.level = this.options.level;
         }
 
+		logger.debug(`setup(): this.level → ${this.level}`);
         if ('isSelected' in this.options) {
             this.isSelected = this.options.isSelected;
         }
 
+		logger.debug(`setup(): this.isSelected → ${this.isSelected}`);
         if ('selectedData' in this.options) {
             this.selectedData = this.options.selectedData;
         }
 
+		logger.debug(`setup(): this.selectedData → ${this.selectedData}`);
         this.readOnly = this.options.readOnly;
 
+		logger.debug(`setup(): this.readOnly → ${this.readOnly}`);
         if ('createDisabled' in this.options) {
             this.createDisabled = this.options.createDisabled;
         }
 
+		logger.debug(`setup(): this.createDisabled → ${this.createDisabled}`);
         if (this.readOnly) {
             this.createDisabled = true;
         }
 
         this.rootView = this.options.rootView;
         this.scope = this.model.entityType;
+		logger.debug(`setup(): this.rootView → ${this.rootView}`);
 
         this.isUnfolded = false;
+		logger.debug(`setup(): this.scope → ${this.scope}`);
 
         const childCollection = this.model.get('childCollection');
+		logger.debug(`setup(): childCollection → ${childCollection}`);
+		logger.debug(`setup(): this.isUnfolded → ${this.isUnfolded}`);
 
         if ((childCollection && childCollection.length === 0) || this.model.isEnd) {
             if (this.createDisabled) {
                 this.isEnd = true;
+				logger.debug('<<< Exiting setup()');
             }
         }
         else if (childCollection) {
@@ -177,6 +199,8 @@ class ListTreeRecordItemView extends View {
      * @return {module:views/record/list-tree}
      */
     getParentListView() {
+		logger.debug('>>> Entering getParentListView()');
+		logger.debug('<<< Exiting getParentListView()');
         return /** @type module:views/record/list-tree */this.getParentView();
     }
 
@@ -184,8 +208,10 @@ class ListTreeRecordItemView extends View {
      * @private
      */
     createChildren() {
+		logger.debug('>>> Entering createChildren()');
         const childCollection = this.model.get('childCollection');
 
+		logger.debug(`createChildren(): childCollection → ${childCollection}`);
         let callback = null;
 
         if (this.isRendered()) {
@@ -195,6 +221,7 @@ class ListTreeRecordItemView extends View {
                 });
 
                 view.render();
+				logger.debug('<<< Exiting createChildren()');
             };
         }
 
@@ -215,10 +242,12 @@ class ListTreeRecordItemView extends View {
      * @private
      */
     checkLastChildren() {
+		logger.debug('>>> Entering checkLastChildren()');
         Espo.Ajax
             .getRequest(`${this.collection.entityType}/action/lastChildrenIdList`, {parentId: this.model.id})
             .then(idList => {
                 const childrenView = this.getChildrenView();
+				logger.debug(`checkLastChildren(): childrenView → ${childrenView}`);
 
                 if (!childrenView) {
                     return;
@@ -246,12 +275,14 @@ class ListTreeRecordItemView extends View {
                 // @todo Refactor.
                 this.model.lastAreChecked = true;
             });
+			logger.debug('<<< Exiting checkLastChildren()');
     }
 
     /**
      * Unfold.
      */
     async unfold() {
+		logger.debug('>>> Entering unfold()');
         if (this.createDisabled) {
             this.once('children-created', () => {
                 if (!this.model.lastAreChecked) {
@@ -261,6 +292,7 @@ class ListTreeRecordItemView extends View {
         }
 
         const childCollection = this.model.get('childCollection');
+		logger.debug(`unfold(): childCollection → ${childCollection}`);
 
         if (childCollection != null) {
             this.createChildren();
@@ -269,13 +301,17 @@ class ListTreeRecordItemView extends View {
 
             this.trigger('after:unfold');
 
+		logger.debug(`unfold(): this.isUnfolded → ${this.isUnfolded}`);
             return;
         }
 
         const collection = await this.getCollectionFactory().create(this.scope);
+		logger.debug(`unfold(): collection → ${collection}`);
 
         collection.url = this.collection.url;
+		logger.debug(`unfold(): collection.url → ${collection.url}`);
         collection.parentId = this.model.id;
+		logger.debug(`unfold(): collection.parentId → ${collection.parentId}`);
 
         Espo.Ui.notifyWait();
 
@@ -299,18 +335,24 @@ class ListTreeRecordItemView extends View {
             }
         });
 
+		logger.debug(`unfold(): this.isEnd → ${this.isEnd}`);
         await collection.fetch();
+		logger.debug('<<< Exiting unfold()');
     }
 
     fold() {
+		logger.debug('>>> Entering fold()');
         this.clearView('children');
 
         this.isUnfolded = false;
 
+		logger.debug(`fold(): this.isUnfolded → ${this.isUnfolded}`);
         this.afterFold();
+		logger.debug('<<< Exiting fold()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         if (this.isUnfolded) {
             this.afterUnfold();
         } else {
@@ -334,6 +376,7 @@ class ListTreeRecordItemView extends View {
             this.$el.find('> .cell').on('mouseleave', () => {
                 $remove.addClass('hidden');
             });
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
@@ -341,25 +384,31 @@ class ListTreeRecordItemView extends View {
      * @private
      */
     afterFold() {
+		logger.debug('>>> Entering afterFold()');
         this.$el.find('a[data-action="fold"][data-id="'+this.model.id+'"]').addClass('hidden');
         this.$el.find('a[data-action="unfold"][data-id="'+this.model.id+'"]').removeClass('hidden');
         this.$el.find(' > .children').addClass('hidden');
+		logger.debug('<<< Exiting afterFold()');
     }
 
     /**
      * @private
      */
     afterUnfold() {
+		logger.debug('>>> Entering afterUnfold()');
         this.$el.find('a[data-action="unfold"][data-id="'+this.model.id+'"]').addClass('hidden');
         this.$el.find('a[data-action="fold"][data-id="'+this.model.id+'"]').removeClass('hidden');
         this.$el.find(' > .children').removeClass('hidden');
+		logger.debug('<<< Exiting afterUnfold()');
     }
 
     afterIsEnd() {
+		logger.debug('>>> Entering afterIsEnd()');
         this.$el.find('a[data-action="unfold"][data-id="'+this.model.id+'"]').addClass('hidden');
         this.$el.find('a[data-action="fold"][data-id="'+this.model.id+'"]').addClass('hidden');
         this.$el.find('span[data-name="white-space"][data-id="'+this.model.id+'"]').removeClass('hidden');
         this.$el.find(' > .children').addClass('hidden');
+		logger.debug('<<< Exiting afterIsEnd()');
     }
 
     /*getCurrentPath() {
@@ -383,6 +432,7 @@ class ListTreeRecordItemView extends View {
      * @private
      */
     async actionRemove() {
+		logger.debug('>>> Entering actionRemove()');
         await this.confirm({
             message: this.translate('removeRecordConfirmation', 'messages', this.scope),
             confirmText: this.translate('Remove'),
@@ -391,12 +441,15 @@ class ListTreeRecordItemView extends View {
         await this.model.destroy({wait: true});
 
         this.remove();
+		logger.debug('<<< Exiting actionRemove()');
     }
 
     /**
      * @return {module:views/record/list-tree}
      */
     getChildrenView() {
+		logger.debug('>>> Entering getChildrenView()');
+		logger.debug('<<< Exiting getChildrenView()');
         return /** @type module:views/record/list-tree */this.getView('children');
     }
 }

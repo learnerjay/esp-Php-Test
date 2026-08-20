@@ -31,6 +31,7 @@ import {MenuItem} from 'views/main';
 import {h, VNode} from 'bullbone';
 import {ButtonComponent, DropdownItemComponent} from 'components/controls';
 import Language from 'language';
+const logger = console;
 import {inject} from 'di';
 
 export default class HeaderButtonsView extends View<{
@@ -52,13 +53,17 @@ export default class HeaderButtonsView extends View<{
 
     protected content(): VNode {
         const data = this.options.dataProvider();
+		logger.debug(`content(): data → ${data}`);
 
         const buttons = data.buttons.filter(it => !it.hidden);
+		logger.debug(`content(): buttons → ${buttons}`);
         const actions = data.actions.filter(it => !it.hidden);
+		logger.debug(`content(): actions → ${actions}`);
 
         const dropdown = data.dropdown
             .filter(it => it === false || !it.hidden)
             .filter((it, i, list) => {
+				logger.debug('>>> Entering content()');
                 if (it === false && (i === 0 || i === list.length - 1)) {
                     return false;
                 }
@@ -67,12 +72,14 @@ export default class HeaderButtonsView extends View<{
                     return false;
                 }
 
+				logger.debug('<<< Exiting content()');
                 return true;
             });
 
         const elements: any[] = [];
 
         let lastButtonIsText = false;
+		logger.debug(`content(): lastButtonIsText → ${lastButtonIsText}`);
 
         buttons.forEach(it => {
             const className = ('btn-xs-wide main-header-manu-action ' + (it.className ?? '')).trim();

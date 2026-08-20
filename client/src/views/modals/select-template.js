@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import SelectRecordsModalView from 'views/modals/select-records';
+const logger = console;
 
 class SelectTemplateModalView extends SelectRecordsModalView {
 
@@ -37,6 +38,7 @@ class SelectTemplateModalView extends SelectRecordsModalView {
     backdrop = true
 
     setupSearch() {
+		logger.debug('>>> Entering setupSearch()');
         super.setupSearch();
 
         this.searchManager.setAdvanced({
@@ -49,16 +51,20 @@ class SelectTemplateModalView extends SelectRecordsModalView {
         this.collection.where = this.searchManager.getWhere();
 
         this.collection.data.primaryFilter = 'active';
+		logger.debug('<<< Exiting setupSearch()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         const firstLinkElement = this.$el.find('a.link').first().get(0);
+		logger.debug(`afterRender(): firstLinkElement → ${firstLinkElement}`);
 
         if (firstLinkElement) {
             // noinspection JSUnresolvedReference
             setTimeout(() => firstLinkElement.focus({preventScroll: true}), 10);
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 }

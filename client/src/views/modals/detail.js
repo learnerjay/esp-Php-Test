@@ -34,6 +34,7 @@ import Backbone from 'backbone';
 import RecordModal from 'helpers/record-modal';
 import Utils from 'utils';
 import _ from 'underscore';
+const logger = console;
 
 /**
  * A quick view modal.
@@ -65,6 +66,7 @@ class DetailModalView extends ModalView {
     shortcutKeys = {
         /** @this DetailModalView */
         'Control+Space': function (e) {
+			logger.debug(`>>> Entering function(e=${e})`);
             if (this.editDisabled) {
                 return;
             }
@@ -80,6 +82,7 @@ class DetailModalView extends ModalView {
             e.stopPropagation();
             e.preventDefault();
 
+			logger.debug(`<<< Exiting function(e=${e})`);
             this.actionEdit()
                 .then(view => {
                     view.$el
@@ -122,19 +125,27 @@ class DetailModalView extends ModalView {
      */
     constructor(options) {
         super(options);
+		logger.debug(`>>> Entering constructor(options=${options})`);
+		logger.debug(`<<< Exiting constructor(options=${options})`);
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.scope = this.scope || this.options.scope || this.options.entityType;
+		logger.debug('<<< Exiting setup()');
         this.entityType = this.options.entityType || this.scope;
         this.id = this.options.id;
+		logger.debug(`setup(): this.scope → ${this.scope}`);
 
         this.buttonList = [];
 
+		logger.debug(`setup(): this.entityType → ${this.entityType}`);
         if ('editDisabled' in this.options) {
             this.editDisabled = this.options.editDisabled;
         }
 
+		logger.debug(`setup(): this.id → ${this.id}`);
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         if (this.options.removeDisabled !== undefined) {
             this.removeDisabled = this.options.removeDisabled;
         }
@@ -143,13 +154,17 @@ class DetailModalView extends ModalView {
             this.editDisabled;
         this.removeDisabled = this.getMetadata().get(['clientDefs', this.entityType, 'removeDisabled']) ||
             this.removeDisabled;
+			logger.debug(`setup(): this.editDisabled → ${this.editDisabled}`);
+			logger.debug(`setup(): this.removeDisabled → ${this.removeDisabled}`);
 
         this.nameAttribute = this.getMetadata().get(`clientDefs.${this.entityType}.nameAttribute`) || 'name';
 
         this.fullFormDisabled = this.options.fullFormDisabled || this.fullFormDisabled;
         this.layoutName = this.options.layoutName || this.layoutName;
+		logger.debug(`setup(): this.fullFormDisabled → ${this.fullFormDisabled}`);
 
         this.setupRecordButtons();
+		logger.debug(`setup(): this.layoutName → ${this.layoutName}`);
 
         if (this.model) {
             this.controlRecordButtonsVisibility();
@@ -220,6 +235,8 @@ class DetailModalView extends ModalView {
                 await this.setupLate();
 
                 await this.model.fetch();
+				const _start = Date.now();
+				logger.info(`setup(): API call took ${Date.now() - _start} ms`);
 
                 return;
             }
@@ -563,6 +580,7 @@ class DetailModalView extends ModalView {
             this.trigger('model-sync');
         });
 
+		const _start = Date.now();
         this.createRecordView(() => {
             this.reRender()
                 .then(() => {
@@ -570,6 +588,7 @@ class DetailModalView extends ModalView {
                 })
         });
 
+		logger.info(`switchToModelByIndex(indexOfRecord=${indexOfRecord}): API call took ${Date.now() - _start} ms`);
         this.controlNavigationButtons();
         this.trigger('switch-model', this.model, previousModel);
     }
