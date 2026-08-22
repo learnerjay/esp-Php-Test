@@ -27,36 +27,48 @@
  ************************************************************************/
 
 import LinkMultipleFieldView from 'views/fields/link-multiple';
+const logger = console;
 
 export default class CollaboratorsFieldView extends LinkMultipleFieldView {
 
     init() {
+		logger.debug('>>> Entering init()');
         this.assignmentPermission = this.getAcl().getPermissionLevel('assignmentPermission');
 
         if (this.assignmentPermission === 'no') {
             this.readOnly = true;
         }
 
+		logger.debug(`init(): this.readOnly → ${this.readOnly}`);
         super.init();
+		logger.debug('<<< Exiting init()');
     }
 
     getSelectBoolFilterList() {
+		logger.debug('>>> Entering getSelectBoolFilterList()');
         if (this.assignmentPermission === 'team') {
+			logger.debug('<<< Exiting getSelectBoolFilterList()');
             return ['onlyMyTeam'];
         }
     }
 
     getSelectPrimaryFilterName() {
+		logger.debug('>>> Entering getSelectPrimaryFilterName()');
+		logger.debug('<<< Exiting getSelectPrimaryFilterName()');
         return 'active';
     }
 
     getDetailLinkHtml(id, name) {
+		logger.debug(`>>> Entering getDetailLinkHtml(id=${id},name=${name})`);
         const html = super.getDetailLinkHtml(id);
 
+		logger.debug(`getDetailLinkHtml(id=${id},name=${name}): html → ${html}`);
         const avatarHtml = this.isDetailMode() ?
             this.getHelper().getAvatarHtml(id, 'small', 18, 'avatar-link') : '';
+			logger.debug(`getDetailLinkHtml(id=${id},name=${name}): avatarHtml → ${avatarHtml}`);
 
         if (!avatarHtml) {
+		logger.debug(`<<< Exiting getDetailLinkHtml(id=${id},name=${name})`);
             return html;
         }
 
@@ -65,6 +77,7 @@ export default class CollaboratorsFieldView extends LinkMultipleFieldView {
 
     /** @inheritDoc */
     getOnEmptyAutocomplete() {
+		logger.debug('>>> Entering getOnEmptyAutocomplete()');
         if (this.params.autocompleteOnEmpty) {
             return undefined;
         }
@@ -85,18 +98,24 @@ export default class CollaboratorsFieldView extends LinkMultipleFieldView {
      * @inheritDoc
      */
     prepareEditItemElement(id, name) {
+		logger.debug(`>>> Entering prepareEditItemElement(id=${id},name=${name})`);
         const itemElement = super.prepareEditItemElement(id, name);
 
+		logger.debug(`prepareEditItemElement(id=${id},name=${name}): itemElement → ${itemElement}`);
         const avatarHtml = this.getHelper().getAvatarHtml(id, 'small', 18, 'avatar-link');
+		logger.debug(`prepareEditItemElement(id=${id},name=${name}): avatarHtml → ${avatarHtml}`);
 
         if (avatarHtml) {
             const img = new DOMParser().parseFromString(avatarHtml, 'text/html').body.childNodes[0];
+			logger.debug(`prepareEditItemElement(id=${id},name=${name}): img → ${img}`);
 
             const textElement = itemElement.querySelector('.text');
+			logger.debug(`prepareEditItemElement(id=${id},name=${name}): textElement → ${textElement}`);
 
             textElement?.prepend(img);
         }
 
+		logger.debug(`<<< Exiting prepareEditItemElement(id=${id},name=${name})`);
         return itemElement;
     }
 }

@@ -27,18 +27,25 @@
  ************************************************************************/
 
 import RowActionHandler from 'handlers/row-action';
+const logger = console;
 
 class SendInEmailHandler extends RowActionHandler {
 
     isAvailable(model, action) {
+		logger.debug(`>>> Entering isAvailable(model=${model},action=${action})`);
+		logger.debug(`<<< Exiting isAvailable(model=${model},action=${action})`);
         return this.view.getAcl().checkScope('Email', 'create');
     }
 
     process(model, action) {
+		logger.debug(`>>> Entering process(model=${model},action=${action})`);
         const parentModel = this.view.getParentView().model;
         const modelFactory = this.view.getModelFactory();
+		logger.debug(`process(model=${model},action=${action}): parentModel → ${parentModel}`);
+		logger.debug(`process(model=${model},action=${action}): modelFactory → ${modelFactory}`);
         const collectionFactory = this.view.getCollectionFactory();
 
+		logger.debug(`process(model=${model},action=${action}): collectionFactory → ${collectionFactory}`);
         Espo.Ui.notifyWait();
 
         model.fetch()
@@ -48,9 +55,12 @@ class SendInEmailHandler extends RowActionHandler {
                         parentModel.get('contactsIds') &&
                         parentModel.get('contactsIds').length
                     ) {
+						logger.info(`process(model=${model}, action=${action}): API call took ${Date.now() - _startApi_process} ms`);
+						const _startApi_process = Date.now();
                         collectionFactory.create('Contact', contactList => {
                             const contactListFinal = [];
                             contactList.url = 'Case/' + parentModel.id + '/contacts';
+							logger.debug(`process(model=${model},action=${action}): contactList.url → ${contactList.url}`);
 
                             contactList.fetch().then(() => {
                                 contactList.forEach(contact => {
@@ -102,7 +112,10 @@ class SendInEmailHandler extends RowActionHandler {
                 };
 
                 attributes.to = '';
+				logger.debug(`process(model=${model},action=${action}): attributes.to → ${attributes.to}`);
+				logger.debug(`process(model=${model},action=${action}): attributes.nameHash → ${attributes.nameHash}`);
                 attributes.cc = '';
+				logger.debug(`process(model=${model},action=${action}): attributes.cc → ${attributes.cc}`);
                 attributes.nameHash = {};
 
                 list.forEach((model, i) => {
@@ -143,6 +156,7 @@ class SendInEmailHandler extends RowActionHandler {
             .catch(() => {
                 Espo.Ui.notify(false);
             });
+			logger.debug(`<<< Exiting process(model=${model},action=${action})`);
     }
 }
 

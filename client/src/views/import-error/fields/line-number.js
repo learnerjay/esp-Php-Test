@@ -27,37 +27,47 @@
  ************************************************************************/
 
 import IntFieldView from 'views/fields/int';
+const logger = console;
 
 export default class extends IntFieldView {
 
     disableFormatting = true
 
     data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         data.valueIsSet = this.model.has(this.sourceName);
         data.isNotEmpty = this.model.has(this.sourceName);
 
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.sourceName = this.name === 'exportLineNumber' ?
             'exportRowIndex' :
             'rowIndex';
+			logger.debug('<<< Exiting setup()');
     }
 
     getAttributeList() {
+		logger.debug('>>> Entering getAttributeList()');
+		logger.debug('<<< Exiting getAttributeList()');
         return [this.sourceName];
     }
 
     getValueForDisplay() {
+		logger.debug('>>> Entering getValueForDisplay()');
         let value = this.model.get(this.sourceName);
 
+		logger.debug(`getValueForDisplay(): value → ${value}`);
         value++;
 
+		logger.debug('<<< Exiting getValueForDisplay()');
         return this.formatNumber(value);
     }
 }

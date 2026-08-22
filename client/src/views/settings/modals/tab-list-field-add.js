@@ -27,13 +27,16 @@
  ************************************************************************/
 
 import ArrayFieldAddModalView from 'views/modals/array-field-add';
+const logger = console;
 
 class TabListFieldAddSettingsModalView extends ArrayFieldAddModalView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         if (!this.options.noGroups) {
+			logger.debug('<<< Exiting setup()');
             this.buttonList.push({
                 name: 'addGroup',
                 text: this.translate('Group Tab', 'labels', 'Settings'),
@@ -61,22 +64,27 @@ class TabListFieldAddSettingsModalView extends ArrayFieldAddModalView {
     }
 
     actionAddGroup() {
+		logger.debug('>>> Entering actionAddGroup()');
         this.trigger('add', {
             type: 'group',
             text: this.translate('Group Tab', 'labels', 'Settings'),
             iconClass: null,
             color: null,
         });
+		logger.debug('<<< Exiting actionAddGroup()');
     }
 
     actionAddDivider() {
+		logger.debug('>>> Entering actionAddDivider()');
         this.trigger('add', {
             type: 'divider',
             text: null,
         });
+		logger.debug('<<< Exiting actionAddDivider()');
     }
 
     actionAddUrl() {
+		logger.debug('>>> Entering actionAddUrl()');
         this.trigger('add', {
             type: 'url',
             text: this.translate('URL', 'labels', 'Settings'),
@@ -86,6 +94,7 @@ class TabListFieldAddSettingsModalView extends ArrayFieldAddModalView {
             aclScope: null,
             onlyAdmin: false,
         });
+		logger.debug('<<< Exiting actionAddUrl()');
     }
 }
 

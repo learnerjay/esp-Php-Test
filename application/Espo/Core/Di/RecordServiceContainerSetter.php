@@ -40,6 +40,8 @@ trait RecordServiceContainerSetter
 
     public function setRecordServiceContainer(RecordServiceContainer $recordServiceContainer): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->recordServiceContainer = $recordServiceContainer;
+		error_log(sprintf('>>> Entering setRecordServiceContainer($recordServiceContainer=%s)', is_scalar($recordServiceContainer) ? $recordServiceContainer : gettype($recordServiceContainer)));
     }
 }

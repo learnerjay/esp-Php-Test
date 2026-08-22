@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import RowActionHandler from 'handlers/row-action';
+const logger = console;
 
 export default class PipelineMoveRowActionHandler extends RowActionHandler {
 
     isAvailable(model, action) {
+		logger.debug(`>>> Entering isAvailable(model=${model},action=${action})`);
         const collection = model.collection;
 
         if (!collection) {
@@ -49,12 +51,15 @@ export default class PipelineMoveRowActionHandler extends RowActionHandler {
             }
         }
 
+		logger.debug(`<<< Exiting isAvailable(model=${model},action=${action})`);
         return collection.orderBy === 'order' && collection.order === 'asc';
     }
 
     async process(model, action) {
+		logger.debug(`>>> Entering process(model=${model},action=${action})`);
         let type;
 
+		const _start_process = Date.now();
         if (action === 'moveToTop') {
             type = 'top';
         } else if (action === 'moveToBottom') {
@@ -64,6 +69,7 @@ export default class PipelineMoveRowActionHandler extends RowActionHandler {
         } else if (action === 'moveDown') {
             type = 'down';
         } else {
+			logger.debug(`process(model=${model},action=${action}): type → ${type}`);
             throw new Error();
         }
 
@@ -75,6 +81,8 @@ export default class PipelineMoveRowActionHandler extends RowActionHandler {
 
         await this.collection.fetch();
 
+		logger.info(`process(model=${model}, action=${action}): API call took ${Date.now() - _start_process} ms`);
         Espo.Ui.notify();
+		logger.debug(`<<< Exiting process(model=${model},action=${action})`);
     }
 }

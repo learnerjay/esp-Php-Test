@@ -28,6 +28,7 @@
 
 import DetailRecordView from 'views/record/detail';
 import Helper from 'helpers/misc/authentication-provider';
+const logger = console;
 
 export default class extends DetailRecordView {
 
@@ -42,12 +43,15 @@ export default class extends DetailRecordView {
     hasModifyDetailLayout = true
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.helper = new Helper(this);
 
         super.setup();
+		logger.debug('<<< Exiting setup()');
     }
 
     setupDynamicBehavior() {
+		logger.debug('>>> Entering setupDynamicBehavior()');
         this.dynamicLogicDefs = this.helper.setupMethods();
 
         super.setupDynamicBehavior();
@@ -55,10 +59,13 @@ export default class extends DetailRecordView {
         this.helper.setupPanelsVisibility(() => {
             this.processDynamicLogic();
         });
+		logger.debug('<<< Exiting setupDynamicBehavior()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     modifyDetailLayout(layout) {
+		logger.debug(`>>> Entering modifyDetailLayout(layout=${layout})`);
         this.helper.modifyDetailLayout(layout);
+		logger.debug(`<<< Exiting modifyDetailLayout(layout=${layout})`);
     }
 }

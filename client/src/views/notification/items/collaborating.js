@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseNotificationItemView from 'views/notification/items/base';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class CollaboratingNotificationItemView extends BaseNotificationItemView {
@@ -50,9 +51,11 @@ export default class CollaboratingNotificationItemView extends BaseNotificationI
     messageName = 'addedToCollaborators'
 
     data() {
+		logger.debug('>>> Entering data()');
         const iconHtml = this.model.attributes.relatedType && this.model.attributes.relatedId ?
             this.getIconHtml(this.model.attributes.relatedType, this.model.attributes.relatedId) : null;
 
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             iconHtml: iconHtml,
@@ -60,14 +63,19 @@ export default class CollaboratingNotificationItemView extends BaseNotificationI
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.userId = this.model.attributes.createdById;
 
         this.messageData['user'] = (() => {
             const element = document.createElement('a');
+			logger.debug(`setup(): element → ${element}`);
+			logger.debug(`setup(): this.userId → ${this.userId}`);
             element.href = `#User/view/${this.model.attributes.createdById}`;
+			logger.debug(`setup(): element.href → ${element.href}`);
             element.dataset.id = this.model.attributes.createdById;
             element.dataset.scope = 'User';
             element.textContent = this.model.attributes.createdByName;
+			logger.debug(`setup(): element.textContent → ${element.textContent}`);
 
             return element;
         })();
@@ -77,5 +85,6 @@ export default class CollaboratingNotificationItemView extends BaseNotificationI
         this.messageData['entity'] = 'field:related';
 
         this.createMessage();
+		logger.debug('<<< Exiting setup()');
     }
 }

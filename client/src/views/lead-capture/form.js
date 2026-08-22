@@ -29,6 +29,7 @@
 import View from 'view';
 import EditRecordView from 'views/record/edit';
 import Model from 'model';
+const logger = console;
 
 export default class LeadCaptureFormView extends View {
 
@@ -91,11 +92,15 @@ export default class LeadCaptureFormView extends View {
      */
     constructor(options) {
         super();
+		logger.debug(`>>> Entering constructor(options=${options})`);
 
         this.formData = options.formData;
+		logger.debug(`constructor(options=${options}): this.formData → ${this.formData}`);
     }
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             isPosted: this.isPosted,
             successText: this.formData.successText,
@@ -103,6 +108,7 @@ export default class LeadCaptureFormView extends View {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.getMetadata().setData(this.formData.metadata);
         this.getConfig().setMultiple(this.formData.config);
         this.getHelper().appParams.setAll(this.formData.appParams);
@@ -115,6 +121,7 @@ export default class LeadCaptureFormView extends View {
                 // noinspection SpellCheckingInspection
                 /** @type {HTMLElement|null} */
                 const badge = document.querySelector('.grecaptcha-badge');
+				logger.debug(`setup(): badge → ${badge}`);
 
                 if (badge) {
                     badge.style.zIndex = '4';
@@ -164,19 +171,24 @@ export default class LeadCaptureFormView extends View {
         this.listenTo(this.recordView, 'save', () => this.actionCreate());
 
         this.addActionHandler('submit', () => this.actionCreate());
+		logger.debug('<<< Exiting setup()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         const subContainer = this.element.querySelector('.detail-button-container .sub-container');
 
+		logger.debug(`afterRender(): subContainer → ${subContainer}`);
         if (subContainer) {
             subContainer.classList.add('sub-container-center-5');
         }
 
         this.submitButtonElement = this.element.querySelector('button[data-action="submit"]');
+		logger.debug('<<< Exiting afterRender()');
     }
 
     async actionCreate() {
+		logger.debug('>>> Entering actionCreate()');
         if (this.isPosting) {
             return;
         }
@@ -189,6 +201,7 @@ export default class LeadCaptureFormView extends View {
 
         this.isPosting = true;
 
+		logger.debug(`actionCreate(): this.isPosting → ${this.isPosting}`);
         this.recordView.disableActionItems();
 
         this.submitButtonElement.classList.add('disabled');
@@ -199,6 +212,7 @@ export default class LeadCaptureFormView extends View {
         const token = await this.processCaptcha();
 
         const headers = token ? {'X-Captcha-Token': token} : undefined;
+		logger.debug(`actionCreate(): headers → ${headers}`);
 
         /** @type {{redirectUrl: string|null}} */
         let result;
@@ -206,6 +220,8 @@ export default class LeadCaptureFormView extends View {
         try {
             result = await Espo.Ajax.postRequest(this.model.url, this.model.attributes, {headers: headers});
         } catch (e) {
+			logger.error('Exception in actionCreate():', e.message, e);
+			logger.debug(`actionCreate(): result → ${result}`);
             this.recordView.enableActionItems();
 
             this.submitButtonElement.classList.remove('disabled');
@@ -220,6 +236,7 @@ export default class LeadCaptureFormView extends View {
 
         this.isPosted = true;
         this.isPosting = false;
+		logger.debug(`actionCreate(): this.isPosted → ${this.isPosted}`);
 
         this.recordView.remove();
 
@@ -228,12 +245,14 @@ export default class LeadCaptureFormView extends View {
         if (result.redirectUrl) {
             document.location.href = result.redirectUrl;
         }
+		logger.debug('<<< Exiting actionCreate()');
     }
 
     /**
      * @return {Promise<string|null>}
      */
     async processCaptcha() {
+		logger.debug('>>> Entering processCaptcha()');
         if (!this.formData.captchaKey) {
             return null;
         }
@@ -247,14 +266,17 @@ export default class LeadCaptureFormView extends View {
                 resolve(token);
             });
         })
+		logger.debug('<<< Exiting processCaptcha()');
     }
 
     /**
      * @private
      */
     initAutocomplete() {
+		logger.debug('>>> Entering initAutocomplete()');
         const emailAddressView = this.recordView.getFieldView('emailAddress');
 
+		logger.debug(`initAutocomplete(): emailAddressView → ${emailAddressView}`);
         if (emailAddressView) {
             this.listenTo(emailAddressView, 'after:render', () => {
                 /** @type {HTMLInputElement} */
@@ -262,11 +284,13 @@ export default class LeadCaptureFormView extends View {
 
                 if (element) {
                     element.autocomplete = 'email';
+					logger.debug(`initAutocomplete(): element.autocomplete → ${element.autocomplete}`);
                 }
             });
         }
 
         const phoneNumberView = this.recordView.getFieldView('phoneNumber');
+		logger.debug(`initAutocomplete(): phoneNumberView → ${phoneNumberView}`);
 
         if (phoneNumberView) {
             this.listenTo(phoneNumberView, 'after:render', () => {
@@ -280,24 +304,30 @@ export default class LeadCaptureFormView extends View {
         }
 
         const nameView = this.recordView.getFieldView('name');
+		logger.debug(`initAutocomplete(): nameView → ${nameView}`);
 
         this.listenTo(nameView, 'after:render', () => {
             /** @type {HTMLInputElement} */
             const elementFirst = nameView.element.querySelector('input[data-name="firstName"]');
+			logger.debug(`initAutocomplete(): elementFirst → ${elementFirst}`);
 
             if (elementFirst) {
                 elementFirst.autocomplete = 'given-name';
+				logger.debug(`initAutocomplete(): elementFirst.autocomplete → ${elementFirst.autocomplete}`);
             }
 
             /** @type {HTMLInputElement} */
             const elementLast = nameView.element.querySelector('input[data-name="lastName"]');
+			logger.debug(`initAutocomplete(): elementLast → ${elementLast}`);
 
             if (elementLast) {
                 elementLast.autocomplete = 'family-name';
+				logger.debug(`initAutocomplete(): elementLast.autocomplete → ${elementLast.autocomplete}`);
             }
         });
 
         const firstName = this.recordView.getFieldView('firstName');
+		logger.debug(`initAutocomplete(): firstName → ${firstName}`);
 
         if (firstName) {
             this.listenTo(firstName, 'after:render', () => {
@@ -311,14 +341,17 @@ export default class LeadCaptureFormView extends View {
         }
 
         const lastName = this.recordView.getFieldView('lastName');
+		logger.debug(`initAutocomplete(): lastName → ${lastName}`);
 
         if (lastName) {
             this.listenTo(lastName, 'after:render', () => {
                 /** @type {HTMLInputElement} */
                 const element = lastName.element.querySelector('input');
+				logger.debug(`initAutocomplete(): element → ${element}`);
 
                 if (element) {
                     element.autocomplete = 'family-name';
+					logger.debug('<<< Exiting initAutocomplete()');
                 }
             });
         }
@@ -328,6 +361,8 @@ export default class LeadCaptureFormView extends View {
 class CustomEditView extends EditRecordView {
 
     handleShortcutKeyCtrlEnter(e) {
+		logger.debug(`>>> Entering handleShortcutKeyCtrlEnter(e=${e})`);
         this.trigger('save');
+		logger.debug(`<<< Exiting handleShortcutKeyCtrlEnter(e=${e})`);
     }
 }

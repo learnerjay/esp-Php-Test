@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,6 +28,7 @@
  ************************************************************************/
 
 define('crm:views/email-queue-item/list', ['views/list'], function (Dep) {
+logger.debug(`>>> Entering define(createButton=${createButton})`);
 
     return Dep.extend({
 

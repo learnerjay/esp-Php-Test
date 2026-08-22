@@ -29,6 +29,7 @@ import {inject} from 'di';
 import Metadata from 'metadata';
 import AppParams from 'app-params';
 import PipelinesHelper from 'helpers/misc/pipelines';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class PipelineViewSetupHandler {
@@ -69,11 +70,14 @@ export default class PipelineViewSetupHandler {
      * @param {import('views/record/detail').default} view
      */
     constructor(view) {
+		logger.debug(`>>> Entering constructor(view=${view})`);
         this.view = view;
         this.model = view.model;
+		logger.debug(`constructor(view=${view}): this.view → ${this.view}`);
     }
 
     process() {
+		logger.debug('>>> Entering process()');
         const entityType = this.model.entityType;
 
         if (this.metadata.get(`scopes.${entityType}.pipelines`) !== true) {
@@ -93,12 +97,14 @@ export default class PipelineViewSetupHandler {
                 setTimeout(() => this.updateStage(), 1);
             },
         });
+		logger.debug('<<< Exiting process()');
     }
 
     /**
      * @private
      */
     updateStage() {
+		logger.debug('>>> Entering updateStage()');
         const pipelineId = this.model.attributes.pipelineId;
 
         if (!pipelineId) {
@@ -108,6 +114,7 @@ export default class PipelineViewSetupHandler {
         }
 
         const pipeline = this.pipelines.find(it => it.id === pipelineId);
+		logger.debug(`updateStage(): pipeline → ${pipeline}`);
 
         if (!pipeline) {
             this.setStageNull();
@@ -129,17 +136,20 @@ export default class PipelineViewSetupHandler {
         });
 
         this.model.trigger('pipeline-changed');
+		logger.debug('<<< Exiting updateStage()');
     }
 
     /**
      * @private
      */
     setStageNull() {
+		logger.debug('>>> Entering setStageNull()');
         this.model.setMultiple({
             pipelineStageId: null,
             pipelineStageName: null,
         });
 
         this.model.trigger('pipeline-changed');
+		logger.debug('<<< Exiting setStageNull()');
     }
 }

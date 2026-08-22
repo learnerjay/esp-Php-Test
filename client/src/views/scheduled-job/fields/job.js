@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         if (this.isEditMode() || this.isDetailMode()) {
@@ -51,9 +53,11 @@ export default class extends EnumFieldView {
         if (this.model.isNew()) {
             this.on('change', () => {
                 const job = this.model.get('job');
+				logger.debug(`setup(): job → ${job}`);
 
                 if (job) {
                     const label = this.getLanguage().translateOption(job, 'job', 'ScheduledJob');
+					logger.debug(`setup(): label → ${label}`);
                     const scheduling =
                         this.getMetadata().get(`entityDefs.ScheduledJob.jobSchedulingMap.${job}`) ||
                         '*/10 * * * *';
@@ -67,6 +71,7 @@ export default class extends EnumFieldView {
                 this.model.set('name', '');
                 this.model.set('scheduling', '');
             });
+			logger.debug('<<< Exiting setup()');
         }
     }
 }

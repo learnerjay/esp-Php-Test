@@ -40,6 +40,8 @@ trait MetadataSetter
 
     public function setMetadata(Metadata $metadata): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->metadata = $metadata;
+		error_log(sprintf('>>> Entering setMetadata($metadata=%s)', is_scalar($metadata) ? $metadata : gettype($metadata)));
     }
 }

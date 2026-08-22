@@ -28,6 +28,7 @@
 
 import View from 'view';
 import Model from 'model';
+const logger = console;
 
 /**
  * @internal Do not extend.
@@ -37,6 +38,8 @@ class ExternalAccountOauth2View extends View {
     template = 'external-account/oauth2'
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             integration: this.integration,
             helpText: this.helpText,
@@ -47,27 +50,33 @@ class ExternalAccountOauth2View extends View {
     isConnected = false
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('connect', () => this.connect());
         this.addActionHandler('save', () => this.save());
         this.addActionHandler('cancel', () => this.getRouter().navigate('#ExternalAccount', {trigger: true}));
 
         this.integration = this.options.integration;
         this.id = this.options.id;
+		logger.debug(`setup(): this.integration → ${this.integration}`);
 
         this.helpText = false;
 
         if (this.getLanguage().has(this.integration, 'help', 'ExternalAccount')) {
+			logger.debug(`setup(): this.id → ${this.id}`);
             this.helpText = this.translate(this.integration, 'help', 'ExternalAccount');
         }
 
+		logger.debug(`setup(): this.helpText → ${this.helpText}`);
         this.fieldList = [];
 
         this.dataFieldList = [];
+		logger.debug(`setup(): this.fieldList → ${this.fieldList}`);
 
         this.model = new Model();
         this.model.id = this.id;
         this.model.entityType = this.model.name = 'ExternalAccount';
         this.model.urlRoot = 'ExternalAccount';
+		logger.debug(`setup(): this.dataFieldList → ${this.dataFieldList}`);
 
         this.model.defs = {
             fields: {
@@ -89,41 +98,52 @@ class ExternalAccountOauth2View extends View {
                 .then(response => {
                     this.clientId = response.clientId;
                     this.redirectUri = response.redirectUri;
+					logger.debug(`setup(): this.clientId → ${this.clientId}`);
 
                     if (response.isConnected) {
+						logger.debug(`setup(): this.redirectUri → ${this.redirectUri}`);
                         this.isConnected = true;
                     }
 
+					logger.debug(`setup(): this.isConnected → ${this.isConnected}`);
                     this.wait(false);
                 });
         });
 
         this.model.fetch();
+		const _startApi_setup = Date.now();
     }
 
     hideField(name) {
+		logger.debug(`>>> Entering hideField(name=${name})`);
         this.$el.find(`label[data-name="${name}"]`).addClass('hide');
         this.$el.find(`div.field[data-name="${name}"]`).addClass('hide');
 
         const view = this.getView(name);
+		logger.debug(`hideField(name=${name}): view → ${view}`);
 
         if (view) {
             view.disabled = true;
+			logger.debug(`hideField(name=${name}): view.disabled → ${view.disabled}`);
         }
     }
 
     showField(name) {
+		logger.debug(`>>> Entering showField(name=${name})`);
         this.$el.find(`label[data-name="${name}"]`).removeClass('hide');
         this.$el.find(`div.field[data-name="${name}"]`).removeClass('hide');
 
         const view = this.getView(name);
+		logger.debug(`showField(name=${name}): view → ${view}`);
 
         if (view) {
             view.disabled = false;
+			logger.debug(`showField(name=${name}): view.disabled → ${view.disabled}`);
         }
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         if (!this.model.get('enabled')) {
             this.$el.find('.data-panel').addClass('hidden');
         }
@@ -133,11 +153,13 @@ class ExternalAccountOauth2View extends View {
                 this.$el.find('.data-panel').removeClass('hidden');
             } else {
                 this.$el.find('.data-panel').addClass('hidden');
+				logger.debug('<<< Exiting afterRender()');
             }
         });
     }
 
     createFieldView(type, name, readOnly, params) {
+		logger.debug(`>>> Entering createFieldView(type=${type},name=${name},readOnly=${readOnly},params=${params})`);
         this.createView(name, this.getFieldManager().getViewName(type), {
             model: this.model,
             selector: '.field[data-name="' + name + '"]',
@@ -150,9 +172,11 @@ class ExternalAccountOauth2View extends View {
         });
 
         this.fieldList.push(name);
+		logger.debug(`<<< Exiting createFieldView(type=${type},name=${name},readOnly=${readOnly},params=${params})`);
     }
 
     save() {
+		logger.debug('>>> Entering save()');
         this.fieldList.forEach(field => {
             const view = /** @type {import('views/fields/base').default} */this.getView(field);
 
@@ -162,9 +186,11 @@ class ExternalAccountOauth2View extends View {
         });
 
         let notValid = false;
+		logger.debug(`save(): notValid → ${notValid}`);
 
         this.fieldList.forEach(field => {
             const view = /** @type {import('views/fields/base').default} */this.getView(field);
+			logger.debug(`save(): view → ${view}`);
 
             notValid = view.validate() || notValid;
         });
@@ -186,11 +212,15 @@ class ExternalAccountOauth2View extends View {
         Espo.Ui.notify(this.translate('saving', 'messages'));
 
         this.model.save();
+		logger.debug('<<< Exiting save()');
     }
 
     popup(options, callback) {
+		logger.debug(`>>> Entering popup(options=${options},callback=${callback})`);
         options.windowName = options.windowName ||  'ConnectWithOAuth';
         options.windowOptions = options.windowOptions || 'location=0,status=0,width=800,height=400';
+		logger.debug(`popup(options=${options},callback=${callback}): options.windowName → ${options.windowName}`);
+		logger.debug(`popup(options=${options},callback=${callback}): options.windowOptions → ${options.windowOptions}`);
         options.callback = options.callback || function(){ window.location.reload(); };
 
         const self = this;
@@ -250,6 +280,7 @@ class ExternalAccountOauth2View extends View {
             }
 
             const res = parseUrl(popup.location.href.toString());
+			logger.debug(`popup(options=${options},callback=${callback}): res → ${res}`);
 
             if (res) {
                 callback.call(self, res);
@@ -257,9 +288,11 @@ class ExternalAccountOauth2View extends View {
                 window.clearInterval(interval);
             }
         }, 500);
+		logger.debug(`<<< Exiting popup(options=${options},callback=${callback})`);
     }
 
     connect() {
+		logger.debug('>>> Entering connect()');
         this.popup({
             path: this.getMetadata().get(`integrations.${this.integration}.params.endpoint`),
             params: {
@@ -308,17 +341,23 @@ class ExternalAccountOauth2View extends View {
     }
 
     setConnected() {
+		logger.debug('>>> Entering setConnected()');
         this.isConnected = true;
 
         this.$el.find('[data-action="connect"]').addClass('hidden');
+		logger.debug(`setConnected(): this.isConnected → ${this.isConnected}`);
         this.$el.find('.connected-label').removeClass('hidden');
+		logger.debug('<<< Exiting setConnected()');
     }
 
     setNotConnected() {
+		logger.debug('>>> Entering setNotConnected()');
         this.isConnected = false;
 
         this.$el.find('[data-action="connect"]').removeClass('hidden');
+		logger.debug(`setNotConnected(): this.isConnected → ${this.isConnected}`);
         this.$el.find('.connected-label').addClass('hidden');
+		logger.debug('<<< Exiting setNotConnected()');
     }
 }
 

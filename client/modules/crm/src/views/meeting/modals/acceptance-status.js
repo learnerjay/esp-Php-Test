@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,6 +28,7 @@
  ************************************************************************/
 
 define('crm:views/meeting/modals/acceptance-status', ['views/modal'], function (Dep) {
+logger.debug(`>>> Entering define(backdrop=${backdrop})`);
 
     return Dep.extend({
 
@@ -56,6 +58,7 @@ define('crm:views/meeting/modals/acceptance-status', ['views/modal'], function (
         `,
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
             this.$header = $('<span>').append(
@@ -70,7 +73,9 @@ define('crm:views/meeting/modals/acceptance-status', ['views/modal'], function (
                 .get(['entityDefs', this.model.entityType, 'fields', 'acceptanceStatus', 'options']) || [];
 
             this.statusDataList = [];
+			logger.debug(`setup(): statusList → ${statusList}`);
 
+			logger.debug(`define(backdrop=${backdrop}): this.statusDataList → ${this.statusDataList}`);
             statusList.filter(item => item !== 'None').forEach(item => {
                 let o = {
                     name: item,
@@ -81,15 +86,20 @@ define('crm:views/meeting/modals/acceptance-status', ['views/modal'], function (
                     selected: this.model.getLinkMultipleColumn('users', 'status', this.getUser().id) === item,
                 };
 
+				logger.debug(`setup(): this.statusDataList → ${this.statusDataList}`);
                 this.statusDataList.push(o);
             });
 
             this.message = this.translate('selectAcceptanceStatus', 'messages', 'Meeting')
+			logger.debug('<<< Exiting setup()');
         },
 
         actionSetStatus: function (data) {
+			logger.debug(`>>> Entering actionSetStatus(data=${data})`);
             this.trigger('set-status', data.status);
+			logger.debug(`<<< Exiting define(backdrop=${backdrop})`);
             this.close();
+			logger.debug(`<<< Exiting actionSetStatus(data=${data})`);
         },
     });
 });

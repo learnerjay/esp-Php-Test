@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ArrayFieldView from 'views/fields/array';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends ArrayFieldView {
@@ -34,24 +35,31 @@ export default class extends ArrayFieldView {
     maxItemLength = 36
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.translatedOptions = {};
 
+		logger.debug(`setup(): this.translatedOptions → ${this.translatedOptions}`);
         const list = this.model.get(this.name) || [];
+		logger.debug(`setup(): list → ${list}`);
 
         list.forEach(value => {
             this.translatedOptions[value] = value;
         });
 
         this.validations.push('uniqueLabel');
+		logger.debug('<<< Exiting setup()');
     }
 
     getItemHtml(value) {
+		logger.debug(`>>> Entering getItemHtml(value=${value})`);
         value = value.toString();
 
+		logger.debug(`getItemHtml(value=${value}): value → ${value}`);
         const translatedValue = this.translatedOptions[value] || value;
 
+		logger.debug(`<<< Exiting getItemHtml(value=${value})`);
         return $('<div>')
             .addClass('list-group-item link-with-role form-inline')
             .attr('data-value', value)
@@ -111,8 +119,11 @@ export default class extends ArrayFieldView {
      * @return {boolean}
      */
     validateUniqueLabel() {
+		logger.debug('>>> Entering validateUniqueLabel()');
         const keyList = this.model.get(this.name) || [];
         const labels = this.model.get('translatedOptions') || {};
+		logger.debug(`validateUniqueLabel(): keyList → ${keyList}`);
+		logger.debug(`validateUniqueLabel(): labels → ${labels}`);
         const metLabelList = [];
 
         for (const key of keyList) {
@@ -129,22 +140,30 @@ export default class extends ArrayFieldView {
             metLabelList.push(label);
         }
 
+		logger.debug('<<< Exiting validateUniqueLabel()');
         return false;
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const data = super.fetch();
 
+		const _startApi_fetch = Date.now();
+		logger.info(`fetch(): API call took ${Date.now() - _startApi_fetch} ms`);
+		logger.debug(`fetch(): data → ${data}`);
         data.translatedOptions = {};
+		logger.debug(`fetch(): data.translatedOptions → ${data.translatedOptions}`);
 
         (data[this.name] || []).forEach(value => {
             const valueInternal = CSS.escape(value);
+			logger.debug(`fetch(): valueInternal → ${valueInternal}`);
 
             data.translatedOptions[value] = this.$el
                 .find(`input[data-name="translatedValue"][data-value="${valueInternal}"]`)
                 .val() || value;
         });
 
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 }

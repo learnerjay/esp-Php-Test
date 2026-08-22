@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -40,18 +41,22 @@ export default class extends ModalView {
     ]
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             iconDataList: this.getIconDataList()
         };
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addHandler('keyup', 'input[data-name="quick-search"]', (e, /** HTMLInputElement */target) => {
             this.processQuickSearch(target.value);
         });
 
         this.itemCache = {};
 
+		logger.debug(`setup(): this.itemCache → ${this.itemCache}`);
         this.iconList = [
             "fas fa-0",
             "fas fa-1",
@@ -1619,16 +1624,21 @@ export default class extends ModalView {
             "fas fa-yin-yang",
             "fas fa-z"
         ];
+		logger.debug(`setup(): this.iconList → ${this.iconList}`);
 
         this.iconList.push(...this.getMetadata().get('app.clientIcons.classList', []));
+		logger.debug('<<< Exiting setup()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionSelect(data) {
+		logger.debug(`>>> Entering actionSelect(data=${data})`);
         this.trigger('select', data.value);
+		logger.debug(`<<< Exiting actionSelect(data=${data})`);
     }
 
     getIconDataList() {
+		logger.debug('>>> Entering getIconDataList()');
         const rowList = [];
 
         this.iconList.forEach((item, i) => {
@@ -1639,10 +1649,12 @@ export default class extends ModalView {
             rowList[rowList.length - 1].push(item);
         });
 
+		logger.debug('<<< Exiting getIconDataList()');
         return rowList;
     }
 
     processQuickSearch(filter) {
+		logger.debug(`>>> Entering processQuickSearch(filter=${filter})`);
         if (!filter) {
             this.$el.find('.icon-container').removeClass('hidden');
 
@@ -1668,5 +1680,6 @@ export default class extends ModalView {
 
             $icon.addClass('hidden');
         });
+		logger.debug(`<<< Exiting processQuickSearch(filter=${filter})`);
     }
 }

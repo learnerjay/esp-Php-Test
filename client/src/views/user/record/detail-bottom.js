@@ -27,13 +27,16 @@
  ************************************************************************/
 
 import DetailBottomRecordView from 'views/record/detail-bottom';
+const logger = console;
 
 class UserDetailBottomRecordView extends  DetailBottomRecordView {
 
     setupPanels() {
+	logger.debug('>>> Entering setupPanels()');
        super.setupPanels();
 
        const userModel = /** @type {import('models/user').default} */ this.model;
+	logger.debug(`setupPanels(): userModel → ${userModel}`);
 
         const streamAllowed = this.getAcl().checkPermission('user', userModel);
 
@@ -42,6 +45,7 @@ class UserDetailBottomRecordView extends  DetailBottomRecordView {
             this.getAcl().getPermissionLevel('user') === 'team' &&
             !this.model.has('teamsIds')
         ) {
+			logger.debug(`setupPanels(): streamAllowed → ${streamAllowed}`);
             this.listenToOnce(this.model, 'sync', () => {
                 if (this.getAcl().checkPermission('user', userModel)) {
                     this.onPanelsReady(() => {
@@ -61,6 +65,7 @@ class UserDetailBottomRecordView extends  DetailBottomRecordView {
 
         if (!streamAllowed) {
             this.recordHelper.setPanelStateParam('stream', 'hiddenAclLocked', true);
+			logger.debug('<<< Exiting setupPanels()');
         }
     }
 }

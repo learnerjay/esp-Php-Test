@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,6 +28,7 @@
  ************************************************************************/
 
 define('crm:views/contact/fields/opportunity-role', ['views/fields/enum'], function (Dep) {
+logger.debug(`>>> Entering define(searchTypeList=${searchTypeList})`);
 
     return Dep.extend({
 

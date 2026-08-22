@@ -27,12 +27,14 @@
  ************************************************************************/
 
 import TabListFieldView from 'views/settings/fields/tab-list';
+const logger = console;
 
 export default class extends TabListFieldView {
 
     noGroups = true
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         super.setupOptions();
 
         this.params.options = this.params.options.filter(tab => {
@@ -47,5 +49,6 @@ export default class extends TabListFieldView {
             return this.getMetadata().get(`scopes.${tab}.aclPortal`) ||
                 this.getMetadata().get(`scopes.${tab}.tabPortal`);
         });
+		logger.debug('<<< Exiting setupOptions()');
     }
 }

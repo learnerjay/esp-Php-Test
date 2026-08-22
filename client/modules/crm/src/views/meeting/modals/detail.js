@@ -28,18 +28,22 @@
 
 import moment from 'moment';
 import DetailModalView from 'views/modals/detail';
+const logger = console;
 
 class MeetingModalDetailView extends DetailModalView {
 
     duplicateAction = true
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.setupStatuses();
+		logger.debug('<<< Exiting setup()');
     }
 
     setupStatuses() {
+		logger.debug('>>> Entering setupStatuses()');
         if (this.notActualStatusList) {
             return;
         }
@@ -48,9 +52,12 @@ class MeetingModalDetailView extends DetailModalView {
             ...(this.getMetadata().get(`scopes.${this.entityType}.completedStatusList`) || []),
             ...(this.getMetadata().get(`scopes.${this.entityType}.canceledStatusList`) || []),
         ];
+		logger.debug(`setupStatuses(): this.notActualStatusList → ${this.notActualStatusList}`);
+		logger.debug('<<< Exiting setupStatuses()');
     }
 
     setupAfterModelCreated() {
+		logger.debug('>>> Entering setupAfterModelCreated()');
         super.setupAfterModelCreated();
 
         const buttonData = this.getAcceptanceButtonData();
@@ -91,6 +98,7 @@ class MeetingModalDetailView extends DetailModalView {
             iconClass: 'far fa-paper-plane',
         });
 
+		logger.debug(`setupAfterModelCreated(): buttonData → ${buttonData}`);
         this.initAcceptanceStatus();
 
         this.on('switch-model', (model, previousModel) => {
@@ -131,15 +139,19 @@ class MeetingModalDetailView extends DetailModalView {
 
             this.hideActionItem('sendInvitations');
         });
+		logger.debug('<<< Exiting setupAfterModelCreated()');
     }
 
     controlRecordButtonsVisibility() {
+		logger.debug('>>> Entering controlRecordButtonsVisibility()');
         super.controlRecordButtonsVisibility();
 
         this.controlStatusActionVisibility();
+		logger.debug('<<< Exiting controlRecordButtonsVisibility()');
     }
 
     controlStatusActionVisibility() {
+		logger.debug('>>> Entering controlStatusActionVisibility()');
         this.setupStatuses();
 
         if (
@@ -154,9 +166,11 @@ class MeetingModalDetailView extends DetailModalView {
 
         this.hideActionItem('setHeld');
         this.hideActionItem('setNotHeld');
+		logger.debug('<<< Exiting controlStatusActionVisibility()');
     }
 
     initAcceptanceStatus() {
+		logger.debug('>>> Entering initAcceptanceStatus()');
         if (this.hasAcceptanceStatusButton()) {
             this.showAcceptanceButton();
         } else {
@@ -168,6 +182,7 @@ class MeetingModalDetailView extends DetailModalView {
                 this.showAcceptanceButton();
             } else {
                 this.hideAcceptanceButton();
+				logger.debug('<<< Exiting initAcceptanceStatus()');
             }
         });
     }
@@ -181,10 +196,13 @@ class MeetingModalDetailView extends DetailModalView {
      * }}
      */
     getAcceptanceButtonData() {
+		logger.debug('>>> Entering getAcceptanceButtonData()');
         const acceptanceStatus = this.model.getLinkMultipleColumn('users', 'status', this.getUser().id);
 
+		logger.debug(`getAcceptanceButtonData(): acceptanceStatus → ${acceptanceStatus}`);
         let text;
         let style = 'default';
+		logger.debug(`getAcceptanceButtonData(): style → ${style}`);
 
         let iconHtml = null;
 
@@ -210,15 +228,18 @@ class MeetingModalDetailView extends DetailModalView {
         } else {
             text = typeof acceptanceStatus !== 'undefined' ?
                 this.translate('Acceptance', 'labels', 'Meeting') :
+				logger.debug(`getAcceptanceButtonData(): text → ${text}`);
                 ' ';
         }
 
         let html = this.getHelper().escapeString(text);
+		logger.debug(`getAcceptanceButtonData(): html → ${html}`);
 
         if (iconHtml) {
             html = iconHtml + ' ' + html;
         }
 
+		logger.debug('<<< Exiting getAcceptanceButtonData()');
         return {
             style: style,
             text: text,
@@ -227,15 +248,20 @@ class MeetingModalDetailView extends DetailModalView {
     }
 
     showAcceptanceButton() {
+		logger.debug('>>> Entering showAcceptanceButton()');
         this.showActionItem('setAcceptanceStatus');
         this.updateActionItem('setAcceptanceStatus', this.getAcceptanceButtonData());
+		logger.debug('<<< Exiting showAcceptanceButton()');
     }
 
     hideAcceptanceButton() {
+		logger.debug('>>> Entering hideAcceptanceButton()');
         this.hideActionItem('setAcceptanceStatus');
+		logger.debug('<<< Exiting hideAcceptanceButton()');
     }
 
     hasAcceptanceStatusButton() {
+		logger.debug('>>> Entering hasAcceptanceStatusButton()');
         if (!this.model.has('status')) {
             return false;
         }
@@ -249,12 +275,14 @@ class MeetingModalDetailView extends DetailModalView {
         }
 
         if (!~this.model.getLinkMultipleIdList('users').indexOf(this.getUser().id)) {
+		logger.debug('<<< Exiting hasAcceptanceStatusButton()');
             return false;
         }
         return true;
     }
 
     actionSetAcceptanceStatus() {
+		logger.debug('>>> Entering actionSetAcceptanceStatus()');
         this.createView('dialog', 'crm:views/meeting/modals/acceptance-status', {
             model: this.model,
         }, (view) => {
@@ -274,6 +302,8 @@ class MeetingModalDetailView extends DetailModalView {
                         this.model.fetch()
                             .then(() => {
                                 Espo.Ui.notify(false);
+								const _start_actionSetAcceptanceStatus = Date.now();
+								logger.info(`actionSetAcceptanceStatus(): API call took ${Date.now() - _start_actionSetAcceptanceStatus} ms`);
 
                                 setTimeout(() => {
                                     this.$el.find(`button[data-name="setAcceptanceStatus"]`).focus();
@@ -285,20 +315,25 @@ class MeetingModalDetailView extends DetailModalView {
     }
 
     actionSetHeld() {
+		logger.debug('>>> Entering actionSetHeld()');
         this.model.save({status: 'Held'});
 
         // Needed for calendar update.
         this.trigger('after:save', this.model);
+		logger.debug('<<< Exiting actionSetHeld()');
     }
 
     actionSetNotHeld() {
+		logger.debug('>>> Entering actionSetNotHeld()');
         this.model.save({status: 'Not Held'});
 
         // Needed for calendar update.
         this.trigger('after:save', this.model);
+		logger.debug('<<< Exiting actionSetNotHeld()');
     }
 
     isSendInvitationsToBeDisplayed() {
+		logger.debug('>>> Entering isSendInvitationsToBeDisplayed()');
         if (this.notActualStatusList.includes(this.model.get('status'))) {
             return false;
         }
@@ -309,6 +344,7 @@ class MeetingModalDetailView extends DetailModalView {
             dateEnd &&
             this.getDateTime().toMoment(dateEnd).isBefore(moment.now())
         ) {
+			logger.debug(`isSendInvitationsToBeDisplayed(): dateEnd → ${dateEnd}`);
             return false;
         }
 
@@ -317,10 +353,14 @@ class MeetingModalDetailView extends DetailModalView {
         }
 
         const userIdList = this.model.getLinkMultipleIdList('users');
+		logger.debug(`isSendInvitationsToBeDisplayed(): userIdList → ${userIdList}`);
         const contactIdList = this.model.getLinkMultipleIdList('contacts');
+		logger.debug(`isSendInvitationsToBeDisplayed(): contactIdList → ${contactIdList}`);
         const leadIdList = this.model.getLinkMultipleIdList('leads');
+		logger.debug(`isSendInvitationsToBeDisplayed(): leadIdList → ${leadIdList}`);
 
         if (!contactIdList.length && !leadIdList.length && !userIdList.length) {
+		logger.debug('<<< Exiting isSendInvitationsToBeDisplayed()');
             return false;
         }
 
@@ -328,6 +368,7 @@ class MeetingModalDetailView extends DetailModalView {
     }
 
     actionSendInvitations() {
+		logger.debug('>>> Entering actionSendInvitations()');
         Espo.Ui.notifyWait();
 
         this.createView('dialog', 'crm:views/meeting/modals/send-invitations', {
@@ -339,6 +380,7 @@ class MeetingModalDetailView extends DetailModalView {
 
             this.listenToOnce(view, 'sent', () => this.model.fetch());
         });
+		logger.debug('<<< Exiting actionSendInvitations()');
     }
 }
 

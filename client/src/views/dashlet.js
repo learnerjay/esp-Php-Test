@@ -29,6 +29,7 @@
 /** @module views/dashlet */
 
 import View from 'view'
+const logger = console;
 
 /**
  * A dashlet container view.
@@ -62,8 +63,10 @@ class DashletView extends View {
 
     /** @inheritDoc */
     data() {
+		logger.debug('>>> Entering data()');
         const bodyView = this.getBodyView();
 
+		logger.debug('<<< Exiting data()');
         return {
             name: this.name,
             id: this.id,
@@ -79,13 +82,16 @@ class DashletView extends View {
     events = {
         /** @this DashletView */
         'click .action': function (e) {
+			logger.debug(`>>> Entering function(e=${e})`);
             const isHandled = Espo.Utils.handleAction(this, e.originalEvent, e.currentTarget);
 
             if (isHandled) {
+				logger.debug(`function(e=${e}): isHandled → ${isHandled}`);
                 return;
             }
 
             this.getBodyView().handleAction(e.originalEvent, e.currentTarget);
+			logger.debug(`<<< Exiting function(e=${e})`);
         },
         /** @this DashletView */
         'mousedown .panel-heading .dropdown-menu': function (e) {
@@ -103,33 +109,43 @@ class DashletView extends View {
     }
 
     controlDropdownShown($dropdownContainer) {
+		logger.debug('>>> Entering controlDropdownShown()');
         const $panel = this.$el.children().first();
 
         const dropdownBottom = $dropdownContainer.find('.dropdown-menu')
             .get(0).getBoundingClientRect().bottom;
 
+		logger.debug(`controlDropdownShown(): dropdownBottom → ${dropdownBottom}`);
         const panelBottom = $panel.get(0).getBoundingClientRect().bottom;
+		logger.debug(`controlDropdownShown(): panelBottom → ${panelBottom}`);
 
         if (dropdownBottom < panelBottom) {
             return;
         }
 
         $panel.addClass('has-dropdown-opened');
+		logger.debug('<<< Exiting controlDropdownShown()');
     }
 
     controlDropdownHide() {
+		logger.debug('>>> Entering controlDropdownHide()');
         this.$el.children().first().removeClass('has-dropdown-opened');
+		logger.debug('<<< Exiting controlDropdownHide()');
     }
 
     /** @inheritDoc */
     setup() {
+		logger.debug('>>> Entering setup()');
         this.name = this.options.name;
         this.id = this.options.id;
 
         this.on('resize', () => {
             const bodyView = this.getView('body');
+			logger.debug(`setup(): bodyView → ${bodyView}`);
+			logger.debug(`setup(): this.name → ${this.name}`);
 
             if (!bodyView) {
+			logger.debug(`setup(): this.id → ${this.id}`);
                 return;
             }
 
@@ -138,6 +154,7 @@ class DashletView extends View {
 
         const viewName = this.getMetadata().get(['dashlets', this.name, 'view']) ||
             'views/dashlets/' + Espo.Utils.camelCaseToHyphen(this.name);
+			logger.debug('<<< Exiting setup()');
 
         this.createView('body', viewName, {
             selector: '.dashlet-body',
@@ -152,14 +169,19 @@ class DashletView extends View {
      * Refresh.
      */
     refresh() {
+		logger.debug('>>> Entering refresh()');
         this.getBodyView().actionRefresh();
+		logger.debug('<<< Exiting refresh()');
     }
 
     actionRefresh() {
+		logger.debug('>>> Entering actionRefresh()'); const __log_start = Date.now();
+		logger.info(`actionRefresh()=: database operation took ${Date.now() - __log_start} ms`);
         this.refresh();
     }
 
     actionOptions() {
+		logger.debug('>>> Entering actionOptions()');
         const optionsView =
             this.getMetadata().get(['dashlets', this.name, 'options', 'view']) ||
             this.optionsView ||
@@ -197,6 +219,7 @@ class DashletView extends View {
                 this.getPreferences().save({dashletsOptions: o}, {patch: true});
             });
         });
+		logger.debug('<<< Exiting actionOptions()');
     }
 
     /**
@@ -205,6 +228,8 @@ class DashletView extends View {
      * @returns {Object}
      */
     getOptionsData() {
+		logger.debug('>>> Entering getOptionsData()');
+		logger.debug('<<< Exiting getOptionsData()');
         return this.getBodyView().optionsData;
     }
 
@@ -215,6 +240,8 @@ class DashletView extends View {
      * @returns {*}
      */
     getOption(key) {
+		logger.debug(`>>> Entering getOption(key=${key})`);
+		logger.debug(`<<< Exiting getOption(key=${key})`);
         return this.getBodyView().getOption(key);
     }
 
@@ -224,6 +251,8 @@ class DashletView extends View {
      * @returns {string}
      */
     getTitle() {
+		logger.debug('>>> Entering getTitle()');
+		logger.debug('<<< Exiting getTitle()');
         return this.getBodyView().getTitle();
     }
 
@@ -231,16 +260,20 @@ class DashletView extends View {
      * @return {module:views/dashlets/abstract/base}
      */
     getBodyView() {
+		logger.debug('>>> Entering getBodyView()');
+		logger.debug('<<< Exiting getBodyView()');
         return this.getView('body');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionRemove() {
+		logger.debug('>>> Entering actionRemove()');
         this.confirm(this.translate('confirmation', 'messages'), () => {
             this.trigger('remove-dashlet');
             this.$el.remove();
             this.remove();
         });
+		logger.debug('<<< Exiting actionRemove()');
     }
 }
 

@@ -27,16 +27,21 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class OptInConfirmationExpiredView extends View {
 
     template = 'lead-capture/opt-in-confirmation-expired'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.resultData = this.options.resultData;
+		logger.debug('<<< Exiting setup()');
     }
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             defaultMessage: this.getLanguage().translate('optInConfirmationExpired', 'messages', 'LeadCapture'),
         };

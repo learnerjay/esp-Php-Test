@@ -35,6 +35,7 @@ import CreateRelatedHelper from 'helpers/record/create-related';
 import SelectRelatedHelper from 'helpers/record/select-related';
 import {inject} from 'di';
 import WebSocketManager from 'web-socket-manager';
+const logger = console;
 
 /**
  * A relationship panel.
@@ -119,10 +120,12 @@ class RelationshipPanelView extends BottomPanelView {
     webSocketManager
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.link = this.link || this.defs.link || this.panelName;
 
+		logger.debug(`setup(): this.link → ${this.link}`);
         if (!this.link) {
             throw new Error(`No link or panelName.`);
         }
@@ -146,15 +149,19 @@ class RelationshipPanelView extends BottomPanelView {
         }
 
         this.entityType = this.entityType || this.model.defs.links[this.link].entity;
+		logger.debug(`setup(): this.entityType → ${this.entityType}`);
 
         // For backward compatibility.
         // noinspection JSDeprecatedSymbols
         this.scope = this.entityType;
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         /** @type {Record} */
         const linkDefs = this.getMetadata().get(`entityDefs.${this.model.entityType}.links.${this.link}`) || {};
+		logger.debug(`setup(): linkDefs → ${linkDefs}`);
 
         const url = this.url = this.url || `${this.model.entityType}/${this.model.id}/${this.link}`;
+		logger.info(`setup(): url → ${url}`);
 
         if (!('create' in this.defs)) {
             this.defs.create = true;
@@ -197,6 +204,7 @@ class RelationshipPanelView extends BottomPanelView {
 
         this.filterList = this.defs.filterList || this.filterList || null;
 
+		logger.debug(`setup(): this.filterList → ${this.filterList}`);
         if (this.filterList && this.filterList.length) {
             this.filter = this.getStoredFilter() || this.filterList[0];
 
@@ -205,6 +213,7 @@ class RelationshipPanelView extends BottomPanelView {
             }
         }
 
+		logger.debug(`setup(): this.filter → ${this.filter}`);
         this.setupCreateAvailability();
 
         this.setupTitle();
@@ -222,6 +231,7 @@ class RelationshipPanelView extends BottomPanelView {
         }
 
         const unlinkDisabled = this.defs.unlinkDisabled || this.model.getLinkParam(this.link, 'readOnly');
+		logger.debug(`setup(): unlinkDisabled → ${unlinkDisabled}`);
 
         let hasCreate = false;
 
@@ -247,16 +257,20 @@ class RelationshipPanelView extends BottomPanelView {
 
         if (this.defs.select) {
             const data = {link: this.link};
+			logger.debug(`setup(): data → ${data}`);
 
             if (this.defs.selectPrimaryFilterName) {
                 data.primaryFilterName = this.defs.selectPrimaryFilterName;
+				logger.debug(`setup(): data.primaryFilterName → ${data.primaryFilterName}`);
             }
 
             if (this.defs.selectBoolFilterList) {
                 data.boolFilterList = this.defs.selectBoolFilterList;
+				logger.debug(`setup(): data.boolFilterList → ${data.boolFilterList}`);
             }
 
             data.massSelect = this.defs.massSelect;
+			logger.debug(`setup(): data.massSelect → ${data.massSelect}`);
             data.createButton = hasCreate;
 
             this.actionList.unshift({
@@ -279,6 +293,7 @@ class RelationshipPanelView extends BottomPanelView {
         this.setupActions();
 
         let layoutName = 'listSmall';
+		logger.debug(`setup(): layoutName → ${layoutName}`);
 
         this.setupListLayout();
 
@@ -287,6 +302,7 @@ class RelationshipPanelView extends BottomPanelView {
         }
 
         let listLayout = null;
+		logger.debug(`setup(): listLayout → ${listLayout}`);
 
         const layout = this.defs.layout || null;
 
@@ -301,8 +317,10 @@ class RelationshipPanelView extends BottomPanelView {
 
         this.listLayout = listLayout;
         this.layoutName = layoutName;
+		logger.debug(`setup(): this.listLayout → ${this.listLayout}`);
 
         this.setupSorting();
+		logger.debug(`setup(): this.layoutName → ${this.layoutName}`);
 
         this.wait(true);
 
@@ -311,6 +329,7 @@ class RelationshipPanelView extends BottomPanelView {
 
             if (this.defs.filters) {
                 const searchManager = new SearchManager(collection);
+				logger.debug(`setup(): searchManager → ${searchManager}`);
 
                 searchManager.setAdvanced(this.defs.filters);
 
@@ -322,6 +341,7 @@ class RelationshipPanelView extends BottomPanelView {
             }
 
             collection.url = collection.urlRoot = url;
+			logger.debug(`setup(): collection.url → ${collection.url}`);
 
             if (this.defaultOrderBy) {
                 collection.setOrder(this.defaultOrderBy, this.defaultOrder || false, true);
@@ -329,14 +349,18 @@ class RelationshipPanelView extends BottomPanelView {
 
             this.collection = collection;
 
+			logger.debug(`setup(): this.collection → ${this.collection}`);
             collection.parentModel = this.model;
+			logger.debug(`setup(): collection.parentModel → ${collection.parentModel}`);
 
             this.setFilter(this.filter);
 
             if (this.fetchOnModelAfterRelate) {
                 this.listenTo(this.model, 'after:relate', () => collection.fetch());
+				const _start_setup = Date.now();
             }
 
+			logger.info(`setup(): API call took ${Date.now() - _start_setup} ms`);
             this.listenTo(this.model, `update-related:${this.link} update-all`, () => collection.fetch());
 
             this.listenTo(this.collection, 'change', () => {
@@ -369,6 +393,7 @@ class RelationshipPanelView extends BottomPanelView {
 
             this.listViewName = viewName;
             this.rowActionsView = this.defs.readOnly ? false : (this.defs.rowActionsView || this.rowActionsView);
+			logger.debug(`setup(): this.listViewName → ${this.listViewName}`);
 
             this.once('after:render', async () => {
                 const view = /** @type {import('views/record/list').default} */
@@ -421,6 +446,7 @@ class RelationshipPanelView extends BottomPanelView {
 
         this.setupFilterActions();
         this.setupLast();
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
@@ -436,9 +462,11 @@ class RelationshipPanelView extends BottomPanelView {
      * @protected
      */
     setupTitle() {
+		logger.debug('>>> Entering setupTitle()');
         this.title = this.title || this.translate(this.link, 'links', this.model.entityType);
 
         let iconHtml = '';
+		logger.debug(`setupTitle(): iconHtml → ${iconHtml}`);
 
         if (!this.getConfig().get('scopeColorsDisabled')) {
             iconHtml = this.getHelper().getScopeColorIconHtml(this.entityType);
@@ -458,12 +486,15 @@ class RelationshipPanelView extends BottomPanelView {
             titlePart = this.title;
         }
 
+		logger.debug(`setupTitle(): titlePart → ${titlePart}`);
         this.titleHtml = iconHtml + this.getHelper().escapeString(titlePart);
 
         if (this.filter && this.filter !== 'all') {
             const filterPart = this.getHelper().escapeString(this.translateFilter(this.filter));
+			logger.debug(`setupTitle(): filterPart → ${filterPart}`);
 
             this.titleHtml += ' &middot; ' + filterPart;
+			logger.debug('<<< Exiting setupTitle()');
         }
     }
 
@@ -473,8 +504,11 @@ class RelationshipPanelView extends BottomPanelView {
      * @protected
      */
     setupSorting() {
+		logger.debug('>>> Entering setupSorting()');
         let orderBy = this.defs.orderBy || this.defs.sortBy || this.orderBy;
         let order = this.defs.orderDirection || this.orderDirection || this.order;
+		logger.debug(`setupSorting(): orderBy → ${orderBy}`);
+		logger.debug(`setupSorting(): order → ${order}`);
 
         if ('asc' in this.defs) { // @todo Remove.
             order = this.defs.asc ? 'asc' : 'desc';
@@ -513,6 +547,7 @@ class RelationshipPanelView extends BottomPanelView {
      * @protected
      */
     setupFilterActions() {
+		logger.debug('>>> Entering setupFilterActions()');
         if (!(this.filterList && this.filterList.length)) {
             return;
         }
@@ -527,6 +562,7 @@ class RelationshipPanelView extends BottomPanelView {
                 item === this.filter;
 
             const label = this.translateFilter(item);
+			logger.debug(`setupFilterActions(): label → ${label}`);
 
             const $item =
                 $('<div>')
@@ -547,6 +583,7 @@ class RelationshipPanelView extends BottomPanelView {
                 },
             });
         });
+		logger.debug('<<< Exiting setupFilterActions()');
     }
 
     /**
@@ -556,6 +593,8 @@ class RelationshipPanelView extends BottomPanelView {
      * @return {string}
      */
     translateFilter(name) {
+		logger.debug(`>>> Entering translateFilter(name=${name})`);
+		logger.debug(`<<< Exiting translateFilter(name=${name})`);
         return this.translate(name, 'presetFilters', this.entityType);
     }
 
@@ -563,8 +602,11 @@ class RelationshipPanelView extends BottomPanelView {
      * @protected
      */
     getStoredFilter() {
+		logger.debug('>>> Entering getStoredFilter()');
         const key = 'panelFilter' + this.model.entityType + '-' + (this.panelName || this.link);
 
+		logger.warn(`getStoredFilter(): key → ${key}`);
+		logger.debug('<<< Exiting getStoredFilter()');
         return this.getStorage().get('state', key) || null;
     }
 
@@ -572,12 +614,15 @@ class RelationshipPanelView extends BottomPanelView {
      * @private
      */
     storeFilter(filter) {
+		logger.debug(`>>> Entering storeFilter(filter=${filter})`);
         const key = 'panelFilter' + this.model.entityType + '-' + (this.panelName || this.link);
 
+		logger.warn(`storeFilter(filter=${filter}): key → ${key}`);
         if (filter) {
             this.getStorage().set('state', key, filter);
         } else {
             this.getStorage().clear('state', key);
+			logger.debug(`<<< Exiting storeFilter(filter=${filter})`);
         }
     }
 
@@ -587,11 +632,15 @@ class RelationshipPanelView extends BottomPanelView {
      * @param {string} filter A filter.
      */
     setFilter(filter) {
+		logger.debug(`>>> Entering setFilter(filter=${filter})`);
         this.filter = filter;
         this.collection.data.primaryFilter = null;
+		logger.debug(`setFilter(filter=${filter}): filter → ${filter}`);
+		logger.debug(`setFilter(filter=${filter}): this.filter → ${this.filter}`);
 
         if (filter && filter !== 'all') {
             this.collection.data.primaryFilter = filter;
+			logger.debug(`<<< Exiting setFilter(filter=${filter})`);
         }
     }
 
@@ -602,6 +651,7 @@ class RelationshipPanelView extends BottomPanelView {
      * @protected
      */
     actionSelectFilter(data) {
+		logger.debug(`>>> Entering actionSelectFilter(data=${data})`);
         const filter = data.name;
         let filterInternal = filter;
 
@@ -626,9 +676,11 @@ class RelationshipPanelView extends BottomPanelView {
         this.collection.reset();
 
         const listView = this.getView('list');
+		logger.debug(`actionSelectFilter(data=${data}): listView → ${listView}`);
 
         if (listView && listView.$el) {
             const height = listView.$el.parent().get(0).clientHeight;
+			logger.debug(`actionSelectFilter(data=${data}): height → ${height}`);
 
             listView.$el.empty();
 
@@ -641,9 +693,12 @@ class RelationshipPanelView extends BottomPanelView {
             listView.$el.parent().css('height', '');
         });
 
+		const _startApi_actionSelectFilter = Date.now();
+		logger.info(`actionSelectFilter(data=${data}): API call took ${Date.now() - _startApi_actionSelectFilter} ms`);
         this.setupTitle();
 
         if (this.isRendered()) {
+			logger.debug(`<<< Exiting actionSelectFilter(data=${data})`);
             this.$el.closest('.panel')
                 .find('> .panel-heading > .panel-title > span')
                 .html(this.titleHtml);
@@ -656,11 +711,15 @@ class RelationshipPanelView extends BottomPanelView {
      * @protected
      */
     async actionRefresh() {
+		logger.debug('>>> Entering actionRefresh()');
         Espo.Ui.notifyWait();
 
+		const _start_actionRefresh = Date.now();
         await this.collection.fetch()
 
+		logger.info(`actionRefresh(): API call took ${Date.now() - _start_actionRefresh} ms`);
         Espo.Ui.notify();
+		logger.debug('<<< Exiting actionRefresh()');
     }
 
     /**
@@ -676,6 +735,7 @@ class RelationshipPanelView extends BottomPanelView {
      * }} data
      */
     actionViewRelatedList(data) {
+		logger.debug(`>>> Entering actionViewRelatedList(data=${data})`);
         const entityType = data.scope || data.entityType || this.entityType;
 
         const viewName =
@@ -743,6 +803,8 @@ class RelationshipPanelView extends BottomPanelView {
      * @return {boolean};
      */
     isCreateAvailable(scope) {
+		logger.debug(`>>> Entering isCreateAvailable(scope=${scope})`);
+		logger.debug(`<<< Exiting isCreateAvailable(scope=${scope})`);
         return !!this.defs.create;
     }
 
@@ -755,6 +817,8 @@ class RelationshipPanelView extends BottomPanelView {
      * @return {boolean};
      */
     isSelectAvailable(scope) {
+		logger.debug(`>>> Entering isSelectAvailable(scope=${scope})`);
+		logger.debug(`<<< Exiting isSelectAvailable(scope=${scope})`);
         return !!this.defs.select;
     }
 
@@ -765,8 +829,11 @@ class RelationshipPanelView extends BottomPanelView {
      * @protected
      */
     actionViewRelated(data) {
+		logger.debug(`>>> Entering actionViewRelated(data=${data})`);
         const id = data.id;
         const model = this.collection.get(id);
+		logger.debug(`actionViewRelated(data=${data}): id → ${id}`);
+		logger.debug(`actionViewRelated(data=${data}): model → ${model}`);
 
         if (!model) {
             return;
@@ -775,6 +842,7 @@ class RelationshipPanelView extends BottomPanelView {
         const scope = model.entityType;
 
         const helper = new RecordModal();
+		logger.debug(`actionViewRelated(data=${data}): helper → ${helper}`);
 
         helper
             .showDetail(this, {
@@ -791,6 +859,7 @@ class RelationshipPanelView extends BottomPanelView {
                     this.processSyncBack();
                 },
             });
+			logger.info(`actionViewRelated(data=${data}): API call took ${Date.now() - _start_actionViewRelated} ms`);
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -800,8 +869,11 @@ class RelationshipPanelView extends BottomPanelView {
      * @protected
      */
     actionEditRelated(data) {
+		logger.debug(`>>> Entering actionEditRelated(data=${data})`);
         const id = data.id;
         const entityType = this.collection.get(id).entityType;
+		logger.debug(`actionEditRelated(data=${data}): id → ${id}`);
+		logger.debug(`actionEditRelated(data=${data}): entityType → ${entityType}`);
 
         const helper = new RecordModal();
 
@@ -810,8 +882,11 @@ class RelationshipPanelView extends BottomPanelView {
             id: id,
             afterSave: () => {
                 this.collection.fetch();
+				const _start_actionEditRelated = Date.now();
+				logger.info(`actionEditRelated(data=${data}): API call took ${Date.now() - _start_actionEditRelated} ms`);
 
                 this.processSyncBack();
+				logger.debug(`<<< Exiting actionEditRelated(data=${data})`);
             },
         });
     }
@@ -823,6 +898,7 @@ class RelationshipPanelView extends BottomPanelView {
      * @protected
      */
     actionUnlinkRelated(data) {
+		logger.debug(`>>> Entering actionUnlinkRelated(data=${data})`);
         const id = data.id;
 
         this.confirm({
@@ -830,6 +906,7 @@ class RelationshipPanelView extends BottomPanelView {
             confirmText: this.translate('Unlink'),
         }, () => {
             Espo.Ui.notifyWait();
+			logger.debug(`actionUnlinkRelated(data=${data}): id → ${id}`);
 
             Espo.Ajax
                 .deleteRequest(this.collection.url, {id: id})
@@ -837,6 +914,8 @@ class RelationshipPanelView extends BottomPanelView {
                     Espo.Ui.success(this.translate('Unlinked'));
 
                     this.collection.fetch();
+					const _start_actionUnlinkRelated = Date.now();
+					logger.info(`actionUnlinkRelated(data=${data}): API call took ${Date.now() - _start_actionUnlinkRelated} ms`);
 
                     this.model.trigger('after:unrelate');
                     this.model.trigger('after:unrelate:' + this.link);
@@ -855,9 +934,12 @@ class RelationshipPanelView extends BottomPanelView {
      * @return {Promise<void>}
      */
     async actionRemoveRelated(data) {
+		logger.debug(`>>> Entering actionRemoveRelated(data=${data})`);
         const id = data.id;
 
+		logger.debug(`actionRemoveRelated(data=${data}): id → ${id}`);
         const model = this.collection.get(id);
+		logger.debug(`actionRemoveRelated(data=${data}): model → ${model}`);
         const index = this.collection.indexOf(model);
 
         if (!model) {
@@ -874,6 +956,7 @@ class RelationshipPanelView extends BottomPanelView {
         try {
             await model.destroy({wait: true});
         } catch (e) {
+			logger.error(`Exception in actionRemoveRelated(data=${data}): ${e.message}`, e);
             if (!this.collection.models.includes(model)) {
                 this.collection.add(model, {at: index});
             }
@@ -885,11 +968,14 @@ class RelationshipPanelView extends BottomPanelView {
         Espo.Ui.success(this.translate('Removed'));
 
         this.collection.fetch().then(() => {});
+		const _startApi_actionRemoveRelated = Date.now();
+		logger.info(`actionRemoveRelated(data=${data}): API call took ${Date.now() - _startApi_actionRemoveRelated} ms`);
 
         this.model.trigger('after:unrelate');
         this.model.trigger(`after:unrelate:${this.link}`);
 
         this.processSyncBack();
+		logger.debug(`<<< Exiting actionRemoveRelated(data=${data})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -899,6 +985,7 @@ class RelationshipPanelView extends BottomPanelView {
      * @protected
      */
     actionUnlinkAllRelated(data) {
+		logger.debug(`>>> Entering actionUnlinkAllRelated(data=${data})`);
         this.confirm(this.translate('unlinkAllConfirmation', 'messages'), () => {
             Espo.Ui.notifyWait();
 
@@ -911,6 +998,8 @@ class RelationshipPanelView extends BottomPanelView {
                     Espo.Ui.success(this.translate('Unlinked'));
 
                     this.collection.fetch();
+					const _start_actionUnlinkAllRelated = Date.now();
+					logger.info(`actionUnlinkAllRelated(data=${data}): API call took ${Date.now() - _start_actionUnlinkAllRelated} ms`);
 
                     this.model.trigger('after:unrelate');
                     this.model.trigger('after:unrelate:' + this.link);
@@ -926,11 +1015,13 @@ class RelationshipPanelView extends BottomPanelView {
      * @since 8.4.0
      */
     actionCreateRelated() {
+		logger.debug('>>> Entering actionCreateRelated()');
         const helper = new CreateRelatedHelper(this);
 
         helper.process(this.model, this.link, {
             afterSave: () => {
                 this.processSyncBack();
+				logger.debug('<<< Exiting actionCreateRelated()');
             },
         });
     }
@@ -939,10 +1030,13 @@ class RelationshipPanelView extends BottomPanelView {
      * @protected
      */
     processSyncBack() {
+		logger.debug('>>> Entering processSyncBack()');
         if (!this.defs.syncBackWithModel || this.webSocketManager.isEnabled()) {
             return;
         }
 
+		const _start_processSyncBack = Date.now();
+		logger.info(`processSyncBack(): API call took ${Date.now() - _start_processSyncBack} ms`);
         this.model.fetch({highlight: true});
     }
 
@@ -952,18 +1046,21 @@ class RelationshipPanelView extends BottomPanelView {
      * @since 8.4.0
      */
     actionSelectRelated() {
+		logger.debug('>>> Entering actionSelectRelated()');
         const helper = new SelectRelatedHelper(this);
 
         helper.process(this.model, this.link, {
             hasCreate: this.defs.create,
             onCreate: () => this.actionCreateRelated(),
         });
+		logger.debug('<<< Exiting actionSelectRelated()');
     }
 
     /**
      * @private
      */
     setupCreateAvailability() {
+		logger.debug('>>> Entering setupCreateAvailability()');
         if (!this.link || !this.entityType || !this.model) {
             return;
         }
@@ -971,19 +1068,23 @@ class RelationshipPanelView extends BottomPanelView {
         const model = this.model;
 
         const entityType = model.getLinkParam(this.link, 'entity');
+		logger.debug(`setupCreateAvailability(): entityType → ${entityType}`);
         const foreignLink = model.getLinkParam(this.link, 'foreign');
+		logger.debug(`setupCreateAvailability(): foreignLink → ${foreignLink}`);
 
         if (!entityType || !foreignLink) {
             return;
         }
 
         const readOnly = this.getMetadata().get(`entityDefs.${entityType}.fields.${foreignLink}.readOnly`);
+		logger.debug(`setupCreateAvailability(): readOnly → ${readOnly}`);
 
         if (!readOnly) {
             return;
         }
 
         this.defs.create = false;
+		logger.debug('<<< Exiting setupCreateAvailability()');
     }
 }
 

@@ -27,15 +27,18 @@
  ************************************************************************/
 
 import ListView from 'views/list';
+const logger = console;
 
 export default class extends ListView {
 
     createButton = false
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         if (!this.getHelper().getAppParam('isRestrictedMode') || this.getUser().isSuperAdmin()) {
+			logger.debug('<<< Exiting setup()');
             this.addMenuItem('buttons', {
                 link: '#Admin/jobsSettings',
                 text: this.translate('Settings', 'labels', 'Admin'),
@@ -44,6 +47,8 @@ export default class extends ListView {
     }
 
     getHeader() {
+		logger.debug('>>> Entering getHeader()');
+		logger.debug('<<< Exiting getHeader()');
         return this.buildHeaderHtml([
             $('<a>')
                 .attr('href', '#Admin')
@@ -54,6 +59,8 @@ export default class extends ListView {
     }
 
     updatePageTitle() {
+		logger.debug('>>> Entering updatePageTitle()');
         this.setPageTitle(this.getLanguage().translate('Jobs', 'labels', 'Admin'));
+		logger.debug('<<< Exiting updatePageTitle()');
     }
 }

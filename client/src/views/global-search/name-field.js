@@ -28,14 +28,17 @@
 
 import BaseFieldView from 'views/fields/base';
 import RecordModal from 'helpers/record-modal';
+const logger = console;
 
 class GlobalSearchNameFieldView extends BaseFieldView {
 
     listTemplate = 'global-search/name-field'
 
     data() {
+		logger.debug('>>> Entering data()');
         const scope = this.model.attributes._scope;
 
+		logger.debug('<<< Exiting data()');
         return {
             scope: scope,
             name: this.model.attributes.name || this.translate('None'),
@@ -45,12 +48,14 @@ class GlobalSearchNameFieldView extends BaseFieldView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addHandler('auxclick', 'a[href]:not([role="button"])', (/** MouseEvent */e) => {
             if (!this.isReadMode()) {
                 return;
             }
 
             const isCombination = e.button === 1 && (e.ctrlKey || e.metaKey);
+			logger.debug(`setup(): isCombination → ${isCombination}`);
 
             if (!isCombination) {
                 return;
@@ -61,15 +66,18 @@ class GlobalSearchNameFieldView extends BaseFieldView {
 
             this.quickView();
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     quickView() {
+		logger.debug('>>> Entering quickView()');
         const helper = new RecordModal();
 
         helper.showDetail(this, {
             id: this.model.id,
             entityType: this.model.attributes._scope,
         });
+		logger.debug('<<< Exiting quickView()');
     }
 }
 

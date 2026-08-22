@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,27 +28,33 @@
  ************************************************************************/
 
 define('crm:views/dashlets/opportunities-by-stage', ['crm:views/dashlets/abstract/chart'], function (Dep) {
+logger.debug(`>>> Entering define(name=${name})`);
 
     return Dep.extend({
 
         name: 'OpportunitiesByStage',
 
         setupDefaultOptions: function () {
+			logger.debug('>>> Entering setupDefaultOptions()');
             this.defaultOptions['dateFrom'] = this.defaultOptions['dateFrom'] || moment().format('YYYY') + '-01-01';
             this.defaultOptions['dateTo'] = this.defaultOptions['dateTo'] || moment().format('YYYY') + '-12-31';
+			logger.debug('<<< Exiting setupDefaultOptions()');
         },
 
         url: function () {
+			logger.debug('>>> Entering url()');
             var url = 'Opportunity/action/reportByStage?dateFilter='+ this.getDateFilter();
 
             if (this.getDateFilter() === 'between') {
                 url += '&dateFrom=' + this.getOption('dateFrom') + '&dateTo=' + this.getOption('dateTo');
             }
 
+			logger.debug('<<< Exiting url()');
             return url;
         },
 
         prepareData: function (response) {
+			logger.debug(`>>> Entering prepareData(response=${response})`);
             let d = [];
 
             for (let label in response) {
@@ -61,14 +68,19 @@ define('crm:views/dashlets/opportunities-by-stage', ['crm:views/dashlets/abstrac
 
             this.stageList = [];
 
+			logger.debug(`define(name=${name}): this.stageList → ${this.stageList}`);
             this.isEmpty = true;
 
+			logger.debug(`define(name=${name}): this.isEmpty → ${this.isEmpty}`);
             var data = [];
+			logger.debug(`prepareData(response=${response}): data → ${data}`);
             var i = 0;
 
+			logger.debug(`prepareData(response=${response}): this.stageList → ${this.stageList}`);
             d.forEach(item => {
                 if (item.value) {
                     this.isEmpty = false;
+					logger.debug(`prepareData(response=${response}): this.isEmpty → ${this.isEmpty}`);
                 }
 
                 var o = {
@@ -78,8 +90,10 @@ define('crm:views/dashlets/opportunities-by-stage', ['crm:views/dashlets/abstrac
 
                 /*if (item.stagsuccessColore === 'Closed Won') {
                     o.color = this.successColor;
+					logger.debug(`define(name=${name}): o.color → ${o.color}`);
                 }*/
 
+				logger.debug(`prepareData(response=${response}): o.color → ${o.color}`);
                 data.push(o);
 
                 this.stageList.push(this.getLanguage().translateOption(item.stage, 'stage', 'Opportunity'));
@@ -87,6 +101,7 @@ define('crm:views/dashlets/opportunities-by-stage', ['crm:views/dashlets/abstrac
             });
 
             let max = 0;
+			logger.info(`define(name=${name}): max → ${max}`);
 
             if (d.length) {
                 d.forEach(item => {
@@ -98,19 +113,24 @@ define('crm:views/dashlets/opportunities-by-stage', ['crm:views/dashlets/abstrac
 
             this.max = max;
 
+			logger.debug(`define(name=${name}): this.max → ${this.max}`);
             return data;
         },
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             this.currency = this.getConfig().get('defaultCurrency');
             this.currencySymbol = this.getMetadata().get(['app', 'currency', 'symbolMap', this.currency]) || '';
         },
 
         isNoData: function () {
+			logger.debug('>>> Entering isNoData()');
+			logger.debug('<<< Exiting isNoData()');
             return this.isEmpty;
         },
 
         draw: function () {
+			logger.debug('>>> Entering draw()');
             this.flotr.draw(this.$container.get(0), this.chartData, {
                 colors: this.colorList,
                 shadowSize: false,
@@ -185,6 +205,7 @@ define('crm:views/dashlets/opportunities-by-stage', ['crm:views/dashlets/abstrac
             });
 
             this.adjustLegend();
+			logger.debug('<<< Exiting draw()');
         },
     });
 });

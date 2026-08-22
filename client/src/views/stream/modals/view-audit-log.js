@@ -29,6 +29,7 @@
 import ModalView from 'views/modal';
 import ListStreamRecordView from 'views/stream/record/list';
 import $ from 'jquery';
+const logger = console;
 
 class StreamViewAuditLogModalView extends ModalView {
 
@@ -41,11 +42,15 @@ class StreamViewAuditLogModalView extends ModalView {
      */
     constructor(options) {
         super(options);
+		logger.debug(`>>> Entering constructor(options=${options})`);
+		logger.debug(`<<< Exiting constructor(options=${options})`);
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         const name = this.model.get('name') || this.model.id;
 
+		logger.debug(`setup(): name → ${name}`);
         this.$header = $('<span>')
             .append(
                 $('<span>').text(name),
@@ -62,10 +67,12 @@ class StreamViewAuditLogModalView extends ModalView {
                 },
             }
         ];
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
 
         this.wait(
             this.getCollectionFactory().create('Note').then(collection => {
                 collection.url = `${this.model.entityType}/${this.model.id}/updateStream`;
+				logger.debug(`setup(): collection.url → ${collection.url}`);
                 collection.maxSize = this.getConfig().get('recordsPerPage');
 
                 const listView = new ListStreamRecordView({
@@ -76,8 +83,10 @@ class StreamViewAuditLogModalView extends ModalView {
                     type: 'listAuditLog',
                 });
 
+				logger.debug(`setup(): listView → ${listView}`);
                 Espo.Ui.notifyWait();
 
+				logger.debug('<<< Exiting setup()');
                 return this.assignView('record', listView, '.record')
                     .then(() => {
                         collection.fetch()

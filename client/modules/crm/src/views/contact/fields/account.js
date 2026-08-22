@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,23 +28,30 @@
  ************************************************************************/
 
 define('crm:views/contact/fields/account', ['views/fields/link'], function (Dep) {
+logger.debug(`>>> Entering define(getAttributeList=${getAttributeList})`);
 
     return Dep.extend({
 
         getAttributeList: function () {
+			logger.debug('>>> Entering getAttributeList()');
             var list = Dep.prototype.getAttributeList.call(this);
 
+			logger.debug(`getAttributeList(): list → ${list}`);
             list.push('accountIsInactive');
 
+			logger.debug('<<< Exiting getAttributeList()');
             return list;
         },
 
         afterRender: function () {
+			logger.debug('>>> Entering afterRender()');
             Dep.prototype.afterRender.call(this);
+			logger.debug(`<<< Exiting define(getAttributeList=${getAttributeList})`);
 
             if (this.mode === 'list' || this.mode === 'detail') {
                 if (this.model.get('accountIsInactive')) {
                     this.$el.find('a').css('textDecoration', 'line-through');
+					logger.debug('<<< Exiting afterRender()');
                 }
             }
         },

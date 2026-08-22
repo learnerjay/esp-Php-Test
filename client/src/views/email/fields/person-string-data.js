@@ -27,20 +27,25 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 export default class extends VarcharFieldView {
 
     listTemplate = 'email/fields/person-string-data/list'
 
     getAttributeList() {
+		logger.debug('>>> Entering getAttributeList()');
+		logger.debug('<<< Exiting getAttributeList()');
         return ['personStringData', 'isReplied'];
     }
 
     data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         data.isReplied = this.model.get('isReplied');
 
+		logger.debug('<<< Exiting data()');
         return data;
     }
 }

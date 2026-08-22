@@ -29,6 +29,7 @@
 /** @module views/base */
 
 import View from 'view';
+const logger = console;
 
 class BaseView extends View {
 
@@ -42,6 +43,8 @@ class BaseView extends View {
      */
     constructor(options) {
         super(options);
+		logger.debug(`>>> Entering constructor(options=${options})`);
+		logger.debug(`<<< Exiting constructor(options=${options})`);
     }
 }
 

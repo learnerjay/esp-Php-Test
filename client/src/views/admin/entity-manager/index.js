@@ -28,6 +28,7 @@
 
 import View from 'view';
 import EntityManagerExportModalView from 'views/admin/entity-manager/modals/export';
+const logger = console;
 
 class EntityManagerIndexView extends View {
 
@@ -36,6 +37,7 @@ class EntityManagerIndexView extends View {
     scope = null
 
     data() {
+		logger.debug('>>> Entering data()');
         return {
             scopeDataList: this.scopeDataList,
         };
@@ -44,7 +46,9 @@ class EntityManagerIndexView extends View {
     events = {
         /** @this EntityManagerIndexView */
         'click button[data-action="createEntity"]': function () {
+			logger.debug('>>> Entering function()');
             this.getRouter().navigate('#Admin/entityManager/create&', {trigger: true});
+			logger.debug('<<< Exiting function()');
         },
         /** @this EntityManagerIndexView */
         'keyup input[data-name="quick-search"]': function (e) {
@@ -53,6 +57,7 @@ class EntityManagerIndexView extends View {
     }
 
     setupScopeData() {
+		logger.debug('>>> Entering setupScopeData()');
         this.scopeDataList = [];
 
         let scopeList = Object.keys(this.getMetadata().get('scopes'))
@@ -72,6 +77,7 @@ class EntityManagerIndexView extends View {
 
         scopeList.forEach(scope => {
             const d = this.getMetadata().get('scopes.' + scope);
+			logger.debug(`setupScopeData(): d → ${d}`);
 
             if (d.entity && !d.customizable) {
                 scopeListSorted.push(scope);
@@ -82,11 +88,13 @@ class EntityManagerIndexView extends View {
 
         scopeList.forEach(scope => {
             const defs = /** @type {Record} */this.getMetadata().get('scopes.' + scope);
+			logger.debug(`setupScopeData(): defs → ${defs}`);
 
             let isRemovable = !!defs.isCustom;
 
             if (defs.isNotRemovable) {
                 isRemovable = false;
+				logger.debug('<<< Exiting setupScopeData()');
             }
 
             this.scopeDataList.push({
@@ -103,24 +111,32 @@ class EntityManagerIndexView extends View {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.setupScopeData();
 
         this.addActionHandler('export', () => this.actionExport());
+		logger.debug('<<< Exiting setup()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.$noData = this.$el.find('.no-data');
 
         this.$el.find('input[data-name="quick-search"]').focus();
+		logger.debug('<<< Exiting afterRender()');
     }
 
     updatePageTitle() {
+		logger.debug('>>> Entering updatePageTitle()');
         this.setPageTitle(this.getLanguage().translate('Entity Manager', 'labels', 'Admin'));
+		logger.debug('<<< Exiting updatePageTitle()');
     }
 
     processQuickSearch(text) {
+		logger.debug(`>>> Entering processQuickSearch(text=${text})`);
         text = text.trim();
 
+		logger.debug(`processQuickSearch(text=${text}): text → ${text}`);
         const $noData = this.$noData;
 
         $noData.addClass('hidden');
@@ -134,6 +150,7 @@ class EntityManagerIndexView extends View {
         const matchedList = [];
 
         const lowerCaseText = text.toLowerCase();
+		logger.debug(`processQuickSearch(text=${text}): lowerCaseText → ${lowerCaseText}`);
 
         this.scopeDataList.forEach(item => {
             let matched = false;
@@ -151,6 +168,7 @@ class EntityManagerIndexView extends View {
                         item.label.split(' ')
                     );
 
+				logger.debug(`processQuickSearch(text=${text}): wordList → ${wordList}`);
                 wordList.forEach((word) => {
                     if (word.toLowerCase().indexOf(lowerCaseText) === 0) {
                         matched = true;
@@ -182,15 +200,19 @@ class EntityManagerIndexView extends View {
 
                 this.$el.find('table tr.scope-row[data-scope="'+scope+'"]').removeClass('hidden');
             });
+			logger.debug(`<<< Exiting processQuickSearch(text=${text})`);
     }
 
     actionExport() {
+		logger.debug('>>> Entering actionExport()');
         const view = new EntityManagerExportModalView();
 
+		logger.debug(`actionExport(): view → ${view}`);
         this.assignView('dialog', view)
             .then(() => {
                 view.render();
             })
+			logger.debug('<<< Exiting actionExport()');
     }
 }
 

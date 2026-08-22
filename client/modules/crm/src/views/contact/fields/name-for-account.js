@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,20 +28,25 @@
  ************************************************************************/
 
 define('crm:views/contact/fields/name-for-account', ['views/fields/person-name'], function (Dep) {
+logger.debug(`>>> Entering define(afterRender=${afterRender})`);
 
     return Dep.extend({
 
         afterRender: function () {
+			logger.debug('>>> Entering afterRender()');
             Dep.prototype.afterRender.call(this);
 
             if (this.mode === 'listLink') {
                 if (this.model.get('accountIsInactive')) {
                     this.$el.find('a').css('text-decoration', 'line-through');
+					logger.debug('<<< Exiting afterRender()');
                 }
             }
         },
 
         getAttributeList: function () {
+			logger.debug('>>> Entering getAttributeList()');
+			logger.debug(`<<< Exiting define(afterRender=${afterRender})`);
             return ['name', 'accountIsInactive'];
         },
     });

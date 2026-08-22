@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import UserFieldView from 'views/fields/user';
+const logger = console;
 
 class UserWithAvatarFieldView extends UserFieldView {
 
@@ -34,31 +35,38 @@ class UserWithAvatarFieldView extends UserFieldView {
     detailTemplate = 'fields/user-with-avatar/detail'
 
     data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         if (this.mode === this.MODE_DETAIL || this.mode === this.MODE_LIST) {
             data.avatar = this.getAvatarHtml();
             data.isOwn = this.model.get(this.idName) === this.getUser().id;
+			logger.debug('<<< Exiting data()');
         }
 
         return data;
     }
 
     getAvatarHtml() {
+		logger.debug('>>> Entering getAvatarHtml()');
         const size = this.mode === this.MODE_DETAIL ? 18: 16;
 
+		logger.debug('<<< Exiting getAvatarHtml()');
         return this.getHelper().getAvatarHtml(this.model.get(this.idName), 'small', size, 'avatar-link');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.isEditMode()) {
             this.controlEditModeAvatar();
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.addHandler('keydown', `input[data-name="${this.nameName}"]`, (/** KeyboardEvent */e, target) => {
@@ -83,6 +91,7 @@ class UserWithAvatarFieldView extends UserFieldView {
             }
 
             const img = this.element.querySelector('img.avatar');
+			logger.debug(`setup(): img → ${img}`);
 
             if (img) {
                 img.parentNode.removeChild(img);
@@ -90,28 +99,34 @@ class UserWithAvatarFieldView extends UserFieldView {
 
             this.controlEditModeAvatar();
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
      * @private
      */
     controlEditModeAvatar() {
+		logger.debug('>>> Entering controlEditModeAvatar()');
         const nameElement = this.element.querySelector(`input[data-name="${this.nameName}"]`);
         nameElement.classList.remove('being-typed');
+		logger.debug(`controlEditModeAvatar(): nameElement → ${nameElement}`);
 
         const userId = this.model.attributes[this.idName];
+		logger.debug(`controlEditModeAvatar(): userId → ${userId}`);
 
         if (!userId) {
             return;
         }
 
         const avatarHtml = this.getHelper().getAvatarHtml(userId, 'small', 18, 'avatar-link');
+		logger.debug(`controlEditModeAvatar(): avatarHtml → ${avatarHtml}`);
 
         if (!avatarHtml) {
             return;
         }
 
         const img = new DOMParser().parseFromString(avatarHtml, 'text/html').body.childNodes[0];
+		logger.debug(`controlEditModeAvatar(): img → ${img}`);
 
         if (!(img instanceof HTMLImageElement)) {
             return;
@@ -119,14 +134,17 @@ class UserWithAvatarFieldView extends UserFieldView {
 
         img.classList.add('avatar-in-input')
         img.draggable = false;
+		logger.debug(`controlEditModeAvatar(): img.draggable → ${img.draggable}`);
 
         const input = this.element.querySelector('.input-group > input');
+		logger.debug(`controlEditModeAvatar(): input → ${input}`);
 
         if (!input) {
             return;
         }
 
         input.after(img);
+		logger.debug('<<< Exiting controlEditModeAvatar()');
     }
 }
 

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseRecordView from 'views/record/base';
+const logger = console;
 
 class PersonalDataRecordView extends BaseRecordView {
 
@@ -35,8 +36,10 @@ class PersonalDataRecordView extends BaseRecordView {
     additionalEvents = {
         /** @this PersonalDataRecordView */
         'click .checkbox': function (e) {
+			logger.debug(`>>> Entering function(e=${e})`);
             const name = $(e.currentTarget).data('name');
 
+			logger.debug(`function(e=${e}): name → ${name}`);
             if (e.currentTarget.checked) {
                 if (!~this.checkedFieldList.indexOf(name)) {
                     this.checkedFieldList.push(name);
@@ -58,6 +61,7 @@ class PersonalDataRecordView extends BaseRecordView {
             }
 
             this.trigger('check', this.checkedFieldList);
+			logger.debug(`<<< Exiting function(e=${e})`);
         },
         /** @this PersonalDataRecordView */
         'click .checkbox-all': function (e) {
@@ -78,16 +82,21 @@ class PersonalDataRecordView extends BaseRecordView {
     checkedFieldList
 
     data() {
+		logger.debug('>>> Entering data()');
         const data = {};
 
         data.fieldDataList = this.getFieldDataList();
         data.scope = this.scope;
+		logger.debug(`data(): data.scope → ${data.scope}`);
         data.editAccess = this.editAccess;
+		logger.debug(`data(): data.editAccess → ${data.editAccess}`);
 
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.events = {
@@ -95,16 +104,22 @@ class PersonalDataRecordView extends BaseRecordView {
             ...this.events,
         };
 
+		logger.debug(`setup(): this.events → ${this.events}`);
         this.scope = this.model.entityType;
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.fieldList = [];
         this.checkedFieldList = [];
 
+		logger.debug(`setup(): this.fieldList → ${this.fieldList}`);
         this.editAccess = this.getAcl().check(this.model, 'edit');
 
         const fieldDefs = this.getMetadata().get(['entityDefs', this.scope, 'fields']) || {};
+		logger.debug(`setup(): fieldDefs → ${fieldDefs}`);
+		logger.debug(`setup(): this.checkedFieldList → ${this.checkedFieldList}`);
 
         const fieldList = [];
+		logger.debug(`setup(): fieldList → ${fieldList}`);
 
         for (const field in fieldDefs) {
             const defs = /** @type {Record} */fieldDefs[field];
@@ -117,6 +132,7 @@ class PersonalDataRecordView extends BaseRecordView {
         fieldList.forEach(field => {
             const type = fieldDefs[field].type;
             const attributeList = this.getFieldManager().getActualAttributeList(type, field);
+			logger.debug(`setup(): attributeList → ${attributeList}`);
 
             let isNotEmpty = false;
 
@@ -135,6 +151,7 @@ class PersonalDataRecordView extends BaseRecordView {
             });
 
             const hasAccess = !this.getAcl().getScopeForbiddenFieldList(this.scope).includes(field);
+			logger.debug(`setup(): hasAccess → ${hasAccess}`);
 
             if (isNotEmpty && hasAccess) {
                 this.fieldList.push(field);
@@ -149,11 +166,14 @@ class PersonalDataRecordView extends BaseRecordView {
         this.fieldList.forEach(field => {
             this.createField(field, null, null, 'detail', true);
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     getFieldDataList() {
+		logger.debug('>>> Entering getFieldDataList()');
         const forbiddenList = this.getAcl().getScopeForbiddenFieldList(this.scope, 'edit');
 
+		logger.debug(`getFieldDataList(): forbiddenList → ${forbiddenList}`);
         const list = [];
 
         this.fieldList.forEach(field => {
@@ -164,6 +184,7 @@ class PersonalDataRecordView extends BaseRecordView {
             });
         });
 
+		logger.debug('<<< Exiting getFieldDataList()');
         return list;
     }
 }

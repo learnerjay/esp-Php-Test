@@ -28,6 +28,7 @@
 
 import View from 'view';
 import $ from 'jquery';
+const logger = console;
 
 class MergeRecordView extends View {
 
@@ -38,11 +39,13 @@ class MergeRecordView extends View {
     events = {
         /** @this MergeRecordView */
         'change input[type="radio"][name="check-all"]': function (e) {
+			logger.debug(`>>> Entering function(e=${e})`);
             e.stopPropagation();
 
             const id = e.currentTarget.value;
 
             $('input[data-id="' + id + '"]').prop('checked', true);
+			logger.debug(`<<< Exiting function(e=${e})`);
         },
         /** @this MergeRecordView */
         'click button[data-action="cancel"]': function () {
@@ -60,11 +63,13 @@ class MergeRecordView extends View {
                 }
             });
 
+			logger.debug(`function(): model → ${model}`);
             const attributes = {};
 
             $('input.field-radio:checked').each((i, el) => {
                 const field = el.name;
                 const id = $(el).attr('data-id');
+				logger.debug(`function(e=${e}): id → ${id}`);
 
                 if (model.id === id) {
                     return;
@@ -81,6 +86,7 @@ class MergeRecordView extends View {
                     }
                 });
 
+				logger.debug(`function(): modelFrom → ${modelFrom}`);
                 fields.forEach(field => {
                     attributes[field] = modelFrom.get(field);
                 });
@@ -109,12 +115,14 @@ class MergeRecordView extends View {
 
                     if (this.collection) {
                         this.collection.fetch();
+						const _start_function = Date.now();
                     }
                 });
         }
     }
 
     data() {
+		logger.debug('>>> Entering data()');
         const rows = [];
 
         this.fields.forEach(field => {
@@ -124,6 +132,7 @@ class MergeRecordView extends View {
             };
 
             o.columns = [];
+			logger.debug(`data(): o.columns → ${o.columns}`);
 
             this.models.forEach(model => {
                 o.columns.push({
@@ -136,6 +145,7 @@ class MergeRecordView extends View {
             rows.push(o);
         });
 
+		logger.debug('<<< Exiting data()');
         return {
             rows: rows,
             modelList: this.models,
@@ -147,20 +157,27 @@ class MergeRecordView extends View {
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         $('input[data-id="' + this.models[0].id + '"]').prop('checked', true);
+		logger.debug('<<< Exiting afterRender()');
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.scope = this.options.models[0].name;
         this.models = this.options.models;
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         const fieldManager = this.getFieldManager();
+		logger.debug(`setup(): fieldManager → ${fieldManager}`);
 
         let differentFieldList = [];
+		logger.debug(`setup(): this.models → ${this.models}`);
         const fieldsDefs = this.models[0].defs.fields;
 
         this.readOnlyFields = {};
 
+		logger.debug(`setup(): this.readOnlyFields → ${this.readOnlyFields}`);
         for (const field in fieldsDefs) {
             const type = fieldsDefs[field].type;
 
@@ -185,6 +202,7 @@ class MergeRecordView extends View {
 
             if (fieldManager.isMergeable(type)) {
                 const actualAttributeList = fieldManager.getActualAttributeList(type, field);
+				logger.debug(`setup(): actualAttributeList → ${actualAttributeList}`);
 
                 let differs = false;
 
@@ -229,8 +247,10 @@ class MergeRecordView extends View {
 
         this.fields = differentFieldList;
 
+		logger.debug(`setup(): this.fields → ${this.fields}`);
         this.fields.forEach(field => {
             const type = this.models[0].getFieldParam(field, 'type');
+			logger.debug(`setup(): type → ${type}`);
 
             this.models.forEach(model => {
                 const viewName =
@@ -253,6 +273,7 @@ class MergeRecordView extends View {
 
         if (this.hasCreatedAt) {
             this.models.forEach(model => {
+				logger.debug('<<< Exiting setup()');
                 this.createView(model.id + '-' + 'createdAt', 'views/fields/datetime', {
                     model: model,
                     fullSelector: '.merge [data-id="' + model.id + '"] .field[data-name="createdAt"]',
@@ -267,18 +288,23 @@ class MergeRecordView extends View {
     }
 
     getDataList() {
+		logger.debug('>>> Entering getDataList()');
         const dataList = [];
 
+		logger.debug(`getDataList(): dataList → ${dataList}`);
         this.models.forEach(model => {
             const o = {};
 
             o.id = model.id;
+			logger.debug(`getDataList(): o.id → ${o.id}`);
             o.name = model.get('name');
             o.createdAtViewName = model.id + '-' + 'createdAt';
+			logger.debug(`getDataList(): o.createdAtViewName → ${o.createdAtViewName}`);
 
             dataList.push(o);
         });
 
+		logger.debug('<<< Exiting getDataList()');
         return dataList;
     }
 }

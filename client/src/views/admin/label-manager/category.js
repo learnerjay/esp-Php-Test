@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class LabelManagerCategoryView extends View {
 
@@ -35,20 +36,25 @@ class LabelManagerCategoryView extends View {
     events = {}
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             categoryDataList: this.getCategoryDataList(),
         };
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.scope = this.options.scope;
         this.language = this.options.language;
         this.categoryData = this.options.categoryData;
     }
 
     getCategoryDataList() {
+		logger.debug('>>> Entering getCategoryDataList()');
         const labelList = Object.keys(this.categoryData);
 
+		logger.debug(`getCategoryDataList(): labelList → ${labelList}`);
         labelList.sort((v1, v2) => {
             return v1.localeCompare(v2);
         });
@@ -57,6 +63,7 @@ class LabelManagerCategoryView extends View {
 
         labelList.forEach(name => {
             let value = this.categoryData[name];
+			logger.debug(`getCategoryDataList(): value → ${value}`);
 
             if (value === null) {
                 value = '';
@@ -72,12 +79,14 @@ class LabelManagerCategoryView extends View {
             };
 
             const arr = name.split('[.]');
+			logger.debug(`getCategoryDataList(): arr → ${arr}`);
 
             o.label = arr.slice(1).join(' . ');
 
             categoryDataList.push(o);
         });
 
+		logger.debug('<<< Exiting getCategoryDataList()');
         return categoryDataList;
     }
 }

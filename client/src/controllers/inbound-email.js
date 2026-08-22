@@ -27,11 +27,14 @@
  ************************************************************************/
 
 import RecordController from 'controllers/record';
+const logger = console;
 
 class InboundEmailController extends RecordController {
 
     checkAccess(action) {
+		logger.debug(`>>> Entering checkAccess(action=${action})`);
         if (this.getUser().isAdmin()) {
+		logger.debug(`<<< Exiting checkAccess(action=${action})`);
             return true;
         }
 

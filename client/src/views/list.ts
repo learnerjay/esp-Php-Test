@@ -37,6 +37,7 @@ import type View from 'view';
 import Ui from 'ui';
 import type ListRecordView from 'views/record/list';
 import EditModalView from 'views/modals/edit';
+const logger = console;
 
 export interface ListViewSchema {
     collection: Collection;
@@ -165,7 +166,9 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
 
     protected shortcutKeys: (Record<string, (event: KeyboardEvent) => void>) | null = {
         'Control+Space': function (this: ListView, e: KeyboardEvent) {
+			logger.debug(`>>> Entering function(this=${this},e=${e})`);
             this.handleShortcutKeyCtrlSpace(e);
+			logger.debug(`<<< Exiting function(this=${this},e=${e})`);
         },
         /** @this ListView */       'Control+Slash': function (this: ListView, e: KeyboardEvent) {
             this.handleShortcutKeyCtrlSlash(e);
@@ -185,23 +188,30 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
     }
 
     protected setup() {
+		logger.debug('>>> Entering setup()');
         this.collection.maxSize = this.getConfig().get('recordsPerPage') || this.collection.maxSize;
 
         this.collectionUrl = this.collection.url;
         this.collectionMaxSize = this.collection.maxSize;
+		logger.debug(`setup(): this.collectionUrl → ${this.collectionUrl}`);
 
         this.rootData = {};
+		logger.debug(`setup(): this.collectionMaxSize → ${this.collectionMaxSize}`);
 
         this._primaryFilter = this.options.params?.primaryFilter ?? null;
+		logger.debug(`setup(): this.rootData → ${this.rootData}`);
         this._fromAdmin = this.options.params?.fromAdmin ?? false;
 
+		logger.debug(`setup(): this._primaryFilter → ${this._primaryFilter}`);
         this.setupModes();
         this.setViewMode(this.viewMode);
+		logger.debug(`setup(): this._fromAdmin → ${this._fromAdmin}`);
 
         if (this.getMetadata().get(['clientDefs', this.scope, 'searchPanelDisabled'])) {
             this.searchPanel = false;
         }
 
+		logger.debug(`setup(): this.searchPanel → ${this.searchPanel}`);
         if (this.getUser().isPortal()) {
             if (this.getMetadata().get(['clientDefs', this.scope, 'searchPanelInPortalDisabled'])) {
                 this.searchPanel = false;
@@ -212,18 +222,25 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
             this.createButton = false;
         }
 
+		logger.debug(`setup(): this.createButton → ${this.createButton}`);
         this.entityType = this.collection.entityType;
 
+		logger.debug(`setup(): this.entityType → ${this.entityType}`);
         this.headerView = this.options.headerView || this.headerView;
         this.recordView = this.options.recordView || this.recordView;
+		logger.debug(`setup(): this.headerView → ${this.headerView}`);
         this.searchView = this.options.searchView || this.searchView;
 
+		logger.debug(`setup(): this.recordView → ${this.recordView}`);
         this.setupHeader();
 
+		logger.debug(`setup(): this.searchView → ${this.searchView}`);
         this.defaultOrderBy = this.defaultOrderBy ?? this.collection.orderBy ?? null;
         this.defaultOrder = this.defaultOrder ?? this.collection.order ?? null;
+		logger.debug(`setup(): this.defaultOrderBy → ${this.defaultOrderBy}`);
 
         this.collection.setOrder(this.defaultOrderBy, this.defaultOrder, true);
+		logger.debug(`setup(): this.defaultOrder → ${this.defaultOrder}`);
 
         if (this.searchPanel) {
             this.setupSearchManager();
@@ -243,35 +260,44 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
             this.keepCurrentRootUrl = true;
         }
 
+		logger.debug(`setup(): this.keepCurrentRootUrl → ${this.keepCurrentRootUrl}`);
         this.addActionHandler('fullRefresh', () => this.actionFullRefresh());
+		logger.debug('<<< Exiting setup()');
     }
 
     protected setupFinal() {
+		logger.debug('>>> Entering setupFinal()');
         super.setupFinal();
 
         this.wait(
             this.getHelper().processSetupHandlers(this, 'list')
         );
+		logger.debug('<<< Exiting setupFinal()');
     }
 
     /**
      * Set up modes.
      */
     protected setupModes() {
+		logger.debug('>>> Entering setupModes()');
         this.defaultViewMode = this.options.defaultViewMode ??
             this.getMetadata().get(['clientDefs', this.scope, 'listDefaultViewMode']) ??
             this.defaultViewMode;
+			logger.debug(`setupModes(): this.defaultViewMode → ${this.defaultViewMode}`);
 
         this.viewMode = this.viewMode || this.defaultViewMode;
 
         const viewModeList = this.options.viewModeList ||
             this.viewModeList ||
             this.getMetadata().get(['clientDefs', this.scope, 'listViewModeList']);
+			logger.debug(`setupModes(): this.viewMode → ${this.viewMode}`);
+			logger.debug(`setupModes(): viewModeList → ${viewModeList}`);
 
         if (viewModeList) {
             this.viewModeList = viewModeList;
         } else {
             this.viewModeList = [this.MODE_LIST];
+			logger.debug(`setupModes(): this.viewModeList → ${this.viewModeList}`);
 
             // @todo Mode defs in metadata. Availability is checked in a handler class.
 
@@ -285,6 +311,7 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
                     !pipelinesHelper.isEnabled(this.scope) ||
                     pipelinesHelper.get(this.scope).length
                 ) {
+					logger.debug(`setupModes(): pipelinesHelper → ${pipelinesHelper}`);
                     this.viewModeList.push(this.MODE_KANBAN);
                 }
             }
@@ -292,11 +319,14 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
 
         if (this.viewModeList.length > 1) {
             let viewMode = null;
+			logger.debug(`setupModes(): viewMode → ${viewMode}`);
 
             const modeKey = 'listViewMode' + this.scope;
+			logger.debug(`setupModes(): modeKey → ${modeKey}`);
 
             if (this.getStorage().has('state', modeKey)) {
                 const storedViewMode = this.getStorage().get('state', modeKey);
+				logger.debug(`setupModes(): storedViewMode → ${storedViewMode}`);
 
                 if (storedViewMode && this.viewModeList.includes(storedViewMode)) {
                     viewMode = storedViewMode;
@@ -308,6 +338,7 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
             }
 
             this.viewMode = /** @type {string} */viewMode;
+			logger.debug('<<< Exiting setupModes()');
         }
     }
 
@@ -315,18 +346,21 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
      * Set up a header.
      */
     setupHeader() {
+		logger.debug('>>> Entering setupHeader()');
         this.createView('header', this.headerView, {
             collection: this.collection,
             fullSelector: '#main > .page-header',
             scope: this.scope,
             isXsSingleRow: true,
         });
+		logger.debug('<<< Exiting setupHeader()');
     }
 
     /**
      * Set up a create button.
      */
     protected setupCreateButton() {
+		logger.debug('>>> Entering setupCreateButton()');
         if (this.quickCreate) {
             this.addMenuItem('buttons', {
                 action: 'quickCreate',
@@ -351,6 +385,7 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
             aclScope: this.entityType ?? this.scope,
             title: 'Ctrl+Space',
         }, true);
+		logger.debug('<<< Exiting setupCreateButton()');
     }
 
     /**
@@ -359,7 +394,9 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
      * @protected
      */
     protected setupSearchPanel() {
+		logger.debug('>>> Entering setupSearchPanel()');
         this.createSearchView();
+		logger.debug('<<< Exiting setupSearchPanel()');
     }
 
     /**
@@ -381,6 +418,8 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
         this.listenTo(view, 'reset', () => this.resetSorting());
 
         if (this.viewModeList.length > 1) {
+			logger.debug('>>> Entering createSearchView()');
+			logger.debug('<<< Exiting createSearchView()');
             this.listenTo(view, 'change-view-mode', mode => this.switchViewMode(mode));
         }
 
@@ -393,12 +432,14 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
      * @param mode A mode.
      */
     protected switchViewMode(mode: string) {
+		logger.debug(`>>> Entering switchViewMode(mode=${mode})`);
         this.clearView('list');
         this.collection.isFetched = false;
         this.collection.reset();
         this.applyStoredSorting();
         this.setViewMode(mode, true);
         this.loadList();
+		logger.debug(`<<< Exiting switchViewMode(mode=${mode})`);
     }
 
     /**
@@ -408,13 +449,16 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
      * @param toStore To preserve a mode being set.
      */
     protected setViewMode(mode: string, toStore: boolean = false) {
+		logger.debug(`>>> Entering setViewMode(mode=${mode},toStore=${toStore})`);
         this.viewMode = mode;
 
         this.collection.url = this.collectionUrl;
+		logger.debug(`setViewMode(mode=${mode},toStore=${toStore}): this.viewMode → ${this.viewMode}`);
         this.collection.maxSize = this.collectionMaxSize;
 
         if (toStore) {
             const modeKey = 'listViewMode' + this.scope;
+			logger.debug(`setViewMode(mode=${mode},toStore=${toStore}): modeKey → ${modeKey}`);
 
             this.getStorage().set('state', modeKey, mode);
         }
@@ -430,26 +474,32 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
         }
 
         const methodName = 'setViewMode' + Utils.upperCaseFirst(this.viewMode);
+		logger.debug(`setViewMode(mode=${mode},toStore=${toStore}): methodName → ${methodName}`);
 
         if ((this as any)[methodName]) {
             (this as any)[methodName]();
         }
+		logger.debug(`<<< Exiting setViewMode(mode=${mode},toStore=${toStore})`);
     }
 
     /**
      * Called when the kanban mode is set.
      */
     protected setViewModeKanban() {
+		logger.debug('>>> Entering setViewModeKanban()');
         this.collection.url = 'Kanban/' + this.scope;
         this.collection.maxSize = this.getConfig().get('recordsPerPageKanban');
         this.collection.resetOrderToDefault();
+		logger.debug('<<< Exiting setViewModeKanban()');
     }
 
     /**
      * Reset sorting in a storage.
      */
     protected resetSorting() {
+		logger.debug('>>> Entering resetSorting()');
         this.getStorage().clear('listSorting', this.scope);
+		logger.debug('<<< Exiting resetSorting()');
     }
 
     /**
@@ -457,6 +507,8 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
      *
      */
     protected getSearchDefaultData(): Record<string, any>{
+		logger.debug('>>> Entering getSearchDefaultData()');
+		logger.debug('<<< Exiting getSearchDefaultData()');
         return this.getMetadata().get(`clientDefs.${this.scope}.defaultFilterData`);
     }
 
@@ -464,9 +516,11 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
      * Set up a search manager.
      */
     protected setupSearchManager() {
+		logger.debug('>>> Entering setupSearchManager()');
         const collection = this.collection;
 
         let key = 'list';
+		logger.warn(`setupSearchManager(): key → ${key}`);
 
         if (this._primaryFilter) {
             key += 'Filter' + Utils.upperCaseFirst(this._primaryFilter);
@@ -478,6 +532,7 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
             scope: this.scope,
         });
 
+		logger.debug(`setupSearchManager(): searchManager → ${searchManager}`);
         searchManager.loadStored();
 
         if (this._primaryFilter) {
@@ -488,39 +543,49 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
         collection.where = searchManager.getWhere();
 
         this.searchManager = searchManager;
+		logger.debug(`setupSearchManager(): this.searchManager → ${this.searchManager}`);
     }
 
     /**
      * Set up sorting.
      */
     protected setupSorting() {
+		logger.debug('>>> Entering setupSorting()');
         if (!this.searchPanel) {
             return;
         }
 
         this.applyStoredSorting();
+		logger.debug('<<< Exiting setupSorting()');
     }
 
     /**
      * Apply stored sorting.
      */
     protected applyStoredSorting() {
+		logger.debug('>>> Entering applyStoredSorting()');
         const sortingParams = this.getStorage().get('listSorting', this.scope) || {};
 
+		logger.debug(`applyStoredSorting(): sortingParams → ${sortingParams}`);
         if ('orderBy' in sortingParams) {
             this.collection.orderBy = sortingParams.orderBy;
         }
 
         if ('order' in sortingParams) {
             this.collection.order = sortingParams.order;
+			logger.debug('<<< Exiting applyStoredSorting()');
         }
     }
 
     protected getSearchView(): SearchView {
+		logger.debug('>>> Entering getSearchView()');
+		logger.debug('<<< Exiting getSearchView()');
         return this.getView('search') as SearchView;
     }
 
     protected getRecordView(): View {
+		logger.debug('>>> Entering getRecordView()');
+		logger.debug('<<< Exiting getRecordView()');
         return this.getView('list') as View;
     }
 
@@ -529,8 +594,11 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
      */
     private getRecordViewName(): string {
         let viewName = this.getMetadata().get(['clientDefs', this.scope, 'recordViews', this.viewMode]);
+		logger.debug(`getRecordViewName(): viewName → ${viewName}`);
 
         if (viewName) {
+			logger.debug('>>> Entering getRecordViewName()');
+			logger.debug('<<< Exiting getRecordViewName()');
             return viewName;
         }
 
@@ -543,6 +611,7 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
         }
 
         const propertyName = 'record' + Utils.upperCaseFirst(this.viewMode) + 'View';
+		logger.debug(`getRecordViewName(): propertyName → ${propertyName}`);
 
         viewName = (this as any)[propertyName];
 
@@ -554,6 +623,7 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
     }
 
     cancelRender() {
+		logger.debug('>>> Entering cancelRender()');
         if (this.hasView('list')) {
             this.getRecordView();
 
@@ -563,9 +633,11 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
         }
 
         super.cancelRender();
+		logger.debug('<<< Exiting cancelRender()');
     }
 
     protected afterRender() {
+		logger.debug('>>> Entering afterRender()');
         Ui.notify();
 
         if (!this.hasView('list')) {
@@ -574,12 +646,14 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
 
         // noinspection JSUnresolvedReference
         this.$el.get(0)?.focus({preventScroll: true});
+		logger.debug('<<< Exiting afterRender()');
     }
 
     /**
      * Load a record list view.
      */
     protected loadList() {
+		logger.debug('>>> Entering loadList()');
         if ('isFetched' in this.collection && this.collection.isFetched) {
             this.createListRecordView(false);
 
@@ -589,6 +663,7 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
         Ui.notifyWait();
 
         this.createListRecordView(true);
+		logger.debug('<<< Exiting loadList()');
     }
 
     /**
@@ -597,8 +672,10 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
      * @param options Options
      */
     protected prepareRecordViewOptions(options: Record<string, any>) {
+		logger.debug(`>>> Entering prepareRecordViewOptions(options=${options})`);
         // noinspection BadExpressionStatementJS
         options;
+		logger.debug(`<<< Exiting prepareRecordViewOptions(options=${options})`);
     }
 
     /**
@@ -620,6 +697,8 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
         } as any; // @todo Add type.
 
         if (this.getHelper().isXsScreen()) {
+			logger.debug(`>>> Entering createListRecordView(fetch=${fetch})`);
+			logger.debug(`<<< Exiting createListRecordView(fetch=${fetch})`);
             o.type = 'listSmall';
         }
 
@@ -643,6 +722,7 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
         this.prepareRecordViewOptions(o);
 
         const listViewName = this.getRecordViewName();
+		logger.debug(`createListRecordView(fetch=${fetch}): listViewName → ${listViewName}`);
 
         const promise = this.createView<ListRecordView>('list', listViewName, o).then(async (view) => {
             if (!this.hasParentView()) {
@@ -679,6 +759,7 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
             }
 
             const selectAttributes = await view.getSelectAttributeList();
+			logger.debug(`createListRecordView(fetch=${fetch}): selectAttributes → ${selectAttributes}`);
 
             if (this.options.mediator && this.options.mediator.abort) {
                 return view;
@@ -691,9 +772,12 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
             Ui.notifyWait();
 
             await this.collection.fetch({main: true});
+			const _start_createListRecordView = Date.now();
+			logger.info(`createListRecordView(fetch=${fetch}): API call took ${Date.now() - _start_createListRecordView} ms`);
 
             Ui.notify();
 
+		logger.debug(`createListRecordView(fetch=${fetch}): promise → ${promise}`);
             return view;
         });
 
@@ -702,21 +786,26 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
 
     getHeader(): string {
         if (this._fromAdmin) {
+			logger.debug('>>> Entering getHeader()');
             const root = document.createElement('a');
             root.href = '#Admin';
             root.textContent = this.translate('Administration', 'labels', 'Admin');
+			logger.debug(`getHeader(): root.href → ${root.href}`);
             root.style.userSelect = 'none';
 
             const scope = document.createElement('span');
+			logger.debug(`getHeader(): scope → ${scope}`);
             scope.textContent = this.getLanguage().translate(this.scope, 'scopeNamesPlural');
             scope.dataset.action = 'fullRefresh';
             scope.style.cursor = 'pointer';
             scope.style.userSelect = 'none';
 
+			logger.debug('<<< Exiting getHeader()');
             return this.buildHeaderHtml([root, scope]);
         }
 
         const root = document.createElement('span');
+		logger.warn(`getHeader(): root → ${root}`);
         root.textContent = this.getLanguage().translate(this.scope, 'scopeNamesPlural');
 
         root.title = this.translate('clickToRefresh', 'messages');
@@ -725,6 +814,7 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
         root.style.userSelect = 'none';
 
         const iconHtml = this.getHeaderIconHtml();
+		logger.debug(`getHeader(): iconHtml → ${iconHtml}`);
 
         if (iconHtml) {
             root.insertAdjacentHTML('afterbegin', iconHtml);
@@ -732,6 +822,7 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
 
         if (this._primaryFilter) {
             const label = this.translate(this._primaryFilter, 'presetFilters', this.entityType);
+			logger.debug(`getHeader(): label → ${label}`);
 
             // noinspection SpellCheckingInspection
             root.insertAdjacentHTML('beforeend', ' · ' + label);
@@ -741,13 +832,17 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
     }
 
     updatePageTitle() {
+		logger.debug('>>> Entering updatePageTitle()');
         this.setPageTitle(this.getLanguage().translate(this.scope, 'scopeNamesPlural'));
+		logger.debug('<<< Exiting updatePageTitle()');
     }
 
     /**
      * Create attributes for an entity being created.
      */
     getCreateAttributes(): Record<string, unknown> | null {
+		logger.debug('>>> Entering getCreateAttributes()');
+		logger.debug('<<< Exiting getCreateAttributes()');
         return null;
     }
 
@@ -771,8 +866,10 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
             options?: Record<string, any> & {isReturn?: boolean};
         }
     ) {
+		logger.debug(`>>> Entering prepareCreateReturnDispatchParams(params=${params})`);
         // noinspection BadExpressionStatementJS
         params;
+		logger.debug(`<<< Exiting prepareCreateReturnDispatchParams(params=${params})`);
     }
 
     /**
@@ -783,7 +880,9 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
     ): Promise<EditModalView> {
         data = data ?? {};
 
+		logger.debug(`actionQuickCreate(data=${data}): data → ${data}`);
         const attributes = this.getCreateAttributes() || {};
+		logger.debug(`actionQuickCreate(data=${data}): attributes → ${attributes}`);
 
         const returnDispatchParams = {
             controller: this.scope,
@@ -795,6 +894,9 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
 
         const helper = new RecordModal();
 
+		logger.debug(`>>> Entering actionQuickCreate(data=${data})`);
+		logger.info(`actionQuickCreate(data=${data}): API call took ${Date.now() - _start_actionQuickCreate} ms`);
+		logger.debug(`<<< Exiting actionQuickCreate(data=${data})`);
         return helper.showCreate(this, {
             entityType: this.scope,
             attributes: attributes,
@@ -812,12 +914,17 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
      * Action 'create'.
      */
     protected actionCreate(data?: Record<string, any>) {
+		logger.debug(`>>> Entering actionCreate(data=${data})`);
         data = data || {};
 
+		logger.debug(`actionCreate(data=${data}): data → ${data}`);
         const router = this.getRouter();
+		logger.debug(`actionCreate(data=${data}): router → ${router}`);
 
         const url = '#' + this.scope + '/create';
+		logger.debug(`actionCreate(data=${data}): url → ${url}`);
         const attributes = this.getCreateAttributes() || {};
+		logger.debug(`actionCreate(data=${data}): attributes → ${attributes}`);
 
         let options = {attributes: attributes} as any;
 
@@ -827,6 +934,7 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
 
         if (data.focusForCreate) {
             options.focusForCreate = true;
+			logger.debug(`actionCreate(data=${data}): options.focusForCreate → ${options.focusForCreate}`);
         }
 
         const returnDispatchParams = {
@@ -845,16 +953,20 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
 
         router.navigate(url, {trigger: false});
         router.dispatch(this.scope, 'create', options);
+		logger.debug(`<<< Exiting actionCreate(data=${data})`);
     }
 
     /**
      * Whether the view is actual to be reused.
      */
     isActualForReuse(): boolean {
+		logger.debug('>>> Entering isActualForReuse()');
+		logger.debug('<<< Exiting isActualForReuse()');
         return 'isFetched' in this.collection && this.collection.isFetched;
     }
 
     protected handleShortcutKeyCtrlSpace(event: KeyboardEvent) {
+		logger.debug(`>>> Entering handleShortcutKeyCtrlSpace(event=${event})`);
         if (!this.createButton) {
             return;
         }
@@ -873,9 +985,11 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
         }
 
         this.actionCreate({focusForCreate: true});
+		logger.debug(`<<< Exiting handleShortcutKeyCtrlSpace(event=${event})`);
     }
 
     protected handleShortcutKeyCtrlSlash(event: KeyboardEvent) {
+		logger.debug(`>>> Entering handleShortcutKeyCtrlSlash(event=${event})`);
         if (!this.searchPanel) {
             return;
         }
@@ -890,9 +1004,11 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
         event.stopPropagation();
 
         $search.focus();
+		logger.debug(`<<< Exiting handleShortcutKeyCtrlSlash(event=${event})`);
     }
 
     protected handleShortcutKeyCtrlComma(event: KeyboardEvent) {
+		logger.debug(`>>> Entering handleShortcutKeyCtrlComma(event=${event})`);
         // noinspection BadExpressionStatementJS
         event;
 
@@ -901,9 +1017,11 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
         }
 
         this.getSearchView().selectPreviousPreset();
+		logger.debug(`<<< Exiting handleShortcutKeyCtrlComma(event=${event})`);
     }
 
     protected handleShortcutKeyCtrlPeriod(event: KeyboardEvent) {
+		logger.debug(`>>> Entering handleShortcutKeyCtrlPeriod(event=${event})`);
         // noinspection BadExpressionStatementJS
         event;
 
@@ -912,30 +1030,39 @@ class ListView<S extends ListViewSchema = ListViewSchema> extends MainView<S> {
         }
 
         this.getSearchView().selectNextPreset();
+		logger.debug(`<<< Exiting handleShortcutKeyCtrlPeriod(event=${event})`);
     }
 
     protected handleShortcutKeyControlArrowLeft(event: KeyboardEvent) {
+		logger.debug(`>>> Entering handleShortcutKeyControlArrowLeft(event=${event})`);
         if (Utils.isKeyEventInTextInput(event)) {
             return;
         }
 
         this.getRecordView().trigger('request-page', 'previous');
+		logger.debug(`<<< Exiting handleShortcutKeyControlArrowLeft(event=${event})`);
     }
 
     protected handleShortcutKeyControlArrowRight(event: KeyboardEvent) {
+		logger.debug(`>>> Entering handleShortcutKeyControlArrowRight(event=${event})`);
         if (Utils.isKeyEventInTextInput(event)) {
             return;
         }
 
         this.getRecordView().trigger('request-page', 'next');
+		logger.debug(`<<< Exiting handleShortcutKeyControlArrowRight(event=${event})`);
     }
 
     protected async actionFullRefresh() {
+		logger.debug('>>> Entering actionFullRefresh()');
         Ui.notifyWait();
 
+		const _start_actionFullRefresh = Date.now();
         await this.collection.fetch();
 
+		logger.info(`actionFullRefresh(): API call took ${Date.now() - _start_actionFullRefresh} ms`);
         Ui.notify();
+		logger.debug('<<< Exiting actionFullRefresh()');
     }
 }
 

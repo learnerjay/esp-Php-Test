@@ -28,6 +28,7 @@
 
 import Modal from 'views/modal';
 import Model from 'model';
+const logger = console;
 
 class SettingsEditTabUrlModalView extends Modal {
 
@@ -36,6 +37,7 @@ class SettingsEditTabUrlModalView extends Modal {
     templateContent = `<div class="record no-side-margin">{{{record}}}</div>`
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.headerText = this.translate('URL', 'labels', 'Settings');
@@ -55,6 +57,7 @@ class SettingsEditTabUrlModalView extends Modal {
             'Control+Enter': () => this.actionApply(),
         };
 
+		logger.debug(`setup(): this.shortcutKeys → ${this.shortcutKeys}`);
         const detailLayout = [
             {
                 rows: [
@@ -104,6 +107,7 @@ class SettingsEditTabUrlModalView extends Modal {
         ];
 
         const model = this.model = new Model();
+		logger.debug(`setup(): model → ${model}`);
 
         model.set(this.options.itemData);
         model.setDefs({
@@ -147,26 +151,35 @@ class SettingsEditTabUrlModalView extends Modal {
             if (this.options.parentType === 'Preferences') {
                 view.hideField('aclScope');
                 view.hideField('onlyAdmin');
+				logger.debug('<<< Exiting setup()');
             }
         });
     }
 
     actionApply() {
+		logger.debug('>>> Entering actionApply()');
         const recordView = /** @type {import('views/record/edit').default} */this.getView('record');
 
+		const _start_actionApply = Date.now();
+		logger.info(`actionApply(): API call took ${Date.now() - _start_actionApply} ms`);
         if (recordView.validate()) {
+		logger.debug(`actionApply(): recordView → ${recordView}`);
             return;
         }
 
         const data = recordView.fetch();
+		logger.debug(`actionApply(): data → ${data}`);
 
         this.trigger('apply', data);
+		logger.debug('<<< Exiting actionApply()');
     }
 
     /**
      * @return {string[]}
      */
     getAclScopes() {
+		logger.debug('>>> Entering getAclScopes()');
+		logger.debug('<<< Exiting getAclScopes()');
         return this.getMetadata().getScopeList()
             .filter(scope => {
                 return this.getMetadata().get(`scopes.${scope}.acl`);

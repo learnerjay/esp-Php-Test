@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,6 +28,7 @@
  ************************************************************************/
 
 define('crm:views/lead/record/detail-side', ['views/record/detail-side'], function (Dep) {
+logger.debug(`>>> Entering define(setupPanels=${setupPanels})`);
 
     return Dep.extend({
 

@@ -27,16 +27,19 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends EnumFieldView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.listenTo(this.model, 'change:entityType', () => {
             this.setupOptions();
             this.reRender();
         });
+		logger.debug('<<< Exiting setup()');
     }
 }

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import SelectRelatedHandler from 'handlers/select-related';
+const logger = console;
 
 class SameAccountManySelectRelatedHandler extends SelectRelatedHandler {
 
@@ -35,10 +36,13 @@ class SameAccountManySelectRelatedHandler extends SelectRelatedHandler {
      * @return {Promise<module:handlers/select-related~filters>}
      */
     getFilters(model) {
+		logger.debug(`>>> Entering getFilters(model=${model})`);
         const advanced = {};
 
         let accountId = null;
+		logger.debug(`getFilters(model=${model}): accountId → ${accountId}`);
         let accountName = null;
+		logger.debug(`getFilters(model=${model}): accountName → ${accountName}`);
 
         if (model.get('accountId')) {
             accountId = model.get('accountId');
@@ -62,6 +66,7 @@ class SameAccountManySelectRelatedHandler extends SelectRelatedHandler {
             };
         }
 
+		logger.debug(`<<< Exiting getFilters(model=${model})`);
         return Promise.resolve({
             advanced: advanced,
         });

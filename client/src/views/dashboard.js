@@ -31,6 +31,7 @@
 import View from 'view';
 import GridStack from 'gridstack';
 import _ from 'underscore';
+const logger = console;
 
 class DashboardView extends View {
 
@@ -63,9 +64,11 @@ class DashboardView extends View {
     events = {
         /** @this DashboardView */
         'click button[data-action="selectTab"]': function (e) {
+			logger.debug(`>>> Entering function(e=${e})`);
             const tab = parseInt($(e.currentTarget).data('tab'));
 
             this.selectTab(tab);
+			logger.debug(`<<< Exiting function(e=${e})`);
         },
         /** @this DashboardView */
         'click .dashboard-buttons [data-action="addDashlet"]': function () {
@@ -82,6 +85,8 @@ class DashboardView extends View {
     }
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             displayTitle: this.options.displayTitle,
             currentTab: this.currentTab,
@@ -93,10 +98,13 @@ class DashboardView extends View {
     }
 
     generateId() {
+		logger.debug('>>> Entering generateId()');
+		logger.debug('<<< Exiting generateId()');
         return (Math.floor(Math.random() * 10000001)).toString();
     }
 
     setupCurrentTabLayout() {
+		logger.debug('>>> Entering setupCurrentTabLayout()');
         if (!this.dashboardLayout) {
             const defaultLayout = [
                 {
@@ -123,35 +131,44 @@ class DashboardView extends View {
             }
         }
 
+		logger.debug(`setupCurrentTabLayout(): this.dashboardLayout → ${this.dashboardLayout}`);
         const dashboardLayout = this.dashboardLayout || [];
+		logger.debug(`setupCurrentTabLayout(): dashboardLayout → ${dashboardLayout}`);
 
         if (dashboardLayout.length <= this.currentTab) {
             this.currentTab = 0;
         }
 
+		logger.debug(`setupCurrentTabLayout(): this.currentTab → ${this.currentTab}`);
         let tabLayout = dashboardLayout[this.currentTab].layout || [];
 
         tabLayout = GridStack.Utils.sort(tabLayout);
+		logger.debug(`setupCurrentTabLayout(): tabLayout → ${tabLayout}`);
 
         this.currentTabLayout = tabLayout;
+		logger.debug(`setupCurrentTabLayout(): this.currentTabLayout → ${this.currentTabLayout}`);
     }
 
     /**
      * @param {number} tab
      */
     storeCurrentTab(tab) {
+		logger.debug(`>>> Entering storeCurrentTab(tab=${tab})`);
         this.getStorage().set('state', 'dashboardTab', tab);
+		logger.debug(`<<< Exiting storeCurrentTab(tab=${tab})`);
     }
 
     /**
      * @param {number} tab
      */
     selectTab(tab) {
+		logger.debug(`>>> Entering selectTab(tab=${tab})`);
         this.$el.find('.page-header button[data-action="selectTab"]').removeClass('active');
         this.$el.find(`.page-header button[data-action="selectTab"][data-tab="${tab}"]`).addClass('active');
 
         this.currentTab = tab;
         this.storeCurrentTab(tab);
+		logger.debug(`selectTab(tab=${tab}): this.currentTab → ${this.currentTab}`);
 
         this.setupCurrentTabLayout();
 
@@ -159,10 +176,13 @@ class DashboardView extends View {
 
         this.dashletIdList = [];
 
+		logger.debug(`selectTab(tab=${tab}): this.dashletIdList → ${this.dashletIdList}`);
         this.reRender();
+		logger.debug(`<<< Exiting selectTab(tab=${tab})`);
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.currentTab = this.getStorage().get('state', 'dashboardTab') || 0;
         this.setupCurrentTabLayout();
 
@@ -170,6 +190,7 @@ class DashboardView extends View {
 
         this.dashletIdList = [];
 
+		logger.debug(`setup(): this.dashletIdList → ${this.dashletIdList}`);
         this.screenWidthXs = this.getThemeManager().getParam('screenWidthXs');
 
         if (this.getUser().isPortal()) {
@@ -177,6 +198,8 @@ class DashboardView extends View {
             this.dashletsReadOnly = true;
         } else {
             const forbiddenPreferencesFieldList = this.getAcl().getScopeForbiddenFieldList('Preferences', 'edit');
+			logger.debug(`setup(): forbiddenPreferencesFieldList → ${forbiddenPreferencesFieldList}`);
+			logger.debug(`setup(): this.dashletsReadOnly → ${this.dashletsReadOnly}`);
 
             if (forbiddenPreferencesFieldList.includes('dashboardLayout')) {
                 this.layoutReadOnly = true;
@@ -198,9 +221,11 @@ class DashboardView extends View {
 
             $(window).off('resize.dashboard');
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.$dashboard = this.$el.find('> .dashlets');
 
         if (window.innerWidth >= this.screenWidthXs) {
@@ -211,27 +236,37 @@ class DashboardView extends View {
 
         $(window).off('resize.dashboard');
         $(window).on('resize.dashboard', this.onResize.bind(this));
+		logger.debug('<<< Exiting afterRender()');
     }
 
     onResize() {
+		logger.debug('>>> Entering onResize()');
         if (this.isFallbackMode() && window.innerWidth >= this.screenWidthXs) {
             this.initGridstack();
         } else if (!this.isFallbackMode() && window.innerWidth < this.screenWidthXs) {
             this.initFallbackMode();
+			logger.debug('<<< Exiting onResize()');
         }
     }
 
     isFallbackMode() {
+		logger.debug('>>> Entering isFallbackMode()');
+		logger.debug('<<< Exiting isFallbackMode()');
         return this.$dashboard.hasClass('fallback');
     }
 
     preserveDashletViews() {
+		logger.debug('>>> Entering preserveDashletViews()');
         this.preservedDashletViews = {};
         this.preservedDashletElements = {};
 
+		logger.debug(`preserveDashletViews(): this.preservedDashletViews → ${this.preservedDashletViews}`);
         this.currentTabLayout.forEach(o => {
             const key = `dashlet-${o.id}`;
+			logger.warn(`preserveDashletViews(): key → ${key}`);
+			logger.debug(`preserveDashletViews(): this.preservedDashletElements → ${this.preservedDashletElements}`);
             const view = this.getView(key);
+			logger.debug(`preserveDashletViews(): view → ${view}`);
 
             this.unchainView(key);
 
@@ -244,12 +279,14 @@ class DashboardView extends View {
             const parent = element.parentNode;
             parent.removeChild(element);
         });
+		logger.debug('<<< Exiting preserveDashletViews()');
     }
 
     /**
      * @param {string} id
      */
     async addPreservedDashlet(id) {
+		logger.debug(`>>> Entering addPreservedDashlet(id=${id})`);
         /** @type {import('view').default} */
         const view = this.preservedDashletViews[id];
         /** @type {HTMLElement} */
@@ -260,6 +297,7 @@ class DashboardView extends View {
         }
 
         const container = this.element.querySelector(`.dashlet-container[data-id="${id}"]`);
+		logger.debug(`addPreservedDashlet(id=${id}): container → ${container}`);
 
         if (!container) {
             return;
@@ -268,24 +306,32 @@ class DashboardView extends View {
         container.append(...element.childNodes);
 
         view.element = undefined;
+		logger.debug(`addPreservedDashlet(id=${id}): view.element → ${view.element}`);
 
         await this.setView(`dashlet-${id}`, view);
+		logger.debug(`<<< Exiting addPreservedDashlet(id=${id})`);
     }
 
     clearPreservedDashlets() {
+		logger.debug('>>> Entering clearPreservedDashlets()');
         this.preservedDashletViews = null;
         this.preservedDashletElements = null;
+		logger.debug(`clearPreservedDashlets(): this.preservedDashletElements → ${this.preservedDashletElements}`);
     }
 
     hasPreservedDashlets() {
+		logger.debug('>>> Entering hasPreservedDashlets()');
+		logger.debug('<<< Exiting hasPreservedDashlets()');
         return !!this.preservedDashletViews;
     }
 
     initFallbackMode() {
+		logger.debug('>>> Entering initFallbackMode()');
         if (this.grid) {
             this.grid.destroy(false);
             this.grid = null;
 
+			logger.debug(`initFallbackMode(): this.grid → ${this.grid}`);
             this.preserveDashletViews();
         }
 
@@ -330,17 +376,21 @@ class DashboardView extends View {
         this.$dashboard.css('height', '');
 
         this.fallbackControlHeights();
+		logger.debug('<<< Exiting initFallbackMode()');
     }
 
     fallbackControlHeights() {
+		logger.debug('>>> Entering fallbackControlHeights()');
         this.currentTabLayout.forEach(o => {
             const $container = this.$dashboard.find(`.dashlet-container[data-id="${o.id}"]`);
 
             const headerHeight = $container.find('.panel-heading').outerHeight();
+			logger.debug(`fallbackControlHeights(): headerHeight → ${headerHeight}`);
 
             const $body = $container.find('.dashlet-body');
 
             const bodyEl = $body.get(0);
+			logger.debug(`fallbackControlHeights(): bodyEl → ${bodyEl}`);
 
             if (!bodyEl) {
                 return;
@@ -354,9 +404,11 @@ class DashboardView extends View {
         });
 
         this.fallbackModeTimeout = setTimeout(() => this.fallbackControlHeights(), 300);
+		logger.debug('<<< Exiting fallbackControlHeights()');
     }
 
     initGridstack() {
+		logger.debug('>>> Entering initGridstack()');
         if (this.isFallbackMode()) {
             this.preserveDashletViews();
         }
@@ -381,10 +433,13 @@ class DashboardView extends View {
 
         const paramCellHeight = this.cellHeight;
         const paramCellMargin = this.getThemeManager().getParam('dashboardCellMargin');
+		logger.debug(`initGridstack(): paramCellMargin → ${paramCellMargin}`);
 
         const factor = this.getThemeManager().getFontSizeFactor();
+		logger.debug(`initGridstack(): factor → ${factor}`);
 
         const cellHeight = Math.ceil(factor * paramCellHeight * 1.14);
+		logger.debug(`initGridstack(): cellHeight → ${cellHeight}`);
         const margin = Math.round(factor * paramCellMargin / 2);
 
         const grid = this.grid = GridStack.init(
@@ -409,6 +464,8 @@ class DashboardView extends View {
             $gridstack.get(0)
         );
 
+		logger.debug(`initGridstack(): grid → ${grid}`);
+		logger.debug(`initGridstack(): margin → ${margin}`);
         grid.removeAll();
 
         this.currentTabLayout.forEach(o => {
@@ -461,7 +518,9 @@ class DashboardView extends View {
         // noinspection SpellCheckingInspection
         this.grid.on('resizestop', e => {
             const id = $(e.target).data('id');
+			logger.debug(`initGridstack(): id → ${id}`);
             const view = this.getView(`dashlet-${id}`);
+			logger.debug(`initGridstack(): view → ${view}`);
 
             if (!view) {
                 return;
@@ -469,17 +528,22 @@ class DashboardView extends View {
 
             view.trigger('resize');
         });
+		logger.debug('<<< Exiting initGridstack()');
     }
 
     fetchLayout() {
+		logger.debug('>>> Entering fetchLayout()');
         this.dashboardLayout[this.currentTab].layout =
             _.map(this.$gridstack.find('.grid-stack-item'), el => {
                 const $el = $(el);
 
                 const x = $el.attr('gs-x');
+				logger.debug(`fetchLayout(): x → ${x}`);
                 const y = $el.attr('gs-y');
                 const h = $el.attr('gs-h');
+				logger.debug(`fetchLayout(): y → ${y}`);
                 const w = $el.attr('gs-w');
+				logger.debug('<<< Exiting fetchLayout()');
 
                 return {
                     id: $el.data('id'),
@@ -498,6 +562,7 @@ class DashboardView extends View {
      * @return {JQuery}
      */
     prepareGridstackItem(id, name) {
+		logger.debug(`>>> Entering prepareGridstackItem(id=${id},name=${name})`);
         const $item = $('<div>').addClass('grid-stack-item');
         const $container = $('<div class="grid-stack-item-content dashlet-container"></div>');
 
@@ -509,6 +574,7 @@ class DashboardView extends View {
 
         $item.append($container);
 
+		logger.debug(`<<< Exiting prepareGridstackItem(id=${id},name=${name})`);
         return $item;
     }
 
@@ -517,6 +583,7 @@ class DashboardView extends View {
      * @return {JQuery}
      */
     prepareFallbackItem(o) {
+		logger.debug(`>>> Entering prepareFallbackItem(o=${o})`);
         const $item = $('<div>');
         const $container = $('<div class="dashlet-container">');
 
@@ -533,6 +600,7 @@ class DashboardView extends View {
 
         $item.append($container);
 
+		logger.debug(`<<< Exiting prepareFallbackItem(o=${o})`);
         return $item;
     }
 
@@ -540,6 +608,7 @@ class DashboardView extends View {
      * @param {Record} [attributes]
      */
     saveLayout(attributes) {
+		logger.debug(`>>> Entering saveLayout(attributes=${attributes})`);
         if (this.layoutReadOnly) {
             return;
         }
@@ -552,12 +621,14 @@ class DashboardView extends View {
         this.getPreferences().save(attributes, {patch: true});
 
         this.getPreferences().trigger('update');
+		logger.debug(`<<< Exiting saveLayout(attributes=${attributes})`);
     }
 
     /**
      * @param {string} id
      */
     removeDashlet(id) {
+		logger.debug(`>>> Entering removeDashlet(id=${id})`);
         let revertToFallback = false;
 
         if (this.isFallbackMode()) {
@@ -586,6 +657,7 @@ class DashboardView extends View {
         delete o.dashletsOptions[id];
 
         o.dashboardLayout = this.dashboardLayout;
+		logger.debug(`removeDashlet(id=${id}): o.dashboardLayout → ${o.dashboardLayout}`);
 
         if (this.layoutReadOnly) {
             return;
@@ -607,12 +679,14 @@ class DashboardView extends View {
         if (revertToFallback) {
             this.initFallbackMode();
         }
+		logger.debug(`<<< Exiting removeDashlet(id=${id})`);
     }
 
     /**
      * @param {string} name
      */
     addDashlet(name) {
+		logger.debug(`>>> Entering addDashlet(name=${name})`);
         let revertToFallback = false;
 
         if (this.isFallbackMode()) {
@@ -622,6 +696,7 @@ class DashboardView extends View {
         }
 
         const id = 'd' + (Math.floor(Math.random() * 1000001)).toString();
+		logger.debug(`addDashlet(name=${name}): id → ${id}`);
 
         const $item = this.prepareGridstackItem(id, name);
 
@@ -647,6 +722,7 @@ class DashboardView extends View {
 
             if (revertToFallback) {
                 this.initFallbackMode();
+				logger.debug(`<<< Exiting addDashlet(name=${name})`);
             }
         });
     }
@@ -659,6 +735,7 @@ class DashboardView extends View {
      * @return {Promise<import('views/dashlet').default>}
      */
     createDashletView(id, name, label, callback) {
+		logger.debug(`>>> Entering createDashletView(id=${id},name=${name},label=${label},callback=${callback})`);
         const o = {
             id: id,
             name: name,
@@ -666,6 +743,7 @@ class DashboardView extends View {
 
         if (label) {
             o.label = label;
+			logger.debug(`createDashletView(id=${id},name=${name},label=${label},callback=${callback}): o.label → ${o.label}`);
         }
 
         return this.createView(`dashlet-${id}`, 'views/dashlet', {
@@ -681,6 +759,7 @@ class DashboardView extends View {
             view.render();
 
             this.listenToOnce(view, 'change', () => {
+				logger.debug(`<<< Exiting createDashletView(id=${id},name=${name},label=${label},callback=${callback})`);
                 this.clearView(id);
 
                 this.createDashletView(id, name, label);
@@ -697,6 +776,7 @@ class DashboardView extends View {
     }
 
     editTabs() {
+		logger.debug('>>> Entering editTabs()');
         const dashboardLocked = this.getPreferences().get('dashboardLocked');
 
         this.createView('editTabs', 'views/modals/edit-dashboard', {
@@ -707,9 +787,11 @@ class DashboardView extends View {
             view.render();
 
             this.listenToOnce(view, 'after:save', data => {
+				logger.debug(`editTabs(): dashboardLocked → ${dashboardLocked}`);
                 view.close();
 
                 const dashboardLayout = [];
+				logger.debug(`editTabs(): dashboardLayout → ${dashboardLayout}`);
 
                 data.dashboardTabList.forEach(name => {
                     let layout = [];
@@ -733,6 +815,7 @@ class DashboardView extends View {
 
                     if (id) {
                         o.id = id;
+						logger.debug(`editTabs(): o.id → ${o.id}`);
                     }
 
                     dashboardLayout.push(o);
@@ -748,13 +831,16 @@ class DashboardView extends View {
                     dashboardLocked: data.dashboardLocked,
                 });
 
+				logger.debug(`editTabs(): this.dashboardLayout → ${this.dashboardLayout}`);
                 this.storeCurrentTab(0);
                 this.currentTab = 0;
                 this.setupCurrentTabLayout();
+				logger.debug(`editTabs(): this.currentTab → ${this.currentTab}`);
 
                 this.reRender();
             });
         });
+		logger.debug('<<< Exiting editTabs()');
     }
 }
 

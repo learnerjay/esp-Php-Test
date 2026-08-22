@@ -29,6 +29,7 @@
 import type {SelectFieldHandler} from 'contracts/relation';
 import type ViewHelper from 'view-helper';
 import type Model from 'model';
+const logger = console;
 
 /**
  * @since 10.0.0
@@ -52,6 +53,7 @@ abstract class SelectFieldRelationHandler<
      * @internal
      */
     constructor(viewHelper: ViewHelper, model: P) {
+		logger.debug(`>>> Entering constructor(viewHelper=${viewHelper},model=${model})`);
         this.viewHelper = viewHelper;
         this.model = model;
     }

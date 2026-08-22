@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,12 +28,14 @@
  ************************************************************************/
 
 define('crm:views/campaign/fields/template', ['views/fields/link'], function (Dep) {
+logger.debug(`>>> Entering define(createDisabled=${createDisabled})`);
 
     return Dep.extend({
 
         createDisabled: true,
 
         getSelectFilters: function () {
+			logger.debug('>>> Entering getSelectFilters()');
             return {
                 entityType: {
                     type: 'in',
@@ -42,6 +45,7 @@ define('crm:views/campaign/fields/template', ['views/fields/link'], function (De
                     ],
                 }
             };
+			logger.debug('<<< Exiting getSelectFilters()');
         }
     });
 });

@@ -27,12 +27,14 @@
  ************************************************************************/
 
 import AddressFieldView from 'views/fields/address';
+const logger = console;
 
 export default class extends AddressFieldView {
 
     copyFrom = 'billingAddress'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.addActionHandler('copyFromBilling', () => this.copy());
@@ -41,6 +43,7 @@ export default class extends AddressFieldView {
 
         this.allAddressAttributeList = [];
 
+		logger.debug(`setup(): this.allAddressAttributeList → ${this.allAddressAttributeList}`);
         this.attributePartList.forEach(part => {
             this.allAddressAttributeList.push(this.copyFrom + Espo.Utils.upperCaseFirst(part));
             this.allAddressAttributeList.push(this.name + Espo.Utils.upperCaseFirst(part));
@@ -69,20 +72,25 @@ export default class extends AddressFieldView {
                 this.copyButtonElement.classList.remove('hidden');
             } else {
                 this.copyButtonElement.classList.add('hidden');
+				logger.debug('<<< Exiting setup()');
             }
         });
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.mode === this.MODE_EDIT && this.element) {
             const label = this.translate('Copy Billing', 'labels', 'Account');
+			logger.debug(`afterRender(): label → ${label}`);
 
             const button = this.copyButtonElement = document.createElement('button');
+			logger.debug(`afterRender(): button → ${button}`);
 
             button.classList.add('btn', 'btn-default', 'btn-sm', 'action');
             button.textContent = label;
+			logger.debug(`afterRender(): button.textContent → ${button.textContent}`);
             button.setAttribute('data-action', 'copyFromBilling')
 
             if (!this.toShowCopyButton()) {
@@ -90,6 +98,7 @@ export default class extends AddressFieldView {
             }
 
             this.element.append(button);
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
@@ -97,15 +106,19 @@ export default class extends AddressFieldView {
      * @private
      */
     copy() {
+		logger.debug('>>> Entering copy()');
         const fieldFrom = this.copyFrom;
 
         Object.keys(this.getMetadata().get('fields.address.fields') || {})
             .forEach(attr => {
                 const destField = this.name + Espo.Utils.upperCaseFirst(attr);
+				logger.debug(`copy(): destField → ${destField}`);
                 const sourceField = fieldFrom + Espo.Utils.upperCaseFirst(attr);
+				logger.debug(`copy(): sourceField → ${sourceField}`);
 
                 this.model.set(destField, this.model.get(sourceField));
             });
+			logger.debug('<<< Exiting copy()');
     }
 
     /**
@@ -113,23 +126,27 @@ export default class extends AddressFieldView {
      * @return {boolean}
      */
     toShowCopyButton() {
+		logger.debug('>>> Entering toShowCopyButton()');
         let billingIsNotEmpty = false;
         let shippingIsNotEmpty = false;
 
         this.attributePartList.forEach(part => {
             const attribute1 = this.copyFrom + Espo.Utils.upperCaseFirst(part);
+			logger.debug(`toShowCopyButton(): attribute1 → ${attribute1}`);
 
             if (this.model.get(attribute1)) {
                 billingIsNotEmpty = true;
             }
 
             const attribute2 = this.name + Espo.Utils.upperCaseFirst(part);
+			logger.debug(`toShowCopyButton(): attribute2 → ${attribute2}`);
 
             if (this.model.get(attribute2)) {
                 shippingIsNotEmpty = true;
             }
         });
 
+		logger.debug('<<< Exiting toShowCopyButton()');
         return billingIsNotEmpty && !shippingIsNotEmpty;
     }
 }

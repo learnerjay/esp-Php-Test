@@ -27,14 +27,18 @@
  ************************************************************************/
 
 import DefaultRowActionsView from 'views/record/row-actions/default';
+const logger = console;
 
 export default class UserDefaultRowActionsView extends DefaultRowActionsView {
 
 
     getActionList() {
+		logger.debug('>>> Entering getActionList()');
         let scope = 'User';
 
+		logger.debug(`getActionList(): scope → ${scope}`);
         const model = /** @type {import('models/user').default} */this.model;
+		logger.debug(`getActionList(): model → ${model}`);
 
         if (model.isPortal()) {
             scope = 'PortalUser';
@@ -66,6 +70,7 @@ export default class UserDefaultRowActionsView extends DefaultRowActionsView {
 
         this.getAdditionalActionList().forEach(item => list.push(item));
 
+		logger.debug('<<< Exiting getActionList()');
         return list;
     }
 }

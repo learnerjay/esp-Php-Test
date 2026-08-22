@@ -28,6 +28,7 @@
 
 import $ from 'jquery';
 import Handlebars from 'handlebars';
+const logger = console;
 
 /** @module ui/autocomplete */
 
@@ -64,12 +65,14 @@ class Autocomplete {
      * @param {AutocompleteOptions} options
      */
     constructor(element, options) {
+		logger.debug(`>>> Entering constructor(element=${element},options=${options})`);
         /** @private */
         this.$element = $(element);
 
         let deferredEnter = false;
         let catchEnter = false;
         let catchEnterTimeout = null;
+		logger.debug(`constructor(element=${element},options=${options}): catchEnterTimeout → ${catchEnterTimeout}`);
 
         this.$element.on('keydown', e => {
             if (e.code === 'Tab' && !this.$element.val()) {
@@ -196,6 +199,7 @@ class Autocomplete {
 
         if (options.handleFocusMode) {
             this.initHandleFocus(options);
+			logger.debug(`<<< Exiting constructor(element=${element},options=${options})`);
         }
     }
 
@@ -204,6 +208,7 @@ class Autocomplete {
      * @param {AutocompleteOptions} options
      */
     initHandleFocus(options) {
+		logger.debug(`>>> Entering initHandleFocus(options=${options})`);
         this.$element.off('focus.autocomplete');
 
         this.$element.on('focus', () => {
@@ -229,6 +234,7 @@ class Autocomplete {
 
         if (options.handleFocusMode === 3) {
             this.$element.on('change', () => this.$element.val(''));
+			logger.debug(`<<< Exiting initHandleFocus(options=${options})`);
         }
     }
 
@@ -236,21 +242,27 @@ class Autocomplete {
      * Dispose.
      */
     dispose() {
+		logger.debug('>>> Entering dispose()');
         this.$element.autocomplete('dispose');
+		logger.debug('<<< Exiting dispose()');
     }
 
     /**
      * Hide.
      */
     hide() {
+		logger.debug('>>> Entering hide()');
         this.$element.autocomplete('hide');
+		logger.debug('<<< Exiting hide()');
     }
 
     /**
      * Clear.
      */
     clear() {
+		logger.debug('>>> Entering clear()');
         this.$element.autocomplete('clear');
+		logger.debug('<<< Exiting clear()');
     }
 }
 

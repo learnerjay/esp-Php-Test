@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import LinkMultipleFieldView from 'views/fields/link-multiple';
+const logger = console;
 
 class LinkMultipleCategoryTreeFieldView extends LinkMultipleFieldView {
 
@@ -34,6 +35,8 @@ class LinkMultipleCategoryTreeFieldView extends LinkMultipleFieldView {
     autocompleteDisabled = false
 
     getUrl(id) {
+		logger.debug(`>>> Entering getUrl(id=${id})`);
+		logger.debug(`<<< Exiting getUrl(id=${id})`);
         return '#' + this.entityType + '/list/categoryId=' + id;
     }
 }

@@ -27,20 +27,26 @@
  ************************************************************************/
 
 import RecordController from 'controllers/record';
+const logger = console;
 
 class EmailFilterController extends RecordController {
 
     actionCreate(options) {
+		logger.debug(`>>> Entering actionCreate(options=${options})`);
         const attributes = {...options.attributes};
 
         if (options.from) {
             attributes.from = options.from;
+			logger.debug(`actionCreate(options=${options}): attributes.from → ${attributes.from}`);
             attributes.name = options.from;
+			logger.debug(`actionCreate(options=${options}): attributes.name → ${attributes.name}`);
 
             options.attributes = attributes;
+			logger.debug(`actionCreate(options=${options}): options.attributes → ${options.attributes}`);
         }
 
         super.actionCreate(options);
+		logger.debug(`<<< Exiting actionCreate(options=${options})`);
     }
 }
 

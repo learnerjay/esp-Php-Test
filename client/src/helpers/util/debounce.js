@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -84,14 +85,19 @@ export default class DebounceHelper {
      * @param options
      */
     constructor(options) {
+		logger.debug(`>>> Entering constructor(options=${options})`);
         /**
          * @private
          * @type {function(...*)}
          */
+		logger.debug('>>> Entering handler()');
         this.handler = options.handler;
+		logger.debug('<<< Exiting handler()');
 
+		logger.debug(`constructor(options=${options}): this.handler → ${this.handler}`);
         this.interval = options.interval ?? this.interval;
         this.blockInterval = options.blockInterval ?? this.blockInterval;
+		logger.debug(`constructor(options=${options}): this.blockInterval → ${this.blockInterval}`);
     }
 
     /**
@@ -100,7 +106,9 @@ export default class DebounceHelper {
      * @param {...*} [arguments]
      */
     process() {
+		logger.debug('>>> Entering process()');
         const handle = () => {
+			logger.debug('>>> Entering handle()');
             if (this.blocked) {
                 this.blockedCallCount ++;
 
@@ -110,6 +118,8 @@ export default class DebounceHelper {
             if (this.blockedInProcess) {
                 this.calledWhenProcessBlocked = true;
 
+				logger.debug(`process(): this.calledWhenProcessBlocked → ${this.calledWhenProcessBlocked}`);
+			logger.debug(`handle(): this.calledWhenProcessBlocked → ${this.calledWhenProcessBlocked}`);
                 return;
             }
 
@@ -117,10 +127,12 @@ export default class DebounceHelper {
 
             this.blockedInProcess = true;
 
+			logger.debug(`process(): this.blockedInProcess → ${this.blockedInProcess}`);
             setTimeout(() => {
                 const reRun = this.calledWhenProcessBlocked;
 
                 this.blockedInProcess = false;
+				logger.debug(`handle(): this.blockedInProcess → ${this.blockedInProcess}`);
                 this.calledWhenProcessBlocked = false;
 
                 if (reRun) {
@@ -130,6 +142,7 @@ export default class DebounceHelper {
         };
 
         handle();
+		logger.debug('<<< Exiting process()');
     }
 
     /**
@@ -138,9 +151,11 @@ export default class DebounceHelper {
      * @since 9.2.0
      */
     block() {
+		logger.debug('>>> Entering block()');
         this.blocked = true;
 
         if (this.blockTimeoutId) {
+			logger.debug(`block(): this.blocked → ${this.blocked}`);
             clearTimeout(this.blockTimeoutId);
         }
 
@@ -149,9 +164,11 @@ export default class DebounceHelper {
             const toProcess = this.blockedCallCount > 1;
             this.blockedCallCount = 0;
 
+			logger.debug(`block(): this.blockedCallCount → ${this.blockedCallCount}`);
             if (toProcess) {
                 this.process();
             }
         }, this.blockInterval)
+		logger.debug('<<< Exiting block()');
     }
 }

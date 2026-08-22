@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 export default class FieldAttributesFieldView extends BaseFieldView {
 
@@ -77,6 +78,8 @@ export default class FieldAttributesFieldView extends BaseFieldView {
     `
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             dataList: this.model.attributes.attributes || [],
         };

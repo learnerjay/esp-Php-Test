@@ -30,6 +30,7 @@
 
 import Controller from 'controller';
 import BaseView from 'views/base';
+const logger = console;
 
 /**
  * A base controller.
@@ -38,14 +39,17 @@ class BaseController extends Controller {
 
     constructor(params, injections) {
         super(params, injections);
+		logger.debug(`>>> Entering constructor(params=${params},injections=${injections})`);
 
         this.on('logout', () => this._clearAllStoredMainViews());
+		logger.debug(`<<< Exiting constructor(params=${params},injections=${injections})`);
     }
 
     /**
      * @private
      */
     _clearAllStoredMainViews() {
+		logger.debug('>>> Entering _clearAllStoredMainViews()');
         for (const name in this.params) {
             if (!name.startsWith('mainView-')) {
                 continue;
@@ -63,6 +67,7 @@ class BaseController extends Controller {
             }
 
             this.unset(actualKey);
+			logger.debug('<<< Exiting _clearAllStoredMainViews()');
         }
     }
 
@@ -72,6 +77,7 @@ class BaseController extends Controller {
      * @param {string} scope
      */
     clearScopeStoredMainView(scope) {
+		logger.debug(`>>> Entering clearScopeStoredMainView(scope=${scope})`);
         for (const key in this.params) {
             if (!key.startsWith(`mainView-${scope}-`)) {
                 continue;
@@ -86,6 +92,7 @@ class BaseController extends Controller {
             }
 
             this.unset(key);
+			logger.debug(`<<< Exiting clearScopeStoredMainView(scope=${scope})`);
         }
     }
 
@@ -98,10 +105,14 @@ class BaseController extends Controller {
      * }} [options]
      */
     login(options) {
+		logger.debug(`>>> Entering login(options=${options})`);
         const viewName = this.getConfig().get('loginView') || 'views/login';
 
+		logger.debug(`login(options=${options}): viewName → ${viewName}`);
         const anotherUser = (options || {}).anotherUser;
+		logger.debug(`login(options=${options}): anotherUser → ${anotherUser}`);
         const prefilledUsername = (options || {}).username;
+		logger.debug(`login(options=${options}): prefilledUsername → ${prefilledUsername}`);
 
         const viewOptions = {
             anotherUser: anotherUser,
@@ -143,6 +154,8 @@ class BaseController extends Controller {
 
     /** @private */
     normalizeLoginData(userName, data) {
+		logger.debug(`>>> Entering normalizeLoginData(userName=${userName},data=${data})`);
+		logger.debug(`<<< Exiting normalizeLoginData(userName=${userName},data=${data})`);
         return {
             auth: {
                 userName: userName,
@@ -162,36 +175,46 @@ class BaseController extends Controller {
      * Log out.
      */
     logout() {
+		logger.debug('>>> Entering logout()');
         const title = this.getConfig().get('applicationName') || 'EspoCRM';
 
+		logger.debug(`logout(): title → ${title}`);
         $('head title').text(title);
 
         this.trigger('logout');
+		logger.debug('<<< Exiting logout()');
     }
 
     /**
      * Clear cache.
      */
     clearCache() {
+		logger.debug('>>> Entering clearCache()');
         this.entire('views/clear-cache', {
             cache: this.getCache(),
         }, view => {
             view.render();
         });
+		logger.debug('<<< Exiting clearCache()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionLogin() {
+		logger.debug('>>> Entering actionLogin()');
         this.login();
+		logger.debug('<<< Exiting actionLogin()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionLogout() {
+		logger.debug('>>> Entering actionLogout()');
         this.logout();
+		logger.debug('<<< Exiting actionLogout()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionLogoutWait() {
+		logger.debug('>>> Entering actionLogoutWait()');
         this.entire('views/base', {template: 'logout-wait'}, view => {
             view.render()
                 .then(() => Espo.Ui.notifyWait())
@@ -200,35 +223,47 @@ class BaseController extends Controller {
 
     // noinspection JSUnusedGlobalSymbols
     actionClearCache() {
+		logger.debug('>>> Entering actionClearCache()');
         this.clearCache();
+		logger.debug('<<< Exiting actionClearCache()');
     }
 
     /**
      * Error Not Found.
      */
     error404() {
+		logger.debug('>>> Entering error404()');
         const view = new BaseView({template: 'errors/404'});
 
+		logger.debug(`error404(): view → ${view}`);
         this.entire(view);
+		logger.debug('<<< Exiting error404()');
     }
 
     /**
      * Error Forbidden.
      */
     error403() {
+		logger.debug('>>> Entering error403()');
         const view = new BaseView({template: 'errors/403'});
 
+		logger.debug(`error403(): view → ${view}`);
         this.entire(view);
+		logger.debug('<<< Exiting error403()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionError404() {
+		logger.debug('>>> Entering actionError404()');
         this.error404();
+		logger.debug('<<< Exiting actionError404()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionError403() {
+		logger.debug('>>> Entering actionError403()');
         this.error403();
+		logger.debug('<<< Exiting actionError403()');
     }
 }
 

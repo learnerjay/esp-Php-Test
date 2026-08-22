@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,6 +28,7 @@
  ************************************************************************/
 
 define('crm:views/knowledge-base-article/list', ['views/list-with-categories'], function (Dep) {
+logger.debug(`>>> Entering define(categoryScope=${categoryScope})`);
 
     return Dep.extend({
 

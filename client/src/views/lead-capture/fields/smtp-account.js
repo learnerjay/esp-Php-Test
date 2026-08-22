@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
@@ -37,10 +38,13 @@ export default class extends EnumFieldView {
     dataUrl = 'LeadCapture/action/smtpAccountDataList'
 
     getAttributeList() {
+		logger.debug('>>> Entering getAttributeList()');
+		logger.debug('<<< Exiting getAttributeList()');
         return [this.name, 'inboundEmailId'];
     }
 
     data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         data.valueIsSet = this.model.has('inboundEmailId');
@@ -50,20 +54,24 @@ export default class extends EnumFieldView {
 
         data.valueTranslated = data.value != null ? this.translatedOptions[data.value] : undefined;
 
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         super.setupOptions();
 
         this.params.options = [];
         this.translatedOptions = {};
 
+		logger.debug(`setupOptions(): this.translatedOptions → ${this.translatedOptions}`);
         this.params.options.push('');
 
         if (!this.loadedOptionList) {
             if (this.model.get('inboundEmailId')) {
                 const item = 'inboundEmail:' + this.model.get('inboundEmailId');
+				logger.debug(`setupOptions(): item → ${item}`);
 
                 this.params.options.push(item);
 
@@ -84,9 +92,11 @@ export default class extends EnumFieldView {
         this.translatedOptions[''] =
             this.getConfig().get('outboundEmailFromAddress') +
             ' (' + this.translate('system', 'labels', 'MassEmail') + ')';
+			logger.debug('<<< Exiting setupOptions()');
     }
 
     getValueForDisplay() {
+		logger.debug('>>> Entering getValueForDisplay()');
         if (!this.model.has(this.name)) {
             if (this.model.has('inboundEmailId')) {
                 if (this.model.get('inboundEmailId')) {
@@ -99,10 +109,12 @@ export default class extends EnumFieldView {
             }
         }
 
+		logger.debug('<<< Exiting getValueForDisplay()');
         return this.model.get(this.name);
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         if (
@@ -116,12 +128,16 @@ export default class extends EnumFieldView {
 
                 this.loadedOptionList = [];
 
+				logger.debug(`setup(): this.loadedOptionList → ${this.loadedOptionList}`);
                 this.loadedOptionTranslations = {};
                 this.loadedOptionAddresses = {};
+				logger.debug(`setup(): this.loadedOptionTranslations → ${this.loadedOptionTranslations}`);
                 this.loadedOptionFromNames = {};
 
+				logger.debug(`setup(): this.loadedOptionAddresses → ${this.loadedOptionAddresses}`);
                 dataList.forEach(item => {
                     this.loadedOptionList.push(item.key);
+					logger.debug(`setup(): this.loadedOptionFromNames → ${this.loadedOptionFromNames}`);
 
                     this.loadedOptionTranslations[item.key] = item.emailAddress;
                     this.loadedOptionAddresses[item.key] = item.emailAddress;
@@ -131,20 +147,26 @@ export default class extends EnumFieldView {
                 this.setupOptions();
                 this.reRender();
             });
+			logger.debug('<<< Exiting setup()');
         }
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const data = {};
         const value = this.$element.val();
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
+		logger.debug(`fetch(): value → ${value}`);
 
         data[this.name] = value;
 
         if (!value || value === '') {
             data.inboundEmailId = null;
+			logger.debug(`fetch(): data.inboundEmailId → ${data.inboundEmailId}`);
             data.inboundEmailName = null;
         } else {
             const arr = value.split(':');
+			logger.debug(`fetch(): arr → ${arr}`);
 
             if (arr.length > 1) {
                 data.inboundEmailId = arr[1];
@@ -152,6 +174,7 @@ export default class extends EnumFieldView {
             }
         }
 
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 }

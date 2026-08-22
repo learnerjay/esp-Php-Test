@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseNotificationItemView from 'views/notification/items/base';
+const logger = console;
 
 class EmailReceivedNotificationItemView extends BaseNotificationItemView {
 
@@ -35,6 +36,8 @@ class EmailReceivedNotificationItemView extends BaseNotificationItemView {
     template = 'notification/items/email-received'
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             emailId: this.emailId,
@@ -43,11 +46,13 @@ class EmailReceivedNotificationItemView extends BaseNotificationItemView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         const data = /** @type {Record} */this.model.get('data') || {};
 
         this.userId = data.userId;
 
         this.messageData['entityType'] = this.translateEntityType(data.entityType);
+		logger.debug(`setup(): this.userId → ${this.userId}`);
 
         if (data.personEntityId) {
             this.messageData['from'] =
@@ -59,14 +64,17 @@ class EmailReceivedNotificationItemView extends BaseNotificationItemView {
         }
         else {
             const text = data.fromString || this.translate('empty address');
+			logger.debug(`setup(): text → ${text}`);
 
             this.messageData['from'] = $('<span>').text(text);
         }
 
         this.emailId = data.emailId;
         this.emailName = data.emailName;
+		logger.debug(`setup(): this.emailId → ${this.emailId}`);
 
         this.createMessage();
+		logger.debug('<<< Exiting setup()');
     }
 }
 

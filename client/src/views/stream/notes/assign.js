@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import NoteStreamView from 'views/stream/note';
+const logger = console;
 
 /** @module views/stream/notes/assign */
 
@@ -36,14 +37,19 @@ class AssignNoteStreamView extends NoteStreamView {
     messageName = 'assign'
 
     init() {
+		logger.debug('>>> Entering init()');
         if (this.getUser().isAdmin()) {
             this.isRemovable = true;
         }
 
+		logger.debug(`init(): this.isRemovable → ${this.isRemovable}`);
         super.init();
+		logger.debug('<<< Exiting init()');
     }
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             iconHtml: this.getIconHtml(),
@@ -60,20 +66,25 @@ class AssignNoteStreamView extends NoteStreamView {
      */
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.setupData();
 
         this.createMessage();
+		logger.debug('<<< Exiting setup()');
     }
 
     setupData() {
+		logger.debug('>>> Entering setupData()');
         /** @type {module:views/stream/notes/assign~data} */
         const data = this.model.get('data') || {};
 
         this.assignedUserId = data.assignedUserId || null;
         this.assignedUserName = data.assignedUserName || data.assignedUserId || null;
 
+		logger.debug(`setupData(): this.assignedUserId → ${this.assignedUserId}`);
         if (data.addedAssignedUsers) {
             this.setupDataMulti(data);
+			logger.debug(`setupData(): this.assignedUserName → ${this.assignedUserName}`);
 
             if (this.isThis) {
                 this.messageName += 'This';
@@ -119,6 +130,7 @@ class AssignNoteStreamView extends NoteStreamView {
         }
 
         this.messageName += 'Void';
+		logger.debug('<<< Exiting setupData()');
     }
 
     /**
@@ -126,10 +138,12 @@ class AssignNoteStreamView extends NoteStreamView {
      * @param {module:views/stream/notes/assign~data} data
      */
     setupDataMulti(data) {
+		logger.debug(`>>> Entering setupDataMulti(data=${data})`);
         this.messageName = 'assignMultiAdd';
 
         const added = data.addedAssignedUsers;
         const removed = data.removedAssignedUsers;
+		logger.debug(`setupDataMulti(data=${data}): this.messageName → ${this.messageName}`);
 
         if (!added || !removed) {
             return;
@@ -148,6 +162,7 @@ class AssignNoteStreamView extends NoteStreamView {
         if (removed.length) {
             this.messageData['removedAssignee'] = this.createUsersElement(removed);
         }
+		logger.debug(`<<< Exiting setupDataMulti(data=${data})`);
     }
 
     /**
@@ -156,18 +171,25 @@ class AssignNoteStreamView extends NoteStreamView {
      * @return {HTMLElement}
      */
     createUsersElement(users) {
+		logger.debug(`>>> Entering createUsersElement(users=${users})`);
         const wrapper = document.createElement('span');
 
+		logger.debug(`createUsersElement(users=${users}): wrapper → ${wrapper}`);
         users.forEach((it, i) => {
             const a = document.createElement('a');
+			logger.debug(`createUsersElement(users=${users}): a → ${a}`);
             a.href = `#User/view/${it.id}`;
             a.text = it.name || it.id;
+			logger.debug(`createUsersElement(users=${users}): a.href → ${a.href}`);
+			logger.debug(`createUsersElement(users=${users}): a.text → ${a.text}`);
             a.dataset.id = it.id;
             a.dataset.scope = 'User';
 
             const span = document.createElement('span');
+			logger.debug(`createUsersElement(users=${users}): span → ${span}`);
             span.className = 'nowrap name-avatar';
             span.innerHTML = this.getHelper().getAvatarHtml(it.id, 'small', 16, 'avatar-link');
+			logger.debug(`createUsersElement(users=${users}): span.className → ${span.className}`);
             span.appendChild(a);
 
             wrapper.appendChild(span);
@@ -177,6 +199,7 @@ class AssignNoteStreamView extends NoteStreamView {
             }
         });
 
+		logger.debug(`<<< Exiting createUsersElement(users=${users})`);
         return wrapper;
     }
 }

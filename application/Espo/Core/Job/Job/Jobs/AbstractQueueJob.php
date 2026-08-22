@@ -44,8 +44,11 @@ abstract class AbstractQueueJob implements JobDataLess
 
     public function run(): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $limit = $this->portionNumberProvider->get($this->queue);
+		error_log(sprintf('>>> Entering run()'));
 
         $this->jobManager->processQueue($this->queue, $limit);
+		error_log(sprintf('<<< Exiting run()'));
     }
 }

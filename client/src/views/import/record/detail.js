@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import DetailRecordView from 'views/record/detail';
+const logger = console;
 
 class ImportDetailRecordView extends DetailRecordView {
 
@@ -37,15 +38,19 @@ class ImportDetailRecordView extends DetailRecordView {
     duplicateAction = false
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.fetchCounter = 0;
         this.setupChecking();
+		logger.debug(`setup(): this.fetchCounter → ${this.fetchCounter}`);
 
         this.hideActionItem('delete');
+		logger.debug('<<< Exiting setup()');
     }
 
     setupChecking() {
+		logger.debug('>>> Entering setupChecking()');
         if (!this.model.has('status')) {
             this.listenToOnce(this.model, 'sync', this.setupChecking.bind(this));
 
@@ -61,15 +66,19 @@ class ImportDetailRecordView extends DetailRecordView {
         this.on('remove', () => {
             this.stopChecking = true;
         });
+		logger.debug('<<< Exiting setupChecking()');
     }
 
     runChecking() {
+		logger.debug('>>> Entering runChecking()');
         if (this.stopChecking) {
             return;
         }
 
+		const _start_runChecking = Date.now();
         this.model.fetch().then(() => {
             const isFinished = !~['In Process', 'Pending', 'Standby'].indexOf(this.model.get('status'));
+			logger.debug(`runChecking(): isFinished → ${isFinished}`);
 
             if (this.fetchCounter < this.resultPanelFetchLimit && !isFinished) {
                 this.fetchResultPanels();
@@ -78,6 +87,7 @@ class ImportDetailRecordView extends DetailRecordView {
             if (isFinished) {
                 this.fetchResultPanels();
 
+				logger.info(`runChecking(): API call took ${Date.now() - _start_runChecking} ms`);
                 return;
             }
 
@@ -85,32 +95,41 @@ class ImportDetailRecordView extends DetailRecordView {
         });
 
         this.fetchCounter++;
+		logger.debug('<<< Exiting runChecking()');
     }
 
     fetchResultPanels() {
+		logger.debug('>>> Entering fetchResultPanels()');
         const bottomView = this.getView('bottom');
 
+		const _start_fetchResultPanels = Date.now();
+		logger.debug(`fetchResultPanels(): bottomView → ${bottomView}`);
         if (!bottomView) {
             return;
         }
 
         const importedView = bottomView.getView('imported');
+		logger.debug(`fetchResultPanels(): importedView → ${importedView}`);
 
         if (importedView && importedView.collection) {
             importedView.collection.fetch();
         }
 
+		logger.info(`fetchResultPanels(): API call took ${Date.now() - _start_fetchResultPanels} ms`);
         const duplicatesView = bottomView.getView('duplicates');
+		logger.debug(`fetchResultPanels(): duplicatesView → ${duplicatesView}`);
 
         if (duplicatesView && duplicatesView.collection) {
             duplicatesView.collection.fetch();
         }
 
         const updatedView = bottomView.getView('updated');
+		logger.debug(`fetchResultPanels(): updatedView → ${updatedView}`);
 
         if (updatedView && updatedView.collection) {
             updatedView.collection.fetch();
         }
+		logger.debug('<<< Exiting fetchResultPanels()');
     }
 }
 

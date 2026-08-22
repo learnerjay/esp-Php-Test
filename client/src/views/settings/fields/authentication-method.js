@@ -27,17 +27,21 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         this.params.options = [];
 
         const defs = this.getMetadata().get(['authenticationMethods']) || {};
+		logger.debug(`setupOptions(): defs → ${defs}`);
 
         for (const method in defs) {
             if (defs[method].settings && defs[method].settings.isAvailable) {
                 this.params.options.push(method);
+				logger.debug('<<< Exiting setupOptions()');
             }
         }
     }

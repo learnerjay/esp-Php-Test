@@ -28,6 +28,7 @@
 
 import RelationshipPanelView from 'views/record/panels/relationship';
 import CreateRelatedHelper from 'helpers/record/create-related';
+const logger = console;
 
 export default class TasksRelationshipPanelView extends RelationshipPanelView {
 
@@ -81,22 +82,27 @@ export default class TasksRelationshipPanelView extends RelationshipPanelView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.parentScope = this.model.entityType;
         this.link = 'tasks';
 
         this.panelName = 'tasksSide';
 
         this.defs.create = true;
+		logger.debug(`setup(): this.parentScope → ${this.parentScope}`);
 
         if (this.parentScope === 'Account') {
             this.link = 'tasksPrimary';
+			logger.debug(`setup(): this.link → ${this.link}`);
         }
 
+		logger.debug(`setup(): this.panelName → ${this.panelName}`);
         this.url = this.model.entityType + '/' + this.model.id + '/' + this.link;
 
         this.setupListLayout();
         this.setupSorting();
 
+		logger.debug(`setup(): this.url → ${this.url}`);
         if (this.filterList && this.filterList.length) {
             this.filter = this.getStoredFilter();
         }
@@ -110,9 +116,14 @@ export default class TasksRelationshipPanelView extends RelationshipPanelView {
         this.getCollectionFactory().create('Task', (collection) => {
             this.collection = collection;
             collection.seeds = this.seeds;
+			logger.debug(`setup(): this.collection → ${this.collection}`);
+			logger.debug(`setup(): collection.seeds → ${collection.seeds}`);
             collection.url = this.url;
             collection.orderBy = this.defaultOrderBy;
             collection.order = this.defaultOrder;
+			logger.debug(`setup(): collection.url → ${collection.url}`);
+			logger.debug(`setup(): collection.orderBy → ${collection.orderBy}`);
+			logger.debug(`setup(): collection.order → ${collection.order}`);
             collection.maxSize = this.getConfig().get('recordsPerPageSmall') || 5;
 
             this.setFilter(this.filter);
@@ -122,9 +133,11 @@ export default class TasksRelationshipPanelView extends RelationshipPanelView {
         this.once('show', () => {
             if (!this.isRendered() && !this.isBeingRendered()) {
                 this.collection.fetch();
+				const _startApi_setup = Date.now();
             }
         });
 
+		logger.info(`setup(): API call took ${Date.now() - _startApi_setup} ms`);
         let events = `update-related:${this.link} update-all`;
 
         if (this.parentScope === 'Account') {
@@ -132,12 +145,14 @@ export default class TasksRelationshipPanelView extends RelationshipPanelView {
         }
 
         this.listenTo(this.model, events, () => this.collection.fetch());
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
      * @private
      */
     setupListLayout() {
+		logger.debug('>>> Entering setupListLayout()');
         if (!this.getMetadata().get(`scopes.Task.assignedUsers`)) {
             return;
         }
@@ -157,9 +172,11 @@ export default class TasksRelationshipPanelView extends RelationshipPanelView {
                 name: 'assignedUsers',
             }
         ]);
+		logger.debug('<<< Exiting setupListLayout()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.createView('list', 'views/record/list-expanded', {
             selector: '> .list-container',
             pagination: false,
@@ -177,6 +194,8 @@ export default class TasksRelationshipPanelView extends RelationshipPanelView {
 
                 if (!this.disabled) {
                     this.collection.fetch();
+					const _start_afterRender = Date.now();
+					logger.info(`afterRender(): API call took ${Date.now() - _start_afterRender} ms`);
 
                     return;
                 }
@@ -187,39 +206,53 @@ export default class TasksRelationshipPanelView extends RelationshipPanelView {
     }
 
     actionCreateRelated() {
+		logger.debug('>>> Entering actionCreateRelated()');
         this.actionCreateTask();
+		logger.debug('<<< Exiting actionCreateRelated()');
     }
 
     actionCreateTask() {
+		logger.debug('>>> Entering actionCreateTask()');
         let link = this.link;
 
+		logger.debug(`actionCreateTask(): link → ${link}`);
         if (this.parentScope === 'Account') {
             link = 'tasks';
         }
 
         const helper = new CreateRelatedHelper(this);
+		logger.debug(`actionCreateTask(): helper → ${helper}`);
 
         helper.process(this.model, link)
+		logger.debug('<<< Exiting actionCreateTask()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionComplete(data) {
+		logger.debug(`>>> Entering actionComplete(data=${data})`);
         const id = data.id;
 
+		logger.debug(`actionComplete(data=${data}): id → ${id}`);
         if (!id) {
             return;
         }
 
         const model = this.collection.get(id);
 
+		logger.debug(`actionComplete(data=${data}): model → ${model}`);
+		const _startApi_actionComplete = Date.now();
         model.save({status: 'Completed'}, {patch: true})
             .then(() => this.collection.fetch());
+			logger.debug(`<<< Exiting actionComplete(data=${data})`);
     }
 
     actionViewRelatedList(data) {
+		logger.debug(`>>> Entering actionViewRelatedList(data=${data})`);
         data.viewOptions = data.viewOptions || {};
         data.viewOptions.massUnlinkDisabled = true;
+		logger.debug(`actionViewRelatedList(data=${data}): data.viewOptions → ${data.viewOptions}`);
 
         super.actionViewRelatedList(data);
+		logger.debug(`<<< Exiting actionViewRelatedList(data=${data})`);
     }
 }

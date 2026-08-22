@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,6 +28,7 @@
  ************************************************************************/
 
 define('crm:views/contact/fields/account-role', ['views/fields/varchar'], function (Dep) {
+logger.debug(`>>> Entering define(detailTemplate=${detailTemplate})`);
 
     return Dep.extend({
 
@@ -34,29 +36,37 @@ define('crm:views/contact/fields/account-role', ['views/fields/varchar'], functi
         listTemplate: 'crm:contact/fields/account-role/detail',
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
             this.listenTo(this.model, 'change:title', () => {
                 this.model.set('accountRole', this.model.get('title'));
             });
+			logger.debug('<<< Exiting setup()');
         },
 
         getAttributeList: function () {
+			logger.debug('>>> Entering getAttributeList()');
             var list = Dep.prototype.getAttributeList.call(this);
 
+			logger.debug(`getAttributeList(): list → ${list}`);
             list.push('title');
             list.push('accountIsInactive');
 
+			logger.debug('<<< Exiting getAttributeList()');
             return list;
         },
 
         data: function () {
+			logger.debug('>>> Entering data()');
             var data = Dep.prototype.data.call(this);
+			logger.debug(`<<< Exiting define(detailTemplate=${detailTemplate})`);
 
             if (this.model.has('accountIsInactive')) {
                 data.accountIsInactive = this.model.get('accountIsInactive');
             }
 
+			logger.debug('<<< Exiting data()');
             return data;
         }
     });

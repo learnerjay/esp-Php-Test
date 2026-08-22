@@ -30,6 +30,7 @@
 
 import View from 'view';
 import HeaderButtonsView from 'views/main/header-buttons';
+const logger = console;
 
 class HeaderView extends View {
 
@@ -42,6 +43,7 @@ class HeaderView extends View {
     scope
 
     data() {
+		logger.debug('>>> Entering data()');
         const data = {};
 
         if ('getHeader' in this.getParentMainView()) {
@@ -52,8 +54,10 @@ class HeaderView extends View {
         data.items = this.getItems();
 
         const dropdown = (data.items || {}).dropdown || [];
+		logger.debug(`data(): dropdown → ${dropdown}`);
 
         data.hasVisibleDropdownItems = false;
+		logger.debug(`data(): data.hasVisibleDropdownItems → ${data.hasVisibleDropdownItems}`);
 
         dropdown.forEach(item => {
             if (!item.hidden) {
@@ -62,20 +66,27 @@ class HeaderView extends View {
         });
 
         data.noBreakWords = this.options.fontSizeFlexible;
+		logger.debug(`data(): data.noBreakWords → ${data.noBreakWords}`);
+		logger.debug(`data(): data.menuItemsHidden → ${data.menuItemsHidden}`);
         data.isXsSingleRow = this.options.isXsSingleRow;
+		logger.debug(`data(): data.isXsSingleRow → ${data.isXsSingleRow}`);
         data.menuItemsHidden = this.menuItemsHidden;
 
         if ((data.items.buttons || []).length < 2) {
             data.isHeaderAdditionalSpace = true;
+			logger.debug(`data(): data.isHeaderAdditionalSpace → ${data.isHeaderAdditionalSpace}`);
         }
 
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.scope = this.options.scope;
 
         this.setupButtons();
+		logger.debug(`setup(): this.scope → ${this.scope}`);
 
         if (this.model) {
             this.listenTo(this.model, 'after:save', () => {
@@ -87,10 +98,12 @@ class HeaderView extends View {
 
         this.wasRendered = false;
 
+		logger.debug(`setup(): this.wasRendered → ${this.wasRendered}`);
         if (this.options.fontSizeFlexible) {
             this.on('action-item-update', () => {
                 if (this.isRendered()) {
                     this.adjustFontSize();
+					logger.debug('<<< Exiting setup()');
                 }
             });
         }
@@ -102,11 +115,14 @@ class HeaderView extends View {
      * @return {Promise}
      */
     async hideAllMenuItems() {
+		logger.debug('>>> Entering hideAllMenuItems()');
         this.menuItemsHidden = true;
 
         await this.reRenderButtons();
+		logger.debug(`hideAllMenuItems(): this.menuItemsHidden → ${this.menuItemsHidden}`);
 
         this.adjustFontSize();
+		logger.debug('<<< Exiting hideAllMenuItems()');
     }
 
     /**
@@ -115,19 +131,24 @@ class HeaderView extends View {
      * @return {Promise}
      */
     async showAllActionItems() {
+		logger.debug('>>> Entering showAllActionItems()');
         this.menuItemsHidden = false;
 
         await this.reRenderButtons();
+		logger.debug(`showAllActionItems(): this.menuItemsHidden → ${this.menuItemsHidden}`);
 
         this.adjustFontSize();
+		logger.debug('<<< Exiting showAllActionItems()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         if (this.options.fontSizeFlexible) {
             /** @private */
             this.$headerBreadcrumps = this.$el.find('.header-breadcrumbs');
             this._titleIsInitiated = false;
 
+			logger.debug(`afterRender(): this._titleIsInitiated → ${this._titleIsInitiated}`);
             this.adjustFontSize();
         }
 
@@ -136,6 +157,7 @@ class HeaderView extends View {
         }
 
         this.wasRendered = true;
+		logger.debug(`afterRender(): this.wasRendered → ${this.wasRendered}`);
     }
 
     /**
@@ -143,13 +165,16 @@ class HeaderView extends View {
      * @param {number} step
      */
     adjustFontSize(step = 0) {
+		logger.debug(`>>> Entering adjustFontSize(step=${step})`);
         if (!step) {
             this.fontSizePercentage = 100;
         }
 
+		logger.debug(`adjustFontSize(step=${step}): this.fontSizePercentage → ${this.fontSizePercentage}`);
         const $container = this.$headerBreadcrumps;
 
         const containerWidth = $container.width();
+		logger.debug(`adjustFontSize(step=${step}): containerWidth → ${containerWidth}`);
         let childrenWidth = 0;
 
         $container.children().each((i, el) => {
@@ -167,11 +192,13 @@ class HeaderView extends View {
 
             this._titleIsInitiated = true;
 
+			logger.debug(`adjustFontSize(step=${step}): this._titleIsInitiated → ${this._titleIsInitiated}`);
             $container.addClass('overlapped');
 
             this.$el.find('.title').each((i, el) => {
                 const $el = $(el);
                 const text = $(el).text();
+				logger.debug(`adjustFontSize(step=${step}): text → ${text}`);
 
                 $el.attr('title', text);
 
@@ -208,6 +235,7 @@ class HeaderView extends View {
         }
 
         this.adjustFontSize(step + 1);
+		logger.debug(`<<< Exiting adjustFontSize(step=${step})`);
     }
 
     /**
@@ -219,6 +247,8 @@ class HeaderView extends View {
      * }}
      */
     getItems() {
+		logger.debug('>>> Entering getItems()');
+		logger.debug('<<< Exiting getItems()');
         return this.getParentMainView().getMenu() || {};
     }
 
@@ -226,6 +256,8 @@ class HeaderView extends View {
      * @return {import('views/main').default}
      */
     getParentMainView() {
+		logger.debug('>>> Entering getParentMainView()');
+		logger.debug('<<< Exiting getParentMainView()');
         return /** @type {import('views/main').default} */this.getParentView();
     }
 
@@ -233,6 +265,7 @@ class HeaderView extends View {
      * @private
      */
     setupButtons() {
+		logger.debug('>>> Entering setupButtons()');
         const view = new HeaderButtonsView({
             scope: this.scope ?? this.model?.entityType ?? null,
             dataProvider: () => {
@@ -248,6 +281,7 @@ class HeaderView extends View {
         });
 
         this.assignView('buttons', view);
+		logger.debug('<<< Exiting setupButtons()');
     }
 
     /**
@@ -255,6 +289,8 @@ class HeaderView extends View {
      * @return {HeaderButtonsView}
      */
     getButtonsView() {
+		logger.debug('>>> Entering getButtonsView()');
+		logger.debug('<<< Exiting getButtonsView()');
         return this.getView('buttons');
     }
 
@@ -264,11 +300,13 @@ class HeaderView extends View {
      * @since 10.0.0
      */
     async reRenderButtons() {
+		logger.debug('>>> Entering reRenderButtons()');
         if (!this.isReady) {
             return;
         }
 
         await this.getButtonsView()?.reRender({buffer: true});
+		logger.debug('<<< Exiting reRenderButtons()');
     }
 }
 

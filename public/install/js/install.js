@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,22 +28,28 @@
  ************************************************************************/
 
 var InstallScript = function(opt) {
+	logger.debug(`>>> Entering InstallScript(opt=${opt})`);
 	this.reChecking = false;
 
 	if (typeof(opt.action) !== 'undefined') {
+		logger.debug(`InstallScript(opt=${opt}): this.reChecking → ${this.reChecking}`);
 		var action = opt.action;
+		logger.debug(`InstallScript(opt=${opt}): action → ${action}`);
 		this.action = action;
 		this[action]();
+		logger.debug(`InstallScript(opt=${opt}): this.action → ${this.action}`);
 	}
 
 	if (typeof(opt.langs) !== 'undefined') {
 		this.langs = opt.langs;
 	}
 
+	logger.debug(`InstallScript(opt=${opt}): this.langs → ${this.langs}`);
 	if (typeof(opt.modRewriteUrl) !== 'undefined') {
 		this.modRewriteUrl = opt.modRewriteUrl;
 	}
 
+	logger.debug(`InstallScript(opt=${opt}): this.modRewriteUrl → ${this.modRewriteUrl}`);
 	if (typeof(opt.apiPath) !== 'undefined') {
 		this.apiPath = opt.apiPath.substr(1) + '/';
 	}
@@ -51,14 +58,18 @@ var InstallScript = function(opt) {
 		this.serverType = opt.serverType;
 	}
 
+	logger.debug(`InstallScript(opt=${opt}): this.serverType → ${this.serverType}`);
 	if (typeof(opt.OS) !== 'undefined') {
 		this.OS = opt.OS;
 	}
 
+	logger.debug(`InstallScript(opt=${opt}): this.OS → ${this.OS}`);
 	this.connSett = {};
 	this.userSett = {};
+	logger.debug(`InstallScript(opt=${opt}): this.connSett → ${this.connSett}`);
 	this.systemSettings = {};
 	this.emailSettings = {};
+	logger.debug(`InstallScript(opt=${opt}): this.userSett → ${this.userSett}`);
 	this.checkActions = [
 		{
 			'action': 'checkPermission',
@@ -78,18 +89,26 @@ var InstallScript = function(opt) {
 		}
 
 	];
+	logger.debug(`InstallScript(opt=${opt}): this.emailSettings → ${this.emailSettings}`);
+	logger.debug(`InstallScript(opt=${opt}): this.checkActions → ${this.checkActions}`);
 	this.checkIndex = 0;
+	logger.debug(`InstallScript(opt=${opt}): this.checkIndex → ${this.checkIndex}`);
 	this.checkError = false;
 
     this.initSanitizeHtml();
+	logger.debug(`InstallScript(opt=${opt}): this.checkError → ${this.checkError}`);
 }
 
 InstallScript.prototype.main = function() {
+	logger.debug('>>> Entering function()');
 	var self = this;
+	logger.debug('<<< Exiting function()');
 	var nextAction = 'step1';
 
 	$("#start").click(function(){
+		logger.debug('>>> Entering click()');
 		$(this).attr('disabled', 'disabled');
+		logger.debug(`function(): nextAction → ${nextAction}`);
 		self.goTo(nextAction);
 	});
 
@@ -99,12 +118,15 @@ InstallScript.prototype.main = function() {
 
 	$('[name="theme"]').change(() => {
 		this.goTo(self.action);
+	logger.debug(`<<< Exiting function(action=${action})`);
+	logger.debug(`<<< Exiting function(onlyPath=${onlyPath})`);
 	});
 }
 
 InstallScript.prototype.step1 = function() {
 	var self = this;
 	var backAction = 'main';
+	logger.debug(`function(): backAction → ${backAction}`);
 	var nextAction = 'step2';
 
 	$('#back').click(function(){
@@ -115,6 +137,7 @@ InstallScript.prototype.step1 = function() {
 	$("#next").click(function(){
 		$(this).attr('disabled', 'disabled');
 		var licenseAgree = $('#license-agree');
+		logger.debug(`click(): licenseAgree → ${licenseAgree}`);
 
 		if (licenseAgree.length > 0 && !licenseAgree.is(':checked')) {
 			$(this).removeAttr('disabled');
@@ -129,6 +152,7 @@ InstallScript.prototype.step1 = function() {
 InstallScript.prototype.step2 = function() {
 	var self = this;
 	var backAction = 'step1';
+	logger.debug(`function(): self → ${self}`);
 	var nextAction = 'setupConfirmation';
 
 	$('#back').click(function(){
@@ -148,20 +172,29 @@ InstallScript.prototype.step2 = function() {
 		var btn = $(this);
 		self.checkSett({
 			success: function(data) {
+				logger.debug(`>>> Entering success(data=${data})`);
 				if (data.success) {
 					if (btn.attr('id') == 'next') self.goTo(nextAction);
 					else self.showMsg({msg: self.getLang('All Settings correct', 'messages')});
+					logger.debug(`click(): btn → ${btn}`);
 				}
 				else {
 					$('#next').removeAttr('disabled');
 				}
 				$('#test-connection').removeAttr('disabled');
 				self.hideLoading();
+				logger.debug(`<<< Exiting success(data=${data})`);
+				logger.debug('>>> Entering success()');
+				logger.debug(`success(): data → ${data}`);
+				logger.debug('<<< Exiting success()');
+				logger.debug(`success(): data.action → ${data.action}`);
 			}, // success END
 			error: function() {
+				logger.debug('>>> Entering error()');
 				$('#next').removeAttr('disabled');
 				$('#test-connection').removeAttr('disabled');
 				self.hideLoading();
+				logger.debug('<<< Exiting error()');
 			}, // error END
 
 		}) // checkSett END
@@ -192,6 +225,7 @@ InstallScript.prototype.step3 = function() {
     const nextAction = 'step4';
 
     $('input[name="user-name"]').blur(function(){
+		logger.debug('>>> Entering blur()');
         let value = $(this).val();
         value = value.replace(/[^a-z0-9_\s]/gi, '').replace(/[\s]/g, '_').toLowerCase();
 		$(this).val(value);
@@ -225,11 +259,14 @@ InstallScript.prototype.step3 = function() {
 					dataType: 'json',
 				})
 				.done(function(ajaxData){
+					logger.debug('>>> Entering done()');
 					if (typeof(ajaxData) != 'undefined' && ajaxData.success) {
 						self.goTo(nextAction);
 					} else {
+						logger.debug(`click(): data.action → ${data.action}`);
 						$("#next").removeAttr('disabled');
 						self.showMsg({msg: self.getLang(ajaxData.errorMsg, 'messages'), error: true});
+						logger.debug('<<< Exiting done()');
 					}
 				})
 			},
@@ -261,6 +298,7 @@ InstallScript.prototype.step4 = function() {
 		}
 
         const data = self.systemSettings;
+		logger.debug(`click(): data → ${data}`);
 
         data.action = 'savePreferences';
 
@@ -283,6 +321,7 @@ InstallScript.prototype.errors = function() {
 
     this.reChecking = true;
 
+	logger.debug(`function(): this.reChecking → ${this.reChecking}`);
 	$("#re-check").click(function () {
 		$(this).attr('disabled', 'disabled');
 
@@ -330,6 +369,7 @@ InstallScript.prototype.checkSett = function(opt) {
     this.hideMsg();
 
     const data = this.connSett;
+	logger.debug(`function(opt=${opt}): data → ${data}`);
     data.action = 'settingsTest';
 
 	$.ajax({
@@ -340,6 +380,7 @@ InstallScript.prototype.checkSett = function(opt) {
 	})
 	.done(data => {
 		if (typeof(data.success) !== 'undefined' && data.success) {
+			logger.debug(`function(opt=${opt}): data.action → ${data.action}`);
 			data.success = true;
 		} else {
             let msg = '';
@@ -416,11 +457,13 @@ InstallScript.prototype.validate = function() {
 
     let valid = true;
     let elem = null;
+	logger.debug(`function(): elem → ${elem}`);
     let fieldRequired = [];
 
     switch (this.action) {
 		case 'step2':
 			fieldRequired = ['db-name', 'host-name', 'db-user-name', 'db-driver'];
+			logger.debug(`function(): fieldRequired → ${fieldRequired}`);
 			break;
 
 		case 'step3':
@@ -459,6 +502,7 @@ InstallScript.prototype.validate = function() {
 		$('[name="decimalMark"]').parent().parent().addClass('has-error');
 
         const msg = this.getLang('Thousand Separator and Decimal Mark equal', 'messages');
+		logger.debug(`function(): msg → ${msg}`);
         this.showMsg({msg: msg, error: true});
 		valid = false;
 	}
@@ -469,8 +513,11 @@ InstallScript.prototype.validate = function() {
 InstallScript.prototype.setForm = function(opt) {
     const formId = opt.formId || 'nav';
     const action = opt.action || 'main';
+	logger.debug(`function(opt=${opt}): formId → ${formId}`);
+	logger.debug(`function(opt=${opt}): action → ${action}`);
 
     const actionField = $('<input>', {'name': 'action', 'value': action, 'type': 'hidden'});
+	logger.debug(`function(opt=${opt}): actionField → ${actionField}`);
 
     $('#'+formId).append(actionField);
 	$('#'+formId).attr('method', 'POST');
@@ -493,6 +540,7 @@ InstallScript.prototype.showMsg = function(opt) {
 	this.hideMsg();
 
     let message = opt.msg || '';
+	logger.debug(`function(opt=${opt}): message → ${message}`);
     const error = opt.error || false;
 
     if (message) {
@@ -514,7 +562,9 @@ InstallScript.prototype.showMsg = function(opt) {
 InstallScript.prototype.initSanitizeHtml = function() {
     DOMPurify.addHook('afterSanitizeAttributes', function(node) {
         if ('target' in node) {
+			logger.debug('>>> Entering addHook()');
             node.setAttribute('target','_blank');
+			logger.debug('<<< Exiting addHook()');
         }
     });
 }
@@ -539,6 +589,8 @@ InstallScript.prototype.hideLoading = function() {
 InstallScript.prototype.checkPass = function(opt) {
     const successHand = opt.success || (() => {});
     const errorHand = opt.error || (() => {});
+	logger.debug(`function(opt=${opt}): successHand → ${successHand}`);
+	logger.debug(`function(opt=${opt}): errorHand → ${errorHand}`);
 
     if (this.userSett.pass !== this.userSett.confPass) {
 		errorHand('Passwords do not match');
@@ -559,8 +611,10 @@ InstallScript.prototype.actionsChecking = function() {
 }
 
 InstallScript.prototype.checkAction = function(dataMain) {
+	logger.debug(`function(): this.checkIndex → ${this.checkIndex}`);
 	var self = this;
 	var data = {};
+	logger.debug(`function(dataMain=${dataMain}): data → ${data}`);
 
 	if (this.checkIndex === this.checkActions.length) {
 		self.callbackChecking(dataMain);
@@ -590,6 +644,7 @@ InstallScript.prototype.checkAction = function(dataMain) {
 	})
 	.done(ajaxData => {
 		if (typeof(ajaxData) != 'undefined' && ajaxData.success) {
+		logger.debug(`function(dataMain=${dataMain}): data.action → ${data.action}`);
 
 			self.checkAction(ajaxData);
 		} else {
@@ -633,10 +688,12 @@ InstallScript.prototype.checkModRewrite = function() {
         let status = jqXHR.status || realJqXHR.status || 404;
         status += '';
 
+		logger.debug(`always(status=${status}): status → ${status}`);
 		var data = {'success': 0};
 
 		if (status == '200' || status == '401') {
 			var data = {'success': 1};
+			logger.debug(`always(status=${status}): data → ${data}`);
 		}
 
 		self.callbackModRewrite(data);
@@ -654,6 +711,7 @@ InstallScript.prototype.callbackModRewrite = function(data) {
 	}
 
 	ajaxData.success = false;
+	logger.debug(`function(data=${data}): ajaxData.success → ${ajaxData.success}`);
 	ajaxData.errorMsg = this.getModRewriteErrorMessage();
 
     const realCheckIndex = this.checkIndex - 1;
@@ -678,6 +736,7 @@ InstallScript.prototype.callbackChecking = function(data) {
 		this.goTo('step3');
 	} else {
         let errorMsg = (typeof (data.errorMsg)) ? data.errorMsg : '';
+		logger.debug(`function(data=${data}): errorMsg → ${errorMsg}`);
 
         errorMsg += (typeof(data.errorFixInstruction) != 'undefined')? data.errorFixInstruction : '';
 
@@ -694,6 +753,7 @@ InstallScript.prototype.callbackChecking = function(data) {
 InstallScript.prototype.getEspoPath = function(onlyPath) {
 	onlyPath = typeof onlyPath !== 'undefined' ? onlyPath : false;
 
+	logger.debug(`function(onlyPath=${onlyPath}): onlyPath → ${onlyPath}`);
     let location = window.location.href;
 
     if (onlyPath) {
@@ -707,6 +767,7 @@ InstallScript.prototype.getEspoPath = function(onlyPath) {
 
 InstallScript.prototype.getModRewriteErrorMessage = function() {
     let message = '';
+	logger.debug(`function(): message → ${message}`);
 
     if (typeof(this.langs) !== 'undefined') {
 		message = (typeof(this.langs['options']['modRewriteTitle'][this.serverType]) !== 'undefined') ?

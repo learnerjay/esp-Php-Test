@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,12 +28,14 @@
  ************************************************************************/
 
 define('crm:views/campaign-log-record/fields/data', ['views/fields/base'], function (Dep) {
+logger.debug(`>>> Entering define(listTemplate=${listTemplate})`);
 
     return Dep.extend({
 
         listTemplate: 'crm:campaign-log-record/fields/data/detail',
 
     	getValueForDisplay: function () {
+			logger.debug('>>> Entering getValueForDisplay()');
     		let action = this.model.get('action');
 
     		switch (action) {
@@ -43,6 +46,7 @@ define('crm:views/campaign-log-record/fields/data', ['views/fields/base'], funct
                         this.model.get('objectType') &&
                         this.model.get('objectName')
                     ) {
+						logger.debug(`getValueForDisplay(): action → ${action}`);
                         return $('<a>')
                             .attr('href', '#' + this.model.get('objectType') + '/view/' + this.model.get('objectId'))
                             .text(this.model.get('objectName'))
@@ -77,10 +81,13 @@ define('crm:views/campaign-log-record/fields/data', ['views/fields/base'], funct
 
                 case 'Bounced':
                     let emailAddress = this.model.get('stringData');
+					logger.debug(`getValueForDisplay(): emailAddress → ${emailAddress}`);
                     let type = this.model.get('stringAdditionalData');
+					logger.debug(`getValueForDisplay(): type → ${type}`);
 
                     let typeLabel = type === 'Hard' ?
                         this.translate('hard', 'labels', 'Campaign') :
+						logger.debug(`getValueForDisplay(): typeLabel → ${typeLabel}`);
                         this.translate('soft', 'labels', 'Campaign')
 
                     return $('<span>')
@@ -96,6 +103,7 @@ define('crm:views/campaign-log-record/fields/data', ['views/fields/base'], funct
                         .get(0).outerHTML;
     		}
 
+			logger.debug('<<< Exiting getValueForDisplay()');
     		return '';
     	},
     });

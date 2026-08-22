@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,6 +28,7 @@
  ************************************************************************/
 
 define('crm:views/dashlets/tasks', ['views/dashlets/abstract/record-list'], function (Dep) {
+logger.debug(`>>> Entering define(listView=${listView})`);
 
     return Dep.extend({
 

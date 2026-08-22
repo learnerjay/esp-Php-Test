@@ -29,6 +29,7 @@
 import View from 'view';
 import ListRecordView from 'views/record/list';
 import ReactionsHelper from 'helpers/misc/reactions';
+const logger = console;
 
 export default class NoteReactionsView extends View {
 
@@ -72,9 +73,12 @@ export default class NoteReactionsView extends View {
      */
     constructor(options) {
         super(options);
+		logger.debug(`>>> Entering constructor(options=${options})`);
+		logger.debug(`<<< Exiting constructor(options=${options})`);
     }
 
     data() {
+		logger.debug('>>> Entering data()');
         /** @type {Record.<string, number>} */
         const counts = this.model.attributes.reactionCounts || {};
         /** @type {string[]} */
@@ -93,14 +97,18 @@ export default class NoteReactionsView extends View {
                     };
                 }),
         }
+		logger.debug('<<< Exiting data()');
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         const reactionsHelper = new ReactionsHelper();
 
+		logger.debug(`setup(): reactionsHelper → ${reactionsHelper}`);
         this.availableReactions = reactionsHelper.getAvailableReactions();
 
         const list = reactionsHelper.getDefinitionList();
+		logger.debug(`setup(): list → ${list}`);
 
         this.iconClassMap = list.reduce((o, it) => {
             o[it.type] = it.iconClass;
@@ -109,6 +117,7 @@ export default class NoteReactionsView extends View {
         }, {});
 
         this.addHandler('click', 'a.reaction-count', (e, target) => this.showUsers(target.dataset.type));
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
@@ -116,8 +125,10 @@ export default class NoteReactionsView extends View {
      * @param {string} type
      */
     async showUsers(type) {
+		logger.debug(`>>> Entering showUsers(type=${type})`);
         const a = this.element.querySelector(`a.reaction-count[data-type="${type}"]`);
 
+		logger.debug(`showUsers(type=${type}): a → ${a}`);
         /*if (this.popover) {
             this.popover.destroy();
         }*/
@@ -188,10 +199,12 @@ export default class NoteReactionsView extends View {
         await listView.render();
 
         this.listenToOnce(listView, 'modal-shown', () => popover.destroy());
+		logger.debug(`<<< Exiting showUsers(type=${type})`);
     }
 
     // @todo Prevent popover disappearing.
     reRenderWhenNoPopover() {
+		logger.debug('>>> Entering reRenderWhenNoPopover()');
         if (this.popover) {
             this.once('popover-hidden', () => this.reRender());
 
@@ -199,5 +212,6 @@ export default class NoteReactionsView extends View {
         }
 
         this.reRender();
+		logger.debug('<<< Exiting reRenderWhenNoPopover()');
     }
 }

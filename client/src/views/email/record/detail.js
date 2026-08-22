@@ -29,6 +29,7 @@
 /** @module views/email/record/detail */
 
 import DetailRecordView from 'views/record/detail';
+const logger = console;
 
 class EmailDetailRecordView extends DetailRecordView {
 
@@ -36,19 +37,23 @@ class EmailDetailRecordView extends DetailRecordView {
     duplicateAction = false
 
     layoutNameConfigure() {
+		logger.debug('>>> Entering layoutNameConfigure()');
         if (this.model.isNew()) {
             return;
         }
 
         const status = this.model.get('status');
+		logger.debug(`layoutNameConfigure(): status → ${status}`);
 
         if (status === 'Draft') {
             this.layoutName = 'composeSmall';
 
+		logger.debug(`layoutNameConfigure(): this.layoutName → ${this.layoutName}`);
             return;
         }
 
         let isRestricted = false;
+		logger.debug(`layoutNameConfigure(): isRestricted → ${isRestricted}`);
 
         if (status === 'Sent') {
             isRestricted = true;
@@ -68,15 +73,19 @@ class EmailDetailRecordView extends DetailRecordView {
         }
 
         this.isRestricted = isRestricted;
+		logger.debug(`layoutNameConfigure(): this.isRestricted → ${this.isRestricted}`);
     }
 
     init() {
+		logger.debug('>>> Entering init()');
         super.init();
 
         this.layoutNameConfigure();
+		logger.debug('<<< Exiting init()');
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         if (['Archived', 'Sent'].includes(this.model.get('status'))) {
@@ -96,6 +105,7 @@ class EmailDetailRecordView extends DetailRecordView {
             onClick: () => this.actionSendFromDetail(),
         });
 
+		logger.debug(`setup(): this.shortcutKeyCtrlEnterAction → ${this.shortcutKeyCtrlEnterAction}`);
         this.controlSendButton();
 
         this.listenTo(this.model, 'change:status', () => this.controlSendButton());
@@ -272,10 +282,12 @@ class EmailDetailRecordView extends DetailRecordView {
 
             this.handleBccField();
             this.listenTo(this.model, 'change:bcc', () => this.handleBccField());
+			logger.debug('<<< Exiting setup()');
         }
     }
 
     controlSelectTemplateField() {
+		logger.debug('>>> Entering controlSelectTemplateField()');
         if (this.mode === this.MODE_EDIT) {
             // Not implemented for detail view yet.
             this.hideField('selectTemplate');
@@ -284,15 +296,19 @@ class EmailDetailRecordView extends DetailRecordView {
         }
 
         this.hideField('selectTemplate');
+		logger.debug('<<< Exiting controlSelectTemplateField()');
     }
 
     controlSendButton()  {
         const status = this.model.get('status');
+		logger.debug(`controlSendButton(): status → ${status}`);
 
         if (status === 'Draft') {
+			logger.debug('>>> Entering controlSendButton()');
             this.showActionItem('send');
             this.showActionItem('sendFromDetail');
 
+			logger.debug('<<< Exiting controlSendButton()');
             return;
         }
 
@@ -302,22 +318,29 @@ class EmailDetailRecordView extends DetailRecordView {
 
     // noinspection JSUnusedGlobalSymbols
     actionSaveDraft() {
+		logger.debug('>>> Entering actionSaveDraft()');
         this.actionSaveAndContinueEditing();
+		logger.debug('<<< Exiting actionSaveDraft()');
     }
 
     actionMarkAsImportant() {
+		logger.debug('>>> Entering actionMarkAsImportant()');
         Espo.Ajax.postRequest('Email/inbox/important', {id: this.model.id});
 
         this.model.set('isImportant', true, {sync: true});
+		logger.debug('<<< Exiting actionMarkAsImportant()');
     }
 
     actionMarkAsNotImportant() {
+		logger.debug('>>> Entering actionMarkAsNotImportant()');
         Espo.Ajax.deleteRequest('Email/inbox/important', {id: this.model.id});
 
         this.model.set('isImportant', false, {sync: true});
+		logger.debug('<<< Exiting actionMarkAsNotImportant()');
     }
 
     actionMoveToTrash() {
+		logger.debug('>>> Entering actionMoveToTrash()');
         Espo.Ajax.postRequest('Email/inbox/inTrash', {id: this.model.id}).then(() => {
             Espo.Ui.warning(this.translate('Moved to Trash', 'labels', 'Email'));
         });
@@ -330,11 +353,13 @@ class EmailDetailRecordView extends DetailRecordView {
 
         if (this.model.collection) {
             this.model.collection.trigger('moving-to-trash', this.model.id, true);
+			logger.debug('<<< Exiting actionMoveToTrash()');
         }
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionRetrieveFromTrash() {
+		logger.debug('>>> Entering actionRetrieveFromTrash()');
         Espo.Ajax.deleteRequest('Email/inbox/inTrash', {id: this.model.id}).then(() => {
             Espo.Ui.warning(this.translate('Retrieved from Trash', 'labels', 'Email'));
         });
@@ -347,12 +372,15 @@ class EmailDetailRecordView extends DetailRecordView {
 
         if (this.model.collection) {
             this.model.collection.trigger('retrieving-from-trash', this.model.id, true);
+			logger.debug('<<< Exiting actionRetrieveFromTrash()');
         }
     }
 
     actionMoveToFolder() {
+		logger.debug('>>> Entering actionMoveToFolder()');
         let currentFolderId = undefined;
 
+		logger.debug(`actionMoveToFolder(): currentFolderId → ${currentFolderId}`);
         if (!this.isInArchive() && !this.isInTrash()) {
             if (this.model.attributes.groupFolderId) {
                 currentFolderId = 'group:' + this.model.attributes.groupFolderId;
@@ -398,14 +426,18 @@ class EmailDetailRecordView extends DetailRecordView {
                         this.model.set('folderId', folderId);
 
                         this.model.fetch();
+						const _start_actionMoveToFolder = Date.now();
+						logger.info(`actionMoveToFolder(): API call took ${Date.now() - _start_actionMoveToFolder} ms`);
 
                         Espo.Ui.success(this.translate('Done'));
                     });
             });
         });
+		logger.debug('<<< Exiting actionMoveToFolder()');
     }
 
     actionMoveToArchive() {
+		logger.debug('>>> Entering actionMoveToArchive()');
         Espo.Ui.notifyWait();
 
         Espo.Ajax.postRequest(`Email/inbox/folders/archive`, {id: this.model.id})
@@ -418,40 +450,49 @@ class EmailDetailRecordView extends DetailRecordView {
 
                 if (this.model.collection) {
                     this.model.collection.trigger('moving-to-archive', this.model.id, true);
+					logger.debug('<<< Exiting actionMoveToArchive()');
                 }
             });
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionShowBodyPlain() {
+		logger.debug('>>> Entering actionShowBodyPlain()');
         this.createView('bodyPlain', 'views/email/modals/body-plain', {
             model: this.model
         }, view => {
             view.render();
         });
+		logger.debug('<<< Exiting actionShowBodyPlain()');
     }
 
     handleAttachmentField() {
+		logger.debug('>>> Entering handleAttachmentField()');
         if ((this.model.get('attachmentsIds') || []).length === 0) {
             this.hideField('attachments');
         } else {
             this.showField('attachments');
+			logger.debug('<<< Exiting handleAttachmentField()');
         }
     }
 
     handleCcField() {
+		logger.debug('>>> Entering handleCcField()');
         if (!this.model.get('cc')) {
             this.hideField('cc');
         } else {
             this.showField('cc');
+			logger.debug('<<< Exiting handleCcField()');
         }
     }
 
     handleBccField() {
+		logger.debug('>>> Entering handleBccField()');
         if (!this.model.get('bcc')) {
             this.hideField('bcc');
         } else {
             this.showField('bcc');
+			logger.debug('<<< Exiting handleBccField()');
         }
     }
 
@@ -461,19 +502,24 @@ class EmailDetailRecordView extends DetailRecordView {
      * @return {Promise}
      */
     send() {
+		logger.debug('>>> Entering send()');
         const model = this.model;
 
         const status = model.get('status');
+		logger.debug(`send(): status → ${status}`);
 
         model.set('status', 'Sending');
 
         this.isSending = true;
 
+		logger.debug(`send(): this.isSending → ${this.isSending}`);
         const afterSend = () => {
+			logger.debug('>>> Entering afterSend()');
             model.trigger('after:send');
 
             this.trigger('after:send');
             this.isSending = false;
+			logger.debug('<<< Exiting afterSend()');
         };
 
         this.once('after:save', afterSend, this);
@@ -489,6 +535,7 @@ class EmailDetailRecordView extends DetailRecordView {
             Espo.Ui.notify(this.translate('Sending...', 'labels', 'Email'));
         });
 
+		logger.debug('<<< Exiting send()');
         return this.save();
     }
 
@@ -497,15 +544,18 @@ class EmailDetailRecordView extends DetailRecordView {
      * @return {Promise<void>}
      */
     async actionSendFromDetail() {
+		logger.debug('>>> Entering actionSendFromDetail()');
         await this.confirm(this.translate('confirmSend', 'messages', 'Email'))
 
         await this.setEditMode();
         await this.send();
         await this.setDetailMode();
+		logger.debug('<<< Exiting actionSendFromDetail()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     exitAfterDelete() {
+		logger.debug('>>> Entering exitAfterDelete()');
         let folderId = this.rootData.selectedFolderId ?
             this.rootData.selectedFolderId : null;
 
@@ -520,7 +570,9 @@ class EmailDetailRecordView extends DetailRecordView {
         };
 
         let url = '#' + this.scope;
+		logger.debug(`exitAfterDelete(): url → ${url}`);
         let action = null;
+		logger.debug(`exitAfterDelete(): action → ${action}`);
 
         if (folderId) {
             action = 'list';
@@ -530,11 +582,13 @@ class EmailDetailRecordView extends DetailRecordView {
         this.getRouter().dispatch(this.scope, action, options);
         this.getRouter().navigate(url, {trigger: false});
 
+		logger.debug('<<< Exiting exitAfterDelete()');
         return true;
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionViewUsers(data) {
+		logger.debug(`>>> Entering actionViewUsers(data=${data})`);
         const viewName =
             this.getMetadata().get(`clientDefs.${this.model.entityType}.relationshipPanels.users.viewModalView`) ||
             this.getMetadata().get(`clientDefs.User.modalViews.relatedList`) ||
@@ -579,6 +633,7 @@ class EmailDetailRecordView extends DetailRecordView {
 
     // noinspection JSUnusedGlobalSymbols
     actionSend() {
+		logger.debug('>>> Entering actionSend()');
         this.send()
             .then(() => {
                 this.model.set('status', 'Sent', {sync: true});
@@ -593,20 +648,24 @@ class EmailDetailRecordView extends DetailRecordView {
                     this.setFieldReadOnly('to');
                     this.setFieldReadOnly('cc');
                     this.setFieldReadOnly('bcc');
+					logger.debug('<<< Exiting actionSend()');
                 }
             });
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionPrint() {
+		logger.debug('>>> Entering actionPrint()');
         const bodyView = /** @type {import('views/fields/wysiwyg').default} */
             this.getFieldView('body');
+			logger.debug(`actionPrint(): bodyView → ${bodyView}`);
 
         if (!bodyView) {
             return;
         }
 
         let iframe = /** @type HTMLIFrameElement */bodyView.$el.find('iframe').get(0);
+		logger.debug(`actionPrint(): iframe → ${iframe}`);
 
         if (iframe) {
             iframe.contentWindow.print();
@@ -615,8 +674,10 @@ class EmailDetailRecordView extends DetailRecordView {
         }
 
         const el = bodyView.$el.get(0);
+		logger.debug(`actionPrint(): el → ${el}`);
         /** @type {Element} */
         const recordElement = this.$el.get(0);
+		logger.debug(`actionPrint(): recordElement → ${recordElement}`);
 
         iframe = document.createElement('iframe');
         iframe.style.display = 'none';
@@ -633,17 +694,21 @@ class EmailDetailRecordView extends DetailRecordView {
         contentWindow.onafterprint = () => {
             recordElement.removeChild(iframe);
         }
+		logger.debug('<<< Exiting actionPrint()');
     }
 
     errorHandlerSendingFail(data) {
+		logger.debug(`>>> Entering errorHandlerSendingFail(data=${data})`);
         if (!this.model.id) {
             this.model.id = data.id;
         }
 
         let msg = this.translate('sendingFailed', 'strings', 'Email');
+		logger.debug(`errorHandlerSendingFail(data=${data}): msg → ${msg}`);
 
         if (data.message) {
             let part = data.message;
+			logger.debug(`errorHandlerSendingFail(data=${data}): part → ${part}`);
 
             if (this.getLanguage().has(part, 'messages', 'Email')) {
                 part = this.translate(part, 'messages', 'Email');
@@ -654,6 +719,7 @@ class EmailDetailRecordView extends DetailRecordView {
 
         Espo.Ui.error(msg, true);
         console.error(msg);
+		logger.debug(`<<< Exiting errorHandlerSendingFail(data=${data})`);
     }
 
     /**
@@ -661,6 +727,7 @@ class EmailDetailRecordView extends DetailRecordView {
      * @param {KeyboardEvent} e
      */
     handleShortcutKeyCtrlS(e) {
+		logger.debug(`>>> Entering handleShortcutKeyCtrlS(e=${e})`);
         if (this.inlineEditModeIsOn || this.buttonsDisabled) {
             return;
         }
@@ -681,6 +748,7 @@ class EmailDetailRecordView extends DetailRecordView {
         }
 
         this.actionSaveAndContinueEditing();
+		logger.debug(`<<< Exiting handleShortcutKeyCtrlS(e=${e})`);
     }
 
     /**
@@ -688,6 +756,8 @@ class EmailDetailRecordView extends DetailRecordView {
      * @return {boolean}
      */
     isInTrash() {
+		logger.debug('>>> Entering isInTrash()');
+		logger.debug('<<< Exiting isInTrash()');
         return this.model.attributes.groupFolderId ?
             this.model.attributes.groupStatusFolder === 'Trash' :
             this.model.attributes.inTrash;
@@ -698,8 +768,10 @@ class EmailDetailRecordView extends DetailRecordView {
      * @return {boolean}
      */
     isInArchive() {
+		logger.debug('>>> Entering isInArchive()');
         return this.model.attributes.groupFolderId ?
             this.model.attributes.groupStatusFolder === 'Archive' :
+			logger.debug('<<< Exiting isInArchive()');
             this.model.attributes.inArchive;
     }
 }

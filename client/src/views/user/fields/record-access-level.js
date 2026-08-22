@@ -27,15 +27,19 @@
  ************************************************************************/
 
 import BoolFieldView from 'views/fields/bool';
+const logger = console;
 
 export default class extends BoolFieldView {
 
     getValueForDisplay() {
+		logger.debug('>>> Entering getValueForDisplay()');
         /** @type {Record<string, string>} */
         const levels = this.model.attributes.recordAccessLevels || {};
 
         const action = this.name.substring('recordAccessLevel'.length);
+		logger.debug(`getValueForDisplay(): action → ${action}`);
 
+		logger.debug('<<< Exiting getValueForDisplay()');
         return levels[action] || false;
     }
 }

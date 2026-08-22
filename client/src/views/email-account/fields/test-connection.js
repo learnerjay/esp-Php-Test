@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 export default class extends BaseFieldView {
 
@@ -40,24 +41,31 @@ export default class extends BaseFieldView {
     url = 'EmailAccount/action/testConnection'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.addActionHandler('testConnection', () => this.test());
+		logger.debug('<<< Exiting setup()');
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
         return {};
     }
 
     checkAvailability() {
+		logger.debug('>>> Entering checkAvailability()');
         if (this.model.get('host')) {
             this.$el.find('button').removeClass('disabled').removeAttr('disabled');
         } else {
             this.$el.find('button').addClass('disabled').attr('disabled', 'disabled');
+			logger.debug('<<< Exiting checkAvailability()');
         }
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.checkAvailability();
 
         this.stopListening(this.model, 'change:host');
@@ -65,9 +73,12 @@ export default class extends BaseFieldView {
         this.listenTo(this.model, 'change:host', () => {
             this.checkAvailability();
         });
+		logger.debug('<<< Exiting afterRender()');
     }
 
     getData() {
+		logger.debug('>>> Entering getData()');
+		logger.debug('<<< Exiting getData()');
         return {
             host: this.model.get('host'),
             port: this.model.get('port'),
@@ -81,8 +92,10 @@ export default class extends BaseFieldView {
     }
 
     test() {
+		logger.debug('>>> Entering test()');
         const data = this.getData();
 
+		logger.debug(`test(): data → ${data}`);
         const $btn = this.$el.find('button');
 
         $btn.addClass('disabled');
@@ -97,10 +110,13 @@ export default class extends BaseFieldView {
             })
             .catch(xhr => {
                 let statusReason = xhr.getResponseHeader('X-Status-Reason') || '';
+				logger.error('Exception in test()');
                 statusReason = statusReason.replace(/ $/, '');
                 statusReason = statusReason.replace(/,$/, '');
+				logger.debug(`test(): statusReason → ${statusReason}`);
 
                 let msg = this.translate('Error');
+				logger.debug(`test(): msg → ${msg}`);
 
                 if (parseInt(xhr.status) !== 200) {
                     msg += ' ' + xhr.status;
@@ -115,8 +131,10 @@ export default class extends BaseFieldView {
                 console.error(msg);
 
                 xhr.errorIsHandled = true;
+				logger.debug(`test(): xhr.errorIsHandled → ${xhr.errorIsHandled}`);
 
                 $btn.removeClass('disabled');
             });
+			logger.debug('<<< Exiting test()');
     }
 }

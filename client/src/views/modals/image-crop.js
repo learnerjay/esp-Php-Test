@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 class ImageCropModalView extends ModalView {
 
@@ -37,6 +38,8 @@ class ImageCropModalView extends ModalView {
     events = {
         /** @this ImageCropModalView */
         'click [data-action="zoomIn"]': function () {
+			logger.debug('>>> Entering function()');
+			logger.debug('<<< Exiting function()');
             this.$img.cropper('zoom', 0.1);
         },
         /** @this ImageCropModalView */
@@ -46,6 +49,7 @@ class ImageCropModalView extends ModalView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.buttonList = [
             {
                 name: 'crop',
@@ -62,15 +66,18 @@ class ImageCropModalView extends ModalView {
             Espo.loader.requirePromise('lib!cropper')
         );
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.on('remove', () => {
             if (this.$img.length) {
                 this.$img.cropper('destroy');
                 this.$img.parent().empty();
+				logger.debug('<<< Exiting setup()');
             }
         });
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         // noinspection RequiredAttributes,HtmlRequiredAltAttribute
         let $img = this.$img = $(`<img>`)
             .attr('src', this.options.contents)
@@ -86,14 +93,18 @@ class ImageCropModalView extends ModalView {
                 rotatable: false,
             });
         }, 50);
+		logger.debug('<<< Exiting afterRender()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionCrop() {
+		logger.debug('>>> Entering actionCrop()');
         let dataUrl = this.$img.cropper('getDataURL', 'image/jpeg');
 
+		logger.debug(`actionCrop(): dataUrl → ${dataUrl}`);
         this.trigger('crop', dataUrl);
         this.close();
+		logger.debug('<<< Exiting actionCrop()');
     }
 }
 

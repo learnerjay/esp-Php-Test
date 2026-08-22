@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -31,10 +32,13 @@
 class BroadcastChannel {
 
     constructor() {
+		logger.debug('>>> Entering constructor()');
         this.object = null;
 
         if (window.BroadcastChannel) {
             this.object = new window.BroadcastChannel('app');
+			logger.debug('<<< Exiting constructor()');
+			logger.debug(`constructor(): this.object → ${this.object}`);
         }
     }
 
@@ -44,11 +48,13 @@ class BroadcastChannel {
      * @param {string} message A message.
      */
     postMessage(message) {
+		logger.debug(`>>> Entering postMessage(message=${message})`);
         if (!this.object) {
             return;
         }
 
         this.object.postMessage(message);
+		logger.debug(`<<< Exiting postMessage(message=${message})`);
     }
 
     /**
@@ -63,11 +69,13 @@ class BroadcastChannel {
      * @param {module:broadcast-channel~callback} callback A callback.
      */
     subscribe(callback) {
+		logger.debug(`>>> Entering subscribe(callback=${callback})`);
         if (!this.object) {
             return;
         }
 
         this.object.addEventListener('message', callback);
+		logger.debug(`<<< Exiting subscribe(callback=${callback})`);
     }
 }
 

@@ -27,12 +27,16 @@
  ************************************************************************/
 
 import ActionHandler from 'action-handler';
+const logger = console;
 
 class PopulateDefaultsHandler extends ActionHandler {
 
     async populate() {
+		logger.debug('>>> Entering populate()');
         const confirmMessage = this.view.translate('confirmPopulateDefaults', 'messages', 'AddressCountry');
 
+		const _start_populate = Date.now();
+		logger.debug(`populate(): confirmMessage → ${confirmMessage}`);
         await this.view.confirm(confirmMessage);
 
         Espo.Ui.notifyWait();
@@ -40,7 +44,9 @@ class PopulateDefaultsHandler extends ActionHandler {
         await Espo.Ajax.postRequest('AddressCountry/action/populateDefaults');
         await this.view.collection.fetch();
 
+		logger.info(`populate(): API call took ${Date.now() - _start_populate} ms`);
         Espo.Ui.success(this.view.translate('Done'));
+		logger.debug('<<< Exiting populate()');
     }
 }
 

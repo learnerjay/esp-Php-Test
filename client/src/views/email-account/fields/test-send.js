@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 export default class EmailAccountTestSendFieldView extends BaseFieldView {
 
@@ -38,24 +39,31 @@ export default class EmailAccountTestSendFieldView extends BaseFieldView {
     `
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.addActionHandler('sendTestEmail', () => this.send());
+		logger.debug('<<< Exiting setup()');
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
         return {};
     }
 
     checkAvailability() {
+		logger.debug('>>> Entering checkAvailability()');
         if (this.model.get('smtpHost')) {
             this.$el.find('button').removeClass('hidden');
         } else {
             this.$el.find('button').addClass('hidden');
+			logger.debug('<<< Exiting checkAvailability()');
         }
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.checkAvailability();
 
         this.stopListening(this.model, 'change:smtpHost');
@@ -63,26 +71,32 @@ export default class EmailAccountTestSendFieldView extends BaseFieldView {
         this.listenTo(this.model, 'change:smtpHost', () => {
             this.checkAvailability();
         });
+		logger.debug('<<< Exiting afterRender()');
     }
 
     /**
      * @protected
      */
     enableButton() {
+		logger.debug('>>> Entering enableButton()');
         this.$el.find('button').removeClass('disabled').removeAttr('disabled');
+		logger.debug('<<< Exiting enableButton()');
     }
 
     /**
      * @protected
      */
     disabledButton() {
+		logger.debug('>>> Entering disabledButton()');
         this.$el.find('button').addClass('disabled').attr('disabled', 'disabled');
+		logger.debug('<<< Exiting disabledButton()');
     }
 
     /**
      * @private
      */
     send() {
+		logger.debug('>>> Entering send()');
         const data = this.getSmtpData();
 
         this.createView('popup', 'views/outbound-email/modals/test-send', {
@@ -94,6 +108,7 @@ export default class EmailAccountTestSendFieldView extends BaseFieldView {
                 this.disabledButton();
 
                 data.emailAddress = emailAddress;
+				logger.debug(`send(): data.emailAddress → ${data.emailAddress}`);
 
                 Espo.Ui.notify(this.translate('Sending...'));
 
@@ -107,6 +122,7 @@ export default class EmailAccountTestSendFieldView extends BaseFieldView {
                     })
                     .catch(xhr => {
                             let reason = xhr.getResponseHeader('X-Status-Reason') || '';
+							logger.error('Exception in send():', e.message, e);
 
                             reason = reason
                                 .replace(/ $/, '')
@@ -147,8 +163,10 @@ export default class EmailAccountTestSendFieldView extends BaseFieldView {
                             console.error(msg);
 
                             xhr.errorIsHandled = true;
+							logger.debug(`send(): xhr.errorIsHandled → ${xhr.errorIsHandled}`);
 
                             this.enableButton();
+							logger.debug('<<< Exiting send()');
                         }
                     );
             });
@@ -156,6 +174,8 @@ export default class EmailAccountTestSendFieldView extends BaseFieldView {
     }
 
     getSmtpData() {
+		logger.debug('>>> Entering getSmtpData()');
+		logger.debug('<<< Exiting getSmtpData()');
         return {
             'server': this.model.get('smtpHost'),
             'port': this.model.get('smtpPort'),

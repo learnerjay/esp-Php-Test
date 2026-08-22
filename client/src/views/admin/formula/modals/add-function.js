@@ -26,6 +26,7 @@
  * these Appropriate Legal Notices must retain the display of the "EspoCRM" word.
  ************************************************************************/
 import ModalView from 'views/modal';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -34,10 +35,12 @@ export default class extends ModalView {
     backdrop = true
 
     data() {
+		logger.debug('>>> Entering data()');
         let text = this.translate('formulaFunctions', 'messages', 'Admin')
             .replace('{documentationUrl}', this.documentationUrl);
         text = this.getHelper().transformMarkdownText(text, {linksInNewTab: true}).toString();
 
+		logger.debug('<<< Exiting data()');
         return {
             functionDataList: this.functionDataList,
             text: text,
@@ -45,6 +48,7 @@ export default class extends ModalView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('add', (e, target) => {
             this.trigger('add', target.dataset.value);
         })

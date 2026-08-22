@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -37,40 +38,55 @@ const os = require('os');
 class Lang
 {
     constructor (language, poPath, espoPath, onlyModuleName) {
+		logger.debug(`>>> Entering constructor(language=${language},poPath=${poPath},espoPath=${espoPath},onlyModuleName=${onlyModuleName})`);
         this.baseLanguage = 'en_US';
         this.language = language;
         this.poPath = poPath;
+		logger.debug(`constructor(language=${language},poPath=${poPath},espoPath=${espoPath},onlyModuleName=${onlyModuleName}): language → ${language}`);
+		logger.debug(`constructor(language=${language},poPath=${poPath},espoPath=${espoPath},onlyModuleName=${onlyModuleName}): this.baseLanguage → ${this.baseLanguage}`);
 
         this.ignoreList = [
             'Global.options.language',
         ];
 
+		logger.debug(`constructor(language=${language},poPath=${poPath},espoPath=${espoPath},onlyModuleName=${onlyModuleName}): poPath → ${poPath}`);
+		logger.debug(`constructor(language=${language},poPath=${poPath},espoPath=${espoPath},onlyModuleName=${onlyModuleName}): this.language → ${this.language}`);
+		logger.debug(`constructor(language=${language},poPath=${poPath},espoPath=${espoPath},onlyModuleName=${onlyModuleName}): this.poPath → ${this.poPath}`);
+		logger.debug(`constructor(language=${language},poPath=${poPath},espoPath=${espoPath},onlyModuleName=${onlyModuleName}): this.ignoreList → ${this.ignoreList}`);
         this.espoPath = espoPath;
 
         if (this.espoPath.slice(-1) !== '/') {
             this.espoPath += '/';
+			logger.debug(`constructor(language=${language},poPath=${poPath},espoPath=${espoPath},onlyModuleName=${onlyModuleName}): espoPath → ${espoPath}`);
         }
 
+		logger.debug(`constructor(language=${language},poPath=${poPath},espoPath=${espoPath},onlyModuleName=${onlyModuleName}): this.espoPath → ${this.espoPath}`);
         this.moduleList = ['Crm'];
 
+		logger.debug(`constructor(language=${language},poPath=${poPath},espoPath=${espoPath},onlyModuleName=${onlyModuleName}): this.moduleList → ${this.moduleList}`);
         if (onlyModuleName) {
             this.moduleList = [onlyModuleName];
         }
 
         const dirNames = this.dirNames = {};
+		logger.debug(`constructor(language=${language},poPath=${poPath},espoPath=${espoPath},onlyModuleName=${onlyModuleName}): dirNames → ${dirNames}`);
 
         const coreDir = this.espoPath + 'application/Espo/Resources/i18n/' + this.baseLanguage + '/';
+		logger.debug(`constructor(language=${language},poPath=${poPath},espoPath=${espoPath},onlyModuleName=${onlyModuleName}): coreDir → ${coreDir}`);
 
         let dirs = [coreDir];
+		logger.debug(`constructor(language=${language},poPath=${poPath},espoPath=${espoPath},onlyModuleName=${onlyModuleName}): dirs → ${dirs}`);
 
         dirNames[coreDir] = 'application/Espo/Resources/i18n/' + this.language + '/';
 
         const installDir = this.espoPath + 'install/core/i18n/' + this.baseLanguage + '/';
+		logger.debug(`constructor(language=${language},poPath=${poPath},espoPath=${espoPath},onlyModuleName=${onlyModuleName}): installDir → ${installDir}`);
 
         dirs.push(installDir);
         dirNames[installDir] = 'install/core/i18n/' + this.language + '/';
 
         const templatesDir = this.espoPath + 'application/Espo/Core/Templates/i18n/' + this.baseLanguage + '/';
+		logger.debug(`constructor(language=${language},poPath=${poPath},espoPath=${espoPath},onlyModuleName=${onlyModuleName}): templatesDir → ${templatesDir}`);
 
         dirs.push(templatesDir);
         dirNames[templatesDir] = 'application/Espo/Core/Templates/i18n/' + this.language + '/';
@@ -81,11 +97,15 @@ class Lang
 
         this.moduleList.forEach(moduleName => {
             const path1 = this.espoPath + 'application/Espo/Modules/' + moduleName;
+			logger.debug(`constructor(language=${language},poPath=${poPath},espoPath=${espoPath},onlyModuleName=${onlyModuleName}): path1 → ${path1}`);
             const path2 = this.espoPath + 'custom/Espo/Modules/' + moduleName;
+			logger.debug(`constructor(language=${language},poPath=${poPath},espoPath=${espoPath},onlyModuleName=${onlyModuleName}): path2 → ${path2}`);
 
             const baseDir = fs.existsSync(path1) ? path1 : path2;
+			logger.debug(`constructor(language=${language},poPath=${poPath},espoPath=${espoPath},onlyModuleName=${onlyModuleName}): baseDir → ${baseDir}`);
 
             const dir = baseDir + '/Resources/i18n/' + this.baseLanguage + '/';
+			logger.debug(`constructor(language=${language},poPath=${poPath},espoPath=${espoPath},onlyModuleName=${onlyModuleName}): dir → ${dir}`);
 
             dirs.push(dir);
 
@@ -96,14 +116,19 @@ class Lang
 
         this.dirs = dirs;
 
+		logger.debug(`constructor(language=${language},poPath=${poPath},espoPath=${espoPath},onlyModuleName=${onlyModuleName}): this.dirs → ${this.dirs}`);
         this.isWin = /^win/.test(os.platform());
+		logger.debug(`<<< Exiting constructor(language=${language},poPath=${poPath},espoPath=${espoPath},onlyModuleName=${onlyModuleName})`);
     }
 
     escape (string) {
+		logger.debug(`>>> Entering escape(string=${string})`);
+		logger.debug(`<<< Exiting escape(string=${string})`);
         return string.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
     }
 
     run () {
+		logger.debug('>>> Entering run()');
         const translationData = {};
         const dirs = this.dirs;
 
@@ -246,6 +271,7 @@ class Lang
                             try {
                                 targetValue = JSON.parse('[' + targetValue  + ']');
                             } catch (e) {
+								logger.error('Exception in run():', e.message, e);
                                 targetValue = null;
                             }
                         }

@@ -27,26 +27,35 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
    fetch() {
+	logger.debug('>>> Entering fetch()');
        const data = super.fetch();
 
+	const _start_fetch = Date.now();
+	logger.debug(`fetch(): data → ${data}`);
        if (data[this.name] === '') {
             data[this.name] = null;
         }
 
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         super.setupOptions();
 
         const value = this.model.get(this.name);
+		logger.debug(`setupOptions(): value → ${value}`);
 
         if (this.params.options && value && !~(this.params.options).indexOf(value)) {
             this.params.options.push(value);
+			logger.debug('<<< Exiting setupOptions()');
         }
     }
 }

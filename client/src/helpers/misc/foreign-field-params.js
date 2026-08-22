@@ -28,6 +28,7 @@
 
 import {inject} from 'di';
 import Metadata from 'metadata';
+const logger = console;
 
 /**
  * @since 9.1.1
@@ -50,6 +51,7 @@ export default class {
      * @return {Record|null}
      */
     get(entityType, field) {
+		logger.debug(`>>> Entering get(entityType=${entityType},field=${field})`);
         /** @type {Record|null} */
         const params = this.metadata.get(`entityDefs.${entityType}.fields.${field}`);
 
@@ -61,8 +63,10 @@ export default class {
         const link = params.link;
 
         const foreignEntityType = this.metadata.get(`entityDefs.${entityType}.links.${link}.entity`);
+		logger.debug(`get(entityType=${entityType},field=${field}): foreignEntityType → ${foreignEntityType}`);
 
         if (!foreignEntityType) {
+		logger.debug(`<<< Exiting get(entityType=${entityType},field=${field})`);
             return null;
         }
 

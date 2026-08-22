@@ -29,6 +29,7 @@
 /** @module module:ui/multi-select */
 
 import Selectize from 'lib!selectize';
+const logger = console;
 
 /**
  * @typedef module:ui/multi-select~Options
@@ -60,6 +61,7 @@ const MultiSelect = {
      * @param {module:ui/multi-select~Options} options Options.
      */
     init: function (element, options) {
+		logger.debug(`>>> Entering init(element=${element},options=${options})`);
         const $el = $(element);
 
         const delimiter = options.delimiter || this.defaultDelimiter;
@@ -71,24 +73,29 @@ const MultiSelect = {
         options = MultiSelect.applyDefaultOptions(options);
 
         const plugins = {};
+		logger.debug(`init(element=${element},options=${options}): options → ${options}`);
 
         if (options.removeButton) {
             plugins.remove_button = {title: ''};
+			logger.debug(`init(element=${element},options=${options}): plugins.remove_button → ${plugins.remove_button}`);
         }
 
         if (options.draggable) {
             plugins.drag_drop = {};
+			logger.debug(`init(element=${element},options=${options}): plugins.drag_drop → ${plugins.drag_drop}`);
         }
 
         if (options.restoreOnBackspace) {
             MultiSelect.loadRestoreOnBackspacePlugin();
 
             plugins.restore_on_backspace_espo = {};
+			logger.debug(`init(element=${element},options=${options}): plugins.restore_on_backspace_espo → ${plugins.restore_on_backspace_espo}`);
         }
 
         MultiSelect.loadBypassCtrlEnterPlugin();
 
         plugins.bypass_ctrl_enter = {};
+		logger.debug(`init(element=${element},options=${options}): plugins.bypass_ctrl_enter → ${plugins.bypass_ctrl_enter}`);
 
         const selectizeOptions = {
             options: options.items,
@@ -105,6 +112,7 @@ const MultiSelect = {
             // noinspection JSUnresolvedReference
             /** @this Selectize */
             selectizeOptions.score = function (search) {
+				logger.debug(`>>> Entering function(search=${search})`);
                 // noinspection JSUnresolvedReference
                 const score = this.getScoreFunction(search);
 
@@ -125,9 +133,11 @@ const MultiSelect = {
             selectizeOptions.score = function (search) {
                 // noinspection JSUnresolvedReference
                 const score = this.getScoreFunction(search);
+				logger.debug(`function(search=${search}): score → ${score}`);
 
                 search = search.toLowerCase();
 
+				logger.debug(`function(search=${search}): search → ${search}`);
                 return function (item) {
                     const text = item.text.toLowerCase();
 
@@ -144,10 +154,13 @@ const MultiSelect = {
         }
 
         selectizeOptions.render = {};
+		logger.debug(`init(element=${element},options=${options}): selectizeOptions.render → ${selectizeOptions.render}`);
 
         if (options.allowCustomOptions) {
             selectizeOptions.persist = false;
+			logger.debug(`init(element=${element},options=${options}): selectizeOptions.persist → ${selectizeOptions.persist}`);
             selectizeOptions.create = options.create;
+			logger.debug(`init(element=${element},options=${options}): selectizeOptions.create → ${selectizeOptions.create}`);
 
             selectizeOptions.render.option_create = data => {
                 return $('<div>')
@@ -221,6 +234,7 @@ const MultiSelect = {
                 // Otherwise, the item is left active.
                 $item.removeClass('active');
             });
+			logger.debug(`<<< Exiting init(element=${element},options=${options})`);
         }
     },
 
@@ -230,6 +244,7 @@ const MultiSelect = {
      * @param {Element|JQuery} element An element.
      */
     focus: function (element) {
+		logger.debug(`>>> Entering focus(element=${element})`);
         const $el = $(element);
 
         if (
@@ -242,6 +257,7 @@ const MultiSelect = {
         const selectize = $el[0].selectize;
 
         selectize.focus();
+		logger.debug(`<<< Exiting focus(element=${element})`);
     },
 
     /**
@@ -250,8 +266,10 @@ const MultiSelect = {
      * @return {module:ui/multi-select~Options}
      */
     applyDefaultOptions: function (options) {
+		logger.debug(`>>> Entering applyDefaultOptions(options=${options})`);
         options = Espo.Utils.clone(options);
 
+		logger.debug(`applyDefaultOptions(options=${options}): options → ${options}`);
         const defaults = {
             removeButton: true,
             draggable: false,
@@ -269,6 +287,7 @@ const MultiSelect = {
             options[key] = defaults[key];
         }
 
+		logger.debug(`<<< Exiting applyDefaultOptions(options=${options})`);
         return options;
     },
 
@@ -276,13 +295,16 @@ const MultiSelect = {
      * @private
      */
     loadBypassCtrlEnterPlugin: function () {
+		logger.debug('>>> Entering loadBypassCtrlEnterPlugin()');
         if ('bypass_ctrl_enter' in Selectize.plugins) {
             return;
         }
 
         const IS_MAC = /Mac/.test(navigator.userAgent);
 
+		logger.debug(`loadBypassCtrlEnterPlugin(): IS_MAC → ${IS_MAC}`);
         Selectize.define('bypass_ctrl_enter', function () {
+			logger.debug('<<< Exiting loadBypassCtrlEnterPlugin()');
             const self = this;
 
             this.onKeyDown = (function() {
@@ -303,11 +325,14 @@ const MultiSelect = {
      * @private
      */
     loadRestoreOnBackspacePlugin: function () {
+		logger.debug('>>> Entering loadRestoreOnBackspacePlugin()');
         if ('restore_on_backspace_espo' in Selectize.plugins) {
+		logger.debug('<<< Exiting loadRestoreOnBackspacePlugin()');
             return;
         }
 
         Selectize.define('restore_on_backspace_espo', function (options) {
+			logger.debug('>>> Entering define()');
             options.text = options.text || function (option) {
                 return option[this.settings.labelField];
             };
@@ -326,6 +351,7 @@ const MultiSelect = {
                         !this.$activeItems.length
                     ) {
                         index = this.caretPos - 1;
+						logger.debug(`function(e=${e}): index → ${index}`);
 
                         if (index >= 0 && index < this.items.length) {
                             option = this.options[this.items[index]];
@@ -336,8 +362,10 @@ const MultiSelect = {
                                 text: option.value,
                             };
 
+							logger.debug(`function(original=${original}): option → ${option}`);
                             // noinspection JSUnresolvedReference
                             if (this.deleteSelection(e)) {
+								logger.debug(`function(e=${e}): option → ${option}`);
                                 // noinspection JSUnresolvedReference
                                 this.setTextboxValue(options.text.apply(this, [option]));
                                 this.refreshOptions(true);

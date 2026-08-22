@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import UserWithAvatarFieldView from 'views/fields/user-with-avatar';
+const logger = console;
 
 class AssignedUserFieldView extends UserWithAvatarFieldView {
 
     init() {
+		logger.debug('>>> Entering init()');
         this.assignmentPermission = this.getAcl().getPermissionLevel('assignmentPermission');
 
         if (this.assignmentPermission === 'no') {
@@ -38,20 +40,26 @@ class AssignedUserFieldView extends UserWithAvatarFieldView {
         }
 
         super.init();
+		logger.debug('<<< Exiting init()');
     }
 
     getSelectBoolFilterList() {
+		logger.debug('>>> Entering getSelectBoolFilterList()');
         if (this.assignmentPermission === 'team') {
+			logger.debug('<<< Exiting getSelectBoolFilterList()');
             return ['onlyMyTeam'];
         }
     }
 
     getSelectPrimaryFilterName() {
+		logger.debug('>>> Entering getSelectPrimaryFilterName()');
+		logger.debug('<<< Exiting getSelectPrimaryFilterName()');
         return 'active';
     }
 
     /** @inheritDoc */
     getOnEmptyAutocomplete() {
+		logger.debug('>>> Entering getOnEmptyAutocomplete()');
         if (this.params.autocompleteOnEmpty) {
             return undefined;
         }

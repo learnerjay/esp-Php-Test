@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class NotificationPanelView extends View {
 
@@ -39,6 +40,7 @@ class NotificationPanelView extends View {
     groupingEnabled
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('markAllNotificationsRead', () => this.actionMarkAllRead());
         this.addActionHandler('openNotifications', () => this.actionOpenNotifications());
         this.addActionHandler('closePanel', () => this.close());
@@ -55,6 +57,7 @@ class NotificationPanelView extends View {
             this.getCollectionFactory().create('Notification', collection => {
                 this.collection = collection;
                 this.collection.maxSize = this.getConfig().get('notificationsMaxSize') || 5;
+				logger.debug(`setup(): this.collection → ${this.collection}`);
 
                 this.listenTo(this.collection, 'sync', () => {
                     this.trigger('collection-fetched');
@@ -66,28 +69,36 @@ class NotificationPanelView extends View {
         this.once('remove', () => {
             if (this.collection) {
                 this.collection.abortLastFetch();
+				logger.debug('<<< Exiting setup()');
             }
         });
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.collection.fetch()
             .then(() => this.createRecordView())
             .then(view => view.render());
 
+		const _startApi_afterRender = Date.now();
+		logger.info(`afterRender(): API call took ${Date.now() - _startApi_afterRender} ms`);
         $('#navbar li.notifications-badge-container').addClass('open');
 
         this.$el.find('> .panel').focus();
+		logger.debug('<<< Exiting afterRender()');
     }
 
     onRemove() {
+		logger.debug('>>> Entering onRemove()');
         $('#navbar li.notifications-badge-container').removeClass('open');
+		logger.debug('<<< Exiting onRemove()');
     }
 
     /**
      * @return {Promise<module:views/record/list-expanded>}
      */
     createRecordView() {
+		logger.debug('>>> Entering createRecordView()');
         const viewName = this.getMetadata().get(['clientDefs', 'Notification', 'recordViews', 'list']) ||
             'views/notification/record/list';
 
@@ -113,6 +124,7 @@ class NotificationPanelView extends View {
     }
 
     async actionMarkAllRead() {
+		logger.debug('>>> Entering actionMarkAllRead()');
         this.collection.trigger('all-read');
 
         await Espo.Ajax.postRequest('Notification/action/markAllRead');
@@ -122,16 +134,21 @@ class NotificationPanelView extends View {
         this.collection.models.forEach(model => {
             model.set('read', true, {sync: true});
         });
+		logger.debug('<<< Exiting actionMarkAllRead()');
     }
 
     close() {
+		logger.debug('>>> Entering close()');
         this.trigger('close');
+		logger.debug('<<< Exiting close()');
     }
 
     actionOpenNotifications() {
+		logger.debug('>>> Entering actionOpenNotifications()');
         this.getRouter().navigate('#Notification', {trigger: true});
 
         this.close();
+		logger.debug('<<< Exiting actionOpenNotifications()');
     }
 }
 

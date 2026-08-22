@@ -29,6 +29,7 @@
 import {inject} from 'di';
 import Storage from 'storage';
 import Utils from 'utils';
+const logger = console;
 
 /**
  * @typedef {Object} ColumnWidth
@@ -61,34 +62,41 @@ class ListSettingsHelper {
      * @param {{useStorage?: boolean}} options
      */
     constructor(entityType, key, userId, options = {}) {
+		logger.debug(`>>> Entering constructor(entityType=${entityType},key=${key},userId=${userId},options=${options})`);
         /** @private */
         this.layoutColumnsKey = `${key}-${entityType}-${userId}`;
 
+		logger.debug(`constructor(entityType=${entityType},key=${key},userId=${userId},options=${options}): this.layoutColumnsKey → ${this.layoutColumnsKey}`);
         /**
          * @private
          * @type {Object.<string, boolean>}
          */
         this.hiddenColumnMapCache = undefined;
 
+		logger.debug(`constructor(entityType=${entityType},key=${key},userId=${userId},options=${options}): this.hiddenColumnMapCache → ${this.hiddenColumnMapCache}`);
         /**
          * @private
          * @type {Object.<string, ColumnWidth>}
          */
         this.columnWidthMapCache = undefined;
 
+		logger.debug(`constructor(entityType=${entityType},key=${key},userId=${userId},options=${options}): this.columnWidthMapCache → ${this.columnWidthMapCache}`);
         /**
          * @private
          * @type {boolean|undefined}
          */
         this.columnResize = undefined;
 
+		logger.debug(`constructor(entityType=${entityType},key=${key},userId=${userId},options=${options}): this.columnResize → ${this.columnResize}`);
         /**
          * @private
          * @type {function()[]}
          */
         this.columnWidthChangeFunctions = [];
 
+		logger.debug(`constructor(entityType=${entityType},key=${key},userId=${userId},options=${options}): this.columnWidthChangeFunctions → ${this.columnWidthChangeFunctions}`);
         this.useStorage = options.useStorage ?? true;
+		logger.debug(`constructor(entityType=${entityType},key=${key},userId=${userId},options=${options}): this.useStorage → ${this.useStorage}`);
     }
 
     /**
@@ -97,7 +105,9 @@ class ListSettingsHelper {
      * @return {*}
      */
     getStored(key) {
+		logger.debug(`>>> Entering getStored(key=${key})`);
         if (this.useStorage) {
+		logger.debug(`<<< Exiting getStored(key=${key})`);
             return this.storage.get(key, this.layoutColumnsKey);
         }
 
@@ -110,8 +120,10 @@ class ListSettingsHelper {
      * @param {*} value
      */
     store(key, value) {
+		logger.debug(`>>> Entering store(key=${key},value=${value})`);
         if (this.useStorage) {
             this.storage.set(key, this.layoutColumnsKey, value);
+			logger.debug(`<<< Exiting store(key=${key},value=${value})`);
         }
     }
 
@@ -120,8 +132,10 @@ class ListSettingsHelper {
      * @param {string} key
      */
     clearStored(key) {
+		logger.debug(`>>> Entering clearStored(key=${key})`);
         if (this.useStorage) {
             this.storage.clear(key, this.layoutColumnsKey);
+			logger.debug(`<<< Exiting clearStored(key=${key})`);
         }
     }
 
@@ -131,13 +145,16 @@ class ListSettingsHelper {
      * @return {Object.<string, boolean>}
      */
     getHiddenColumnMap() {
+		logger.debug('>>> Entering getHiddenColumnMap()');
         if (this.hiddenColumnMapCache) {
             return this.hiddenColumnMapCache;
         }
 
         this.hiddenColumnMapCache = /** @type {Object} */
             this.getStored('listHiddenColumns') ?? {};
+			logger.debug(`getHiddenColumnMap(): this.hiddenColumnMapCache → ${this.hiddenColumnMapCache}`);
 
+		logger.debug('<<< Exiting getHiddenColumnMap()');
         return this.hiddenColumnMapCache;
     }
 
@@ -150,8 +167,10 @@ class ListSettingsHelper {
      * @since 9.0.0
      */
     isColumnHidden(name, hidden) {
+		logger.debug(`>>> Entering isColumnHidden(name=${name},hidden=${hidden})`);
         const hiddenMap = this.getHiddenColumnMap();
 
+		logger.debug(`isColumnHidden(name=${name},hidden=${hidden}): hiddenMap → ${hiddenMap}`);
         if (hiddenMap[name]) {
             return true;
         }
@@ -161,6 +180,7 @@ class ListSettingsHelper {
         }
 
         if (!(name in hiddenMap)) {
+		logger.debug(`<<< Exiting isColumnHidden(name=${name},hidden=${hidden})`);
             return true;
         }
 
@@ -174,10 +194,12 @@ class ListSettingsHelper {
      * @since 9.0.0
      */
     getColumnResize() {
+		logger.debug('>>> Entering getColumnResize()');
         if (this.columnResize === undefined) {
             this.columnResize = this.getStored('listColumnResize') ?? false;
         }
 
+		logger.debug('<<< Exiting getColumnResize()');
         return this.columnResize;
     }
 
@@ -187,8 +209,11 @@ class ListSettingsHelper {
      * @param {boolean} columnResize
      */
     storeColumnResize(columnResize) {
+		logger.debug(`>>> Entering storeColumnResize(columnResize=${columnResize})`);
         this.columnResize = columnResize;
 
+		logger.debug(`storeColumnResize(columnResize=${columnResize}): columnResize → ${columnResize}`);
+		logger.debug(`storeColumnResize(columnResize=${columnResize}): this.columnResize → ${this.columnResize}`);
         this.store('listColumnResize', columnResize);
     }
 
@@ -197,9 +222,11 @@ class ListSettingsHelper {
      * Clear column width editable.
      */
     clearColumnResize() {
+		logger.debug('>>> Entering clearColumnResize()');
         this.columnResize = undefined;
 
         this.clearStored('listColumnResize');
+		logger.debug(`clearColumnResize(): this.columnResize → ${this.columnResize}`);
     }
 
     /**
@@ -208,18 +235,22 @@ class ListSettingsHelper {
      * @param {Object.<string, boolean>} map
      */
     storeHiddenColumnMap(map) {
+		logger.debug(`>>> Entering storeHiddenColumnMap(map=${map})`);
         this.hiddenColumnMapCache = Utils.cloneDeep(map);
 
         this.store('listHiddenColumns', map);
+		logger.debug(`<<< Exiting storeHiddenColumnMap(map=${map})`);
     }
 
     /**
      * Clear a hidden column map in the storage.
      */
     clearHiddenColumnMap() {
+		logger.debug('>>> Entering clearHiddenColumnMap()');
         this.hiddenColumnMapCache = undefined;
 
         this.clearStored('listHiddenColumns');
+		logger.debug(`clearHiddenColumnMap(): this.hiddenColumnMapCache → ${this.hiddenColumnMapCache}`);
     }
 
     /**
@@ -228,13 +259,16 @@ class ListSettingsHelper {
      * @return {Object.<string, ColumnWidth>}
      */
     getColumnWidthMap() {
+		logger.debug('>>> Entering getColumnWidthMap()');
         if (this.columnWidthMapCache) {
             return this.columnWidthMapCache;
         }
 
         this.columnWidthMapCache = /** @type {Object} */
             this.getStored('listColumnsWidths') ?? {};
+			logger.debug(`getColumnWidthMap(): this.columnWidthMapCache → ${this.columnWidthMapCache}`);
 
+		logger.debug('<<< Exiting getColumnWidthMap()');
         return this.columnWidthMapCache;
     }
 
@@ -244,18 +278,22 @@ class ListSettingsHelper {
      * @param {Object.<string, ColumnWidth>} map
      */
     storeColumnWidthMap(map) {
+		logger.debug(`>>> Entering storeColumnWidthMap(map=${map})`);
         this.columnWidthMapCache = Utils.cloneDeep(map);
 
         this.store('listColumnsWidths', map);
+		logger.debug(`<<< Exiting storeColumnWidthMap(map=${map})`);
     }
 
     /**
      * Clear a column width map in the storage.
      */
     clearColumnWidthMap() {
+		logger.debug('>>> Entering clearColumnWidthMap()');
         this.columnWidthMapCache = undefined;
 
         this.clearStored('listColumnsWidths');
+		logger.debug(`clearColumnWidthMap(): this.columnWidthMapCache → ${this.columnWidthMapCache}`);
     }
 
     /**
@@ -265,16 +303,19 @@ class ListSettingsHelper {
      * @param {ColumnWidth} width Width data.
      */
     storeColumnWidth(name, width) {
+		logger.debug(`>>> Entering storeColumnWidth(name=${name},width=${width})`);
         if (!this.columnWidthMapCache) {
             this.columnWidthMapCache = {};
         }
 
+		logger.debug(`storeColumnWidth(name=${name},width=${width}): this.columnWidthMapCache → ${this.columnWidthMapCache}`);
         this.columnWidthMapCache[name] = width;
 
         this.storeColumnWidthMap(this.columnWidthMapCache);
 
         for (const handler of this.columnWidthChangeFunctions) {
             handler();
+			logger.debug(`<<< Exiting storeColumnWidth(name=${name},width=${width})`);
         }
     }
 
@@ -284,7 +325,9 @@ class ListSettingsHelper {
      * @param {function()} handler A handler.
      */
     subscribeToColumnWidthChange(handler) {
+		logger.debug(`>>> Entering subscribeToColumnWidthChange(handler=${handler})`);
         this.columnWidthChangeFunctions.push(handler);
+		logger.debug(`<<< Exiting subscribeToColumnWidthChange(handler=${handler})`);
     }
 
     /**
@@ -293,6 +336,7 @@ class ListSettingsHelper {
      * @param {function()} handler A handler.
      */
     unsubscribeFromColumnWidthChange(handler) {
+		logger.debug(`>>> Entering unsubscribeFromColumnWidthChange(handler=${handler})`);
         const index = this.columnWidthChangeFunctions.findIndex(it => handler === it);
 
         if (!~index) {
@@ -300,6 +344,7 @@ class ListSettingsHelper {
         }
 
         this.columnWidthChangeFunctions.splice(index, 1);
+		logger.debug(`<<< Exiting unsubscribeFromColumnWidthChange(handler=${handler})`);
     }
 }
 

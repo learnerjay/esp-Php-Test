@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -28,27 +29,34 @@
 
 define('crm:views/campaign/modals/mail-merge-pdf', ['views/modal', 'ui/select'],
 function (Dep, /** module:ui/select */ Select) {
+logger.debug(`>>> Entering function(Dep=${Dep},module=${module})`);
 
     return Dep.extend({
 
         template: 'crm:campaign/modals/mail-merge-pdf',
 
         data: function () {
+			logger.debug('>>> Entering data()');
             return {
                 linkList: this.linkList,
             };
+			logger.debug('<<< Exiting data()');
         },
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
             this.headerText = this.translate('Generate Mail Merge PDF', 'labels', 'Campaign');
 
             var linkList = ['contacts', 'leads', 'accounts', 'users'];
+			logger.debug(`setup(): linkList → ${linkList}`);
             this.linkList = [];
 
+			logger.debug(`function(Dep=${Dep},module=${module}): this.linkList → ${this.linkList}`);
             linkList.forEach(link => {
                 if (!this.model.get(link + 'TemplateId')) {
+					logger.debug(`setup(): this.linkList → ${this.linkList}`);
                     return;
                 }
 
@@ -61,6 +69,7 @@ function (Dep, /** module:ui/select */ Select) {
 
                 this.linkList.push(link);
             });
+			logger.debug('<<< Exiting setup()');
 
             this.buttonList.push({
                 name: 'proceed',
@@ -75,13 +84,19 @@ function (Dep, /** module:ui/select */ Select) {
         },
 
         afterRender: function () {
+			logger.debug('>>> Entering afterRender()');
             Select.init(this.$el.find('.field[data-name="link"] select'));
+			logger.debug('<<< Exiting afterRender()');
         },
 
         actionProceed: function () {
+			logger.debug('>>> Entering actionProceed()');
             let link = this.$el.find('.field[data-name="link"] select').val();
+			logger.debug(`<<< Exiting function(Dep=${Dep},module=${module})`);
 
+			logger.debug(`actionProceed(): link → ${link}`);
             this.trigger('proceed', link);
+			logger.debug('<<< Exiting actionProceed()');
         },
     });
 });

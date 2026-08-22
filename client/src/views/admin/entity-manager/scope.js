@@ -30,6 +30,7 @@ import View from 'view';
 import DetailRecordView from 'views/record/detail';
 import Model from 'model';
 import EntityManagerPrimaryFiltersFieldView from 'views/admin/entity-manager/fields/primary-filters';
+const logger = console;
 
 class EntityManagerScopeView extends View {
 
@@ -38,6 +39,8 @@ class EntityManagerScopeView extends View {
     scope
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             scope: this.scope,
             isEditable: this.isEditable,
@@ -55,7 +58,9 @@ class EntityManagerScopeView extends View {
     events = {
         /** @this EntityManagerScopeView */
         'click [data-action="editEntity"]': function () {
+			logger.debug('>>> Entering function()');
             this.getRouter().navigate(`#Admin/entityManager/edit&scope=${this.scope}`, {trigger: true});
+			logger.debug('<<< Exiting function()');
         },
         /** @this EntityManagerScopeView */
         'click [data-action="removeEntity"]': function () {
@@ -68,6 +73,7 @@ class EntityManagerScopeView extends View {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.scope = this.options.scope;
 
         this.setupScopeData();
@@ -144,16 +150,21 @@ class EntityManagerScopeView extends View {
             ],
         });
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.assignView('record', this.recordView, '.record-container');
 
         if (!this.type) {
             this.recordView.hideField('type');
+			logger.debug('<<< Exiting setup()');
         }
     }
 
     setupScopeData() {
+		logger.debug('>>> Entering setupScopeData()');
         const scopeData = /** @type {Record} */this.getMetadata().get(['scopes', this.scope]);
         const entityManagerData = this.getMetadata().get(['scopes', this.scope, 'entityManager']) || {};
+		logger.debug(`setupScopeData(): scopeData → ${scopeData}`);
+		logger.debug(`setupScopeData(): entityManagerData → ${entityManagerData}`);
 
         if (!scopeData) {
             throw new Espo.Exceptions.NotFound();
@@ -161,24 +172,32 @@ class EntityManagerScopeView extends View {
 
         this.isRemovable = !!scopeData.isCustom;
 
+		logger.debug(`setupScopeData(): this.isRemovable → ${this.isRemovable}`);
         if (scopeData.isNotRemovable) {
             this.isRemovable = false;
         }
 
         this.isCustomizable = !!scopeData.customizable;
         this.type = scopeData.type;
+		logger.debug(`setupScopeData(): this.isCustomizable → ${this.isCustomizable}`);
         this.isEditable = true;
         this.hasLayouts = scopeData.layouts;
+		logger.debug(`setupScopeData(): this.type → ${this.type}`);
         this.hasFormula = this.isCustomizable;
         this.hasFields = this.isCustomizable;
+		logger.debug(`setupScopeData(): this.isEditable → ${this.isEditable}`);
         this.hasRelationships = this.isCustomizable;
 
+		logger.debug(`setupScopeData(): this.hasLayouts → ${this.hasLayouts}`);
         if (!scopeData.customizable) {
             this.isEditable = false;
+			logger.debug(`setupScopeData(): this.hasFormula → ${this.hasFormula}`);
         }
 
+		logger.debug(`setupScopeData(): this.hasFields → ${this.hasFields}`);
         if ('edit' in entityManagerData) {
             this.isEditable = entityManagerData.edit;
+			logger.debug(`setupScopeData(): this.hasRelationships → ${this.hasRelationships}`);
         }
 
         if ('layouts' in entityManagerData) {
@@ -198,9 +217,11 @@ class EntityManagerScopeView extends View {
         }
 
         this.label = this.getLanguage().translate(this.scope, 'scopeNames');
+		logger.debug('<<< Exiting setupScopeData()');
     }
 
     editFormula() {
+		logger.debug('>>> Entering editFormula()');
         Espo.Ui.notifyWait();
 
         Espo.loader.requirePromise('views/admin/entity-manager/modals/select-formula')
@@ -210,6 +231,7 @@ class EntityManagerScopeView extends View {
                     scope: this.scope,
                 });
 
+				logger.debug(`editFormula(): view → ${view}`);
                 this.assignView('dialog', view).then(() => {
                     Espo.Ui.notify(false);
 
@@ -219,6 +241,7 @@ class EntityManagerScopeView extends View {
     }
 
     removeEntity() {
+		logger.debug('>>> Entering removeEntity()');
         const scope = this.scope;
 
         this.confirm(this.translate('confirmRemove', 'messages', 'EntityManager'), () => {
@@ -241,38 +264,49 @@ class EntityManagerScopeView extends View {
                 })
                 .catch(() => this.enableButtons());
         });
+		logger.error('Exception in removeEntity()');
     }
 
     updatePageTitle() {
+		logger.debug('>>> Entering updatePageTitle()');
         this.setPageTitle(
             this.getLanguage().translate('Entity Manager', 'labels', 'Admin')
         );
+		logger.debug('<<< Exiting updatePageTitle()');
     }
 
     disableButtons() {
+		logger.debug('>>> Entering disableButtons()');
         this.$el.find('.btn.action').addClass('disabled').attr('disabled', 'disabled');
         this.$el.find('.item-dropdown-button').addClass('disabled').attr('disabled', 'disabled');
+		logger.debug('<<< Exiting disableButtons()');
     }
 
     enableButtons() {
+		logger.debug('>>> Entering enableButtons()');
         this.$el.find('.btn.action').removeClass('disabled').removeAttr('disabled');
         this.$el.find('.item-dropdown-button"]').removeClass('disabled').removeAttr('disabled');
+		logger.debug('<<< Exiting enableButtons()');
     }
 
     broadcastUpdate() {
+		logger.debug('>>> Entering broadcastUpdate()');
         this.getHelper().broadcastChannel.postMessage('update:metadata');
         this.getHelper().broadcastChannel.postMessage('update:settings');
+		logger.debug('<<< Exiting broadcastUpdate()');
     }
 
     /**
      * @return {string[]}
      */
     getPrimaryFilters() {
+		logger.debug('>>> Entering getPrimaryFilters()');
         const list = this.getMetadata().get(`clientDefs.${this.scope}.filterList`, []).map(item => {
             if (typeof item === 'object' && item.name) {
                 return item.name;
             }
 
+		logger.debug(`getPrimaryFilters(): list → ${list}`);
             return item.toString();
         });
 
@@ -280,6 +314,7 @@ class EntityManagerScopeView extends View {
             list.unshift('starred');
         }
 
+		logger.debug('<<< Exiting getPrimaryFilters()');
         return list;
     }
 }

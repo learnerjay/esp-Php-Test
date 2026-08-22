@@ -30,6 +30,7 @@ import ModalView from 'views/modal';
 import EditForModalRecordView from 'views/record/edit-for-modal';
 import Model from 'model';
 import FileFieldView from 'views/fields/file';
+const logger = console;
 
 class ImportEmlModal extends ModalView {
 
@@ -39,6 +40,7 @@ class ImportEmlModal extends ModalView {
     `
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.headerText = this.translate('Import EML', 'labels', 'Email');
 
         this.addButton({
@@ -79,9 +81,11 @@ class ImportEmlModal extends ModalView {
         });
 
         this.assignView('record', this.recordView, '.record');
+		logger.debug('<<< Exiting setup()');
     }
 
     actionImport() {
+		logger.debug('>>> Entering actionImport()');
         if (this.recordView.validate()) {
             return;
         }
@@ -97,6 +101,7 @@ class ImportEmlModal extends ModalView {
                 this.getRouter().navigate(`Email/view/${response.id}`, {trigger: true});
             })
             .catch(() => this.enableButton('import'));
+			logger.debug('<<< Exiting actionImport()');
     }
 }
 

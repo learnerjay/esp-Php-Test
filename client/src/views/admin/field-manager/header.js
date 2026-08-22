@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import View from 'view'
+const logger = console;
 
 class FieldManagerHeaderView extends View {
 
     template = 'admin/field-manager/header'
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             scope: this.scope,
             field: this.field,
@@ -40,8 +43,10 @@ class FieldManagerHeaderView extends View {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.scope = this.options.scope;
         this.field = this.options.field;
+		logger.debug(`setup(): this.scope → ${this.scope}`);
     }
 
     setField(field) {

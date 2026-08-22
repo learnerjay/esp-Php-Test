@@ -34,6 +34,7 @@ import Model from 'model';
 import Ui from 'ui';
 import _ from 'underscore';
 import JQuery from 'jquery'
+const logger = console;
 
 const $ = JQuery;
 
@@ -121,11 +122,14 @@ export default class BaseFieldView<
      */
     constructor(options: {[s: string]: unknown} & O & {params?: P}) {
         super(options);
+		logger.debug(`>>> Entering constructor(options=${options})`);
 
         this.name = options.name;
 
         if (options.labelText != null) {
+			logger.debug(`constructor(options=${options}): this.name → ${this.name}`);
             this.labelText = options.labelText;
+			logger.debug(`constructor(options=${options}): this.labelText → ${this.labelText}`);
         }
     }
 
@@ -372,6 +376,8 @@ export default class BaseFieldView<
      * Is the field required.
      */
     isRequired(): boolean {
+		logger.debug('>>> Entering isRequired()');
+		logger.debug('<<< Exiting isRequired()');
         return (this.params.required ?? false) as boolean;
     }
 
@@ -379,10 +385,14 @@ export default class BaseFieldView<
      * Get a cell element. Available only after the view is  rendered.
      */
     private get$cell(): JQuery {
+		logger.debug('>>> Entering get$cell()');
+		logger.debug('<<< Exiting get$cell()');
         return this.$el.parent();
     }
 
     protected getCellElement(): HTMLElement | null {
+		logger.debug('>>> Entering getCellElement()');
+		logger.debug('<<< Exiting getCellElement()');
         return this.get$cell().get(0) ?? null;
     }
 
@@ -390,6 +400,8 @@ export default class BaseFieldView<
      * Is in inline-edit mode.
      */
     isInlineEditMode(): boolean {
+		logger.debug('>>> Entering isInlineEditMode()');
+		logger.debug('<<< Exiting isInlineEditMode()');
         return this._isInlineEditMode;
     }
 
@@ -399,10 +411,13 @@ export default class BaseFieldView<
      * @param [locked] Won't be able to set back.
      */
     setDisabled(locked: boolean = false) {
+		logger.debug(`>>> Entering setDisabled(locked=${locked})`);
         this.disabled = true;
 
         if (locked) {
+			logger.debug(`setDisabled(locked=${locked}): this.disabled → ${this.disabled}`);
             this.disabledLocked = true;
+			logger.debug(`setDisabled(locked=${locked}): this.disabledLocked → ${this.disabledLocked}`);
         }
     }
 
@@ -410,17 +425,20 @@ export default class BaseFieldView<
      * Set not-disabled.
      */
     setNotDisabled() {
+		logger.debug('>>> Entering setNotDisabled()');
         if (this.disabledLocked) {
             return;
         }
 
         this.disabled = false;
+		logger.debug(`setNotDisabled(): this.disabled → ${this.disabled}`);
     }
 
     /**
      * Set required.
      */
     setRequired() {
+		logger.debug('>>> Entering setRequired()');
         this.params.required = true;
 
         if (this.isEditMode()) {
@@ -431,6 +449,7 @@ export default class BaseFieldView<
                 this.once('after:render', () => {
                     this.showRequiredSign();
                 });
+				logger.debug('<<< Exiting setRequired()');
             }
         }
     }
@@ -439,6 +458,7 @@ export default class BaseFieldView<
      * Set not required.
      */
     setNotRequired() {
+		logger.debug('>>> Entering setNotRequired()');
         this.params.required = false;
 
         this.get$cell().removeClass('has-error');
@@ -451,6 +471,7 @@ export default class BaseFieldView<
                 this.once('after:render', () => {
                     this.hideRequiredSign();
                 });
+				logger.debug('<<< Exiting setNotRequired()');
             }
         }
     }
@@ -462,19 +483,24 @@ export default class BaseFieldView<
      */
     async setReadOnly(locked: boolean): Promise<unknown> {
         if (this.readOnlyLocked) {
+			logger.debug(`>>> Entering setReadOnly(locked=${locked})`);
+			logger.debug(`<<< Exiting setReadOnly(locked=${locked})`);
             return Promise.reject();
         }
 
         this.readOnly = true;
 
+		logger.debug(`setReadOnly(locked=${locked}): this.readOnly → ${this.readOnly}`);
         if (locked) {
             this.readOnlyLocked = true;
         }
 
+		logger.debug(`setReadOnly(locked=${locked}): this.readOnlyLocked → ${this.readOnlyLocked}`);
         if (!this.isReady) {
             if (!this.mode || !this._initCalled) {
                 this.mode = 'detail';
 
+				logger.debug(`setReadOnly(locked=${locked}): this.mode → ${this.mode}`);
                 return Promise.resolve();
             }
 
@@ -498,11 +524,13 @@ export default class BaseFieldView<
      * Set not read only.
      */
     setNotReadOnly() {
+		logger.debug('>>> Entering setNotReadOnly()');
         if (this.readOnlyLocked) {
             return;
         }
 
         this.readOnly = false;
+		logger.debug(`setNotReadOnly(): this.readOnly → ${this.readOnly}`);
     }
 
     /**
@@ -512,6 +540,8 @@ export default class BaseFieldView<
      */
     getLabelElement(): JQuery | null {
         if (this.$label && this.$label.get(0) && !document.contains(this.$label.get(0) as HTMLElement)) {
+			logger.debug('>>> Entering getLabelElement()');
+			logger.debug('<<< Exiting getLabelElement()');
             this.$label = null;
         }
 
@@ -526,23 +556,27 @@ export default class BaseFieldView<
      * Hide field and label. Available only after the view is rendered.
      */
     hide() {
+		logger.debug('>>> Entering hide()');
         this.$el.addClass('hidden');
         const $cell = this.get$cell();
 
         $cell.children('label').addClass('hidden');
         $cell.addClass('hidden-cell');
+		logger.debug('<<< Exiting hide()');
     }
 
     /**
      * Show field and label. Available only after the view is rendered.
      */
     show() {
+		logger.debug('>>> Entering show()');
         this.$el.removeClass('hidden');
 
         const $cell = this.get$cell();
 
         $cell.children('label').removeClass('hidden');
         $cell.removeClass('hidden-cell');
+		logger.debug('<<< Exiting show()');
     }
 
     /**
@@ -558,10 +592,12 @@ export default class BaseFieldView<
         } as Record<string, any>;
 
         if (this.isSearchMode()) {
+			logger.debug('>>> Entering data()');
             data.searchParams = this.searchParams;
             data.searchData = this.searchData;
             data.searchValues = this.getSearchValues();
             data.searchType = this.getSearchType();
+			logger.debug('<<< Exiting data()');
             data.searchTypeList = this.getSearchTypeList();
         }
 
@@ -572,6 +608,8 @@ export default class BaseFieldView<
      * Get a value for display. Is available by using a `{value}` placeholder in templates.
      */
     protected getValueForDisplay(): any {
+		logger.debug('>>> Entering getValueForDisplay()');
+		logger.debug('<<< Exiting getValueForDisplay()');
         return this.model.get(this.name);
     }
 
@@ -579,6 +617,8 @@ export default class BaseFieldView<
      * Is in list, detail or list-link mode.
      */
     isReadMode(): boolean {
+		logger.debug('>>> Entering isReadMode()');
+		logger.debug('<<< Exiting isReadMode()');
         return this.mode === this.MODE_LIST ||
             this.mode === this.MODE_DETAIL ||
             this.mode === this.MODE_LIST_LINK;
@@ -588,6 +628,8 @@ export default class BaseFieldView<
      * Is in list or list-link mode.
      */
     isListMode(): boolean {
+		logger.debug('>>> Entering isListMode()');
+		logger.debug('<<< Exiting isListMode()');
         return this.mode === this.MODE_LIST || this.mode === this.MODE_LIST_LINK;
     }
 
@@ -595,6 +637,8 @@ export default class BaseFieldView<
      * Is in detail mode.
      */
     isDetailMode(): boolean {
+		logger.debug('>>> Entering isDetailMode()');
+		logger.debug('<<< Exiting isDetailMode()');
         return this.mode === this.MODE_DETAIL;
     }
 
@@ -602,6 +646,8 @@ export default class BaseFieldView<
      * Is in edit mode.
      */
     isEditMode(): boolean {
+		logger.debug('>>> Entering isEditMode()');
+		logger.debug('<<< Exiting isEditMode()');
         return this.mode === this.MODE_EDIT;
     }
 
@@ -609,6 +655,8 @@ export default class BaseFieldView<
      * Is in search mode.
      */
     isSearchMode(): boolean {
+		logger.debug('>>> Entering isSearchMode()');
+		logger.debug('<<< Exiting isSearchMode()');
         return this.mode === this.MODE_SEARCH;
     }
 
@@ -616,6 +664,8 @@ export default class BaseFieldView<
      * Set detail mode.
      */
     setDetailMode(): Promise<void> {
+		logger.debug('>>> Entering setDetailMode()');
+		logger.debug('<<< Exiting setDetailMode()');
         return this.setMode(this.MODE_DETAIL) || Promise.resolve();
     }
 
@@ -623,6 +673,8 @@ export default class BaseFieldView<
      * Set edit mode.
      */
     setEditMode(): Promise<void> {
+		logger.debug('>>> Entering setEditMode()');
+		logger.debug('<<< Exiting setEditMode()');
         return this.setMode(this.MODE_EDIT) || Promise.resolve();
     }
 
@@ -637,11 +689,16 @@ export default class BaseFieldView<
 
         this.mode = mode;
 
+		logger.debug(`setMode(mode=${mode}): mode → ${mode}`);
+		logger.debug(`setMode(mode=${mode}): this.mode → ${this.mode}`);
         const property = mode + 'Template';
+		logger.debug(`setMode(mode=${mode}): property → ${property}`);
 
         const self = this as any;
 
         if (!(property in this)) {
+			logger.debug(`>>> Entering setMode(mode=${mode})`);
+			logger.debug(`<<< Exiting setMode(mode=${mode})`);
             self[property] = 'fields/' + Espo.Utils.camelCaseToHyphen(this.type) + '/' + this.mode;
         }
 
@@ -650,6 +707,7 @@ export default class BaseFieldView<
         }
 
         const contentProperty = mode + 'TemplateContent';
+		logger.debug(`setMode(mode=${mode}): contentProperty → ${contentProperty}`);
 
         if (!this._hasTemplateContent) {
             if (contentProperty in self && self[contentProperty] != null) {
@@ -674,11 +732,15 @@ export default class BaseFieldView<
      * values or mode.
      */
     protected prepare(): Promise<void> | undefined {
+		logger.debug('>>> Entering prepare()');
+		logger.debug('<<< Exiting prepare()');
         return undefined;
     }
 
     private _onModeSet(): Promise<void> {
         if (this.isListMode()) {
+			logger.debug('>>> Entering _onModeSet()');
+			logger.debug('<<< Exiting _onModeSet()');
             return this.onListModeSet() || Promise.resolve();
         }
 
@@ -697,6 +759,8 @@ export default class BaseFieldView<
      * Additional initialization for the detail mode.
      */
     protected onDetailModeSet(): Promise<void> | undefined {
+		logger.debug('>>> Entering onDetailModeSet()');
+		logger.debug('<<< Exiting onDetailModeSet()');
         return this.prepare();
     }
 
@@ -704,6 +768,8 @@ export default class BaseFieldView<
      * Additional initialization for the edit mode.
      */
     protected onEditModeSet(): Promise<void> | undefined {
+		logger.debug('>>> Entering onEditModeSet()');
+		logger.debug('<<< Exiting onEditModeSet()');
         return this.prepare();
     }
 
@@ -714,6 +780,8 @@ export default class BaseFieldView<
      * @returns {Promise|undefined}
      */
     protected onListModeSet(): Promise<void> | undefined {
+		logger.debug('>>> Entering onListModeSet()');
+		logger.debug('<<< Exiting onListModeSet()');
         return this.prepare();
     }
 
@@ -723,6 +791,7 @@ export default class BaseFieldView<
      * @internal
      */
     protected init() {
+		logger.debug('>>> Entering init()');
         this.validations = Espo.Utils.clone(this.validations);
         this.searchTypeList = Espo.Utils.clone(this.searchTypeList);
 
@@ -730,23 +799,31 @@ export default class BaseFieldView<
 
         this.defs = this.options.defs || {};
         this.name = this.options.name || this.defs.name;
+		logger.debug(`init(): this._hasTemplateContent → ${this._hasTemplateContent}`);
         this.params = this.options.params ?? this.defs.params ?? {};
         this.validateCallback = this.options.validateCallback;
 
+		logger.debug(`init(): this.defs → ${this.defs}`);
         this.fieldType = this.model.getFieldParam(this.name, 'type') || this.type;
         this.entityType = this.model.entityType || this.model.name;
 
+		logger.debug(`init(): this.name → ${this.name}`);
+		logger.debug(`init(): this.params → ${this.params}`);
         this.recordHelper = this.options.recordHelper ?? null;
         this.dataObject = Espo.Utils.clone(this.options.dataObject || {});
 
         if (!this.labelText) {
+			logger.debug(`init(): this.validateCallback → ${this.validateCallback}`);
             this.labelText = this.translate(this.name, 'fields', this.entityType ?? undefined);
         }
 
         const paramList = this.paramList || this.getFieldManager().getParamList(this.type).map(it => it.name);
+		logger.debug(`init(): paramList → ${paramList}`);
+		logger.debug(`init(): this.entityType → ${this.entityType}`);
 
         paramList.forEach(name => {
             if (name in this.params) {
+				logger.debug(`init(): this.recordHelper → ${this.recordHelper}`);
                 return;
             }
 
@@ -758,6 +835,7 @@ export default class BaseFieldView<
         });
 
         const additionalParamList = ['inlineEditDisabled'];
+		logger.debug(`init(): additionalParamList → ${additionalParamList}`);
 
         additionalParamList.forEach((item) => {
             (this.params as any)[item] = this.model.getFieldParam(this.name, item) || null;
@@ -772,26 +850,33 @@ export default class BaseFieldView<
             this.model.getFieldParam(this.name, 'readOnlyAfterCreate')
         ) {
             this.readOnly = true;
+			logger.debug(`init(): this.readOnly → ${this.readOnly}`);
         }
 
         this.readOnlyLocked = this.options.readOnlyLocked || this.readOnly;
 
         this.inlineEditDisabled = this.options.inlineEditDisabled ||
             this.params.inlineEditDisabled || this.inlineEditDisabled;
+			logger.debug(`init(): this.readOnlyLocked → ${this.readOnlyLocked}`);
+			logger.debug(`init(): this.inlineEditDisabled → ${this.inlineEditDisabled}`);
 
         this.readOnly = this.readOnlyLocked || this.options.readOnly || false;
 
         this.tooltip = this.options.tooltip || this.params.tooltip ||
             this.model.getFieldParam(this.name, 'tooltip') || this.tooltip;
 
+		logger.debug(`init(): this.tooltip → ${this.tooltip}`);
         if (this.options.readOnlyDisabled) {
             this.readOnly = false;
         }
 
         this.disabledLocked = this.options.disabledLocked || false;
         this.disabled = this.disabledLocked || this.options.disabled || this.disabled;
+		logger.debug(`init(): this.disabledLocked → ${this.disabledLocked}`);
 
         let mode = this.options.mode || this.mode || this.MODE_DETAIL;
+		logger.debug(`init(): this.disabled → ${this.disabled}`);
+		logger.debug(`init(): mode → ${mode}`);
 
         if (mode === this.MODE_EDIT && this.readOnly) {
             mode = this.MODE_DETAIL;
@@ -799,17 +884,20 @@ export default class BaseFieldView<
 
         this.mode = undefined;
 
+		logger.debug(`init(): this.mode → ${this.mode}`);
         this._initCalled = true;
 
         this.wait(
             this.setMode(mode)
         );
 
+		logger.debug(`init(): this._initCalled → ${this._initCalled}`);
         if (this.isSearchMode()) {
             this.searchParams = _.clone(this.options.searchParams || {});
             this.searchData = {};
             this.setupSearch();
 
+			logger.debug(`init(): this.searchData → ${this.searchData}`);
             this.events['keydown.' + this.cid] = e => {
                 if (Espo.Utils.getKeyFromKeyEvent(e.originalEvent as KeyboardEvent) === 'Control+Enter') {
                     this.trigger('search');
@@ -891,6 +979,7 @@ export default class BaseFieldView<
                 }
 
                 let changed = false;
+				logger.debug(`init(): changed → ${changed}`);
 
                 for (const attribute of this.getAttributeList()) {
                     if (model.hasChanged(attribute)) {
@@ -921,6 +1010,7 @@ export default class BaseFieldView<
                 }
 
                 const reRender = () => {
+					logger.debug('>>> Entering reRender()');
                     if (!this.isRendered() && !this.isBeingRendered()) {
                         return;
                     }
@@ -930,6 +1020,7 @@ export default class BaseFieldView<
                     if (options.highlight) {
                         this.trigger('highlight');
                     }
+					logger.debug('<<< Exiting reRender()');
                 };
 
                 if (!this.isReady) {
@@ -945,6 +1036,7 @@ export default class BaseFieldView<
                 }
 
                 const promise = this.prepare();
+				logger.debug(`init(): promise → ${promise}`);
 
                 if (promise) {
                     promise.then(() => reRender());
@@ -956,6 +1048,7 @@ export default class BaseFieldView<
             });
 
             this.listenTo(this, 'change', () => {
+				logger.debug('<<< Exiting init()');
                 const attributes = this.fetch();
 
                 this.model.setMultiple(attributes, {
@@ -966,25 +1059,31 @@ export default class BaseFieldView<
                 });
             });
         }
+		const _start_init = Date.now();
     }
 
     highlight() {
+		logger.debug('>>> Entering highlight()');
         const $cell = this.get$cell();
 
         $cell.addClass('highlighted');
+		logger.debug('<<< Exiting highlight()');
     }
 
     /** @inheritDoc */
     protected setupFinal() {
+		logger.debug('>>> Entering setupFinal()');
         this.wait(
             this._onModeSet()
         );
+		logger.debug('<<< Exiting setupFinal()');
     }
 
     /**
      * @internal
      */
     private initTooltip() {
+		logger.debug('>>> Entering initTooltip()');
         let $a : JQuery;
 
         this.once('after:render', () => {
@@ -1003,6 +1102,7 @@ export default class BaseFieldView<
             this.getLabelElement()?.append($a);
 
             let tooltipText = this.options.tooltipText || this.tooltipText;
+			logger.debug(`initTooltip(): tooltipText → ${tooltipText}`);
 
             if (!tooltipText && typeof this.tooltip === 'string') {
                 const [scope, field] = this.tooltip.includes('.') ?
@@ -1013,6 +1113,7 @@ export default class BaseFieldView<
             }
 
             tooltipText = tooltipText || this.translate(this.name, 'tooltips', this.entityType ?? undefined) || '';
+			logger.debug('<<< Exiting initTooltip()');
             tooltipText = this.getHelper()
                 .transformMarkdownText(tooltipText, {linksInNewTab: true}).toString();
 
@@ -1028,6 +1129,7 @@ export default class BaseFieldView<
      * Show a required-field sign.
      */
     private showRequiredSign() {
+		logger.debug('>>> Entering showRequiredSign()');
         const $label = this.getLabelElement();
 
         if (!$label) {
@@ -1044,22 +1146,27 @@ export default class BaseFieldView<
         }
 
         $sign.show();
+		logger.debug('<<< Exiting showRequiredSign()');
     }
 
     /**
      * Hide a required-field sign.
      */
     private hideRequiredSign() {
+		logger.debug('>>> Entering hideRequiredSign()');
         const $label = this.getLabelElement();
         const $sign = $label?.find('span.required-sign');
 
         $sign?.hide();
+		logger.debug('<<< Exiting hideRequiredSign()');
     }
 
     /**
      * Get search-params data.
      */
     protected getSearchParamsData(): Record<string, any> {
+		logger.debug('>>> Entering getSearchParamsData()');
+		logger.debug('<<< Exiting getSearchParamsData()');
         return this.searchParams?.data || {};
     }
 
@@ -1067,6 +1174,8 @@ export default class BaseFieldView<
      * Get search values.
      */
     protected getSearchValues(): Record<string, any> {
+		logger.debug('>>> Entering getSearchValues()');
+		logger.debug('<<< Exiting getSearchValues()');
         return this.getSearchParamsData().values || {};
     }
 
@@ -1074,6 +1183,8 @@ export default class BaseFieldView<
      * Get a current search type.
      */
     protected getSearchType(): string | null {
+		logger.debug('>>> Entering getSearchType()');
+		logger.debug('<<< Exiting getSearchType()');
         return this.getSearchParamsData().type ?? this.searchParams?.type ?? null;
     }
 
@@ -1081,6 +1192,8 @@ export default class BaseFieldView<
      * Get the search type list.
      */
     protected getSearchTypeList(): string[] {
+		logger.debug('>>> Entering getSearchTypeList()');
+		logger.debug('<<< Exiting getSearchTypeList()');
         return this.searchTypeList;
     }
 
@@ -1088,14 +1201,19 @@ export default class BaseFieldView<
      * @internal
      */
     private initInlineEdit() {
+		logger.debug('>>> Entering initInlineEdit()');
         const cell = this.getCellElement();
 
+		logger.debug(`initInlineEdit(): cell → ${cell}`);
         const edit = document.createElement('a');
+		logger.debug(`initInlineEdit(): edit → ${edit}`);
         edit.role = 'button';
         edit.classList.add('pull-right', 'inline-edit-link' ,'hidden');
         edit.append(
             (() => {
                 const span = document.createElement('span');
+				logger.debug(`initInlineEdit(): span → ${span}`);
+				logger.debug(`initInlineEdit(): edit.role → ${edit.role}`);
                 span.classList.add('fas', 'fa-pencil-alt', 'fa-sm');
 
                 return span;
@@ -1137,12 +1255,14 @@ export default class BaseFieldView<
                 edit.classList.add('hidden');
             }
         });
+		logger.debug('<<< Exiting initInlineEdit()');
     }
 
     /**
      * Initializes a form element reference.
      */
     protected initElement() {
+		logger.debug('>>> Entering initElement()');
         this.mainInputElement = this.element?.querySelector(`[data-name="${this.name}"]`) ??
             this.element?.querySelector(`[name="${this.name}"]`) ??
             this.element?.querySelector('.main-element');
@@ -1153,10 +1273,12 @@ export default class BaseFieldView<
             this.$element.on('change', () => {
                 this.trigger('change');
             });
+			logger.debug('<<< Exiting initElement()');
         }
     }
 
     protected afterRender() {
+		logger.debug('>>> Entering afterRender()');
         if (this.isEditMode() || this.isSearchMode()) {
             this.initElement();
         }
@@ -1179,6 +1301,7 @@ export default class BaseFieldView<
 
         if (this.isSearchMode()) {
             this.afterRenderSearch();
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
@@ -1230,6 +1353,8 @@ export default class BaseFieldView<
      * Changing of any attributes makes the field to re-render.
      */
     protected getAttributeList(): string[] {
+		logger.debug('>>> Entering getAttributeList()');
+		logger.debug('<<< Exiting getAttributeList()');
         return this.getFieldManager().getAttributeList(this.fieldType, this.name);
     }
 
@@ -1239,6 +1364,7 @@ export default class BaseFieldView<
      * @param options
      */
     private inlineEditSave(options: {bypassClose?: boolean} = {}) {
+		logger.debug(`>>> Entering inlineEditSave(options=${options})`);
         options = options || {}
 
         if (this.recordHelper) {
@@ -1250,8 +1376,11 @@ export default class BaseFieldView<
         // Code below supposed not to be executed.
 
         let data = this.fetch();
+		const _startApi_inlineEditSave = Date.now();
+		logger.info(`inlineEditSave(options=${options}): API call took ${Date.now() - _startApi_inlineEditSave} ms`);
 
         const model = this.model;
+		logger.debug(`inlineEditSave(options=${options}): model → ${model}`);
         const prev = this.initialAttributes ?? {};
 
         model.setMultiple(data, {silent: true});
@@ -1265,6 +1394,7 @@ export default class BaseFieldView<
             }
 
             const itemAttrs = (attrs || (attrs = {})) as Record<string, any>;
+			logger.debug(`inlineEditSave(options=${options}): itemAttrs → ${itemAttrs}`);
 
             itemAttrs[attr] = data[attr];
         }
@@ -1274,6 +1404,7 @@ export default class BaseFieldView<
         }
 
         const isInvalid = this.validateCallback ? this.validateCallback() : this.validate();
+		logger.debug(`inlineEditSave(options=${options}): isInvalid → ${isInvalid}`);
 
         if (isInvalid) {
             Ui.error(this.translate('Not valid'));
@@ -1298,6 +1429,7 @@ export default class BaseFieldView<
             })
             .catch(() => {
                 Ui.error(this.translate('Error occurred'));
+				logger.error(`Exception in inlineEditSave(options=${options}): (no error binding)`);
 
                 // @todo Revise.
                 model.setMultiple(prev, {silent: true});
@@ -1308,29 +1440,41 @@ export default class BaseFieldView<
         if (!options.bypassClose) {
             this.inlineEditClose(true);
         }
+		logger.debug(`<<< Exiting inlineEditSave(options=${options})`);
     }
 
     removeInlineEditLinks() {
+		logger.debug('>>> Entering removeInlineEditLinks()');
         const $cell = this.get$cell();
 
         $cell.find('.inline-save-link').remove();
         $cell.find('.inline-cancel-link').remove();
         $cell.find('.inline-edit-link').addClass('hidden');
+		logger.debug('<<< Exiting removeInlineEditLinks()');
     }
 
     private addInlineEditLinks() {
+		logger.debug('>>> Entering addInlineEditLinks()');
         const $cell = this.get$cell();
 
         const saveLink = document.createElement('a');
+		logger.debug(`addInlineEditLinks(): saveLink → ${saveLink}`);
         saveLink.role = 'button';
         saveLink.tabIndex = -1;
+		logger.debug(`addInlineEditLinks(): saveLink.role → ${saveLink.role}`);
+		logger.debug(`addInlineEditLinks(): saveLink.tabIndex → ${saveLink.tabIndex}`);
+		logger.debug(`addInlineEditLinks(): saveLink.innerHTML → ${saveLink.innerHTML}`);
         saveLink.title = this.translate('Update') + ' · ' + 'Ctrl+Enter';
         saveLink.innerHTML = `<span class="fas fa-check"></span>`;
         saveLink.classList.add('inline-save-link');
 
         const cancelLink = document.createElement('a');
+		logger.debug(`addInlineEditLinks(): cancelLink → ${cancelLink}`);
         cancelLink.role = 'button';
         cancelLink.tabIndex = -1;
+		logger.debug(`addInlineEditLinks(): cancelLink.role → ${cancelLink.role}`);
+		logger.debug(`addInlineEditLinks(): cancelLink.tabIndex → ${cancelLink.tabIndex}`);
+		logger.debug(`addInlineEditLinks(): cancelLink.innerHTML → ${cancelLink.innerHTML}`);
         cancelLink.title = this.translate('Cancel') + ' · ' + 'Esc';
         cancelLink.innerHTML = `<span class="fas fa-arrow-right-to-bracket"></span>`;
         cancelLink.classList.add('inline-cancel-link');
@@ -1342,13 +1486,16 @@ export default class BaseFieldView<
 
         saveLink.onclick = () => this.inlineEditSave();
         cancelLink.onclick = () => this.inlineEditClose();
+		logger.debug('<<< Exiting addInlineEditLinks()');
     }
 
     /**
      * @internal
      */
     setIsInlineEditMode(value: boolean) {
+		logger.debug(`>>> Entering setIsInlineEditMode(value=${value})`);
         this._isInlineEditMode = value;
+		logger.debug(`setIsInlineEditMode(value=${value}): this._isInlineEditMode → ${this._isInlineEditMode}`);
     }
 
     /**
@@ -1360,6 +1507,8 @@ export default class BaseFieldView<
         this.trigger('inline-edit-off', {noReset: noReset});
 
         if (this.recordHelper) {
+			logger.debug(`>>> Entering inlineEditClose(noReset=${noReset})`);
+			logger.debug(`<<< Exiting inlineEditClose(noReset=${noReset})`);
             this.recordHelper.off('continue-inline-edit');
         }
 
@@ -1367,6 +1516,7 @@ export default class BaseFieldView<
 
         this._isInlineEditMode = false;
 
+		logger.debug(`inlineEditClose(noReset=${noReset}): this._isInlineEditMode → ${this._isInlineEditMode}`);
         if (!this.isEditMode()) {
             return Promise.resolve();
         }
@@ -1382,6 +1532,7 @@ export default class BaseFieldView<
             .then(() => this.reRender(true))
             .then(() => this.removeInlineEditLinks());
 
+		logger.debug(`inlineEditClose(noReset=${noReset}): promise → ${promise}`);
         this.trigger('after:inline-edit-off', {noReset: noReset});
 
         return promise;
@@ -1392,6 +1543,7 @@ export default class BaseFieldView<
      */
     async inlineEdit(): Promise<void> {
         if (this.recordHelper && this.recordHelper.isChanged()) {
+			logger.debug('>>> Entering inlineEdit()');
             await this.confirm({
                 message: this.translate('changesLossConfirmation', 'messages'),
                 cancelCallback: () => this.recordHelper?.trigger('continue-inline-edit'),
@@ -1404,6 +1556,7 @@ export default class BaseFieldView<
 
         this._isInlineEditMode = true;
 
+		logger.debug(`inlineEdit(): this._isInlineEditMode → ${this._isInlineEditMode}`);
         this.trigger('inline-edit-on');
 
         await this.setEditMode();
@@ -1417,6 +1570,7 @@ export default class BaseFieldView<
 
         this.$el.on('keydown.inline-edit', (e: any) => {
             const key = Espo.Utils.getKeyFromKeyEvent(e);
+			logger.warn(`inlineEdit(): key → ${key}`);
 
             if (key === 'Control+Enter') {
                 e.stopPropagation();
@@ -1463,6 +1617,7 @@ export default class BaseFieldView<
     }
 
     protected focusOnInlineEdit() {
+		logger.debug('>>> Entering focusOnInlineEdit()');
         const $element = this.$element && this.$element.length ?
             this.$element :
             this.$el.find('.form-control').first();
@@ -1472,6 +1627,7 @@ export default class BaseFieldView<
         }
 
         $element.first().focus();
+		logger.debug('<<< Exiting focusOnInlineEdit()');
     }
 
     /**
@@ -1480,9 +1636,11 @@ export default class BaseFieldView<
      * @internal
      */
     suspendValidationMessage(time?: number) {
+		logger.debug(`>>> Entering suspendValidationMessage(time=${time})`);
         this.validationMessageSuspended = true;
 
         setTimeout(() => this.validationMessageSuspended = false, time || 200);
+		logger.debug(`suspendValidationMessage(time=${time}): this.validationMessageSuspended → ${this.validationMessageSuspended}`);
     }
 
     /**
@@ -1494,6 +1652,7 @@ export default class BaseFieldView<
      *   Should be omitted if there is no child views or the target is not rendered by a child view.
      */
     showValidationMessage(message: string, target?: string | Element, view?: View) {
+		logger.debug(`>>> Entering showValidationMessage(message=${message},target=${target},view=${view})`);
         if (this.validationMessageSuspended) {
             return;
         }
@@ -1508,6 +1667,7 @@ export default class BaseFieldView<
             $el = $(target);
         }
 
+		logger.debug(`showValidationMessage(message=${message},target=${target},view=${view}): target → ${target}`);
         if (!$el.length && this.$element) {
             $el = this.$element;
         }
@@ -1518,9 +1678,11 @@ export default class BaseFieldView<
 
         if ($el.length) {
             const rect = $el.get(0).getBoundingClientRect();
+			logger.debug(`showValidationMessage(message=${message},target=${target},view=${view}): rect → ${rect}`);
 
             this.lastValidationMessage = message;
 
+			logger.debug(`showValidationMessage(message=${message},target=${target},view=${view}): this.lastValidationMessage → ${this.lastValidationMessage}`);
             if (rect.top === 0 && rect.bottom === 0 && rect.left === 0) {
                 return;
             }
@@ -1529,6 +1691,7 @@ export default class BaseFieldView<
         this._popoverMap = this._popoverMap || new WeakMap();
         const element = $el.get(0);
 
+		logger.debug(`showValidationMessage(message=${message},target=${target},view=${view}): element → ${element}`);
         if (!element) {
             return;
         }
@@ -1537,6 +1700,7 @@ export default class BaseFieldView<
             try {
                 this._popoverMap.get(element).detach();
             } catch (e) {}
+			logger.error(`Exception in showValidationMessage(message=${message},target=${target},view=${view}): ${(e as Error).message}`, e);
         }
 
         const popover = Ui.popover($el, {
@@ -1566,7 +1730,9 @@ export default class BaseFieldView<
             popover.destroy();
         }, this.VALIDATION_POPOVER_TIMEOUT);
 
+		logger.debug(`showValidationMessage(message=${message},target=${target},view=${view}): timeout → ${timeout}`);
         this._timeoutMap.set(element, timeout);
+		logger.debug(`<<< Exiting showValidationMessage(message=${message},target=${target},view=${view})`);
     }
 
     /**
@@ -1608,6 +1774,8 @@ export default class BaseFieldView<
      * Get a label text.
      */
     getLabelText(): string {
+		logger.debug('>>> Entering getLabelText()');
+		logger.debug('<<< Exiting getLabelText()');
         return this.labelText;
     }
 
@@ -1616,12 +1784,15 @@ export default class BaseFieldView<
      */
     validateRequired(): boolean {
         if (this.isRequired()) {
+			logger.debug('>>> Entering validateRequired()');
             if (this.model.get(this.name) === '' || this.model.get(this.name) === null) {
                 const msg = this.translate('fieldIsRequired', 'messages')
                     .replace('{field}', this.getLabelText());
 
+				logger.debug(`validateRequired(): msg → ${msg}`);
                 this.showValidationMessage(msg);
 
+			logger.debug('<<< Exiting validateRequired()');
                 return true;
             }
         }
@@ -1633,6 +1804,8 @@ export default class BaseFieldView<
      * Defines whether the field should have a required-marker rendered.
      */
     protected hasRequiredMarker(): boolean {
+		logger.debug('>>> Entering hasRequiredMarker()');
+		logger.debug('<<< Exiting hasRequiredMarker()');
         return this.isRequired();
     }
 
@@ -1640,6 +1813,8 @@ export default class BaseFieldView<
      * Fetch field values to the model.
      */
     fetchToModel() {
+		logger.debug('>>> Entering fetchToModel()');
+		const _start_fetchToModel = Date.now();
         this.model.setMultiple(this.fetch(), {silent: true});
     }
 
@@ -1648,9 +1823,13 @@ export default class BaseFieldView<
      */
     fetch(): Record<string, unknown> {
         if (!this.$element?.length) {
+			logger.debug('>>> Entering fetch()');
+			const _start_fetch = Date.now();
+			logger.debug('<<< Exiting fetch()');
             return {};
         }
 
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
         const data = {} as Record<string, any>;
 
         data[this.name] = (this.$element?.val() as string).trim();
@@ -1663,8 +1842,10 @@ export default class BaseFieldView<
      */
     fetchSearch(): Record<string, unknown> | null {
         const value = this.$element?.val()?.toString()?.trim();
+		logger.debug(`fetchSearch(): value → ${value}`);
 
         if (value) {
+			logger.debug('>>> Entering fetchSearch()');
             return {
                 type: 'equals',
                 value: value,
@@ -1678,6 +1859,8 @@ export default class BaseFieldView<
      * Fetch a search type from DOM.
      */
     protected fetchSearchType(): string {
+		logger.debug('>>> Entering fetchSearchType()');
+		logger.debug('<<< Exiting fetchSearchType()');
         return this.$el.find('select.search-type').val();
     }
 
@@ -1686,6 +1869,8 @@ export default class BaseFieldView<
      * @since 9.1.2
      */
     protected toSkipReRenderOnChange(): boolean {
+		logger.debug('>>> Entering toSkipReRenderOnChange()');
+		logger.debug('<<< Exiting toSkipReRenderOnChange()');
         return false;
     }
 
@@ -1694,6 +1879,8 @@ export default class BaseFieldView<
      * @since 10.0.0
      */
     setSearchParams(params: Record<string, any>) {
+		logger.debug(`>>> Entering setSearchParams(params=${params})`);
         this.searchParams = params;
+		logger.debug(`<<< Exiting setSearchParams(params=${params})`);
     }
 }

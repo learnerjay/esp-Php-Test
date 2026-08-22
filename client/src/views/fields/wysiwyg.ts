@@ -32,6 +32,7 @@ import {BaseOptions, BaseParams, BaseViewSchema} from 'views/fields/base';
 import Model from 'model';
 import Ui from 'ui';
 import Utils from 'utils';
+const logger = console;
 
 let summernote: any;
 
@@ -141,6 +142,7 @@ class WysiwygFieldView <
     private summernoteIsInitialized: boolean
 
     protected setup() {
+		logger.debug('>>> Entering setup()');
         this.addHandler('click', '.note-editable', () => {
             this.fixPopovers();
         });
@@ -160,12 +162,15 @@ class WysiwygFieldView <
             this.height = this.params.height as number;
         }
 
+		logger.debug(`setup(): this.height → ${this.height}`);
         if ('minHeight' in this.params) {
             this.minHeight = this.params.minHeight as number;
         }
 
+		logger.debug(`setup(): this.minHeight → ${this.minHeight}`);
         this.useIframe = this.params.useIframe || this.useIframe;
 
+		logger.debug(`setup(): this.useIframe → ${this.useIframe}`);
         this.setupToolbar();
         this.setupIsHtml();
 
@@ -178,11 +183,13 @@ class WysiwygFieldView <
 
             if (this.$scrollable) {
                 this.$scrollable.off(`scroll.${this.cid}-edit`);
+				logger.debug('<<< Exiting setup()');
             }
         });
     }
 
     private loadSummernote() {
+		logger.debug('>>> Entering loadSummernote()');
         this.wait(
             Espo.loader.requirePromise('lib!summernote')
                 .then(() => {
@@ -196,9 +203,11 @@ class WysiwygFieldView <
                     this.initEspoPlugin();
                 })
         );
+		logger.debug('<<< Exiting loadSummernote()');
     }
 
     protected setupIsHtml() {
+		logger.debug('>>> Entering setupIsHtml()');
         if (!this.hasBodyPlainField) {
             return;
         }
@@ -231,6 +240,7 @@ class WysiwygFieldView <
                     this.lastHtmlValue = this.model.get(this.name);
                     const value = this.htmlToPlain(this.model.get(this.name));
 
+					logger.debug(`setupIsHtml(): value → ${value}`);
                     this.disableWysiwygMode();
                     this.model.set(this.name, value);
 
@@ -242,25 +252,32 @@ class WysiwygFieldView <
                 }
             },
         });
+		logger.debug('<<< Exiting setupIsHtml()');
     }
 
     protected data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         data.useIframe = this.useIframe;
+		logger.debug(`data(): data.useIframe → ${data.useIframe}`);
         data.isPlain = !this.isHtml();
 
         data.isNone = !data.isNotEmpty && data.valueIsSet && this.isDetailMode();
 
         // noinspection JSValidateTypes
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     protected setupToolbar() {
+		logger.debug('>>> Entering setupToolbar()');
         this.buttons = {};
 
         const codeviewName = this.getConfig().get('wysiwygCodeEditorDisabled') ?
             'codeview' : 'aceCodeview';
+			logger.debug(`setupToolbar(): codeviewName → ${codeviewName}`);
+			logger.debug(`setupToolbar(): this.buttons → ${this.buttons}`);
 
         this.toolbar = this.params.toolbar || this.toolbar || [
             ['style', ['style']],
@@ -272,6 +289,7 @@ class WysiwygFieldView <
             ['table', ['espoTable', 'espoLink', 'espoImage', 'hr']],
             ['misc', [codeviewName, 'fullscreen']],
         ];
+		logger.debug(`setupToolbar(): this.toolbar → ${this.toolbar}`);
 
         if (this.params.toolbar) {
             return;
@@ -294,12 +312,15 @@ class WysiwygFieldView <
                 }
             });
 
+		logger.debug('<<< Exiting setupToolbar()');
             return button.render();
         };
     }
 
     protected isHtml(): boolean {
         if (!this.hasBodyPlainField) {
+			logger.debug('>>> Entering isHtml()');
+		logger.debug('<<< Exiting isHtml()');
             return true;
         }
 
@@ -307,15 +328,20 @@ class WysiwygFieldView <
     }
 
     private fixPopovers() {
+		logger.debug('>>> Entering fixPopovers()');
         $('body > .note-popover').removeClass('hidden');
+		logger.debug('<<< Exiting fixPopovers()');
     }
 
     protected getValueForDisplay(): any {
         if (!this.isReadMode() && this.isHtml()) {
+			logger.debug('>>> Entering getValueForDisplay()');
+			logger.debug('<<< Exiting getValueForDisplay()');
             return undefined;
         }
 
         const value = super.getValueForDisplay();
+		logger.debug(`getValueForDisplay(): value → ${value}`);
 
         if (!this.isHtml()) {
             return value;
@@ -326,6 +352,8 @@ class WysiwygFieldView <
 
     protected sanitizeHtml(value: string): string {
         if (!value) {
+			logger.debug(`>>> Entering sanitizeHtml(value=${value})`);
+			logger.debug(`<<< Exiting sanitizeHtml(value=${value})`);
             return '';
         }
 
@@ -340,17 +368,23 @@ class WysiwygFieldView <
             value = this.getHelper().sanitizeHtml(value);
         }
 
+		logger.debug(`sanitizeHtml(value=${value}): value → ${value}`);
         return value;
     }
 
     private sanitizeHtmlLight(value: string): string {
+	logger.debug(`>>> Entering sanitizeHtmlLight(value=${value})`);
+	logger.debug(`<<< Exiting sanitizeHtmlLight(value=${value})`);
        return this.getHelper().moderateSanitizeHtml(value);
     }
 
     protected getValueForEdit(): string {
         const value = this.model.get(this.name) || '';
+		logger.debug(`getValueForEdit(): value → ${value}`);
 
         if (this.htmlPurificationForEditDisabled) {
+			logger.debug('>>> Entering getValueForEdit()');
+		logger.debug('<<< Exiting getValueForEdit()');
             return this.sanitizeHtmlLight(value);
         }
 
@@ -358,6 +392,7 @@ class WysiwygFieldView <
     }
 
     protected afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.isEditMode()) {
@@ -365,6 +400,7 @@ class WysiwygFieldView <
         }
 
         const language = this.getConfig().get('language');
+		logger.debug(`afterRender(): language → ${language}`);
 
         if (!(language in summernote.lang)) {
             summernote.lang[language] = this.getLanguage().translate('summernote', 'sets');
@@ -384,10 +420,12 @@ class WysiwygFieldView <
 
         if (this.isReadMode()) {
             this.renderDetail();
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
     protected renderDetail() {
+		logger.debug('>>> Entering renderDetail()');
         if (!this.isHtml()) {
             this.$el.find('.plain').removeClass('hidden');
 
@@ -405,6 +443,7 @@ class WysiwygFieldView <
         const $iframe = this.$el.find('iframe');
 
         const iframeElement = ($iframe.get(0) as HTMLIFrameElement);
+		logger.debug(`renderDetail(): iframeElement → ${iframeElement}`);
 
         iframeElement.setAttribute('sandbox', '');
 
@@ -419,10 +458,13 @@ class WysiwygFieldView <
         const documentElement = iframeElement.contentWindow.document;
 
         let bodyHtml = this.getValueForIframe();
+		logger.debug(`renderDetail(): bodyHtml → ${bodyHtml}`);
 
         const useFallbackStylesheet = this.getThemeManager().getParam('isDark') && this.htmlHasColors(bodyHtml);
         const addFallbackClass = this.getThemeManager().getParam('isDark') &&
             (this.htmlHasColors(bodyHtml) || this.noStylesheet);
+			logger.debug(`renderDetail(): useFallbackStylesheet → ${useFallbackStylesheet}`);
+			logger.debug(`renderDetail(): addFallbackClass → ${addFallbackClass}`);
 
         const $iframeContainer = $iframe.parent();
 
@@ -432,31 +474,39 @@ class WysiwygFieldView <
 
         if (!this.noStylesheet) {
             const linkElement = iframeElement.contentWindow.document.createElement('link');
+			logger.debug(`renderDetail(): linkElement → ${linkElement}`);
 
             linkElement.type = 'text/css';
+			logger.debug(`renderDetail(): linkElement.type → ${linkElement.type}`);
             linkElement.rel = 'stylesheet';
             linkElement.href = this.getBasePath() + (
                 useFallbackStylesheet ?
                     this.getThemeManager().getIframeFallbackStylesheet() :
                     this.getThemeManager().getIframeStylesheet()
             );
+			logger.debug(`renderDetail(): linkElement.rel → ${linkElement.rel}`);
 
             bodyHtml = linkElement.outerHTML + bodyHtml;
         }
 
         let headHtml = '';
+		logger.debug(`renderDetail(): headHtml → ${headHtml}`);
 
         if (this.noStylesheet) {
             const styleElement = documentElement.createElement('style');
+			logger.debug(`renderDetail(): styleElement → ${styleElement}`);
 
             styleElement.textContent = `\ntable.bordered, table.bordered td, table.bordered th {border: 1px solid;}\n`;
+			logger.debug(`renderDetail(): styleElement.textContent → ${styleElement.textContent}`);
 
             headHtml = styleElement.outerHTML;
         }
 
         // noinspection HtmlRequiredTitleElement
         const direction = this.getThemeManager().getDirection();
+		logger.debug(`renderDetail(): direction → ${direction}`);
         const documentHtml = `<html dir="${direction}"><head>${headHtml}</head><body>${bodyHtml}</body></html>`
+		logger.debug(`renderDetail(): documentHtml → ${documentHtml}`);
 
         // @ts-ignore
         documentElement.write(documentHtml);
@@ -506,15 +556,19 @@ class WysiwygFieldView <
                 altKey: originalEvent.altKey,
             });
 
+			logger.debug(`renderDetail(): event → ${event}`);
             $iframe[0].dispatchEvent(event);
         });
 
         const processWidth = function () {
+			logger.debug('>>> Entering processWidth()');
             const bodyElement = $body.get(0);
 
+			logger.debug(`processWidth(): bodyElement → ${bodyElement}`);
             if (bodyElement) {
                 if (bodyElement.clientWidth !== iframeElement.scrollWidth) {
                     iframeElement.style.height = (iframeElement.scrollHeight + 20) + 'px';
+					logger.debug('<<< Exiting processWidth()');
                 }
             }
         };
@@ -530,6 +584,7 @@ class WysiwygFieldView <
         const increaseHeightStep = 10;
 
         const processIncreaseHeight = function (iteration?: number, previousDiff?: number) {
+			logger.debug(`>>> Entering processIncreaseHeight(iteration=${iteration},previousDiff=${previousDiff})`);
             $body.css('height', '');
 
             iteration = iteration || 0;
@@ -541,6 +596,7 @@ class WysiwygFieldView <
             iteration ++;
 
             const diff = ($document.height() as number) - iframeElement.scrollHeight;
+			logger.debug(`processIncreaseHeight(iteration=${iteration},previousDiff=${previousDiff}): diff → ${diff}`);
 
             if (typeof previousDiff !== 'undefined') {
                 if (diff === previousDiff) {
@@ -559,18 +615,22 @@ class WysiwygFieldView <
             } else {
                 processWidth();
             }
+			logger.debug(`<<< Exiting processIncreaseHeight(iteration=${iteration},previousDiff=${previousDiff})`);
         };
 
         const processBg = () => {
+			logger.debug('>>> Entering processBg()');
             const color = iframeElement.contentWindow
                 ?.getComputedStyle($body.get(0)).backgroundColor;
 
             $iframeContainer.css({
                 backgroundColor: color,
             });
+			logger.debug('<<< Exiting processBg()');
         };
 
         const processHeight = function (isOnLoad?: boolean) {
+			logger.debug(`>>> Entering processHeight(isOnLoad=${isOnLoad})`);
             if (!isOnLoad) {
                 $iframe.css({
                     overflowY: 'hidden',
@@ -584,6 +644,7 @@ class WysiwygFieldView <
 
             const $body = $iframe.contents().find('html body');
             let height = $body.height();
+			logger.debug(`processHeight(isOnLoad=${isOnLoad}): height → ${height}`);
 
             if (height === 0) {
                 height = $body.children().height() + 100;
@@ -599,6 +660,7 @@ class WysiwygFieldView <
                     overflowX: 'scroll',
                 });
             }
+			logger.debug(`<<< Exiting processHeight(isOnLoad=${isOnLoad})`);
         };
 
         $iframe.css({
@@ -626,6 +688,7 @@ class WysiwygFieldView <
         }
 
         let windowWidth = $(window).width();
+		logger.debug(`renderDetail(): windowWidth → ${windowWidth}`);
 
         $(window).off('resize.' + this.cid);
         $(window).on('resize.' + this.cid, () => {
@@ -634,13 +697,17 @@ class WysiwygFieldView <
                 windowWidth = $(window).width();
             }
         });
+		logger.debug('<<< Exiting renderDetail()');
     }
 
     protected getValueForIframe(): string {
+		logger.debug('>>> Entering getValueForIframe()');
+		logger.debug('<<< Exiting getValueForIframe()');
         return this.sanitizeHtml(this.model.get(this.name) || '');
     }
 
     protected enableWysiwygMode() {
+		logger.debug('>>> Entering enableWysiwygMode()');
         if (!this.$element) {
             return;
         }
@@ -649,6 +716,7 @@ class WysiwygFieldView <
         this.$summernote.removeClass('hidden');
 
         const contents = this.getValueForEdit();
+		logger.debug(`enableWysiwygMode(): contents → ${contents}`);
 
         this.$summernote.html(contents);
 
@@ -657,6 +725,7 @@ class WysiwygFieldView <
         this.$summernote.find('link[ref="stylesheet"]').remove();
 
         const keyMap = Utils.cloneDeep(summernote.options.keyMap);
+		logger.debug(`enableWysiwygMode(): keyMap → ${keyMap}`);
 
         keyMap.pc['CTRL+K'] = 'espoLink.show';
         keyMap.mac['CMD+K'] = 'espoLink.show';
@@ -671,6 +740,7 @@ class WysiwygFieldView <
         const toolbar = this.toolbar;
 
         let lastChangeKeydown = Date.now();
+		logger.debug(`enableWysiwygMode(): lastChangeKeydown → ${lastChangeKeydown}`);
         const changeKeydownInterval = this.changeInterval * 1000;
 
         // noinspection JSUnusedGlobalSymbols
@@ -708,6 +778,8 @@ class WysiwygFieldView <
                 },
             },
             onCreateLink(link: string) {
+				logger.debug(`>>> Entering onCreateLink(link=${link})`);
+				logger.debug(`<<< Exiting onCreateLink(link=${link})`);
                 return link;
             },
             toolbar: toolbar,
@@ -752,9 +824,11 @@ class WysiwygFieldView <
         this.$area = this.$el.find('.note-editing-area');
 
         this.$noteEditor = this.$el.find('> .note-editor');
+		logger.debug('<<< Exiting enableWysiwygMode()');
     }
 
     protected focusOnInlineEdit() {
+		logger.debug('>>> Entering focusOnInlineEdit()');
         if (this.$noteEditor)  {
             // @ts-ignore
             this.$summernote.summernote('focus');
@@ -763,10 +837,12 @@ class WysiwygFieldView <
         }
 
         super.focusOnInlineEdit();
+		logger.debug('<<< Exiting focusOnInlineEdit()');
     }
 
     private uploadInlineAttachment(file: File): Promise<Model> {
         return new Promise((resolve, reject) => {
+		logger.debug(`>>> Entering uploadInlineAttachment(file=${file})`);
             this.getModelFactory().create('Attachment').then(attachment => {
                 const fileReader = new FileReader();
 
@@ -790,35 +866,46 @@ class WysiwygFieldView <
                         .catch(() => reject());
                 };
 
+				logger.error(`Exception in uploadInlineAttachment(file=${file}): (no error binding)`);
                 fileReader.readAsDataURL(file);
             });
         });
     }
 
     private destroySummernote() {
+		logger.debug('>>> Entering destroySummernote()');
         if (this.summernoteIsInitialized && this.$summernote) {
             // @ts-ignore
             this.$summernote.summernote('destroyAceCodeview');
             // @ts-ignore
             this.$summernote.summernote('destroy');
             this.summernoteIsInitialized = false;
+			logger.debug(`destroySummernote(): this.summernoteIsInitialized → ${this.summernoteIsInitialized}`);
         }
     }
 
     private plainToHtml(html: string): string {
+		logger.debug(`>>> Entering plainToHtml(html=${html})`);
         html = html || '';
 
+		logger.debug(`plainToHtml(html=${html}): html → ${html}`);
+		logger.debug(`<<< Exiting plainToHtml(html=${html})`);
         return html.replace(/\n/g, '<br>');
     }
 
     protected htmlToPlain(html: string): string {
         const div = document.createElement('div');
+		logger.debug(`htmlToPlain(html=${html}): div → ${div}`);
         div.innerHTML = html;
 
+		logger.debug(`htmlToPlain(html=${html}): div.innerHTML → ${div.innerHTML}`);
         function processNode(node: Node | HTMLElement): string {
             if (node.nodeType === Node.TEXT_NODE) {
+				logger.debug(`>>> Entering htmlToPlain(html=${html})`);
+				logger.debug(`<<< Exiting htmlToPlain(html=${html})`);
                 return node.nodeValue as string;
             }
+			logger.debug(`>>> Entering processNode(node=${node})`);
 
             if (node.nodeType === Node.ELEMENT_NODE) {
                 if (node instanceof HTMLAnchorElement) {
@@ -840,6 +927,7 @@ class WysiwygFieldView <
                         return `\n${Array.from(node.childNodes).map(processNode).join('')}\n`;
                 }
 
+			logger.debug(`<<< Exiting processNode(node=${node})`);
                 return Array.from(node.childNodes).map(processNode).join('');
             }
 
@@ -850,6 +938,7 @@ class WysiwygFieldView <
     }
 
     private disableWysiwygMode() {
+		logger.debug('>>> Entering disableWysiwygMode()');
         this.destroySummernote();
 
         this.$noteEditor = null;
@@ -862,15 +951,19 @@ class WysiwygFieldView <
 
         if (this.$scrollable) {
             this.$scrollable.off('scroll.' + this.cid + '-edit');
+			logger.debug('<<< Exiting disableWysiwygMode()');
         }
     }
 
     fetch(): Record<string, unknown> {
         const data: Record<string, unknown> = {};
 
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
+		logger.debug('>>> Entering fetch()');
         if (this.isHtml()) {
             // @ts-ignore
             let code = this.$summernote.summernote('code');
+			logger.debug(`fetch(): code → ${code}`);
 
             if (code === '<p><br></p>') {
                 code = '';
@@ -892,13 +985,17 @@ class WysiwygFieldView <
             data[this.name] = null;
         }
 
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 
     private onScrollEdit(e: any) {
+		logger.debug(`>>> Entering onScrollEdit(e=${e})`);
         const $target = $(e.target);
         const toolbarHeight = this.$toolbar.height() as number;
+		logger.debug(`onScrollEdit(e=${e}): toolbarHeight → ${toolbarHeight}`);
         const toolbarWidth = this.$toolbar.parent().width();
+		logger.debug(`onScrollEdit(e=${e}): toolbarWidth → ${toolbarWidth}`);
         let edgeTop: number = 0;
         let edgeTopAbsolute: number = 0;
 
@@ -913,6 +1010,7 @@ class WysiwygFieldView <
             }
         } else {
             const offset = $target.offset();
+			logger.debug(`onScrollEdit(e=${e}): offset → ${offset}`);
 
             if (offset) {
                 edgeTop = offset.top;
@@ -921,9 +1019,12 @@ class WysiwygFieldView <
         }
 
         const top = this.$el.offset().top;
+		logger.debug(`onScrollEdit(e=${e}): top → ${top}`);
         const bottom = top + this.$el.height() - toolbarHeight;
+		logger.debug(`onScrollEdit(e=${e}): bottom → ${bottom}`);
 
         let toStick = false;
+		logger.debug(`onScrollEdit(e=${e}): toStick → ${toStick}`);
 
         if (edgeTop > top && bottom > edgeTop) {
             toStick = true;
@@ -955,9 +1056,11 @@ class WysiwygFieldView <
         this.$area.css({
             marginTop: '',
         });
+		logger.debug(`<<< Exiting onScrollEdit(e=${e})`);
     }
 
     private attachFile() {
+		logger.debug('>>> Entering attachFile()');
         const $form = this.$el.closest('.record');
 
         $form.find(`.field[data-name="${this.params.attachmentField}"] input.file`).click();
@@ -968,24 +1071,31 @@ class WysiwygFieldView <
             if (this.isEditMode()) {
                 const msg = this.translate('Attached') + '\n' +
                     attachments.map(m => m.attributes.name).join('\n');
+					logger.debug(`attachFile(): msg → ${msg}`);
 
                 Ui.notify(msg, 'success', 3000);
+				logger.debug('<<< Exiting attachFile()');
             }
         });
     }
 
     private initEspoPlugin() {
+		logger.debug('>>> Entering initEspoPlugin()');
         const langSets = this.getLanguage().get('Global', 'sets', 'summernote') || {
             image: {},
             link: {},
             video: {},
         };
 
+		logger.debug(`initEspoPlugin(): langSets → ${langSets}`);
         initSummernoteCustom(langSets);
+		logger.debug('<<< Exiting initEspoPlugin()');
     }
 
     private htmlHasColors(string: string): boolean {
         if (string.includes('background-color:')) {
+			logger.debug(`>>> Entering htmlHasColors(string=${string})`);
+			logger.debug(`<<< Exiting htmlHasColors(string=${string})`);
             return true;
         }
 
@@ -1004,14 +1114,18 @@ class WysiwygFieldView <
      * @since 8.4.0
      */
     insertText(text: string) {
+		logger.debug(`>>> Entering insertText(text=${text})`);
         if (this.isHtml()) {
             // @ts-ignore
             this.$summernote.summernote('insertText', text);
+			logger.debug(`<<< Exiting insertText(text=${text})`);
         }
     }
 
     protected toSkipReRenderOnChange(): boolean {
         if (!this.element || !this.element.contains(document.activeElement)) {
+			logger.debug('>>> Entering toSkipReRenderOnChange()');
+			logger.debug('<<< Exiting toSkipReRenderOnChange()');
             return false;
         }
 

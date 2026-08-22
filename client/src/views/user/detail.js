@@ -27,16 +27,19 @@
  ************************************************************************/
 
 import DetailView from 'views/detail';
+const logger = console;
 
 export default class extends DetailView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         if (this.getUser().isPortal()) {
             this.rootLinkDisabled = true;
         }
 
+		logger.debug(`setup(): this.rootLinkDisabled → ${this.rootLinkDisabled}`);
         if (this.model.id === this.getUser().id || this.getUser().isAdmin()) {
             if (
                 this.getUserModel().isRegular() ||
@@ -90,9 +93,11 @@ export default class extends DetailView {
                 this.getAcl().getPermissionLevel('userCalendar') === 'team' &&
                 !this.model.has('teamsIds')
             ) {
+				logger.debug(`setup(): showActivities → ${showActivities}`);
                 this.listenToOnce(this.model, 'sync', () => {
                     if (this.getAcl().checkPermission('userCalendar', this.getUserModel())) {
                         this.showHeaderActionItem('calendar');
+						logger.debug('<<< Exiting setup()');
                     }
                 });
             }
@@ -112,21 +117,29 @@ export default class extends DetailView {
      * @type {import('models/user').default}
      */
     getUserModel() {
+		logger.debug('>>> Entering getUserModel()');
+		logger.debug('<<< Exiting getUserModel()');
         return /** @type {import('models/user').default} */this.model;
     }
 
     actionPreferences() {
+		logger.debug('>>> Entering actionPreferences()');
         this.getRouter().navigate(`#Preferences/edit/${this.model.id}`, {trigger: true});
+		logger.debug('<<< Exiting actionPreferences()');
     }
 
     actionEmailAccounts() {
+		logger.debug('>>> Entering actionEmailAccounts()');
         this.getRouter().navigate(
             `#EmailAccount/list/userId=${this.model.id}&userName=${encodeURIComponent(this.model.attributes.name)}`,
             {trigger: true}
         );
+		logger.debug('<<< Exiting actionEmailAccounts()');
     }
 
     actionExternalAccounts() {
+		logger.debug('>>> Entering actionExternalAccounts()');
         this.getRouter().navigate('#ExternalAccount', {trigger: true});
+		logger.debug('<<< Exiting actionExternalAccounts()');
     }
 }

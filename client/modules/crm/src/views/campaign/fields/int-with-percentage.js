@@ -27,39 +27,49 @@
  ************************************************************************/
 
 import IntFieldView from 'views/fields/int';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends IntFieldView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.percentageField = this.name.substr(0, this.name.length - 5) + 'Percentage';
 
         super.setup();
+		logger.debug('<<< Exiting setup()');
     }
 
     getAttributeList() {
+		logger.debug('>>> Entering getAttributeList()');
         const list = super.getAttributeList();
 
+		logger.debug(`getAttributeList(): list → ${list}`);
         if (this.model.hasField(this.percentageField)) {
             list.push(this.percentageField);
         }
 
+		logger.debug('<<< Exiting getAttributeList()');
         return list;
     }
 
     getValueForDisplay() {
+		logger.debug('>>> Entering getValueForDisplay()');
         const percentageFieldName = this.percentageField;
 
         let value = this.model.get(this.name);
+		logger.debug(`getValueForDisplay(): value → ${value}`);
         const percentageValue = this.model.get(percentageFieldName);
 
         if (
             percentageValue != null &&
             percentageValue
         ) {
+			logger.debug(`getValueForDisplay(): percentageValue → ${percentageValue}`);
             value += ' ' + '(' + this.model.get(percentageFieldName) + '%)';
         }
 
+		logger.debug('<<< Exiting getValueForDisplay()');
         return value;
     }
 }

@@ -28,12 +28,14 @@
 
 import RecordController from 'controllers/record';
 import TreeCollection from 'collections/tree';
+const logger = console;
 
 class RecordTreeController extends RecordController {
 
     defaultAction = 'listTree'
 
     beforeView(options) {
+		logger.debug(`>>> Entering beforeView(options=${options})`);
         super.beforeView(options);
 
         options = options || {};
@@ -41,12 +43,15 @@ class RecordTreeController extends RecordController {
         if (options.model) {
             options.model.unset('childCollection');
             options.model.unset('childList');
+			logger.debug(`<<< Exiting beforeView(options=${options})`);
         }
     }
 
     // noinspection JSUnusedGlobalSymbols
     beforeListTree() {
+		logger.debug('>>> Entering beforeListTree()');
         this.handleCheckAccess('read');
+		logger.debug('<<< Exiting beforeListTree()');
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -58,17 +63,22 @@ class RecordTreeController extends RecordController {
      * }} options
      */
     async actionListTree(options) {
+		logger.debug(`>>> Entering actionListTree(options=${options})`);
         const currentId = options.currentId;
 
         const collection = await this.getCollection();
+		logger.debug(`actionListTree(options=${options}): collection → ${collection}`);
 
         if (!(collection instanceof TreeCollection)) {
             throw new Error("Wrong collection.");
         }
 
         collection.url = `${collection.entityType}/action/listTree`;
+		logger.debug(`actionListTree(options=${options}): collection.url → ${collection.url}`);
         collection.currentId = currentId ?? null;
+		logger.debug(`actionListTree(options=${options}): collection.currentId → ${collection.currentId}`);
 
+		logger.debug(`<<< Exiting actionListTree(options=${options})`);
         const isReturn = options.isReturn || this.getRouter().backProcessed;
 
         this.main(this.getViewName('listTree'), {
@@ -78,6 +88,7 @@ class RecordTreeController extends RecordController {
     }
 
     async create(options = {}) {
+		logger.debug(`>>> Entering create(options=${options})`);
         if (options.parentId) {
             options.attributes ??= {};
 
@@ -88,6 +99,7 @@ class RecordTreeController extends RecordController {
             delete options.parentName;
         }
 
+		logger.debug(`<<< Exiting create(options=${options})`);
         return super.create(options);
     }
 }

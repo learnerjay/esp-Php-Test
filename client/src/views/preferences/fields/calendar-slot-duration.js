@@ -27,11 +27,13 @@
  ************************************************************************/
 
 import EnumIntFieldView from 'views/fields/enum-int';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends EnumIntFieldView {
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         super.setupOptions();
 
         this.translatedOptions = {};

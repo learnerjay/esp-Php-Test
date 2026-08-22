@@ -28,6 +28,7 @@
 
 import BaseFieldView from 'views/fields/base';
 import GridStack from 'gridstack';
+const logger = console;
 
 export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
 
@@ -40,6 +41,8 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
     HEIGHT_MULTIPLIER = 4
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             dashboardLayout: this.dashboardLayout,
             currentTab: this.currentTab,
@@ -52,12 +55,16 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
      * @return {boolean}
      */
     hasLocked() {
+		logger.debug('>>> Entering hasLocked()');
+		logger.debug('<<< Exiting hasLocked()');
         return this.model.entityType === 'Preferences';
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('selectTab', (e, target) => {
             const tab = parseInt(target.dataset.tab);
+			logger.debug(`setup(): tab → ${tab}`);
 
             this.selectTab(tab);
         });
@@ -70,7 +77,9 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
 
         this.addActionHandler('editDashlet', (e, target) => {
             const id = target.dataset.id;
+			logger.debug(`setup(): id → ${id}`);
             const name = target.dataset.name;
+			logger.debug(`setup(): name → ${name}`);
 
             this.editDashlet(id, name);
         });
@@ -118,9 +127,12 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
 
         this.currentTab = -1;
         this.currentTabLayout = null;
+		logger.debug(`setup(): this.currentTab → ${this.currentTab}`);
 
         if (this.dashboardLayout.length) {
+			logger.debug(`setup(): this.currentTabLayout → ${this.currentTabLayout}`);
             this.selectTab(0);
+			logger.debug('<<< Exiting setup()');
         }
     }
 
@@ -129,10 +141,13 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
      * @param {number} tab
      */
     selectTab(tab) {
+		logger.debug(`>>> Entering selectTab(tab=${tab})`);
         this.currentTab = tab;
         this.setupCurrentTabLayout();
 
+		logger.debug(`selectTab(tab=${tab}): this.currentTab → ${this.currentTab}`);
         if (this.isRendered()) {
+			logger.debug(`<<< Exiting selectTab(tab=${tab})`);
             this.reRender()
                 .then(() => {
                     this.$el
@@ -146,15 +161,19 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
      * @protected
      */
     setupCurrentTabLayout() {
+		logger.debug('>>> Entering setupCurrentTabLayout()');
         if (!~this.currentTab) {
             this.currentTabLayout = null;
         }
 
+		logger.debug(`setupCurrentTabLayout(): this.currentTabLayout → ${this.currentTabLayout}`);
         let tabLayout = this.dashboardLayout[this.currentTab].layout || [];
 
         tabLayout = GridStack.Utils.sort(tabLayout);
+		logger.debug(`setupCurrentTabLayout(): tabLayout → ${tabLayout}`);
 
         this.currentTabLayout = tabLayout;
+		logger.debug('<<< Exiting setupCurrentTabLayout()');
     }
 
     /**
@@ -163,6 +182,7 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
      * @param {string} name
      */
     addDashletHtml(id, name) {
+		logger.debug(`>>> Entering addDashletHtml(id=${id},name=${name})`);
         const $item = this.prepareGridstackItem(id, name);
 
         this.grid.addWidget(
@@ -174,6 +194,7 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
                 h: 2 * this.HEIGHT_MULTIPLIER,
             }
         );
+		logger.debug(`<<< Exiting addDashletHtml(id=${id},name=${name})`);
     }
 
     /**
@@ -181,6 +202,8 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
      * @return {string}
      */
     generateId() {
+		logger.debug('>>> Entering generateId()');
+		logger.debug('<<< Exiting generateId()');
         return (Math.floor(Math.random() * 10000001)).toString();
     }
 
@@ -189,8 +212,10 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
      * @param {string} name
      */
     addDashlet(name) {
+		logger.debug(`>>> Entering addDashlet(name=${name})`);
         const id = 'd' + (Math.floor(Math.random() * 1000001)).toString();
 
+		logger.debug(`addDashlet(name=${name}): id → ${id}`);
         if (!~this.currentTab) {
             this.dashboardLayout.push({
                 name: 'My Espo',
@@ -200,6 +225,7 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
 
             this.currentTab = 0;
             this.setupCurrentTabLayout();
+			logger.debug(`addDashlet(name=${name}): this.currentTab → ${this.currentTab}`);
 
             this.once('after:render', () => {
                 setTimeout(() => {
@@ -212,6 +238,7 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
         } else {
             this.addDashletHtml(id, name);
             this.fetchLayout();
+			logger.debug(`<<< Exiting addDashlet(name=${name})`);
         }
     }
 
@@ -220,6 +247,7 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
      * @param {string} id
      */
     removeDashlet(id) {
+		logger.debug(`>>> Entering removeDashlet(id=${id})`);
         const $item = this.$gridstack.find('.grid-stack-item[data-id="' + id + '"]');
 
         this.grid.removeWidget($item.get(0), true);
@@ -235,12 +263,14 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
         delete this.dashletsOptions[id];
 
         this.setupCurrentTabLayout();
+		logger.debug(`<<< Exiting removeDashlet(id=${id})`);
     }
 
     /**
      * @protected
      */
     editTabs() {
+		logger.debug('>>> Entering editTabs()');
         const options = {
             dashboardLayout: this.dashboardLayout,
             tabListIsNotRequired: true,
@@ -248,6 +278,7 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
 
         if (this.hasLocked()) {
             options.dashboardLocked = this.dashboardLocked;
+			logger.debug(`editTabs(): options.dashboardLocked → ${options.dashboardLocked}`);
         }
 
         this.createView('editTabs', 'views/modals/edit-dashboard', options, view => {
@@ -257,6 +288,7 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
                 view.close();
 
                 const dashboardLayout = [];
+				logger.debug(`editTabs(): dashboardLayout → ${dashboardLayout}`);
 
                 data.dashboardTabList.forEach(name => {
                     let layout = [];
@@ -282,10 +314,12 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
 
                 this.dashboardLayout = dashboardLayout;
 
+				logger.debug(`editTabs(): this.dashboardLayout → ${this.dashboardLayout}`);
                 if (this.hasLocked()) {
                     this.dashboardLocked = data.dashboardLocked;
                 }
 
+				logger.debug(`editTabs(): this.dashboardLocked → ${this.dashboardLocked}`);
                 this.selectTab(0);
 
                 this.deleteNotExistingDashletsOptions();
@@ -297,6 +331,7 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
      * @private
      */
     deleteNotExistingDashletsOptions() {
+		logger.debug('>>> Entering deleteNotExistingDashletsOptions()');
         const idListMet = [];
 
         (this.dashboardLayout || []).forEach((itemTab) => {
@@ -308,6 +343,7 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
         Object.keys(this.dashletsOptions).forEach((id) => {
             if (!~idListMet.indexOf(id)) {
                 delete this.dashletsOptions[id];
+				logger.debug('<<< Exiting deleteNotExistingDashletsOptions()');
             }
         });
     }
@@ -318,10 +354,13 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
      * @param {string} name
      */
     editDashlet(id, name) {
+		logger.debug(`>>> Entering editDashlet(id=${id},name=${name})`);
         let options = this.dashletsOptions[id] || {};
         options = Espo.Utils.cloneDeep(options);
+		logger.debug(`editDashlet(id=${id},name=${name}): options → ${options}`);
 
         const defaultOptions = this.getMetadata().get(['dashlets', name, 'options', 'defaults']) || {};
+		logger.debug(`editDashlet(id=${id},name=${name}): defaultOptions → ${defaultOptions}`);
 
         Object.keys(defaultOptions).forEach((item) => {
             if (item in options) {
@@ -347,6 +386,7 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
             view.render();
 
             this.listenToOnce(view, 'save', (attributes) => {
+				logger.debug(`editDashlet(id=${id},name=${name}): optionsView → ${optionsView}`);
                 this.dashletsOptions[id] = attributes;
 
                 view.close();
@@ -359,6 +399,7 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
                     }
 
                     this.$el.find('[data-id="'+id+'"] .panel-title').text(title);
+					logger.debug(`<<< Exiting editDashlet(id=${id},name=${name})`);
                 }
             });
         });
@@ -368,6 +409,7 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
      * @protected
      */
     fetchLayout() {
+		logger.debug('>>> Entering fetchLayout()');
         if (!~this.currentTab) {
             return;
         }
@@ -376,8 +418,11 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
             const $el = $(el);
 
             const x = $el.attr('gs-x');
+			logger.debug(`fetchLayout(): x → ${x}`);
             const y = $el.attr('gs-y');
+			logger.debug(`fetchLayout(): y → ${y}`);
             const h = $el.attr('gs-h');
+			logger.debug(`fetchLayout(): h → ${h}`);
             const w = $el.attr('gs-w');
 
             return {
@@ -391,9 +436,11 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
         });
 
         this.setupCurrentTabLayout();
+		logger.debug('<<< Exiting fetchLayout()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         if (this.currentTabLayout) {
             const $gridstack = this.$gridstack = this.$el.find('> .grid-stack');
 
@@ -413,6 +460,7 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
                 disableDrag: this.mode !== 'edit',
             });
 
+			logger.debug(`afterRender(): grid → ${grid}`);
             grid.removeAll();
 
             this.currentTabLayout.forEach((o) => {
@@ -435,6 +483,7 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
                 this.fetchLayout();
                 this.trigger('change');
             });
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
@@ -445,8 +494,10 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
      * @return {jQuery|JQuery}
      */
     prepareGridstackItem(id, name) {
+		logger.debug(`>>> Entering prepareGridstackItem(id=${id},name=${name})`);
         const $item = $('<div>').addClass('grid-stack-item');
         let actionsHtml = '';
+		logger.debug(`prepareGridstackItem(id=${id},name=${name}): actionsHtml → ${actionsHtml}`);
 
         if (this.isEditMode()) {
             actionsHtml +=
@@ -488,6 +539,7 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
         }
 
         let title = this.getOption(id, 'title');
+		logger.debug(`prepareGridstackItem(id=${id},name=${name}): title → ${title}`);
 
         if (!title) {
             title = this.translate(name, 'dashlets');
@@ -501,6 +553,7 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
             )
             .get(0).outerHTML;
 
+		logger.debug(`prepareGridstackItem(id=${id},name=${name}): headerHtml → ${headerHtml}`);
         const $container =
             $('<div>')
                 .addClass('grid-stack-item-content panel panel-default')
@@ -512,6 +565,7 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
         $item.attr('data-name', name);
         $item.append($container);
 
+		logger.debug(`<<< Exiting prepareGridstackItem(id=${id},name=${name})`);
         return $item;
     }
 
@@ -521,8 +575,11 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
      * @return {*}
      */
     getOption(id, optionName) {
+		logger.debug(`>>> Entering getOption(id=${id},optionName=${optionName})`);
         const options = (this.model.get('dashletsOptions') || {})[id] || {};
 
+		logger.debug(`getOption(id=${id},optionName=${optionName}): options → ${options}`);
+		logger.debug(`<<< Exiting getOption(id=${id},optionName=${optionName})`);
         return options[optionName];
     }
 
@@ -531,6 +588,7 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
      * @return {boolean}
      */
     isEmpty() {
+		logger.debug('>>> Entering isEmpty()');
         let isEmpty = true;
 
         if (this.dashboardLayout && this.dashboardLayout.length) {
@@ -539,27 +597,33 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
                     isEmpty = false;
                 }
             });
+			logger.debug('<<< Exiting isEmpty()');
         }
 
         return isEmpty;
     }
 
     validateRequired() {
+		logger.debug('>>> Entering validateRequired()');
         if (!this.isRequired()) {
             return;
         }
 
         if (this.isEmpty()) {
             const msg = this.translate('fieldIsRequired', 'messages').replace('{field}', this.getLabelText());
+			logger.debug(`validateRequired(): msg → ${msg}`);
             this.showValidationMessage(msg);
 
+			logger.debug('<<< Exiting validateRequired()');
             return true;
         }
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const data = {};
 
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
         if (!this.dashboardLayout || !this.dashboardLayout.length) {
             data[this.name] = null;
             data['dashletsOptions'] = {};
@@ -573,8 +637,10 @@ export default class SettingsDashboardLayoutFieldView extends BaseFieldView {
 
         if (this.hasLocked()) {
             data.dashboardLocked = this.dashboardLocked;
+			logger.debug(`fetch(): data.dashboardLocked → ${data.dashboardLocked}`);
         }
 
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 }

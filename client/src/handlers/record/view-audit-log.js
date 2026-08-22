@@ -27,43 +27,55 @@
  ************************************************************************/
 
 import StreamViewAuditLogModalView from 'views/stream/modals/view-audit-log';
+const logger = console;
 
 class ViewAuditLogHandler {
 
     constructor(/** import('views/record/detail').default */view) {
         this.view = view;
         this.metadata = /** @type {module:metadata} */view.getMetadata();
+		logger.debug(`constructor(view=${view}): view → ${view}`);
         this.entityType = this.view.entityType;
         this.model = /** @type {module:model} */this.view.model;
 
+		logger.debug(`constructor(view=${view}): this.view → ${this.view}`);
         this.hasAudited =
             this.metadata.get(`scopes.${this.entityType}.statusField`) ||
             this.model.getFieldList().find(field => this.model.getFieldParam(field, 'audited')) !== undefined;
 
+		logger.debug(`constructor(view=${view}): this.entityType → ${this.entityType}`);
+		logger.debug(`constructor(view=${view}): this.model → ${this.model}`);
         if (this.entityType === 'User' && !this.view.getUser().isAdmin()) {
             this.hasAudited = false;
         }
 
+		logger.debug(`constructor(view=${view}): this.hasAudited → ${this.hasAudited}`);
         if (this.view.getUser().isPortal()) {
             this.hasAudited = false;
         }
 
         if (this.view.getAcl().getPermissionLevel('audit') !== 'yes') {
             this.hasAudited = false;
+			logger.debug(`<<< Exiting constructor(view=${view})`);
         }
     }
 
     isAvailable() {
+		logger.debug('>>> Entering isAvailable()');
+		logger.debug('<<< Exiting isAvailable()');
         return this.hasAudited;
     }
 
     show() {
+		logger.debug('>>> Entering show()');
         const view = new StreamViewAuditLogModalView({model: this.model});
 
+		logger.debug(`show(): view → ${view}`);
         this.view.assignView('dialog', view)
             .then(() => {
                 view.render();
             })
+			logger.debug('<<< Exiting show()');
     }
 }
 

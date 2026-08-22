@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,11 +28,14 @@
  ************************************************************************/
 
 define('crm:views/target-list/fields/target-status', ['views/fields/base'], function (Dep) {
+logger.debug(`>>> Entering define(getValueForDisplay=${getValueForDisplay})`);
 
     return Dep.extend({
 
         getValueForDisplay: function () {
+			logger.debug('>>> Entering getValueForDisplay()');
             if (this.model.get('isOptedOut')) {
+			logger.debug('<<< Exiting getValueForDisplay()');
                 return this.getLanguage().translateOption('Opted Out', 'targetStatus', 'TargetList');
             }
 

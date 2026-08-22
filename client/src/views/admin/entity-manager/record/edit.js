@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import EditRecordView from 'views/record/edit';
+const logger = console;
 
 export default class EntityManagerEditRecordView extends EditRecordView {
 
@@ -45,12 +46,15 @@ export default class EntityManagerEditRecordView extends EditRecordView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.isCreate = this.options.isNew;
 
         this.scope = 'EntityManager';
+		logger.debug(`setup(): this.isCreate → ${this.isCreate}`);
 
         this.subjectEntityType = this.options.subjectEntityType;
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         if (!this.isCreate) {
             this.buttonList = [
                 {
@@ -65,6 +69,7 @@ export default class EntityManagerEditRecordView extends EditRecordView {
                 },
             ];
         } else {
+			logger.debug(`setup(): this.subjectEntityType → ${this.subjectEntityType}`);
             this.buttonList = [
                 {
                     name: 'save',
@@ -79,6 +84,7 @@ export default class EntityManagerEditRecordView extends EditRecordView {
             ];
         }
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         if (!this.isCreate && !this.options.isCustom) {
             this.buttonList.push({
                 name: 'resetToDefault',
@@ -121,30 +127,40 @@ export default class EntityManagerEditRecordView extends EditRecordView {
             this.listenTo(this.model, 'change:kanbanViewMode', () => {
                 this.manageKanbanViewModeField();
             });
+			logger.debug('<<< Exiting setup()');
         }
     }
 
     actionSave(data) {
+		logger.debug(`>>> Entering actionSave(data=${data})`);
         this.trigger('save');
+		logger.debug(`<<< Exiting actionSave(data=${data})`);
     }
 
     actionCancel() {
+		logger.debug('>>> Entering actionCancel()');
         this.trigger('cancel');
+		logger.debug('<<< Exiting actionCancel()');
     }
 
     actionResetToDefault() {
+		logger.debug('>>> Entering actionResetToDefault()');
         this.trigger('reset-to-default');
+		logger.debug('<<< Exiting actionResetToDefault()');
     }
 
     manageKanbanViewModeField() {
+		logger.debug('>>> Entering manageKanbanViewModeField()');
         if (this.model.get('kanbanViewMode')) {
             this.showField('kanbanStatusIgnoreList');
         } else {
             this.hideField('kanbanStatusIgnoreList');
+			logger.debug('<<< Exiting manageKanbanViewModeField()');
         }
     }
 
     manageKanbanFields(o) {
+		logger.debug(`>>> Entering manageKanbanFields(o=${o})`);
         if (o.ui) {
             this.model.set('kanbanStatusIgnoreList', []);
         }
@@ -162,18 +178,23 @@ export default class EntityManagerEditRecordView extends EditRecordView {
         } else {
             this.hideField('kanbanViewMode');
             this.hideField('kanbanStatusIgnoreList');
+			logger.debug(`<<< Exiting manageKanbanFields(o=${o})`);
         }
     }
 
     setKanbanStatusIgnoreListOptions() {
+		logger.debug('>>> Entering setKanbanStatusIgnoreListOptions()');
         const statusField = this.model.get('statusField');
 
+		logger.debug(`setKanbanStatusIgnoreListOptions(): statusField → ${statusField}`);
         let optionList = this.getMetadata()
             .get(`entityDefs.${this.subjectEntityType}.fields.${statusField}.options`) ?? [];
 
+		logger.debug(`setKanbanStatusIgnoreListOptions(): optionList → ${optionList}`);
         const optionsReference = this.getMetadata()
             .get(`entityDefs.${this.subjectEntityType}.fields.${statusField}.optionsReference`);
 
+		logger.debug(`setKanbanStatusIgnoreListOptions(): optionsReference → ${optionsReference}`);
         if (optionsReference) {
             const [entityType, field] = optionsReference.split('.');
 
@@ -184,6 +205,7 @@ export default class EntityManagerEditRecordView extends EditRecordView {
         this.setFieldOptionList('kanbanStatusIgnoreList', optionList);
 
         const fieldView = this.getFieldView('kanbanStatusIgnoreList');
+		logger.debug(`setKanbanStatusIgnoreListOptions(): fieldView → ${fieldView}`);
 
         if (!fieldView) {
             this.once('after:render', () => this.setKanbanStatusIgnoreListTranslation());
@@ -192,18 +214,23 @@ export default class EntityManagerEditRecordView extends EditRecordView {
         }
 
         this.setKanbanStatusIgnoreListTranslation();
+		logger.debug('<<< Exiting setKanbanStatusIgnoreListOptions()');
     }
 
     setKanbanStatusIgnoreListTranslation() {
+		logger.debug('>>> Entering setKanbanStatusIgnoreListTranslation()');
         /** @type {import('views/fields/multi-enum').default} */
         const fieldView = this.getFieldView('kanbanStatusIgnoreList');
+		logger.debug(`setKanbanStatusIgnoreListTranslation(): fieldView → ${fieldView}`);
 
         const statusField = this.model.get('statusField');
+		logger.debug(`setKanbanStatusIgnoreListTranslation(): statusField → ${statusField}`);
 
         fieldView.params.translation =
             this.getMetadata().get(['entityDefs', this.subjectEntityType, 'fields', statusField, 'translation']) ||
             `${this.subjectEntityType}.options.${statusField}`;
 
         fieldView.setupTranslation();
+		logger.debug('<<< Exiting setKanbanStatusIgnoreListTranslation()');
     }
 }

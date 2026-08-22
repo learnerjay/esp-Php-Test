@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -37,19 +38,24 @@ class RemindersHandler  {
      * @param {import('views/record/detail').default} view
      */
     constructor(view) {
+		logger.debug(`>>> Entering constructor(view=${view})`);
         this.view = view;
         /** @type {import('model').default} */
         this.model = view.model;
+		logger.debug(`constructor(view=${view}): view → ${view}`);
         /** @type {import('models/user').default} */
         this.user = this.view.getUser();
+		logger.debug(`constructor(view=${view}): this.view → ${this.view}`);
 
         this.ignoreStatusList = [
             ...(this.view.getMetadata().get(['scopes', this.view.entityType, 'completedStatusList']) || []),
             ...(this.view.getMetadata().get(['scopes', this.view.entityType, 'canceledStatusList']) || []),
         ];
+			logger.debug(`<<< Exiting constructor(view=${view})`);
     }
 
     process() {
+		logger.debug('>>> Entering process()');
         this.control();
 
         this.listenTo(this.model, 'change', () => {
@@ -64,9 +70,11 @@ class RemindersHandler  {
 
             this.control();
         });
+		logger.debug('<<< Exiting process()');
     }
 
     control() {
+		logger.debug('>>> Entering control()');
         const usersIds = /** @type {string[]} */this.model.get('usersIds') || [];
         const assignedUsersIds = /** @type {string[]} */this.model.get('assignedUsersIds') || [];
 
@@ -78,12 +86,15 @@ class RemindersHandler  {
                 assignedUsersIds.includes(this.user.id)
             )
         ) {
+			logger.debug(`control(): usersIds → ${usersIds}`);
+			logger.debug(`control(): assignedUsersIds → ${assignedUsersIds}`);
             this.view.showField('reminders');
 
             return;
         }
 
         this.view.hideField('reminders');
+		logger.debug('<<< Exiting control()');
     }
 }
 

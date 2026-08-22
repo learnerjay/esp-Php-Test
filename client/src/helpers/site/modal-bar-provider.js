@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -45,6 +46,8 @@ export default class ModalBarProvider {
      * @return {import('views/collapsed-modal-bar').default|null}
      */
     get() {
+		logger.debug('>>> Entering get()');
+		logger.debug('<<< Exiting get()');
         return this.view;
     }
 
@@ -53,6 +56,8 @@ export default class ModalBarProvider {
      * @param {import('views/collapsed-modal-bar').default|null} view
      */
     set(view) {
+		logger.debug(`>>> Entering set(view=${view})`);
         this.view = view;
+		logger.debug(`<<< Exiting set(view=${view})`);
     }
 }

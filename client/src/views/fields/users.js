@@ -27,26 +27,34 @@
  ************************************************************************/
 
 import LinkMultipleFieldView from 'views/fields/link-multiple';
+const logger = console;
 
 class UsersFieldView extends LinkMultipleFieldView {
 
     init() {
+		logger.debug('>>> Entering init()');
         this.assignmentPermission = this.getAcl().getPermissionLevel('assignmentPermission');
 
         if (this.assignmentPermission === 'no') {
             this.readOnly = true;
         }
 
+		logger.debug(`init(): this.readOnly → ${this.readOnly}`);
         super.init();
+		logger.debug('<<< Exiting init()');
     }
 
     getSelectBoolFilterList() {
+		logger.debug('>>> Entering getSelectBoolFilterList()');
         if (this.assignmentPermission === 'team' || this.assignmentPermission === 'no') {
+			logger.debug('<<< Exiting getSelectBoolFilterList()');
             return ['onlyMyTeam'];
         }
     }
 
     getSelectPrimaryFilterName() {
+		logger.debug('>>> Entering getSelectPrimaryFilterName()');
+		logger.debug('<<< Exiting getSelectPrimaryFilterName()');
         return 'active';
     }
 }

@@ -32,6 +32,7 @@ import VarcharFieldView from 'views/fields/varchar';
 import FieldAttributesFieldView from 'views/admin/field-manager/detail-fields/attributes';
 import DetailRecordView from 'views/record/detail';
 import BoolFieldView from 'views/fields/bool';
+const logger = console;
 
 export default class ViewDetailsModalView extends ModalView {
 
@@ -76,12 +77,15 @@ export default class ViewDetailsModalView extends ModalView {
      */
     constructor(options) {
         super(options);
+		logger.debug(`>>> Entering constructor(options=${options})`);
 
         this.field = options.field;
         this.entityType = options.entityType;
+		logger.debug(`constructor(options=${options}): this.entityType → ${this.entityType}`);
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.headerText =
             this.translate(this.entityType, 'scopeNames') + ' · ' +
             this.translate(this.field, 'fields', this.entityType);
@@ -147,6 +151,7 @@ export default class ViewDetailsModalView extends ModalView {
             buttonsDisabled: true,
         });
 
+		logger.debug('<<< Exiting setup()');
         this.assignView('record', this.recordView);
 
 
@@ -162,6 +167,7 @@ export default class ViewDetailsModalView extends ModalView {
      * }[]}
      */
     getFieldAttributes() {
+		logger.debug('>>> Entering getFieldAttributes()');
         if (
             this.fieldType === 'link' ||
             this.fieldType === 'linkOne' ||
@@ -241,7 +247,9 @@ export default class ViewDetailsModalView extends ModalView {
         if (this.fieldType === 'currency') {
             /** @type {string[]} */
             const codes = this.getConfig().get('currencyList') ?? [];
+			logger.debug(`getFieldAttributes(): codes → ${codes}`);
             const codesString = codes.map(it => `"${it}"`).join('|');
+			logger.debug(`getFieldAttributes(): codesString → ${codesString}`);
 
             return [
                 {
@@ -339,10 +347,12 @@ export default class ViewDetailsModalView extends ModalView {
             ['enum'].includes(this.fieldType)
         ) {
             let valueTypeString = 'string'
+			logger.debug(`getFieldAttributes(): valueTypeString → ${valueTypeString}`);
 
             if (this.fieldDefs.options && Array.isArray(this.fieldDefs.options)) {
                 /** @type {string[]} */
                 let options = this.fieldDefs.options;
+				logger.debug(`getFieldAttributes(): options → ${options}`);
 
 
                 if (this.fieldDefs.required) {
@@ -490,6 +500,7 @@ export default class ViewDetailsModalView extends ModalView {
             /** @type {string[]} */
             const types = this.fieldDefs.typeList ?? [];
             const typesString = types.map(it => `"${it}"`).join('|');
+			logger.debug(`getFieldAttributes(): typesString → ${typesString}`);
 
             return [
                 {
@@ -509,6 +520,7 @@ export default class ViewDetailsModalView extends ModalView {
             ];
         }
 
+		logger.debug('<<< Exiting getFieldAttributes()');
         return undefined;
     }
 }

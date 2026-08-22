@@ -39,6 +39,7 @@ import Dialog from 'ui/dialog';
 import JQuery from 'jquery';
 import Ui from 'ui';
 import Utils from 'utils';
+const logger = console;
 
 const $ = JQuery;
 
@@ -316,38 +317,48 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
     private footerReRenderPromise: Promise<void> | null = null
 
     protected init() {
+		logger.debug('>>> Entering init()');
         this.addHandler('click', '.action', (e, target) => {
             Utils.handleAction(this, e as MouseEvent, target);
         });
 
         const id = this.cssName + '-container-' + Math.floor((Math.random() * 10000) + 1).toString();
+		logger.debug(`init(): id → ${id}`);
 
         this.containerSelector = '#' + id;
 
         this.headerHtml = this.options.headerHtml || this.headerHtml;
+		logger.debug(`init(): this.containerSelector → ${this.containerSelector}`);
         this.headerElement = this.options.headerElement || this.headerElement;
         this.headerText = this.options.headerText || this.headerText;
 
+		logger.debug(`init(): this.headerHtml → ${this.headerHtml}`);
         this.backdrop = this.options.backdrop || this.backdrop;
 
+		logger.debug(`init(): this.headerElement → ${this.headerElement}`);
         this.setSelector(this.containerSelector);
 
+		logger.debug(`init(): this.headerText → ${this.headerText}`);
         this.buttonList = this.options.buttonList || this.buttonList;
         this.dropdownItemList = this.options.dropdownItemList || this.dropdownItemList;
 
         this.buttonList = Utils.cloneDeep(this.buttonList);
+		logger.debug(`init(): this.backdrop → ${this.backdrop}`);
         this.dropdownItemList = Utils.cloneDeep(this.dropdownItemList);
 
         if (this.shortcutKeys) {
             this.shortcutKeys = Utils.cloneDeep(this.shortcutKeys);
+			logger.debug(`init(): this.buttonList → ${this.buttonList}`);
         }
 
         if (this.options.collapseDisabled) {
+			logger.debug(`init(): this.dropdownItemList → ${this.dropdownItemList}`);
             this.isCollapsible = false;
         }
 
         this.on('render', () => {
             if (this.dialog) {
+				logger.debug(`init(): this.isCollapsible → ${this.isCollapsible}`);
                 this.dialog.close();
             }
 
@@ -355,8 +366,10 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
             // @ts-ignore
             this.element = undefined;
 
+			logger.debug(`init(): this.element → ${this.element}`);
             this.isCollapsed = false;
 
+			logger.debug(`init(): this.isCollapsed → ${this.isCollapsed}`);
             $(this.containerSelector).remove();
 
             $('<div />').css('display', 'none')
@@ -365,12 +378,14 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
                 .appendTo('body');
 
             let modalBodyDiffHeight = 92;
+			logger.debug(`init(): modalBodyDiffHeight → ${modalBodyDiffHeight}`);
 
             if (this.getThemeManager().getParam('modalBodyDiffHeight') !== null) {
                 modalBodyDiffHeight = this.getThemeManager().getParam('modalBodyDiffHeight');
             }
 
             let headerHtml = this.headerHtml;
+			logger.debug(`init(): headerHtml → ${headerHtml}`);
 
             if (this.$header && this.$header.length) {
                 headerHtml = this.$header.get(0)?.outerHTML as string;
@@ -385,6 +400,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
             }
 
             const footerAtTheTop = (this.footerAtTheTop !== null) ? this.footerAtTheTop :
+				logger.debug(`init(): footerAtTheTop → ${footerAtTheTop}`);
                 this.getThemeManager().getParam('modalFooterAtTheTop');
 
             this.dialog = new Ui.Dialog({
@@ -417,6 +433,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
             this.setElement(this.containerSelector + ' .body');
             this.bodyElement = this.element;
 
+			logger.debug(`init(): this.bodyElement → ${this.bodyElement}`);
             // @todo Review that the element is set back to the container afterwards.
             //     Force keeping set to the body?
         });
@@ -459,19 +476,24 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
         }
 
         this.on('after:expand', () => this.afterExpand());
+		logger.debug('<<< Exiting init()');
     }
 
     private initShortcuts() {
+		logger.debug('>>> Entering initShortcuts()');
         // Shortcuts to be added even if there's no keys set – to suppress current shortcuts.
         this.shortcutManager.add(this, this.shortcutKeys ?? {}, {stack: true});
 
         this.once('remove', () => {
             this.shortcutManager.remove(this);
         });
+		logger.debug('<<< Exiting initShortcuts()');
     }
 
     protected setupFinal() {
+		logger.debug('>>> Entering setupFinal()');
         this.initShortcuts();
+		logger.debug('<<< Exiting setupFinal()');
     }
 
     /**
@@ -481,8 +503,10 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
         const buttonListExt: DialogButton[] = [];
 
         this.buttonList.forEach(item => {
+			logger.debug('>>> Entering getDialogButtonList()');
             let o = {} as DialogButton & Record<string, any>;
 
+			logger.debug(`getDialogButtonList(): o → ${o}`);
             if (typeof item === 'string') {
                 o.name = item;
             } else if (typeof item === 'object') {
@@ -513,6 +537,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
                     o.html = `<span class="${o.iconClass}"></span>`;
 
                     o.className = 'btn-icon';
+					logger.debug(`getDialogButtonList(): o.className → ${o.className}`);
                 }
             }
 
@@ -526,6 +551,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
                 });
             });
 
+			logger.debug('<<< Exiting getDialogButtonList()');
             buttonListExt.push(o);
         });
 
@@ -539,8 +565,10 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
         const dropdownItemListExt: (DialogButton | false)[] = [];
 
         this.dropdownItemList.forEach(item => {
+			logger.debug('>>> Entering getDialogDropdownItemList()');
             let o = {} as DialogButton & Record<string, any>;
 
+			logger.debug(`getDialogDropdownItemList(): o → ${o}`);
             if (typeof item === 'string') {
                 o.name = item;
             } else if (typeof item === 'object') {
@@ -558,6 +586,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
             }
 
             o.iconCLass = item.iconClass;
+			logger.debug(`getDialogDropdownItemList(): o.iconCLass → ${o.iconCLass}`);
 
             o.onClick = o.onClick ?? ((_d, e: any) => {
                 // noinspection ES6ConvertLetToConst
@@ -570,6 +599,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
                 });
             });
 
+			logger.debug('<<< Exiting getDialogDropdownItemList()');
             dropdownItemListExt.push(o);
         });
 
@@ -602,6 +632,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
     }
 
     private updateDialog() {
+		logger.debug('>>> Entering updateDialog()');
         if (!this.dialog) {
             return;
         }
@@ -610,15 +641,18 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
             this.getDialogButtonList(),
             this.getDialogDropdownItemList()
         );
+		logger.debug('<<< Exiting updateDialog()');
     }
 
     private onDialogClose() {
+		logger.debug('>>> Entering onDialogClose()');
         if (!this.isBeingRendered() && !this.isCollapsed) {
             this.trigger('close');
             this.remove();
         }
 
         this.shortcutManager.remove(this);
+		logger.debug('<<< Exiting onDialogClose()');
     }
 
     protected onBackdropClick() {}
@@ -627,21 +661,26 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
      * A `cancel` action.
      */
     actionCancel() {
+		logger.debug('>>> Entering actionCancel()');
         this.trigger('cancel');
         this.close();
+		logger.debug('<<< Exiting actionCancel()');
     }
 
     /**
      * A `close` action.
      */
     actionClose() {
+		logger.debug('>>> Entering actionClose()');
         this.actionCancel();
+		logger.debug('<<< Exiting actionClose()');
     }
 
     /**
      * Close the dialog.
      */
     close() {
+		logger.debug('>>> Entering close()');
         this.dialog.close();
 
         if (!this.getParentView()) {
@@ -649,10 +688,12 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
         }
 
         const key = this.getParentView().getViewKey(this);
+		logger.warn(`close(): key → ${key}`);
 
         if (key) {
             this.getParentView().clearView(key);
         }
+		logger.debug('<<< Exiting close()');
     }
 
     /**
@@ -661,6 +702,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
      * @param name A button name.
      */
     async disableButton(name: string) {
+		logger.debug(`>>> Entering disableButton(name=${name})`);
         let changed = false;
 
         this.buttonList.forEach(item => {
@@ -682,6 +724,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
         }
 
         await this.reRenderFooter();
+		logger.debug(`<<< Exiting disableButton(name=${name})`);
     }
 
     /**
@@ -690,6 +733,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
      * @param name A button name.
      */
     async enableButton(name: string) {
+		logger.debug(`>>> Entering enableButton(name=${name})`);
         let changed: any = false;
 
         this.buttonList.forEach(item => {
@@ -711,6 +755,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
         }
 
         await this.reRenderFooter();
+		logger.debug(`<<< Exiting enableButton(name=${name})`);
     }
 
     /**
@@ -722,6 +767,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
      * @param [doNotReRender=false] Do not re-render.
      */
     addButton(o: ActionItem, position: boolean | string = false, doNotReRender: boolean = false) {
+		logger.debug(`>>> Entering addButton(o=${o},position=${position},doNotReRender=${doNotReRender})`);
         let index = -1;
 
         this.buttonList.forEach((item, i) => {
@@ -757,6 +803,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
         if (!doNotReRender && this.isRendered()) {
             this.reRenderFooter();
         }
+		logger.debug(`<<< Exiting addButton(o=${o},position=${position},doNotReRender=${doNotReRender})`);
     }
 
     /**
@@ -767,12 +814,14 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
      * @param [doNotReRender=false] Do not re-render.
      */
     addDropdownItem(o: ActionItem, toBeginning: boolean = false, doNotReRender: boolean = false) {
+		logger.debug(`>>> Entering addDropdownItem(o=${o},toBeginning=${toBeginning},doNotReRender=${doNotReRender})`);
         if (!o) {
             // For bc.
             return;
         }
 
         const name = o.name;
+		logger.debug(`addDropdownItem(o=${o},toBeginning=${toBeginning},doNotReRender=${doNotReRender}): name → ${name}`);
 
         if (!name) {
             return;
@@ -791,9 +840,11 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
         if (!doNotReRender && this.isRendered()) {
             this.reRenderFooter();
         }
+		logger.debug(`<<< Exiting addDropdownItem(o=${o},toBeginning=${toBeginning},doNotReRender=${doNotReRender})`);
     }
 
     private async reRenderFooter() {
+		logger.debug('>>> Entering reRenderFooter()');
         if (!this.dialog) {
             return;
         }
@@ -805,9 +856,11 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
         let resolvePromise: (value: void) => void;
 
         const promise = new Promise<void>(resolve => resolvePromise = resolve as any);
+		logger.debug(`reRenderFooter(): promise → ${promise}`);
 
         this.footerReRenderPromise = promise;
 
+		logger.debug(`reRenderFooter(): this.footerReRenderPromise → ${this.footerReRenderPromise}`);
         queueMicrotask(() => {
             this.updateDialog();
             this.dialog.reRenderFooter();
@@ -818,6 +871,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
             resolvePromise();
         });
 
+		logger.debug('<<< Exiting reRenderFooter()');
         return promise;
     }
 
@@ -828,6 +882,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
      * @param [doNotReRender=false] Do not re-render.
      */
     removeButton(name: string, doNotReRender: boolean = false) {
+		logger.debug(`>>> Entering removeButton(name=${name},doNotReRender=${doNotReRender})`);
         let index = -1;
 
         for (const [i, item] of this.buttonList.entries()) {
@@ -856,6 +911,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
 
         if (!doNotReRender && this.isRendered()) {
             this.reRender();
+			logger.debug(`<<< Exiting removeButton(name=${name},doNotReRender=${doNotReRender})`);
         }
     }
 
@@ -865,9 +921,11 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
      * @todo Remove in 11.0.
      */
      protected async showButton(name: string) {
+		logger.debug(`>>> Entering showButton(name=${name})`);
         for (const item of this.buttonList) {
             if (item.name === name) {
                 item.hidden = false;
+				logger.debug(`showButton(name=${name}): item.hidden → ${item.hidden}`);
 
                 break;
             }
@@ -878,6 +936,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
         }
 
         await this.reRenderFooter();
+		logger.debug(`<<< Exiting showButton(name=${name})`);
     }
 
     /**
@@ -886,9 +945,11 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
      * @todo Remove in 11.0.
      */
     protected async hideButton(name: string) {
+		logger.debug(`>>> Entering hideButton(name=${name})`);
         for (const item of this.buttonList) {
             if (item.name === name) {
                 item.hidden = true;
+				logger.debug(`hideButton(name=${name}): item.hidden → ${item.hidden}`);
 
                 break;
             }
@@ -899,6 +960,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
         }
 
         await this.reRenderFooter();
+		logger.debug(`<<< Exiting hideButton(name=${name})`);
     }
 
     /**
@@ -907,6 +969,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
      * @param name A name.
      */
     async showActionItem(name: string) {
+		logger.debug(`>>> Entering showActionItem(name=${name})`);
         let changed: any = false;
 
         for (const item of this.buttonList) {
@@ -914,6 +977,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
                 changed ||= item.hidden;
 
                 item.hidden = false;
+				logger.debug(`showActionItem(name=${name}): item.hidden → ${item.hidden}`);
 
                 break;
             }
@@ -938,6 +1002,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
         }
 
         await this.reRenderFooter();
+		logger.debug(`<<< Exiting showActionItem(name=${name})`);
     }
 
     /**
@@ -948,8 +1013,10 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
      * @since 10.0.0
      */
     async updateActionItem(name: string, item: Partial<ActionItem>) {
+		logger.debug(`>>> Entering updateActionItem(name=${name},item=${item})`);
         const found = [...this.buttonList, ...this.dropdownItemList].find(it => it && it.name === name);
 
+		logger.debug(`updateActionItem(name=${name},item=${item}): found → ${found}`);
         if (!found) {
             return;
         }
@@ -961,6 +1028,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
         }
 
         await this.reRenderFooter();
+		logger.debug(`<<< Exiting updateActionItem(name=${name},item=${item})`);
     }
 
     /**
@@ -969,6 +1037,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
      * @param name A name.
      */
     async hideActionItem(name: string) {
+		logger.debug(`>>> Entering hideActionItem(name=${name})`);
         let changed = false;
 
         for (const item of this.buttonList) {
@@ -976,6 +1045,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
                 changed ||= !item.hidden;
 
                 item.hidden = true;
+				logger.debug(`hideActionItem(name=${name}): item.hidden → ${item.hidden}`);
 
                 break;
             }
@@ -1000,6 +1070,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
         }
 
         await this.reRenderFooter();
+		logger.debug(`<<< Exiting hideActionItem(name=${name})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -1013,6 +1084,8 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
             .findIndex(item => item.name === name) !== -1;
 
         if (hasButton) {
+			logger.debug(`>>> Entering hasActionItem(name=${name})`);
+		logger.debug(`<<< Exiting hasActionItem(name=${name})`);
             return true;
         }
 
@@ -1030,6 +1103,8 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
             .findIndex(item => item.name === name && !item.disabled && !item.hidden) !== -1;
 
         if (hasButton) {
+			logger.debug(`>>> Entering hasAvailableActionItem(name=${name})`);
+		logger.debug(`<<< Exiting hasAvailableActionItem(name=${name})`);
             return true;
         }
 
@@ -1038,12 +1113,14 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
     }
 
     private adjustHeaderFontSize(step: number = 0) {
+		logger.debug(`>>> Entering adjustHeaderFontSize(step=${step})`);
         step = step || 0;
 
         if (!step) {
             this.fontSizePercentage = 100;
         }
 
+		logger.debug(`adjustHeaderFontSize(step=${step}): this.fontSizePercentage → ${this.fontSizePercentage}`);
         if (!this.containerElement) {
             return;
         }
@@ -1051,6 +1128,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
         const $titleText = $(this.containerElement).find('.modal-title > .modal-title-text');
 
         const containerWidth = $titleText.parent().width() as number;
+		logger.debug(`adjustHeaderFontSize(step=${step}): containerWidth → ${containerWidth}`);
         let textWidth = 0;
 
         $titleText.children().each((_i, el) => {
@@ -1078,20 +1156,24 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
 
             this.adjustHeaderFontSize(step + 1);
         }
+		logger.debug(`<<< Exiting adjustHeaderFontSize(step=${step})`);
     }
 
     /**
      * Collapse.
      */
     async collapse() {
+		logger.debug('>>> Entering collapse()');
         let data = await this.beforeCollapse();
 
+		logger.debug(`collapse(): data → ${data}`);
         if (!this.getParentView()) {
             throw new Error("Can't collapse w/o parent view.");
         }
 
         this.isCollapsed = true;
 
+		logger.debug(`collapse(): this.isCollapsed → ${this.isCollapsed}`);
         data = data ?? {};
 
         let title: string | null = null;
@@ -1100,6 +1182,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
             title = data.title;
         } else {
             const titleElement = this.containerElement.querySelector('.modal-header .modal-title .modal-title-text');
+			logger.debug(`collapse(): titleElement → ${titleElement}`);
 
             if (titleElement) {
                 title = titleElement.textContent;
@@ -1117,28 +1200,35 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
         this.unchainFromParent();
 
         const barView = this.modalBarProvider.get();
+		logger.debug(`collapse(): barView → ${barView}`);
 
         if (!barView) {
             return;
         }
 
         await barView.addModalView(this, {title: title ?? null});
+		logger.debug('<<< Exiting collapse()');
     }
 
     private unchainFromParent() {
+		logger.debug('>>> Entering unchainFromParent()');
         const key = this.getParentView().getViewKey(this);
 
+		logger.warn(`unchainFromParent(): key → ${key}`);
         if (!key) {
             return;
         }
 
         this.getParentView().unchainView(key);
+		logger.debug('<<< Exiting unchainFromParent()');
     }
 
     /**
      * Called before collapse. Can be extended to execute some logic, e.g. save form data.
      */
     protected beforeCollapse(): Promise<undefined | {title?: string}> {
+		logger.debug('>>> Entering beforeCollapse()');
+		logger.debug('<<< Exiting beforeCollapse()');
         return new Promise(resolve => resolve(undefined));
     }
 
@@ -1150,6 +1240,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
     protected afterExpand() {}
 
     private initBodyScrollListener() {
+		logger.debug('>>> Entering initBodyScrollListener()');
         const $body = $(this.containerElement).find('> .dialog > .modal-dialog > .modal-content > .modal-body');
         const $footer = $body.parent().find('> .modal-footer');
 
@@ -1168,6 +1259,7 @@ class ModalView<S extends ViewSchema = ViewSchema> extends View<S> {
 
             $footer.removeClass('shadowed');
         });
+		logger.debug('<<< Exiting initBodyScrollListener()');
     }
 
     /**

@@ -30,6 +30,7 @@ import ModalView from 'views/modal';
 import EditForModalRecordView from 'views/record/edit-for-modal';
 import Model from 'model';
 import BoolFieldView from 'views/fields/bool';
+const logger = console;
 
 export default class ExpandedLayoutEditItemModalFieldView extends ModalView {
 
@@ -59,14 +60,18 @@ export default class ExpandedLayoutEditItemModalFieldView extends ModalView {
      *         small: boolean,
      *     },
      * }} options
+	logger.debug('<<< Exiting onApply()');
      */
     constructor(options) {
         super();
+		logger.debug(`>>> Entering constructor(options=${options})`);
 
         this.options = options;
+		logger.debug(`constructor(options=${options}): options → ${options}`);
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.headerText = this.translate('Edit') + ' · ' + this.options.label;
 
         this.formModel = new Model();
@@ -98,6 +103,7 @@ export default class ExpandedLayoutEditItemModalFieldView extends ModalView {
 
         this.assignView('record', this.recordView);
 
+		logger.debug('<<< Exiting setup()');
         this.buttonList = [
             {
                 name: 'apply',
@@ -111,12 +117,14 @@ export default class ExpandedLayoutEditItemModalFieldView extends ModalView {
                 onClick: () => this.actionClose(),
             },
         ]
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
     }
 
     /**
      * @private
      */
     actionApply() {
+		logger.debug('>>> Entering actionApply()');
         if (this.recordView.validate()) {
             return;
         }
@@ -127,5 +135,6 @@ export default class ExpandedLayoutEditItemModalFieldView extends ModalView {
         });
 
         this.close();
+		logger.debug('<<< Exiting actionApply()');
     }
 }

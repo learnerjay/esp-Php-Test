@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 class EnumIntFieldView extends EnumFieldView {
 
@@ -40,21 +41,25 @@ class EnumIntFieldView extends EnumFieldView {
     validations = []
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.setupNumericTranslatedOptionsFallback();
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
      * @private
      */
     setupNumericTranslatedOptionsFallback() {
+		logger.debug('>>> Entering setupNumericTranslatedOptionsFallback()');
         if (this.translatedOptions !== null) {
             return;
         }
 
         this.translatedOptions = {};
 
+		logger.debug(`setupNumericTranslatedOptionsFallback(): this.translatedOptions → ${this.translatedOptions}`);
         (this.params.options || []).forEach(value => {
             if (
                 value == null ||
@@ -64,27 +69,37 @@ class EnumIntFieldView extends EnumFieldView {
             }
 
             const valueStr = String(value);
+			logger.debug(`setupNumericTranslatedOptionsFallback(): valueStr → ${valueStr}`);
 
             this.translatedOptions[valueStr] = valueStr;
         });
+		logger.debug('<<< Exiting setupNumericTranslatedOptionsFallback()');
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const raw = this.$element.val();
 
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
         if (raw === '') {
+			logger.debug(`fetch(): raw → ${raw}`);
             return {[this.name]: null};
         }
 
         const value = parseInt(raw);
+		logger.debug(`fetch(): value → ${value}`);
         const data = {};
+		logger.debug(`fetch(): data → ${data}`);
 
         data[this.name] = value;
 
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 
     parseItemForSearch(item) {
+		logger.debug(`>>> Entering parseItemForSearch(item=${item})`);
+		logger.debug(`<<< Exiting parseItemForSearch(item=${item})`);
         return parseInt(item);
     }
 }

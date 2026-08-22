@@ -28,12 +28,15 @@
 
 import View from 'view';
 import Model from 'model';
+const logger = console;
 
 export default class TemplateManagerEditView extends View {
 
     template = 'admin/template-manager/edit'
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             title: this.title,
             hasSubject: this.hasSubject
@@ -43,6 +46,8 @@ export default class TemplateManagerEditView extends View {
     events = {
         /** @this TemplateManagerEditView */
         'click [data-action="save"]': function () {
+			logger.debug('>>> Entering function()');
+			logger.debug('<<< Exiting function()');
             this.actionSave();
         },
         /** @this TemplateManagerEditView */
@@ -56,6 +61,7 @@ export default class TemplateManagerEditView extends View {
         /** @this TemplateManagerEditView */
         'keydown.form': function (e) {
             const key = Espo.Utils.getKeyFromKeyEvent(e);
+			logger.warn(`function(e=${e}): key → ${key}`);
 
             if (key === 'Control+KeyS' || key === 'Control+Enter') {
                 this.actionSave();
@@ -67,17 +73,22 @@ export default class TemplateManagerEditView extends View {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.wait(true);
 
         this.fullName = this.options.name;
 
+		logger.debug(`setup(): this.fullName → ${this.fullName}`);
         this.name = this.fullName;
         this.scope = null;
 
+		logger.debug(`setup(): this.name → ${this.name}`);
         const arr = this.fullName.split('_');
+		logger.debug(`setup(): arr → ${arr}`);
 
         if (arr.length > 1) {
             this.scope = arr[1];
+			logger.debug(`setup(): this.scope → ${this.scope}`);
             this.name = arr[0];
         }
 
@@ -95,9 +106,12 @@ export default class TemplateManagerEditView extends View {
             scope: this.scope
         }).then(data => {
             const model = this.model = new Model();
+			logger.debug(`setup(): this.attributes → ${this.attributes}`);
+			logger.debug(`setup(): model → ${model}`);
 
             model.name = 'TemplateManager';
             model.set('body', data.body);
+			logger.debug(`setup(): model.name → ${model.name}`);
             this.attributes.body = data.body;
 
             if (this.hasSubject) {
@@ -127,25 +141,32 @@ export default class TemplateManagerEditView extends View {
 
             this.wait(false);
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     setConfirmLeaveOut(value) {
+		logger.debug(`>>> Entering setConfirmLeaveOut(value=${value})`);
         this.getRouter().confirmLeaveOut = value;
+		logger.debug(`<<< Exiting setConfirmLeaveOut(value=${value})`);
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.$save = this.$el.find('button[data-action="save"]');
         this.$cancel = this.$el.find('button[data-action="cancel"]');
         this.$resetToDefault = this.$el.find('button[data-action="resetToDefault"]');
+		logger.debug('<<< Exiting afterRender()');
     }
 
     actionSave() {
+		logger.debug('>>> Entering actionSave()');
         this.$save.addClass('disabled').attr('disabled');
         this.$cancel.addClass('disabled').attr('disabled');
         this.$resetToDefault.addClass('disabled').attr('disabled');
 
         const bodyFieldView = /** @type {import('views/fields/base').default} */
             this.getView('bodyField');
+			logger.debug(`actionSave(): bodyFieldView → ${bodyFieldView}`);
 
         bodyFieldView.fetchToModel();
 
@@ -156,11 +177,13 @@ export default class TemplateManagerEditView extends View {
 
         if (this.scope) {
             data.scope = this.scope;
+			logger.debug(`actionSave(): data.scope → ${data.scope}`);
         }
 
         if (this.hasSubject) {
             const subjectFieldView = /** @type {import('views/fields/base').default} */
                 this.getView('subjectField');
+				logger.debug(`actionSave(): subjectFieldView → ${subjectFieldView}`);
 
             subjectFieldView.fetchToModel();
 
@@ -184,19 +207,24 @@ export default class TemplateManagerEditView extends View {
             })
             .catch(() => {
                 this.$save.removeClass('disabled').removeAttr('disabled');
+				logger.error('Exception in actionSave()');
                 this.$cancel.removeClass('disabled').removeAttr('disabled');
                 this.$resetToDefault.removeClass('disabled').removeAttr('disabled');
             });
+			logger.debug('<<< Exiting actionSave()');
     }
 
     actionCancel() {
+		logger.debug('>>> Entering actionCancel()');
         this.model.set('subject', this.attributes.subject);
         this.model.set('body', this.attributes.body);
 
         this.setConfirmLeaveOut(false);
+		logger.debug('<<< Exiting actionCancel()');
     }
 
     actionResetToDefault() {
+		logger.debug('>>> Entering actionResetToDefault()');
         this.confirm(this.translate('confirmation', 'messages'), () => {
             this.$save.addClass('disabled').attr('disabled');
             this.$cancel.addClass('disabled').attr('disabled');
@@ -209,6 +237,7 @@ export default class TemplateManagerEditView extends View {
 
             if (this.scope) {
                 data.scope = this.scope;
+				logger.debug(`actionResetToDefault(): data.scope → ${data.scope}`);
             }
 
             Espo.Ui.notifyWait();
@@ -230,6 +259,7 @@ export default class TemplateManagerEditView extends View {
                 })
                 .catch(() => {
                     this.$save.removeClass('disabled').removeAttr('disabled');
+					logger.error('Exception in actionResetToDefault()');
                     this.$cancel.removeClass('disabled').removeAttr('disabled');
                     this.$resetToDefault.removeClass('disabled').removeAttr('disabled');
                 });

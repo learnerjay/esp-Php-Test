@@ -35,6 +35,7 @@ import intlTelInput from 'intl-tel-input';
 import intlTelInputUtils from 'intl-tel-input-utils';
 // @ts-ignore
 import intlTelInputGlobals from 'intl-tel-input-globals';
+const logger = console;
 
 /**
  * Parameters.
@@ -110,6 +111,7 @@ class PhoneFieldView<
     private _itemJustRemoved: boolean
 
     validateRequired() {
+		logger.debug('>>> Entering validateRequired()');
         if (!this.isRequired()) {
             return false;
         }
@@ -118,8 +120,10 @@ class PhoneFieldView<
             const msg = this.translate('fieldIsRequired', 'messages')
                 .replace('{field}', this.getLabelText());
 
+			logger.debug(`validateRequired(): msg → ${msg}`);
             this.showValidationMessage(msg, 'div.phone-number-block:nth-child(1) input.phone-number');
 
+		logger.debug('<<< Exiting validateRequired()');
             return true;
         }
 
@@ -128,6 +132,7 @@ class PhoneFieldView<
 
     // noinspection JSUnusedGlobalSymbols
     validatePhoneData() {
+		logger.debug('>>> Entering validatePhoneData()');
         const data = this.model.get(this.dataFieldName) as
             (Record<string, any> & {number: string, type: string})[] | null | undefined;
 
@@ -136,10 +141,12 @@ class PhoneFieldView<
         }
 
         const pattern = '^' + this.getMetadata().get('app.regExpPatterns.phoneNumberLoose.pattern') + '$';
+		logger.debug(`validatePhoneData(): pattern → ${pattern}`);
         this.validationRegExp = new RegExp(pattern);
 
         const numberList: string[] = [];
         let notValid = false;
+		logger.debug(`validatePhoneData(): notValid → ${notValid}`);
 
         data.forEach((row, i) => {
             const number = row.phoneNumber;
@@ -149,11 +156,13 @@ class PhoneFieldView<
             }
 
             const numberClean = String(number).replace(/[\s+]/g, '');
+			logger.debug(`validatePhoneData(): numberClean → ${numberClean}`);
 
             if (numberList.includes(numberClean)) {
                 const msg = this.translate('fieldValueDuplicate', 'messages')
                     .replace('{field}', this.getLabelText());
 
+				logger.debug(`validatePhoneData(): msg → ${msg}`);
                 this.showValidationMessage(msg, 'div.phone-number-block:nth-child(' + (i + 1)
                     .toString() + ') input.phone-number');
 
@@ -165,6 +174,7 @@ class PhoneFieldView<
             numberList.push(numberClean);
         });
 
+		logger.debug('<<< Exiting validatePhoneData()');
         return notValid;
     }
 
@@ -172,6 +182,8 @@ class PhoneFieldView<
         const maxCount = this.maxCount;
 
         if (!maxCount) {
+			logger.debug('>>> Entering validateMaxCount()');
+			logger.debug('<<< Exiting validateMaxCount()');
             return false;
         }
 
@@ -184,6 +196,7 @@ class PhoneFieldView<
         const msg = this.translate('fieldExceedsMaxCount', 'messages')
             .replace('{maxCount}', maxCount.toString());
 
+		logger.debug(`validateMaxCount(): msg → ${msg}`);
         this.showValidationMessage(msg, 'div.phone-number-block:last-child input.phone-number');
 
         return true;
@@ -198,16 +211,20 @@ class PhoneFieldView<
         const number = item.number;
 
         const n = (i + 1).toString();
+		logger.debug(`itemValidate(item=${item},i=${i}): n → ${n}`);
         const selector = `div.phone-number-block:nth-child(${n}) input.phone-number`;
+		logger.debug(`itemValidate(item=${item},i=${i}): selector → ${selector}`);
 
         let notValid = false;
 
         if (!this.validationRegExp.test(number)) {
+			logger.debug(`>>> Entering itemValidate(item=${item},i=${i})`);
             notValid = true;
 
             const msg = this.translate('fieldPhoneInvalidCharacters', 'messages')
                 .replace('{field}', this.getLabelText());
 
+			logger.debug(`<<< Exiting itemValidate(item=${item},i=${i})`);
             this.showValidationMessage(msg, selector);
         }
 
@@ -216,19 +233,23 @@ class PhoneFieldView<
         }
 
         const element = this.$el.find(selector).get(0) as HTMLInputElement | undefined;
+		logger.debug(`itemValidate(item=${item},i=${i}): element → ${element}`);
 
         if (!element) {
             return notValid;
         }
 
         const intlObj = this.intlTelInputMap.get(element);
+		logger.debug(`itemValidate(item=${item},i=${i}): intlObj → ${intlObj}`);
 
         const isPossible = intlObj && intlObj.isPossibleNumber();
+		logger.debug(`itemValidate(item=${item},i=${i}): isPossible → ${isPossible}`);
 
         if (intlObj && !isPossible) {
             notValid = true;
 
             const code = intlObj.getValidationError();
+			logger.debug(`itemValidate(item=${item},i=${i}): code → ${code}`);
 
             const key = [
                 'fieldPhoneInvalid',
@@ -237,6 +258,7 @@ class PhoneFieldView<
                 'fieldPhoneTooLong',
             ][code || 0] || 'fieldPhoneInvalid';
 
+			logger.warn(`itemValidate(item=${item},i=${i}): key → ${key}`);
             const msg = this.translate(key, 'messages')
                 .replace('{field}', this.getLabelText());
 
@@ -254,6 +276,7 @@ class PhoneFieldView<
                 .replace('{maxLength}', this.maxExtensionLength.toString())
                 .replace('{field}', this.getLabelText());
 
+			logger.debug(`itemValidate(item=${item},i=${i}): msg → ${msg}`);
             this.showValidationMessage(msg, selector);
 
             notValid = true;
@@ -267,6 +290,7 @@ class PhoneFieldView<
         let phoneNumberData: any;
 
         if (this.mode === this.MODE_EDIT) {
+			logger.debug('>>> Entering data()');
             phoneNumberData = Espo.Utils.cloneDeep(this.model.get(this.dataFieldName));
 
             if (this.model.isNew() || !this.model.get(this.name)) {
@@ -278,6 +302,7 @@ class PhoneFieldView<
                     } else {
                         optOut = this.model.get(this.isOptedOutFieldName)
                     }
+						logger.debug(`data(): optOut → ${optOut}`);
 
                     phoneNumberData = [{
                         phoneNumber: this.model.get(this.name) || '',
@@ -287,6 +312,7 @@ class PhoneFieldView<
                         invalid: false,
                     }];
                 }
+			logger.debug('<<< Exiting data()');
             }
         } else {
             phoneNumberData = this.model.get(this.dataFieldName) || false;
@@ -297,6 +323,7 @@ class PhoneFieldView<
 
             phoneNumberData.forEach((item: any) => {
                 const number = item.phoneNumber || '';
+				logger.debug(`data(): number → ${number}`);
 
                 item.erased = number.indexOf(this.erasedPlaceholder) === 0;
 
@@ -325,6 +352,7 @@ class PhoneFieldView<
 
             if (this.mode === 'edit' && this.model.isNew()) {
                 o.type = this.defaultType;
+				logger.debug(`data(): o.type → ${o.type}`);
             }
 
             phoneNumberData = [o];
@@ -362,9 +390,12 @@ class PhoneFieldView<
 
     private formatForLink(number: string): string {
         if (this.allowExtensions && this.useInternational) {
+			logger.debug(`>>> Entering formatForLink(number=${number})`);
             if (number.includes(' ext. ')) {
                 number = number.replace(' ext. ', ',');
             }
+			logger.debug(`<<< Exiting formatForLink(number=${number})`);
+			logger.debug(`formatForLink(number=${number}): number → ${number}`);
             return number;
         }
 
@@ -372,6 +403,7 @@ class PhoneFieldView<
     }
 
     private focusOnLast(cursorAtEnd?: boolean) {
+		logger.debug(`>>> Entering focusOnLast(cursorAtEnd=${cursorAtEnd})`);
         const $item = this.$el.find('input.form-control').last();
 
         $item.focus();
@@ -379,10 +411,12 @@ class PhoneFieldView<
         if (cursorAtEnd && $item[0]) {
             // noinspection JSUnresolvedReference
             $item[0].setSelectionRange($item[0].value.length, $item[0].value.length);
+			logger.debug(`<<< Exiting focusOnLast(cursorAtEnd=${cursorAtEnd})`);
         }
     }
 
     private removePhoneNumber($block: JQuery) {
+		logger.debug('>>> Entering removePhoneNumber()');
         if ($block.parent().children().length === 1) {
             $block.find('input.phone-number').val('');
         } else {
@@ -390,10 +424,13 @@ class PhoneFieldView<
         }
 
         this.trigger('change');
+		logger.debug('<<< Exiting removePhoneNumber()');
     }
 
     protected formatNumber(value: string): string {
         if (!value || value === '' || !this.useInternational) {
+			logger.debug(`>>> Entering formatNumber(value=${value})`);
+		logger.debug(`<<< Exiting formatNumber(value=${value})`);
             return value;
         }
 
@@ -405,6 +442,7 @@ class PhoneFieldView<
     }
 
     private addPhoneNumber() {
+		logger.debug('>>> Entering addPhoneNumber()');
         const data = Espo.Utils.cloneDeep(this.fetchPhoneNumberData());
 
         const o = {
@@ -419,11 +457,13 @@ class PhoneFieldView<
 
         this.model.set(this.dataFieldName, data, {silent: true});
 
+		logger.debug('<<< Exiting addPhoneNumber()');
         this.reRender()
             .then(() => this.focusOnLast());
     }
 
     protected afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         this.manageButtonsVisibility();
@@ -433,14 +473,17 @@ class PhoneFieldView<
             this.$el.find('select').toArray().forEach((selectElement: HTMLSelectElement) => {
                 Select.init(selectElement);
             });
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
     protected afterRenderEdit() {
+		logger.debug('>>> Entering afterRenderEdit()');
         super.afterRenderEdit();
 
         if (this.useInternational) {
             const inputElements = this.element.querySelectorAll<HTMLInputElement>('input.phone-number');
+			logger.debug(`afterRenderEdit(): inputElements → ${inputElements}`);
 
             inputElements.forEach(inputElement => {
                 // noinspection JSUnusedGlobalSymbols
@@ -452,6 +495,7 @@ class PhoneFieldView<
                     preferredCountries: this.preferredCountryList,
                     localizedCountries: this._codeNames,
                     customPlaceholder: (placeholder: string) => {
+				logger.debug(`afterRenderEdit(): obj → ${obj}`);
                         return placeholder.replace(/[0-9]/g, '0');
                     },
                 } as any) as intlTelInput.Plugin & any;
@@ -473,12 +517,15 @@ class PhoneFieldView<
                     obj.setNumber(number);
                 });
             });
+			logger.debug('<<< Exiting afterRenderEdit()');
         }
     }
 
     private removePhoneNumberBlock($block: JQuery) {
+		logger.debug('>>> Entering removePhoneNumberBlock()');
         let changePrimary = false;
 
+		logger.debug(`removePhoneNumberBlock(): changePrimary → ${changePrimary}`);
         if ($block.find('button[data-property-type="primary"]').hasClass('active')) {
             changePrimary = true;
         }
@@ -495,9 +542,11 @@ class PhoneFieldView<
 
         this.manageButtonsVisibility();
         this.manageAddButton();
+		logger.debug('<<< Exiting removePhoneNumberBlock()');
     }
 
     private manageAddButton() {
+		logger.debug('>>> Entering manageAddButton()');
         const $input = this.$el.find('input.phone-number');
         let c = 0;
 
@@ -518,9 +567,11 @@ class PhoneFieldView<
         this.$el.find('[data-action="addPhoneNumber"]')
             .addClass('disabled')
             .attr('disabled', 'disabled');
+			logger.debug('<<< Exiting manageAddButton()');
     }
 
     private manageButtonsVisibility() {
+		logger.debug('>>> Entering manageButtonsVisibility()');
         const $primary = this.$el.find('button[data-property-type="primary"]');
         const $remove = this.$el.find('button[data-action="removePhoneNumber"]');
         const $container = this.$el.find('.phone-number-block-container');
@@ -536,9 +587,11 @@ class PhoneFieldView<
         $container.removeClass('many')
         $primary.addClass('hidden');
         $remove.addClass('hidden');
+		logger.debug('<<< Exiting manageButtonsVisibility()');
     }
 
     protected setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('switchPhoneProperty', (_e, target) => this.switchPhoneProperty(target));
         this.addActionHandler('removePhoneNumber', (_e, target) => this.removePhoneNumberHandler(target))
         this.addHandler('change', 'input.phone-number', (_e, target) => this.inputChangeHandler(target));
@@ -554,10 +607,13 @@ class PhoneFieldView<
             this.getMetadata()
                 .get(`entityDefs.${this.model.entityType}.fields.${this.name}.defaultType`);
 
+		logger.debug(`setup(): this.dataFieldName → ${this.dataFieldName}`);
+		logger.debug(`setup(): this.defaultType → ${this.defaultType}`);
         this.isOptedOutFieldName = this.name + 'IsOptedOut';
         this.isInvalidFieldName = this.name + 'IsInvalid';
 
         this.phoneNumberOptedOutByDefault = this.getConfig().get('phoneNumberIsOptedOutByDefault');
+		logger.debug(`setup(): this.isOptedOutFieldName → ${this.isOptedOutFieldName}`);
         this.useInternational = this.getConfig().get('phoneNumberInternational') || false;
         this.allowExtensions = this.getConfig().get('phoneNumberExtensions') || false;
         this.preferredCountryList = this.getConfig().get('phoneNumberPreferredCountryList') || [];
@@ -567,6 +623,7 @@ class PhoneFieldView<
             this._codeNames = intlTelInputGlobals.getCountryData()
                 .reduce((map: any, item: any) => {
                     map[item.iso2] = item.iso2.toUpperCase();
+					logger.debug(`setup(): this.isInvalidFieldName → ${this.isInvalidFieldName}`);
 
                     return map;
                 }, {});
@@ -590,6 +647,7 @@ class PhoneFieldView<
         this.itemMaxLength = this.getMetadata().get(['entityDefs', 'PhoneNumber', 'fields', 'name', 'maxLength']);
 
         this.intlTelInputMap = new Map();
+		logger.debug(`setup(): this.erasedPlaceholder → ${this.erasedPlaceholder}`);
 
         this.once('remove', () => {
             for (const obj of this.intlTelInputMap.values()) {
@@ -602,6 +660,7 @@ class PhoneFieldView<
         this.validations.push(() => this.validateMaxCount());
 
         this.isNumeric = this.getConfig().get('phoneNumberNumericSearch');
+		logger.debug('<<< Exiting setup()');
     }
 
     private fetchPhoneNumberData(): {
@@ -614,6 +673,8 @@ class PhoneFieldView<
         const $list = this.$el.find('div.phone-number-block');
 
         if (!$list.length) {
+			logger.debug('>>> Entering fetchPhoneNumberData()');
+			logger.debug('<<< Exiting fetchPhoneNumberData()');
             return [];
         }
 
@@ -630,6 +691,7 @@ class PhoneFieldView<
             const $d = $(itemElement);
 
             const inputElement = $d.find('input.phone-number').get(0) as HTMLInputElement;
+			logger.debug(`fetchPhoneNumberData(): inputElement → ${inputElement}`);
 
             if (!inputElement) {
                 return;
@@ -641,6 +703,7 @@ class PhoneFieldView<
                 row.phoneNumber = this.intlTelInputMap.get(inputElement).getNumber();
 
                 const ext = this.intlTelInputMap.get(inputElement).getExtension() || null;
+				logger.debug(`fetchPhoneNumberData(): ext → ${ext}`);
 
                 if (this.allowExtensions && ext) {
                     row.phoneNumber += ' ext. ' + ext;
@@ -665,9 +728,12 @@ class PhoneFieldView<
     fetch(): Record<string, unknown> {
         const data = {} as Record<string, unknown>;
 
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
         const addressData = this.fetchPhoneNumberData();
+		logger.debug(`fetch(): addressData → ${addressData}`);
 
         if (this.params.onlyPrimary) {
+			logger.debug('>>> Entering fetch()');
             if (addressData.length > 0) {
                 data[this.name] = addressData[0].phoneNumber;
 
@@ -682,6 +748,7 @@ class PhoneFieldView<
                 data[this.dataFieldName] = null;
             }
 
+			logger.debug('<<< Exiting fetch()');
             return data;
         }
 
@@ -691,6 +758,7 @@ class PhoneFieldView<
         data[this.isInvalidFieldName] = false;
 
         let primaryIndex = 0;
+		logger.debug(`fetch(): primaryIndex → ${primaryIndex}`);
 
         addressData.forEach((item, i) => {
             if (item.primary) {
@@ -725,12 +793,15 @@ class PhoneFieldView<
 
     fetchSearch(): Record<string, unknown> | null {
         const type = this.fetchSearchType() || 'startsWith';
+		logger.debug(`fetchSearch(): type → ${type}`);
 
         const name = this.isNumeric ?
             this.name + 'Numeric' :
+			logger.debug(`fetchSearch(): name → ${name}`);
             this.name;
 
         if (['isEmpty', 'isNotEmpty'].includes(type)) {
+			logger.debug('>>> Entering fetchSearch()');
             if (type === 'isEmpty') {
                 return {
                     type: 'isNull',
@@ -754,6 +825,7 @@ class PhoneFieldView<
             ?.toString()
             ?.trim();
 
+		logger.debug(`fetchSearch(): value → ${value}`);
         const originalValue = value;
 
         if (this.isNumeric && value) {
@@ -776,19 +848,24 @@ class PhoneFieldView<
     }
 
     protected focusOnInlineEdit() {
+		logger.debug('>>> Entering focusOnInlineEdit()');
         const input = this.element.querySelector<HTMLInputElement>('input.phone-number');
 
+		logger.debug(`focusOnInlineEdit(): input → ${input}`);
         if (!input) {
             return;
         }
 
         input.focus({preventScroll: true});
+		logger.debug('<<< Exiting focusOnInlineEdit()');
     }
 
     private switchPhoneProperty(target: HTMLElement) {
+		logger.debug(`>>> Entering switchPhoneProperty(target=${target})`);
         const $target = $(target);
         const $block = $(target).closest('div.phone-number-block');
         const property = $target.data('property-type');
+		logger.debug(`switchPhoneProperty(target=${target}): property → ${property}`);
         const $input = $block.find('input.phone-number');
 
         if (property === 'primary') {
@@ -807,6 +884,7 @@ class PhoneFieldView<
         }
 
         let active = false;
+		logger.debug(`switchPhoneProperty(target=${target}): active → ${active}`);
 
         if ($target.hasClass('active')) {
             $target.removeClass('active').children().addClass('text-muted');
@@ -829,9 +907,11 @@ class PhoneFieldView<
         }
 
         this.trigger('change');
+		logger.debug(`<<< Exiting switchPhoneProperty(target=${target})`);
     }
 
     private removePhoneNumberHandler(target: HTMLElement) {
+		logger.debug(`>>> Entering removePhoneNumberHandler(target=${target})`);
         const $block = $(target).closest('div.phone-number-block');
 
         this.removePhoneNumber($block);
@@ -841,10 +921,12 @@ class PhoneFieldView<
 
         if ($last.length) {
             $last[0].focus({preventScroll: true});
+			logger.debug(`<<< Exiting removePhoneNumberHandler(target=${target})`);
         }
     }
 
     private inputChangeHandler(target: HTMLElement) {
+		logger.debug(`>>> Entering inputChangeHandler(target=${target})`);
         const input = target as HTMLInputElement;
         const $block = $(input).closest('div.phone-number-block');
 
@@ -859,11 +941,14 @@ class PhoneFieldView<
         }
 
         this.manageAddButton();
+		logger.debug(`<<< Exiting inputChangeHandler(target=${target})`);
     }
 
     private inputKeydownHandler(e: KeyboardEvent, target: HTMLInputElement) {
+		logger.debug(`>>> Entering inputKeydownHandler(e=${e},target=${target})`);
         const key = Espo.Utils.getKeyFromKeyEvent(e);
 
+		logger.warn(`inputKeydownHandler(e=${e},target=${target}): key → ${key}`);
         const $target = $(target);
 
         if (key === 'Enter') {
@@ -881,6 +966,7 @@ class PhoneFieldView<
 
             this._itemJustRemoved = true;
             setTimeout(() => this._itemJustRemoved = false, 100);
+			logger.debug(`inputKeydownHandler(e=${e},target=${target}): this._itemJustRemoved → ${this._itemJustRemoved}`);
 
             e.stopPropagation();
 
@@ -888,6 +974,7 @@ class PhoneFieldView<
 
             setTimeout(() => this.focusOnLast(true), 50);
         }
+		logger.debug(`<<< Exiting inputKeydownHandler(e=${e},target=${target})`);
     }
 }
 

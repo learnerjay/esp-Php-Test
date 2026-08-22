@@ -31,6 +31,7 @@
 import Acl from 'acl';
 import {inject} from 'di';
 import Metadata from 'metadata';
+const logger = console;
 
 /**
  * Internal class for portal access checking. Can be extended to customize access checking
@@ -47,6 +48,7 @@ class AclPortal extends Acl {
 
     /** @inheritDoc */
     checkScope(data, action, precise, entityAccessData) {
+		logger.debug(`>>> Entering checkScope(data=${data},action=${action},precise=${precise},entityAccessData=${entityAccessData})`);
         entityAccessData = entityAccessData || {};
 
         const inAccount = entityAccessData.inAccount;
@@ -106,6 +108,7 @@ class AclPortal extends Acl {
         }
 
         let result = false;
+		logger.debug(`checkScope(data=${data},action=${action},precise=${precise},entityAccessData=${entityAccessData}): result → ${result}`);
 
         if (value === 'account') {
             if (inAccount === null) {
@@ -149,11 +152,13 @@ class AclPortal extends Acl {
             result = null;
         }
 
+		logger.debug(`<<< Exiting checkScope(data=${data},action=${action},precise=${precise},entityAccessData=${entityAccessData})`);
         return result;
     }
 
     /** @inheritDoc */
     checkModel(model, data, action, precise) {
+		logger.debug(`>>> Entering checkModel(model=${model},data=${data},action=${action},precise=${precise})`);
         if (this.getUser().isAdmin()) {
             return true;
         }
@@ -164,15 +169,18 @@ class AclPortal extends Acl {
             isOwnContact: this.checkIsOwnContact(model),
         };
 
+		logger.debug(`<<< Exiting checkModel(model=${model},data=${data},action=${action},precise=${precise})`);
         return this.checkScope(data, action, precise, entityAccessData);
     }
 
     /** @inheritDoc */
     checkIsOwner(model) {
+		logger.debug(`>>> Entering checkIsOwner(model=${model})`);
         if (
             model.hasField('createdBy') &&
             this.getUser().id === model.get('createdById')
         ) {
+		logger.debug(`<<< Exiting checkIsOwner(model=${model})`);
             return true;
         }
 
@@ -186,16 +194,20 @@ class AclPortal extends Acl {
      * @returns {boolean|null} True if in an account, null if not clear.
      */
     checkInAccount(model) {
+		logger.debug(`>>> Entering checkInAccount(model=${model})`);
         const accountsIds = this.getUser().getLinkMultipleIdList('accounts');
 
+		logger.debug(`checkInAccount(model=${model}): accountsIds → ${accountsIds}`);
         if (!accountsIds.length) {
             return false;
         }
 
         const link = this.metadata.get(`aclDefs.${model.entityType}.accountLink`);
+		logger.debug(`checkInAccount(model=${model}): link → ${link}`);
 
         if (link) {
             const linkType = model.getLinkType(link);
+			logger.debug(`checkInAccount(model=${model}): linkType → ${linkType}`);
 
             if (linkType === 'belongsTo' || linkType === 'hasOne') {
                 const idAttribute = link + 'Id';
@@ -215,13 +227,16 @@ class AclPortal extends Acl {
 
             if (linkType === 'belongsToParent') {
                 const idAttribute = link + 'Id';
+				logger.debug(`checkInAccount(model=${model}): idAttribute → ${idAttribute}`);
                 const typeAttribute = link + 'Type';
+				logger.debug(`checkInAccount(model=${model}): typeAttribute → ${typeAttribute}`);
 
                 if (!model.has(idAttribute) || !model.has(typeAttribute)) {
                     return null;
                 }
 
                 const id = model.get(idAttribute);
+				logger.debug(`checkInAccount(model=${model}): id → ${id}`);
 
                 if (model.get(typeAttribute) !== 'Account' || !id) {
                     return false;
@@ -240,6 +255,7 @@ class AclPortal extends Acl {
                 }
 
                 const ids = model.getLinkMultipleIdList(link);
+				logger.debug(`checkInAccount(model=${model}): ids → ${ids}`);
 
                 for (const id of ids) {
                     if (accountsIds.includes(id)) {
@@ -262,6 +278,7 @@ class AclPortal extends Acl {
         }
 
         let result = false;
+		logger.debug(`checkInAccount(model=${model}): result → ${result}`);
 
         if (model.hasField('accounts') && model.hasLink('accounts')) {
             if (!model.has('accountsIds')) {
@@ -290,6 +307,7 @@ class AclPortal extends Acl {
             }
         }
 
+		logger.debug(`<<< Exiting checkInAccount(model=${model})`);
         return result;
     }
 
@@ -300,16 +318,20 @@ class AclPortal extends Acl {
      * @returns {boolean|null} True if in a contact-owner, null if not clear.
      */
     checkIsOwnContact(model) {
+		logger.debug(`>>> Entering checkIsOwnContact(model=${model})`);
         const contactId = this.getUser().get('contactId');
 
+		logger.debug(`checkIsOwnContact(model=${model}): contactId → ${contactId}`);
         if (!contactId) {
             return false;
         }
 
         const link = this.metadata.get(`aclDefs.${model.entityType}.contactLink`);
+		logger.debug(`checkIsOwnContact(model=${model}): link → ${link}`);
 
         if (link) {
             const linkType = model.getLinkType(link);
+			logger.debug(`checkIsOwnContact(model=${model}): linkType → ${linkType}`);
 
             if (linkType === 'belongsTo' || linkType === 'hasOne') {
                 const idAttribute = link + 'Id';
@@ -323,7 +345,9 @@ class AclPortal extends Acl {
 
             if (linkType === 'belongsToParent') {
                 const idAttribute = link + 'Id';
+				logger.debug(`checkIsOwnContact(model=${model}): idAttribute → ${idAttribute}`);
                 const typeAttribute = link + 'Type';
+				logger.debug(`checkIsOwnContact(model=${model}): typeAttribute → ${typeAttribute}`);
 
                 if (!model.has(idAttribute) || !model.has(typeAttribute)) {
                     return null;
@@ -346,6 +370,7 @@ class AclPortal extends Acl {
                 }
 
                 const ids = model.getLinkMultipleIdList(link);
+				logger.debug(`checkIsOwnContact(model=${model}): ids → ${ids}`);
 
                 return ids.includes(contactId);
             }
@@ -362,6 +387,7 @@ class AclPortal extends Acl {
         }
 
         let result = false;
+		logger.debug(`checkIsOwnContact(model=${model}): result → ${result}`);
 
         if (model.hasField('contacts') && model.hasLink('contacts')) {
             if (!model.has('contactsIds')) {
@@ -387,6 +413,7 @@ class AclPortal extends Acl {
             }
         }
 
+		logger.debug(`<<< Exiting checkIsOwnContact(model=${model})`);
         return result;
     }
 }

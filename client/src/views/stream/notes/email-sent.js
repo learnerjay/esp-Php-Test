@@ -27,12 +27,14 @@
  ************************************************************************/
 
 import EmailReceivedNoteStreamView from 'views/stream/notes/email-received';
+const logger = console;
 
 class EmailSentNoteStreamView extends EmailReceivedNoteStreamView {
 
     isSystemAvatar = false
 
     setupEmailMessage(data) {
+		logger.debug(`>>> Entering setupEmailMessage(data=${data})`);
         this.messageName = 'emailSent';
 
         this.messageData['by'] =
@@ -41,6 +43,7 @@ class EmailSentNoteStreamView extends EmailReceivedNoteStreamView {
                 .text(data.personEntityName)
                 .attr('data-scope', data.personEntityType)
                 .attr('data-id', data.personEntityId);
+			logger.debug(`<<< Exiting setupEmailMessage(data=${data})`);
     }
 }
 

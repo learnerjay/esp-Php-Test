@@ -32,6 +32,7 @@ import LinkMultipleFieldView from 'views/fields/link-multiple';
 import RegExpPattern from 'helpers/reg-exp-pattern';
 import Select from 'ui/select';
 import Autocomplete from 'ui/autocomplete';
+const logger = console;
 
 /**
  * A link-multiple field with relation column(s).
@@ -47,6 +48,7 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
 
     /** @inheritDoc */
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         const columnsDefsInitial = this.columnsDefs || {};
@@ -58,6 +60,7 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
          */
         this.columnsDefs = {};
         this.columnsName = this.name + 'Columns';
+		logger.debug(`setup(): this.columnsDefs → ${this.columnsDefs}`);
         this.columns = Espo.Utils.cloneDeep(this.model.get(this.columnsName) || {});
 
         this.listenTo(this.model, 'change:' + this.columnsName, () => {
@@ -67,6 +70,7 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
         const columns = this.getMetadata()
             .get(['entityDefs', this.model.entityType, 'fields', this.name, 'columns']) || {};
 
+		logger.debug(`setup(): columns → ${columns}`);
         /** @type {string[]} */
         this.columnList = this.columnList || Object.keys(columns);
 
@@ -83,6 +87,7 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
                 const o = {};
 
                 o.field = field;
+				logger.debug(`setup(): o.field → ${o.field}`);
                 o.scope = this.foreignScope;
 
                 if (
@@ -90,26 +95,33 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
                     this.getMetadata().get(['entityDefs', this.model.entityType, 'fields', field, 'type'])
                 ) {
                     o.scope = this.model.entityType;
+					logger.debug(`setup(): o.scope → ${o.scope}`);
                 }
 
                 const fieldDefs = this.getMetadata().get(['entityDefs', o.scope, 'fields', field]) || {};
+				logger.debug(`setup(): fieldDefs → ${fieldDefs}`);
 
                 o.type = fieldDefs.type;
+				logger.debug(`setup(): o.type → ${o.type}`);
 
                 if (o.type === this.COLUMN_TYPE_ENUM || o.type === this.COLUMN_TYPE_VARCHAR) {
                     o.options = fieldDefs.options;
+					logger.debug(`setup(): o.options → ${o.options}`);
                 }
 
                 if ('default' in fieldDefs) {
                     o.default = fieldDefs.default;
+					logger.debug(`setup(): o.default → ${o.default}`);
                 }
 
                 if ('maxLength' in fieldDefs) {
                     o.maxLength = fieldDefs.maxLength;
+					logger.debug(`setup(): o.maxLength → ${o.maxLength}`);
                 }
 
                 if ('pattern' in fieldDefs) {
                     o.pattern = fieldDefs.pattern;
+					logger.debug(`setup(): o.pattern → ${o.pattern}`);
                 }
 
                 this.columnsDefs[column] = o;
@@ -119,7 +131,9 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
         if (this.isEditMode() || this.isDetailMode()) {
             this.events['click a[data-action="toggleBoolColumn"]'] = (e) => {
                 const id = $(e.currentTarget).data('id');
+				logger.debug(`setup(): id → ${id}`);
                 const column = $(e.currentTarget).data('column');
+				logger.debug(`setup(): column → ${column}`);
 
                 this.toggleBoolColumn(id, column);
             };
@@ -127,16 +141,21 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
 
         this.on('render', this.disposeColumnAutocompletes, this);
         this.once('remove', this.disposeColumnAutocompletes, this);
+		logger.debug('<<< Exiting setup()');
     }
 
     toggleBoolColumn(id, column) {
+		logger.debug(`>>> Entering toggleBoolColumn(id=${id},column=${column})`);
         this.columns[id][column] = !this.columns[id][column];
 
         this.reRender();
+		logger.debug(`<<< Exiting toggleBoolColumn(id=${id},column=${column})`);
     }
 
     /** @inheritDoc */
     getAttributeList() {
+		logger.debug('>>> Entering getAttributeList()');
+		logger.debug('<<< Exiting getAttributeList()');
         return [
             ...super.getAttributeList(),
             this.name + 'Columns'
@@ -151,10 +170,12 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
      * @return {string}
      */
     getDetailLinkHtml(id, name) {
+		logger.debug(`>>> Entering getDetailLinkHtml(id=${id},name=${name})`);
         // Do not use the `html` method to avoid XSS.
 
         name = name || this.nameHash[id] || id;
 
+		logger.debug(`getDetailLinkHtml(id=${id},name=${name}): name → ${name}`);
         const $a = $('<a>')
             .attr('href', '#' + this.foreignScope + '/view/' + id)
             .attr('data-id', id)
@@ -170,6 +191,7 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
 
         if (this.isDetailMode()) {
             const iconHtml = this.getIconHtml(id);
+			logger.debug(`getDetailLinkHtml(id=${id},name=${name}): iconHtml → ${iconHtml}`);
 
             if (iconHtml) {
                 $el.prepend(iconHtml);
@@ -178,6 +200,7 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
 
         this.columnList.forEach(column => {
             const value = (this.columns[id] || {})[column] || '';
+			logger.debug(`getDetailLinkHtml(id=${id},name=${name}): value → ${value}`);
             const type = this.columnsDefs[column].type;
             const field = this.columnsDefs[column].field;
             const scope = this.columnsDefs[column].scope;
@@ -202,11 +225,13 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
             );
         });
 
+		logger.debug(`<<< Exiting getDetailLinkHtml(id=${id},name=${name})`);
         return $el.get(0).innerHTML;
     }
 
     /** @inheritDoc */
     getValueForDisplay() {
+		logger.debug('>>> Entering getValueForDisplay()');
         if (this.isDetailMode() || this.isListMode()) {
             const itemList = [];
 
@@ -216,6 +241,7 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
                 );
             });
 
+			logger.debug('<<< Exiting getValueForDisplay()');
             return itemList
                 .map(item => {
                     return $('<div>')
@@ -229,6 +255,7 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
 
     /** @inheritDoc */
     deleteLink(id) {
+		logger.debug(`>>> Entering deleteLink(id=${id})`);
         this.trigger('delete-link', id);
         this.trigger('delete-link:' + id);
 
@@ -246,6 +273,7 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
         this.afterDeleteLink(id);
 
         this.trigger('change');
+		logger.debug(`<<< Exiting deleteLink(id=${id})`);
     }
 
     /**
@@ -256,10 +284,13 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
      * @return {*}
      */
     getColumnValue(id, column) {
+		logger.debug(`>>> Entering getColumnValue(id=${id},column=${column})`);
+		logger.debug(`<<< Exiting getColumnValue(id=${id},column=${column})`);
         return (this.columns[id] || {})[column];
     }
 
     addLink(id, name) {
+		logger.debug(`>>> Entering addLink(id=${id},name=${name})`);
         if (!~this.ids.indexOf(id)) {
             this.ids.push(id);
             this.nameHash[id] = name;
@@ -282,6 +313,7 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
         }
 
         this.trigger('change');
+		logger.debug(`<<< Exiting addLink(id=${id},name=${name})`);
     }
 
     /**
@@ -291,6 +323,7 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
      * @return {JQuery}
      */
     getJQSelect(column, id, value) {
+		logger.debug(`>>> Entering getJQSelect(column=${column},id=${id},value=${value})`);
         // Do not use the `html` method to avoid XSS.
 
         const field = this.columnsDefs[column].field;
@@ -304,6 +337,7 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
 
         options.forEach(itemValue => {
             const text = this.getLanguage().translateOption(itemValue, field, scope);
+			logger.debug(`getJQSelect(column=${column},id=${id},value=${value}): text → ${text}`);
 
             const $option = $('<option>')
                 .val(itemValue)
@@ -316,6 +350,7 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
             $select.append($option);
         })
 
+		logger.debug(`<<< Exiting getJQSelect(column=${column},id=${id},value=${value})`);
         return $select;
     }
 
@@ -326,6 +361,7 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
      * @return {JQuery}
      */
     getJQInput(column, id, value) {
+		logger.debug(`>>> Entering getJQInput(column=${column},id=${id},value=${value})`);
         // Do not use the `html` method to avoid XSS.
 
         const field = this.columnsDefs[column].field;
@@ -333,6 +369,7 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
         const maxLength = this.columnsDefs[column].maxLength;
 
         const text = this.translate(field, 'fields', scope);
+		logger.debug(`getJQInput(column=${column},id=${id},value=${value}): text → ${text}`);
 
         const $input = $('<input>')
             .addClass('role form-control input-sm')
@@ -345,6 +382,7 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
             $input.attr('maxlength', maxLength);
         }
 
+		logger.debug(`<<< Exiting getJQInput(column=${column},id=${id},value=${value})`);
         return $input;
     }
 
@@ -355,13 +393,16 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
      * @return {JQuery}
      */
     getJQLi(column, id, value) {
+		logger.debug(`>>> Entering getJQLi(column=${column},id=${id},value=${value})`);
         // Do not use the `html` method to avoid XSS.
 
         const field = this.columnsDefs[column].field;
         const scope = this.columnsDefs[column].scope;
 
         const text = this.translate(field, 'fields', scope);
+		logger.debug(`getJQLi(column=${column},id=${id},value=${value}): text → ${text}`);
 
+		logger.debug(`<<< Exiting getJQLi(column=${column},id=${id},value=${value})`);
         return $('<li>')
             .append(
                 $('<a>')
@@ -383,6 +424,7 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
 
     /** @inheritDoc */
     addLinkHtml(id, name) {
+		logger.debug(`>>> Entering addLinkHtml(id=${id},name=${name})`);
         if (this.isSearchMode()) {
             return super.addLinkHtml(id, name);
         }
@@ -490,13 +532,16 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
                 }
 
                 const fetch = ($target) => {
+					logger.debug('>>> Entering fetch()');
                     if (!$target || !$target.length) {
                         return;
                     }
 
                     const column = $target.data('column');
+					logger.debug(`fetch(): column → ${column}`);
                     let value = $target.val().toString().trim();
                     const id = $target.data('id');
+					logger.debug(`fetch(): id → ${id}`);
 
                     if (value === '') {
                         value = null;
@@ -504,12 +549,14 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
 
                     this.columns[id] = this.columns[id] || {};
                     this.columns[id][column] = value;
+					logger.debug('<<< Exiting fetch()');
                 };
 
                 $column.on('change', e => {
                     const $target = $(e.currentTarget);
 
                     fetch($target);
+					const _start_addLinkHtml = Date.now();
                     this.trigger('change');
                 });
 
@@ -519,15 +566,18 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
             this.initAutocomplete(id);
         }
 
+		logger.debug(`<<< Exiting addLinkHtml(id=${id},name=${name})`);
         return $el;
     }
 
     initAutocomplete(id) {
+		logger.debug(`>>> Entering initAutocomplete(id=${id})`);
         if (!this._autocompleteList) {
             /** @type {Autocomplete[]} */
             this._autocompleteList = [];
         }
 
+		logger.debug(`initAutocomplete(id=${id}): this._autocompleteList → ${this._autocompleteList}`);
         this.columnList.forEach(column => {
             const type = this.columnsDefs[column].type;
 
@@ -560,26 +610,32 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
                 lookup: options,
             });
 
+			logger.debug(`initAutocomplete(id=${id}): autocomplete → ${autocomplete}`);
             this._autocompleteList.push(autocomplete);
 
             this.once('delete-link:' + id, () => autocomplete.dispose());
         });
+		logger.debug(`<<< Exiting initAutocomplete(id=${id})`);
     }
 
     disposeColumnAutocompletes() {
+		logger.debug('>>> Entering disposeColumnAutocompletes()');
         if (this._autocompleteList && this._autocompleteList.length) {
             this._autocompleteList.forEach(autocomplete =>{
                 autocomplete.dispose()
             });
 
             this._autocompleteList = [];
+			logger.debug(`disposeColumnAutocompletes(): this._autocompleteList → ${this._autocompleteList}`);
         }
     }
 
     // noinspection JSUnusedGlobalSymbols
     validateColumnPattern() {
+		logger.debug('>>> Entering validateColumnPattern()');
         let result = false;
 
+		logger.debug(`validateColumnPattern(): result → ${result}`);
         const columnList = this.columnList
             .filter(column => this.columnsDefs[column].type === this.COLUMN_TYPE_VARCHAR)
             .filter(column => this.columnsDefs[column].pattern);
@@ -587,6 +643,7 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
         for (const column of columnList) {
             for (const id of this.ids) {
                 const value = this.getColumnValue(id, column);
+				logger.debug(`validateColumnPattern(): value → ${value}`);
 
                 if (!value) {
                     continue;
@@ -598,17 +655,21 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
             }
         }
 
+		logger.debug('<<< Exiting validateColumnPattern()');
         return result;
     }
 
     validateColumnPatternValue(id, column, value) {
+		logger.debug(`>>> Entering validateColumnPatternValue(id=${id},column=${column},value=${value})`);
         const pattern = this.columnsDefs[column].pattern;
         const field = this.columnsDefs[column].field;
         const scope = this.columnsDefs[column].scope;
 
         const helper = new RegExpPattern();
+		logger.debug(`validateColumnPatternValue(id=${id},column=${column},value=${value}): helper → ${helper}`);
 
         const result = helper.validate(pattern, value, field, scope);
+		logger.debug(`validateColumnPatternValue(id=${id},column=${column},value=${value}): result → ${result}`);
 
         if (!result) {
             return false;
@@ -616,6 +677,7 @@ class LinkMultipleWithColumnsFieldView extends LinkMultipleFieldView {
 
         this.showValidationMessage(result.message, '[data-column="' + column + '"][data-id="' + id + '"]');
 
+		logger.debug(`<<< Exiting validateColumnPatternValue(id=${id},column=${column},value=${value})`);
         return true;
     }
 

@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,17 +28,22 @@
  ************************************************************************/
 
 define('crm:views/mass-email/record/edit', ['views/record/edit'], function (Dep) {
+logger.debug(`>>> Entering define(setup=${setup})`);
 
     return Dep.extend({
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
             this.initFieldsControl();
+			logger.debug('<<< Exiting setup()');
         },
 
         initFieldsControl: function () {
+			logger.debug('>>> Entering initFieldsControl()');
             this.listenTo(this.model, 'change:smtpAccount', (model, value, o) => {
+				logger.debug(`<<< Exiting define(setup=${setup})`);
                 if (!o.ui) {
                     return;
                 }
@@ -66,6 +72,7 @@ define('crm:views/mass-email/record/edit', ['views/record/edit'], function (Dep)
                 this.model.set('fromAddress', smtpAccountView.loadedOptionAddresses[value]);
                 this.model.set('fromName', smtpAccountView.loadedOptionFromNames[value]);
             });
+			logger.debug('<<< Exiting initFieldsControl()');
         },
     });
 });

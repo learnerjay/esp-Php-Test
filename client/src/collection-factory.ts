@@ -33,6 +33,7 @@ import Settings from 'models/settings';
 import Metadata from 'metadata';
 import Collection from 'collection';
 import Model from 'model';
+const logger = console;
 
 /**
  * A collection factory.
@@ -67,10 +68,12 @@ export default class CollectionFactory {
         callback?: Function, context?: object,
     ): Promise<Collection<T>> {
 
+		logger.debug(`>>> Entering create(entityType=${entityType},callback=${callback},context=${context})`);
         return new Promise(resolve => {
             context = context || this;
 
             this.modelFactory.getSeed(entityType, Model => {
+				logger.debug(`<<< Exiting create(entityType=${entityType},callback=${callback},context=${context})`);
                 const orderBy = this.metadata.get(['entityDefs', entityType, 'collection', 'orderBy']);
                 const order = this.metadata.get(['entityDefs', entityType, 'collection', 'order']);
                 const className = this.metadata.get(['clientDefs', entityType, 'collection']) || 'collection';
@@ -86,7 +89,9 @@ export default class CollectionFactory {
                     });
 
                     collection.entityType = entityType;
+					logger.debug(`create(entityType=${entityType},callback=${callback},context=${context}): collection.entityType → ${collection.entityType}`);
                     collection.maxMaxSize = this.recordListMaxSizeLimit;
+					logger.debug(`create(entityType=${entityType},callback=${callback},context=${context}): collection.maxMaxSize → ${collection.maxMaxSize}`);
 
                     if (callback) {
                         callback.call(context, collection);

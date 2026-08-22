@@ -43,6 +43,8 @@ trait HtmlizerFactorySetter
 
     public function setHtmlizerFactory(HtmlizerFactory $htmlizerFactory): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->htmlizerFactory = $htmlizerFactory;
+		error_log(sprintf('>>> Entering setHtmlizerFactory($htmlizerFactory=%s)', is_scalar($htmlizerFactory) ? $htmlizerFactory : gettype($htmlizerFactory)));
     }
 }

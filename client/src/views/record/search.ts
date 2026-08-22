@@ -38,6 +38,7 @@ import SaveFiltersModalView from 'views/modals/save-filters';
 import _ from 'underscore';
 import type Model from 'model';
 import type Collection from 'collection';
+const logger = console;
 
 interface BoolFilterDefs {
     name?: string;
@@ -83,6 +84,8 @@ class SearchView extends View<ViewSchema> {
 
     constructor(options: SearchViewOptions & {collection: Collection}) {
         super(options);
+		logger.debug(`>>> Entering constructor(options=${options})`);
+		logger.debug(`<<< Exiting constructor(options=${options})`);
     }
 
     protected template: string = 'record/search'
@@ -180,6 +183,8 @@ class SearchView extends View<ViewSchema> {
     private advancedFiltersPanelElement: HTMLElement;
 
     protected data(): Record<string, any> {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             scope: this.scope,
             entityType: this.entityType,
@@ -204,6 +209,7 @@ class SearchView extends View<ViewSchema> {
     }
 
     protected setup() {
+		logger.debug('>>> Entering setup()');
         this.setupEventHandlers();
 
         if (!this.collection.entityType) {
@@ -212,15 +218,21 @@ class SearchView extends View<ViewSchema> {
 
         this.entityType = this.collection.entityType;
         this.scope = this.options.scope || this.entityType;
+		logger.debug(`setup(): this.entityType → ${this.entityType}`);
         this.filtersLayoutName = this.options.filtersLayoutName || this.filtersLayoutName;
         this.primaryFiltersDisabled = this.options.primaryFiltersDisabled || this.primaryFiltersDisabled;
+		logger.debug(`setup(): this.scope → ${this.scope}`);
 
         this.viewModeIconClassMap = {
             ...this.viewModeIconClassMap,
             ...this.getMetadata().get(`clientDefs.${this.scope}.viewModeIconClassMap`),
         };
 
+		logger.debug(`setup(): this.filtersLayoutName → ${this.filtersLayoutName}`);
+		logger.debug(`setup(): this.primaryFiltersDisabled → ${this.primaryFiltersDisabled}`);
+		logger.debug(`setup(): this.viewModeIconClassMap → ${this.viewModeIconClassMap}`);
         this.searchManager = this.options.searchManager;
+		logger.debug(`setup(): this.searchManager → ${this.searchManager}`);
 
         this.storedTextSearchHelper = new StoredTextSearch(this.scope, this.getHelper().storage);
 
@@ -229,14 +241,18 @@ class SearchView extends View<ViewSchema> {
         this.textFilterDisabled = this.options.textFilterDisabled || this.textFilterDisabled ||
             this.getMetadata().get(['clientDefs', this.scope, 'textFilterDisabled']);
 
+		logger.debug(`setup(): this.textFilterDisabled → ${this.textFilterDisabled}`);
         if ('disableSavePreset' in this.options) {
             this.disableSavePreset = this.options.disableSavePreset as boolean;
         }
 
+		logger.debug(`setup(): this.disableSavePreset → ${this.disableSavePreset}`);
         this.viewMode = this.options.viewMode;
         this.viewModeList = this.options.viewModeList ?? null;
+		logger.debug(`setup(): this.viewMode → ${this.viewMode}`);
 
         this.addReadyCondition(() => {
+			logger.debug(`setup(): this.viewModeList → ${this.viewModeList}`);
             return this.fieldFilterList !== null;
         });
 
@@ -246,6 +262,7 @@ class SearchView extends View<ViewSchema> {
         this.boolFilterList = boolFilterList
             .filter(item => {
                 if (typeof item === 'string') {
+					logger.debug(`setup(): this.boolFilterList → ${this.boolFilterList}`);
                     return true;
                 }
 
@@ -284,13 +301,16 @@ class SearchView extends View<ViewSchema> {
 
         this.fieldFilterTranslations = {};
 
+		logger.debug(`setup(): this.fieldFilterTranslations → ${this.fieldFilterTranslations}`);
         const forbiddenFieldList = this.getAcl().getScopeForbiddenFieldList(this.entityType) || [];
 
         this.wait(
             new Promise(resolve => {
                 this.getHelper().layoutManager.get(this.entityType, this.filtersLayoutName, (list: string[]) => {
+					logger.debug(`setup(): forbiddenFieldList → ${forbiddenFieldList}`);
                     this.fieldFilterList = [];
 
+					logger.debug(`setup(): this.fieldFilterList → ${this.fieldFilterList}`);
                     (list ?? []).forEach(field => {
                         if (forbiddenFieldList.includes(field)) {
                             return;
@@ -321,13 +341,16 @@ class SearchView extends View<ViewSchema> {
             this.isSearchedWithAdvancedFilter = true;
         }
 
+		logger.debug(`setup(): this.isSearchedWithAdvancedFilter → ${this.isSearchedWithAdvancedFilter}`);
         if (this.presetName) {
             let hasPresetListed = false;
+			logger.debug(`setup(): hasPresetListed → ${hasPresetListed}`);
 
             for (const i in this.presetFilterList) {
                 const item = this.presetFilterList[i] || {};
 
                 const name = (typeof item === 'string') ? item : item.name;
+				logger.debug(`setup(): name → ${name}`);
 
                 if (name === this.presetName) {
                     hasPresetListed = true;
@@ -351,6 +374,7 @@ class SearchView extends View<ViewSchema> {
         this.listenTo(this.collection, 'order-changed', () => {
             this.controlResetButtonVisibility();
         });
+		logger.debug('<<< Exiting setup()');
 
         this.wait(
             this.getHelper().processSetupHandlers(this, 'record/search')
@@ -358,12 +382,14 @@ class SearchView extends View<ViewSchema> {
     }
 
     private setupEventHandlers() {
+		logger.debug('>>> Entering setupEventHandlers()');
         this.addHandler('keydown', 'input[data-name="textFilter"]', (e) => {
             if (!(e instanceof KeyboardEvent)) {
                 throw new Error();
             }
 
             const key = Utils.getKeyFromKeyEvent(e);
+			logger.warn(`setupEventHandlers(): key → ${key}`);
 
             if (e.key === 'Enter' || key === 'Enter' || key === 'Control+Enter') {
                 this.search();
@@ -398,12 +424,15 @@ class SearchView extends View<ViewSchema> {
 
         this.addHandler('click', '.advanced-filters a.remove-filter', (_, target) => {
             const name = target.dataset.name as string;
+			logger.debug(`setupEventHandlers(): name → ${name}`);
 
             this.removeFilter(name);
         });
 
+		const startTime: number = Date.now();
         this.addActionHandler('reset', () => this.resetFilters());
         this.addActionHandler('refresh', () => this.refresh());
+		logger.info(`setupEventHandlers()=: database operation took ${Date.now() - startTime} ms`);
 
         this.addActionHandler('selectPreset', (_, target) => {
             const presetName = target.dataset.name || null;
@@ -453,14 +482,17 @@ class SearchView extends View<ViewSchema> {
 
             if (e.code === 'Escape') {
                 this.closeAddFieldDropdown();
+				logger.debug('<<< Exiting setupEventHandlers()');
             }
         });
     }
 
     private setupPresetFilters() {
+		logger.debug('>>> Entering setupPresetFilters()');
         if (this.primaryFiltersDisabled) {
             this.presetFilterList = [];
 
+			logger.debug(`setupPresetFilters(): this.presetFilterList → ${this.presetFilterList}`);
             return;
         }
 
@@ -502,14 +534,18 @@ class SearchView extends View<ViewSchema> {
         }
 
         const presets = ((this.getPreferences().get('presetFilters') ?? {})[this.scope] ?? []) as string[];
+		logger.debug(`setupPresetFilters(): presets → ${presets}`);
 
         presets.forEach(item => {
             this.presetFilterList.push(item);
         });
+		logger.debug('<<< Exiting setupPresetFilters()');
     }
 
     private setupViewModeDataList() {
+		logger.debug('>>> Entering setupViewModeDataList()');
         if (!this.viewModeList) {
+			logger.debug('<<< Exiting setupViewModeDataList()');
             return [];
         }
 
@@ -526,19 +562,24 @@ class SearchView extends View<ViewSchema> {
         });
 
         this.viewModeDataList = list;
+		logger.debug(`setupViewModeDataList(): this.viewModeDataList → ${this.viewModeDataList}`);
     }
 
     /**
      * Set a view mode.
      */
     setViewMode(mode: string) {
+		logger.debug(`>>> Entering setViewMode(mode=${mode})`);
         this._setViewMode(mode);
+		logger.debug(`<<< Exiting setViewMode(mode=${mode})`);
     }
 
     private _setViewMode(mode: string, preventLoop?: boolean, toTriggerEvent?: boolean) {
+		logger.debug(`>>> Entering _setViewMode(mode=${mode},preventLoop=${preventLoop},toTriggerEvent=${toTriggerEvent})`);
         this.viewMode = mode;
 
         if (this.isRendered()) {
+			logger.debug(`_setViewMode(mode=${mode},preventLoop=${preventLoop},toTriggerEvent=${toTriggerEvent}): this.viewMode → ${this.viewMode}`);
             this.$el.find('[data-action="switchViewMode"]').removeClass('active');
             this.$el.find(`[data-action="switchViewMode"][data-name="${mode}"]`).addClass('active');
         } else if (this.isBeingRendered() && !preventLoop) {
@@ -551,11 +592,14 @@ class SearchView extends View<ViewSchema> {
 
         if (toTriggerEvent) {
             this.trigger('change-view-mode', mode);
+			logger.debug(`<<< Exiting _setViewMode(mode=${mode},preventLoop=${preventLoop},toTriggerEvent=${toTriggerEvent})`);
         }
     }
 
     private hasLeftDropdown(): boolean {
         if (this.primaryFiltersDisabled && !this.boolFilterList.length) {
+			logger.debug('>>> Entering hasLeftDropdown()');
+		logger.debug('<<< Exiting hasLeftDropdown()');
             return false;
         }
 
@@ -567,16 +611,19 @@ class SearchView extends View<ViewSchema> {
     }
 
     private handleLeftDropdownVisibility() {
+		logger.debug('>>> Entering handleLeftDropdownVisibility()');
         if (this.hasLeftDropdown()) {
             this.leftDropdownElement?.classList.remove('hidden');
         } else {
             this.leftDropdownElement?.classList.add('hidden');
+			logger.debug('<<< Exiting handleLeftDropdownVisibility()');
         }
     }
 
     private createFilters(callback?: () => void) {
         let i = 0;
         const count = Object.keys(this.advanced || {}).length;
+		logger.debug(`createFilters(callback=${callback}): count → ${count}`);
 
         if (count === 0) {
             if (typeof callback === 'function') {
@@ -598,11 +645,14 @@ class SearchView extends View<ViewSchema> {
     }
 
     private removeFilter(name: string) {
+		logger.debug(`>>> Entering removeFilter(name=${name})`);
         this.element.querySelector(`ul.filter-list li[data-name="${name}"]`)
             ?.classList.remove('hidden');
 
+		const _start_removeFilter = Date.now();
         //
         const container = this.getView(`filter-${name}`)?.element?.closest('div.filter');
+			logger.debug(`removeFilter(name=${name}): container → ${container}`);
             //.$el.closest('div.filter');
 
         this.clearView(`filter-${name}`);
@@ -613,6 +663,7 @@ class SearchView extends View<ViewSchema> {
 
         this.presetName = this.primary;
 
+		logger.debug(`removeFilter(name=${name}): this.presetName → ${this.presetName}`);
         this.updateAddFilterButton();
         this.fetch();
         this.updateSearch();
@@ -627,23 +678,29 @@ class SearchView extends View<ViewSchema> {
 
             this.applyFiltersElement.focus();
 
+			logger.info(`removeFilter(name=${name}): API call took ${Date.now() - _start_removeFilter} ms`);
             return;
         }
 
         if (!this.hasAdvancedFilter()) {
             this.hideApplyFiltersButton();
         }
+		logger.debug(`<<< Exiting removeFilter(name=${name})`);
     }
 
     private addFilter(name: string) {
+		logger.debug(`>>> Entering addFilter(name=${name})`);
         this.advanced[name] = {};
 
         this.presetName = this.primary;
 
+		logger.debug(`addFilter(name=${name}): this.presetName → ${this.presetName}`);
         this.createFilter(name, {}, view => {
             view.populateDefaults();
 
             this.fetch();
+			const _start_addFilter = Date.now();
+			logger.info(`addFilter(name=${name}): API call took ${Date.now() - _start_addFilter} ms`);
             this.updateSearch();
 
             if (view.getFieldView()?.initialSearchIsNotIdle) {
@@ -656,35 +713,46 @@ class SearchView extends View<ViewSchema> {
 
         this.manageLabels();
         this.controlResetButtonVisibility();
+		logger.debug(`<<< Exiting addFilter(name=${name})`);
     }
 
     private refresh() {
+		logger.debug('>>> Entering refresh()');
         Ui.notifyWait();
 
+		const _start_refresh = Date.now();
         this.collection.abortLastFetch();
         this.collection.reset();
 
         this.collection.fetch().then(() => {
             Ui.notify(false);
         });
+		logger.info(`refresh(): API call took ${Date.now() - _start_refresh} ms`);
     }
 
     private selectPreset(presetName: string | null, forceClearAdvancedFilters?: boolean) {
+		logger.debug(`>>> Entering selectPreset(presetName=${presetName},forceClearAdvancedFilters=${forceClearAdvancedFilters})`);
         const wasPreset = !(this.primary === this.presetName);
 
+		logger.debug(`selectPreset(presetName=${presetName},forceClearAdvancedFilters=${forceClearAdvancedFilters}): wasPreset → ${wasPreset}`);
         this.presetName = presetName;
 
+		logger.debug(`selectPreset(presetName=${presetName},forceClearAdvancedFilters=${forceClearAdvancedFilters}): presetName → ${presetName}`);
+		logger.debug(`selectPreset(presetName=${presetName},forceClearAdvancedFilters=${forceClearAdvancedFilters}): this.presetName → ${this.presetName}`);
         const advanced = this.getPresetData();
 
+		logger.debug(`selectPreset(presetName=${presetName},forceClearAdvancedFilters=${forceClearAdvancedFilters}): advanced → ${advanced}`);
         this.primary = this.getPrimaryFilterName();
 
         const isPreset = !(this.primary === this.presetName);
+		logger.debug(`selectPreset(presetName=${presetName},forceClearAdvancedFilters=${forceClearAdvancedFilters}): isPreset → ${isPreset}`);
 
         if (forceClearAdvancedFilters || wasPreset || isPreset || Object.keys(advanced).length) {
             this.removeFilters();
             this.advanced = advanced;
         }
 
+		logger.debug(`selectPreset(presetName=${presetName},forceClearAdvancedFilters=${forceClearAdvancedFilters}): this.advanced → ${this.advanced}`);
         this.updateSearch();
         this.manageLabels();
 
@@ -696,17 +764,21 @@ class SearchView extends View<ViewSchema> {
         });
 
         this.updateCollection();
+		logger.debug(`<<< Exiting selectPreset(presetName=${presetName},forceClearAdvancedFilters=${forceClearAdvancedFilters})`);
     }
 
     private removeFilters() {
+		logger.debug('>>> Entering removeFilters()');
         this.advancedFiltersPanelElement.innerHTML = '';
 
         for (const name in this.advanced) {
             this.clearView('filter-' + name);
+			logger.debug('<<< Exiting removeFilters()');
         }
     }
 
     private resetFilters() {
+		logger.debug('>>> Entering resetFilters()');
         this.trigger('reset');
 
         this.collection.resetOrderToDefault();
@@ -714,17 +786,24 @@ class SearchView extends View<ViewSchema> {
         this.textFilter = '';
 
         this.selectPreset(this.presetName, true);
+		logger.debug(`resetFilters(): this.textFilter → ${this.textFilter}`);
         this.hideApplyFiltersButton();
         this.trigger('update-ui');
+		logger.debug('<<< Exiting resetFilters()');
     }
 
     private savePreset(name: string) {
+		logger.debug(`>>> Entering savePreset(name=${name})`);
         const id = 'f' + (Math.floor(Math.random() * 1000001)).toString();
 
+		logger.debug(`savePreset(name=${name}): id → ${id}`);
+		const _startApi_savePreset = Date.now();
+		logger.info(`savePreset(name=${name}): API call took ${Date.now() - _startApi_savePreset} ms`);
         this.fetch();
         this.updateSearch();
 
         const presetFilters = this.getPreferences().get('presetFilters') || {};
+		logger.debug(`savePreset(name=${name}): presetFilters → ${presetFilters}`);
 
         if (!(this.scope in presetFilters)) {
             presetFilters[this.scope] = [];
@@ -750,11 +829,14 @@ class SearchView extends View<ViewSchema> {
         this.getPreferences().save({'presetFilters': presetFilters}, {patch: true});
 
         this.presetName = id;
+		logger.debug(`savePreset(name=${name}): this.presetName → ${this.presetName}`);
     }
 
     private removePreset(id: string) {
+		logger.debug(`>>> Entering removePreset(id=${id})`);
         const presetFilters = this.getPreferences().get('presetFilters') || {};
 
+		logger.debug(`removePreset(id=${id}): presetFilters → ${presetFilters}`);
         if (!(this.scope in presetFilters)) {
             presetFilters[this.scope] = [];
         }
@@ -783,15 +865,19 @@ class SearchView extends View<ViewSchema> {
 
         this.presetName = this.primary;
         this.advanced = {};
+		logger.debug(`removePreset(id=${id}): this.presetName → ${this.presetName}`);
 
         this.removeFilters();
+		logger.debug(`removePreset(id=${id}): this.advanced → ${this.advanced}`);
 
         this.render();
         this.updateSearch();
         this.updateCollection();
+		logger.debug(`<<< Exiting removePreset(id=${id})`);
     }
 
     private updateAddFilterButton() {
+		logger.debug('>>> Entering updateAddFilterButton()');
         const noFields = !Array.from(this.filterListElement?.children ?? [])
             .some(li => {
                 return !li.classList.contains('hidden') &&
@@ -799,6 +885,7 @@ class SearchView extends View<ViewSchema> {
                     !li.classList.contains('quick-search-list-item');
             });
 
+		logger.debug(`updateAddFilterButton(): noFields → ${noFields}`);
         if (noFields) {
             this.addFilterButtonElement?.classList.add('disabled');
         } else {
@@ -806,9 +893,11 @@ class SearchView extends View<ViewSchema> {
         }
 
         this.trigger('update-ui');
+		logger.debug('<<< Exiting updateAddFilterButton()');
     }
 
     protected afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.filtersLabel = this.element.querySelector<HTMLElement>('.search-row span.filters-label');
         this.applyFiltersContainer = this.element.querySelector('.advanced-filters-apply-container')!;
         this.applyFiltersElement = this.applyFiltersContainer.querySelector('[data-action="applyFilters"]')!;
@@ -829,9 +918,11 @@ class SearchView extends View<ViewSchema> {
         this.controlResetButtonVisibility();
         this.initQuickSearchUi();
         this.initTextSearchAutocomplete();
+		logger.debug(`afterRender(): this.fieldQuickSearchInput → ${this.fieldQuickSearchInput}`);
     }
 
     private initTextSearchAutocomplete() {
+		logger.debug('>>> Entering initTextSearchAutocomplete()');
         if (this.textSearchStoringDisabled || !this.textFilterInputElement) {
             return;
         }
@@ -884,10 +975,13 @@ class SearchView extends View<ViewSchema> {
             },
         });
 
+		logger.debug(`initTextSearchAutocomplete(): autocomplete → ${autocomplete}`);
         this.once('render remove', () => autocomplete.dispose());
+		logger.debug('<<< Exiting initTextSearchAutocomplete()');
     }
 
     private initQuickSearchUi() {
+		logger.debug('>>> Entering initQuickSearchUi()');
         if (!this.addFilterButtonElement) {
             return;
         }
@@ -917,14 +1011,17 @@ class SearchView extends View<ViewSchema> {
                 this.fieldQuickSearchInput.style.minWidth = '';
             }
         });
+		logger.debug('<<< Exiting initQuickSearchUi()');
     }
 
     private manageLabels() {
+		logger.debug('>>> Entering manageLabels()');
         this.element.querySelectorAll<HTMLLIElement>('ul.dropdown-menu > li.preset-control')
             .forEach(li => li.classList.add('hidden'))
 
         this.currentFilterLabelList = [];
 
+		logger.debug(`manageLabels(): this.currentFilterLabelList → ${this.currentFilterLabelList}`);
         this.managePresetFilters();
         this.manageBoolFilters();
 
@@ -935,10 +1032,13 @@ class SearchView extends View<ViewSchema> {
         this.filtersLabel.innerHTML = this.currentFilterLabelList
             .map(it => this.getHelper().escapeString(it))
             .join(' &middot; ');
+			logger.debug('<<< Exiting manageLabels()');
     }
 
     private toShowResetButton(): boolean {
         if (this.textFilter) {
+			logger.debug('>>> Entering toShowResetButton()');
+			logger.debug('<<< Exiting toShowResetButton()');
             return true;
         }
 
@@ -962,6 +1062,7 @@ class SearchView extends View<ViewSchema> {
     }
 
     private controlResetButtonVisibility() {
+		logger.debug('>>> Entering controlResetButtonVisibility()');
         if (!this.resetButtonElement) {
             return;
         }
@@ -973,15 +1074,18 @@ class SearchView extends View<ViewSchema> {
         }
 
         this.resetButtonElement.style.visibility = 'hidden';
+		logger.debug('<<< Exiting controlResetButtonVisibility()');
     }
 
     private managePresetFilters() {
+		logger.debug('>>> Entering managePresetFilters()');
         let presetName = this.presetName || null;
         const primary = this.primary;
 
         this.$el.find('ul.filter-menu a.preset span').remove();
 
         let filterLabel = this.translate('all', 'presetFilters', this.entityType);
+		logger.debug(`managePresetFilters(): filterLabel → ${filterLabel}`);
         let filterStyle: string | null = 'default';
 
         if (!presetName && primary) {
@@ -994,6 +1098,7 @@ class SearchView extends View<ViewSchema> {
             let label = null;
             let style = 'default';
             let id = null;
+			logger.debug(`managePresetFilters(): id → ${id}`);
 
             this.presetFilterList.forEach(item => {
                 if (typeof item !== 'string' && item.name === presetName) {
@@ -1025,7 +1130,9 @@ class SearchView extends View<ViewSchema> {
 
             if (primary) {
                 const label = this.translate(primary, 'presetFilters', this.entityType);
+				logger.debug(`managePresetFilters(): label → ${label}`);
                 const style = this.getPrimaryFilterStyle();
+				logger.debug(`managePresetFilters(): style → ${style}`);
 
                 filterLabel = label;
                 filterStyle = style;
@@ -1050,36 +1157,47 @@ class SearchView extends View<ViewSchema> {
 
         presetName = presetName || '';
 
+		logger.debug(`managePresetFilters(): presetName → ${presetName}`);
         this.$el
             .find('ul.filter-menu a.preset[data-name="'+presetName+'"]')
             .prepend('<span class="fas fa-check check-icon pull-right"></span>');
     }
 
     manageBoolFilters() {
+		logger.debug('>>> Entering manageBoolFilters()');
         (this.boolFilterList ?? []).forEach((item) => {
             if (this.bool && this.bool[item]) {
                 const label = this.translate(item, 'boolFilters', this.entityType);
+				logger.debug(`manageBoolFilters(): label → ${label}`);
 
                 this.currentFilterLabelList!.push(label);
+				logger.debug('<<< Exiting manageBoolFilters()');
             }
         });
     }
 
     search() {
+		logger.debug('>>> Entering search()');
         this.fetch();
         this.updateSearch();
+		const _start_search = Date.now();
+		logger.info(`search(): API call took ${Date.now() - _start_search} ms`);
         this.updateCollection();
         this.controlResetButtonVisibility();
         this.storeTextSearch();
 
         this.isSearchedWithAdvancedFilter = this.hasAdvancedFilter();
+		logger.debug('<<< Exiting search()');
     }
 
     hasAdvancedFilter() {
+		logger.debug('>>> Entering hasAdvancedFilter()');
+		logger.debug('<<< Exiting hasAdvancedFilter()');
         return Object.keys(this.advanced).length > 0;
     }
 
     private getFilterDataList() {
+		logger.debug('>>> Entering getFilterDataList()');
         const list = [];
 
         for (const field in this.advanced) {
@@ -1089,12 +1207,15 @@ class SearchView extends View<ViewSchema> {
             });
         }
 
+		logger.debug('<<< Exiting getFilterDataList()');
         return list;
     }
 
     private async updateCollection() {
+		logger.debug('>>> Entering updateCollection()');
         this.collection.abortLastFetch();
         this.collection.reset();
+		const _start_updateCollection = Date.now();
         this.collection.where = this.searchManager.getWhere();
         this.collection.offset = 0;
 
@@ -1102,17 +1223,21 @@ class SearchView extends View<ViewSchema> {
 
         await this.collection.fetch();
 
+		logger.info(`updateCollection(): API call took ${Date.now() - _start_updateCollection} ms`);
         Ui.notify(false);
+		logger.debug('<<< Exiting updateCollection()');
     }
 
     private getPresetFilterList(): PresetFilter[] {
         const output: any = [];
 
         this.presetFilterList.forEach(item => {
+			logger.debug('>>> Entering getPresetFilterList()');
             if (typeof item == 'string') {
                 item = {name: item};
             }
 
+			logger.debug('<<< Exiting getPresetFilterList()');
             output.push(item);
         });
 
@@ -1120,6 +1245,7 @@ class SearchView extends View<ViewSchema> {
     }
 
     private getPresetData() {
+		logger.debug('>>> Entering getPresetData()');
         let data = {};
 
         this.getPresetFilterList().forEach(item => {
@@ -1128,12 +1254,15 @@ class SearchView extends View<ViewSchema> {
             }
         });
 
+		logger.debug('<<< Exiting getPresetData()');
         return data;
     }
 
     private getPrimaryFilterName() {
+		logger.debug('>>> Entering getPrimaryFilterName()');
         let primaryFilterName = null;
 
+		logger.debug(`getPrimaryFilterName(): primaryFilterName → ${primaryFilterName}`);
         this.getPresetFilterList().forEach(item => {
             if (item.name !== this.presetName) {
                 return;
@@ -1146,6 +1275,7 @@ class SearchView extends View<ViewSchema> {
             }
         });
 
+		logger.debug('<<< Exiting getPrimaryFilterName()');
         return primaryFilterName;
     }
 
@@ -1153,8 +1283,10 @@ class SearchView extends View<ViewSchema> {
         let style = null;
 
         this.getPresetFilterList().forEach(item => {
+			logger.debug('>>> Entering getPrimaryFilterStyle()');
             if (item.name === this.primary) {
                 style = item.style || 'default';
+			logger.debug('<<< Exiting getPrimaryFilterStyle()');
             }
         });
 
@@ -1162,20 +1294,26 @@ class SearchView extends View<ViewSchema> {
     }
 
     private loadSearchData() {
+		logger.debug('>>> Entering loadSearchData()');
         const searchData = this.searchManager.get();
 
+		logger.debug(`loadSearchData(): searchData → ${searchData}`);
         this.textFilter = searchData.textFilter ?? '';
 
         if ('presetName' in searchData) {
+			logger.debug(`loadSearchData(): this.textFilter → ${this.textFilter}`);
             this.presetName = searchData.presetName ?? null;
         }
 
+		logger.debug(`loadSearchData(): this.presetName → ${this.presetName}`);
         let primaryIsSet = false;
+		logger.debug(`loadSearchData(): primaryIsSet → ${primaryIsSet}`);
 
         if ('primary' in searchData) {
             this.primary = searchData.primary ?? null;
 
             if (!this.presetName) {
+				logger.debug(`loadSearchData(): this.primary → ${this.primary}`);
                 this.presetName = this.primary;
             }
 
@@ -1193,6 +1331,7 @@ class SearchView extends View<ViewSchema> {
         }
 
         this.bool = searchData.bool ?? null;
+		logger.debug(`loadSearchData(): this.bool → ${this.bool}`);
     }
 
 
@@ -1202,10 +1341,12 @@ class SearchView extends View<ViewSchema> {
         callback: CreateFilterCallback,
         noRender?: boolean,
     ) {
+	logger.debug(`>>> Entering createFilter(name=${name},params=${params},callback=${callback},noRender=${noRender})`);
 
         params = params || {};
 
         let rendered = false;
+		logger.debug(`createFilter(name=${name},params=${params},callback=${callback},noRender=${noRender}): rendered → ${rendered}`);
 
         if (this.isRendered()) {
             rendered = true;
@@ -1213,8 +1354,10 @@ class SearchView extends View<ViewSchema> {
             this.advancedFiltersPanelElement.append(
                 (() => {
                     const div = document.createElement('div');
+					logger.debug(`createFilter(name=${name},params=${params},callback=${callback},noRender=${noRender}): div → ${div}`);
                     div.dataset.name = name;
                     div.className = `filter filter-${name}`
+					logger.debug(`createFilter(name=${name},params=${params},callback=${callback},noRender=${noRender}): div.className → ${div.className}`);
                     return div;
                 })()
             );
@@ -1226,6 +1369,7 @@ class SearchView extends View<ViewSchema> {
             params: params,
         });
 
+		logger.debug(`createFilter(name=${name},params=${params},callback=${callback},noRender=${noRender}): view → ${view}`);
         await this.assignView(`filter-${name}`, view, `.filter[data-name="${name}"]`);
 
         if (typeof callback === 'function') {
@@ -1238,6 +1382,7 @@ class SearchView extends View<ViewSchema> {
 
         this.listenTo(view, 'change', () => {
             let toShowApply = this.isSearchedWithAdvancedFilter;
+			logger.debug(`createFilter(name=${name},params=${params},callback=${callback},noRender=${noRender}): toShowApply → ${toShowApply}`);
 
             if (!toShowApply) {
                 const data = view.getFieldView()?.fetchSearch();
@@ -1258,17 +1403,23 @@ class SearchView extends View<ViewSchema> {
             this.search();
             this.hideApplyFiltersButton();
         });
+		logger.debug(`<<< Exiting createFilter(name=${name},params=${params},callback=${callback},noRender=${noRender})`);
     }
 
     private fetch() {
+		logger.debug('>>> Entering fetch()');
         let value = this.textFilterInputElement?.value ?? '';
         value = value.trim();
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
+		logger.debug(`fetch(): value → ${value}`);
 
         this.textFilter = value;
 
         this.bool = {};
+		logger.debug(`fetch(): this.textFilter → ${this.textFilter}`);
 
         this.boolFilterList.forEach(name => {
+			logger.debug(`fetch(): this.bool → ${this.bool}`);
             this.bool![name] = this.element
                 .querySelector<HTMLInputElement>(`input[data-name="${name}"][data-role="boolFilterCheckbox"]`)
                 ?.checked == true;
@@ -1278,6 +1429,7 @@ class SearchView extends View<ViewSchema> {
             const view = this.getView(`filter-${field}`)
                 ?.getView<BaseFieldView>('field');
 
+			logger.debug(`fetch(): view → ${view}`);
             if (!view) {
                 continue;
             }
@@ -1285,10 +1437,12 @@ class SearchView extends View<ViewSchema> {
             this.advanced[field] = view.fetchSearch();
 
             view.setSearchParams(Utils.clone(this.advanced[field] ?? {}));
+			logger.debug('<<< Exiting fetch()');
         }
     }
 
     private updateSearch() {
+		logger.debug('>>> Entering updateSearch()');
         this.searchManager.set({
             textFilter: this.textFilter,
             advanced: this.advanced as Record<string, AdvancedFilter>,
@@ -1296,9 +1450,11 @@ class SearchView extends View<ViewSchema> {
             presetName: this.presetName ?? null,
             primary: this.primary,
         });
+		logger.debug('<<< Exiting updateSearch()');
     }
 
     private getFilterFieldDataList() {
+		logger.debug('>>> Entering getFilterFieldDataList()');
         const defs = [];
 
         for (const field of this.fieldFilterList!) {
@@ -1311,38 +1467,52 @@ class SearchView extends View<ViewSchema> {
             defs.push(o);
         }
 
+		logger.debug('<<< Exiting getFilterFieldDataList()');
         return defs;
     }
 
     private showResetFiltersButton() {
+		logger.debug('>>> Entering showResetFiltersButton()');
         this.toShowApplyFiltersButton = true;
         this.toShowResetFiltersText = true;
 
+		logger.debug(`showResetFiltersButton(): this.toShowApplyFiltersButton → ${this.toShowApplyFiltersButton}`);
         this.applyFiltersContainer.classList.remove('hidden');
         this.applyFiltersContainer.querySelector('.text-apply')?.classList.add('hidden');
+		logger.debug(`showResetFiltersButton(): this.toShowResetFiltersText → ${this.toShowResetFiltersText}`);
         this.applyFiltersContainer.querySelector('.text-reset')?.classList.remove('hidden');
+		logger.debug('<<< Exiting showResetFiltersButton()');
     }
 
     private showApplyFiltersButton() {
+		logger.debug('>>> Entering showApplyFiltersButton()');
         this.toShowApplyFiltersButton = true;
         this.toShowResetFiltersText = false;
 
+		logger.debug(`showApplyFiltersButton(): this.toShowApplyFiltersButton → ${this.toShowApplyFiltersButton}`);
         this.applyFiltersContainer.classList.remove('hidden');
 
+		logger.debug(`showApplyFiltersButton(): this.toShowResetFiltersText → ${this.toShowResetFiltersText}`);
         this.applyFiltersContainer.querySelector('.text-reset')?.classList.add('hidden');
         this.applyFiltersContainer.querySelector('.text-apply')?.classList.remove('hidden');
+		logger.debug('<<< Exiting showApplyFiltersButton()');
     }
 
     private hideApplyFiltersButton() {
+		logger.debug('>>> Entering hideApplyFiltersButton()');
         this.toShowApplyFiltersButton = false;
         this.toShowResetFiltersText = false;
 
+		logger.debug(`hideApplyFiltersButton(): this.toShowApplyFiltersButton → ${this.toShowApplyFiltersButton}`);
+		logger.debug(`hideApplyFiltersButton(): this.toShowResetFiltersText → ${this.toShowResetFiltersText}`);
         this.applyFiltersContainer.classList.add('hidden');
     }
 
     selectPreviousPreset() {
+		logger.debug('>>> Entering selectPreviousPreset()');
         const list = Utils.clone(this.getPresetFilterList());
 
+		logger.debug(`selectPreviousPreset(): list → ${list}`);
         list.unshift({name: null});
 
         if (list.length === 1) {
@@ -1358,11 +1528,14 @@ class SearchView extends View<ViewSchema> {
         const preset = list[index];
 
         this.selectPreset(preset.name);
+		logger.debug('<<< Exiting selectPreviousPreset()');
     }
 
     selectNextPreset() {
+		logger.debug('>>> Entering selectNextPreset()');
         const list = Utils.clone(this.getPresetFilterList());
 
+		logger.debug(`selectNextPreset(): list → ${list}`);
         list.unshift({name: null});
 
         if (list.length === 1) {
@@ -1378,13 +1551,17 @@ class SearchView extends View<ViewSchema> {
         const preset = list[index];
 
         this.selectPreset(preset.name);
+		logger.debug('<<< Exiting selectNextPreset()');
     }
 
     private processFieldFilterQuickSearch(text: string) {
+		logger.debug(`>>> Entering processFieldFilterQuickSearch(text=${text})`);
         text = text.trim();
         text = text.toLowerCase();
 
+		logger.debug(`processFieldFilterQuickSearch(text=${text}): text → ${text}`);
         const lis = this.filterListElement!.querySelectorAll<HTMLLIElement>('li.filter-item');
+		logger.debug(`processFieldFilterQuickSearch(text=${text}): lis → ${lis}`);
 
         if (text === '') {
             lis.forEach(element => element.classList.remove('search-hidden'));
@@ -1397,10 +1574,13 @@ class SearchView extends View<ViewSchema> {
         this.fieldFilterList!.forEach(field => {
             let label = this.fieldFilterTranslations[field] || field;
             label = label.toLowerCase();
+			logger.debug(`processFieldFilterQuickSearch(text=${text}): label → ${label}`);
 
             const wordList = label.split(' ');
+			logger.debug(`processFieldFilterQuickSearch(text=${text}): wordList → ${wordList}`);
 
             let matched = label.indexOf(text) === 0;
+			logger.debug(`processFieldFilterQuickSearch(text=${text}): matched → ${matched}`);
 
             if (!matched) {
                 matched = wordList
@@ -1414,9 +1594,11 @@ class SearchView extends View<ViewSchema> {
                     .forEach(li => li.classList.remove('search-hidden'));
             }
         });
+		logger.debug(`<<< Exiting processFieldFilterQuickSearch(text=${text})`);
     }
 
     private resetFieldFilterQuickSearch() {
+		logger.debug('>>> Entering resetFieldFilterQuickSearch()');
         if (!this.fieldQuickSearchInput) {
             return;
         }
@@ -1425,9 +1607,11 @@ class SearchView extends View<ViewSchema> {
 
         this.filterListElement?.querySelectorAll('li.filter-item')
             .forEach(li => li.classList.remove('search-hidden'));
+			logger.debug('<<< Exiting resetFieldFilterQuickSearch()');
     }
 
     private addFirstFieldFilter() {
+		logger.debug('>>> Entering addFirstFieldFilter()');
         const first = this.filterListElement
             ?.querySelectorAll<HTMLLIElement>('li.filter-item:not(.hidden):not(.search-hidden)')[0] ?? null;
 
@@ -1436,20 +1620,24 @@ class SearchView extends View<ViewSchema> {
         }
 
         const name = first.dataset.name!;
+		logger.debug(`addFirstFieldFilter(): name → ${name}`);
 
         first.classList.add('hidden');
 
         this.closeAddFieldDropdown();
         this.addFilter(name);
         this.resetFieldFilterQuickSearch();
+		logger.debug('<<< Exiting addFirstFieldFilter()');
     }
 
     private closeAddFieldDropdown() {
+		logger.debug('>>> Entering closeAddFieldDropdown()');
         if (!this.addFilterButtonElement) {
             return;
         }
 
         const dropdown = this.addFilterButtonElement.parentElement?.querySelector('[data-toggle="dropdown"]');
+		logger.debug(`closeAddFieldDropdown(): dropdown → ${dropdown}`);
 
         if (!dropdown) {
             return;
@@ -1457,9 +1645,11 @@ class SearchView extends View<ViewSchema> {
 
         // @ts-ignore
         $(dropdown).dropdown('toggle');
+		logger.debug('<<< Exiting closeAddFieldDropdown()');
     }
 
     private storeTextSearch() {
+		logger.debug('>>> Entering storeTextSearch()');
         if (!this.textFilter) {
             return;
         }
@@ -1469,11 +1659,14 @@ class SearchView extends View<ViewSchema> {
         }
 
         this.storedTextSearchHelper.store(this.textFilter);
+		logger.debug('<<< Exiting storeTextSearch()');
     }
 
     private async savePresetHandler() {
+		logger.debug('>>> Entering savePresetHandler()');
         const view = new SaveFiltersModalView();
 
+		logger.debug(`savePresetHandler(): view → ${view}`);
         await this.assignView('savePreset', view);
 
         this.listenToOnce(view, 'save', (name: string) => {
@@ -1485,6 +1678,7 @@ class SearchView extends View<ViewSchema> {
         });
 
         await view.render();
+		logger.debug('<<< Exiting savePresetHandler()');
     }
 }
 

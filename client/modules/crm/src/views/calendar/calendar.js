@@ -32,6 +32,7 @@ import View from 'view';
 import moment from 'moment';
 import * as FullCalendar from 'fullcalendar';
 import RecordModal from 'helpers/record-modal';
+const logger = console;
 
 /**
  * @typedef {import('@fullcalendar/core/internal-common.js').EventImpl} EventImpl
@@ -128,7 +129,9 @@ class CalendarView extends View {
     events = {
         /** @this CalendarView */
         'click button[data-action="prev"]': function () {
+			logger.debug('>>> Entering function()');
             this.actionPrevious();
+			logger.debug('<<< Exiting function()');
         },
         /** @this CalendarView */
         'click button[data-action="next"]': function () {
@@ -152,6 +155,7 @@ class CalendarView extends View {
         'click [data-action="toggleScopeFilter"]': function (e) {
             const $target = $(e.currentTarget);
             const filterName = $target.data('name');
+			logger.debug(`function(e=${e}): filterName → ${filterName}`);
 
             const $check = $target.find('.filter-check-icon');
 
@@ -189,11 +193,15 @@ class CalendarView extends View {
      */
     constructor(options) {
         super(options);
+		logger.debug(`>>> Entering constructor(options=${options})`);
 
         this.options = options;
+		logger.debug(`constructor(options=${options}): this.options → ${this.options}`);
     }
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             mode: this.mode,
             header: this.header,
@@ -205,17 +213,21 @@ class CalendarView extends View {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.wait(Espo.loader.requirePromise('lib!@fullcalendar/moment'));
         this.wait(Espo.loader.requirePromise('lib!@fullcalendar/moment-timezone'));
 
         this.suppressLoadingAlert = this.options.suppressLoadingAlert;
 
+		logger.debug(`setup(): this.suppressLoadingAlert → ${this.suppressLoadingAlert}`);
         this.date = this.options.date || null;
         this.mode = this.options.mode || this.defaultMode;
+		logger.debug(`setup(): this.date → ${this.date}`);
         this.header = ('header' in this.options) ? this.options.header : this.header;
 
         this.scrollToNowSlots = this.options.scrollToNowSlots !== undefined ?
             this.options.scrollToNowSlots : this.scrollToNowSlots;
+			logger.debug(`setup(): this.mode → ${this.mode}`);
 
         this.setupMode();
 
@@ -224,6 +236,7 @@ class CalendarView extends View {
         this.colors = Espo.Utils
             .clone(this.getMetadata().get('clientDefs.Calendar.colors') || this.colors);
 
+		logger.debug(`setup(): this.colors → ${this.colors}`);
         this.modeList = this.getMetadata()
             .get('clientDefs.Calendar.modeList') || this.modeList;
 
@@ -246,6 +259,7 @@ class CalendarView extends View {
             this.getMetadata().get('clientDefs.Calendar.slotDuration') ||
             this.slotDuration;
 
+		logger.debug(`setup(): this.slotDuration → ${this.slotDuration}`);
         this.setupScrollHour();
 
         this.colors = {...this.colors, ...this.getHelper().themeManager.getParam('calendarColors')};
@@ -256,7 +270,9 @@ class CalendarView extends View {
             this.isCustomViewAvailable = false;
         }
 
+		logger.debug(`setup(): this.isCustomViewAvailable → ${this.isCustomViewAvailable}`);
         const scopeList = [];
+		logger.debug(`setup(): scopeList → ${scopeList}`);
 
         this.scopeList.forEach(scope => {
             if (this.getAcl().check(scope)) {
@@ -266,6 +282,7 @@ class CalendarView extends View {
 
         this.scopeList = scopeList;
 
+		logger.debug(`setup(): this.scopeList → ${this.scopeList}`);
         if (this.header) {
             this.enabledScopeList = this.getStoredEnabledScopeList() || Espo.Utils.clone(this.scopeList);
         } else {
@@ -276,8 +293,10 @@ class CalendarView extends View {
             this.enabledScopeList = [];
         }
 
+		logger.debug(`setup(): this.enabledScopeList → ${this.enabledScopeList}`);
         this.enabledScopeList.forEach(item => {
             const color = this.getMetadata().get(['clientDefs', item, 'color']);
+			logger.debug(`setup(): color → ${color}`);
 
             if (color) {
                 this.colors[item] = color;
@@ -285,6 +304,7 @@ class CalendarView extends View {
         });
 
         if (this.header) {
+			logger.debug('<<< Exiting setup()');
             this.createView('modeButtons', 'crm:views/calendar/mode-buttons', {
                 selector: '.mode-buttons',
                 isCustomViewAvailable: this.isCustomViewAvailable,
@@ -299,13 +319,16 @@ class CalendarView extends View {
      * @private
      */
     setupScrollHour() {
+		logger.debug('>>> Entering setupScrollHour()');
         if (this.options.scrollHour !== undefined) {
             this.scrollHour = this.options.scrollHour;
 
+			logger.debug(`setupScrollHour(): this.scrollHour → ${this.scrollHour}`);
             return;
         }
 
         const scrollHour = this.getPreferences().get('calendarScrollHour');
+		logger.debug(`setupScrollHour(): scrollHour → ${scrollHour}`);
 
         if (scrollHour !== null) {
             this.scrollHour = scrollHour;
@@ -316,16 +339,21 @@ class CalendarView extends View {
         if (this.slotDuration < 30) {
             this.scrollHour = 8;
         }
+		logger.debug('<<< Exiting setupScrollHour()');
     }
 
     setupMode() {
+		logger.debug('>>> Entering setupMode()');
         this.viewMode = this.mode;
 
         this.isCustomView = false;
+		logger.debug(`setupMode(): this.viewMode → ${this.viewMode}`);
         this.teamIdList = this.options.teamIdList || null;
 
+		logger.debug(`setupMode(): this.isCustomView → ${this.isCustomView}`);
         if (this.teamIdList && !this.teamIdList.length) {
             this.teamIdList = null;
+			logger.debug(`setupMode(): this.teamIdList → ${this.teamIdList}`);
         }
 
         if (~this.mode.indexOf('view-')) {
@@ -333,6 +361,7 @@ class CalendarView extends View {
             this.isCustomView = true;
 
             const calendarViewDataList = this.getPreferences().get('calendarViewDataList') || [];
+			logger.debug(`setupMode(): calendarViewDataList → ${calendarViewDataList}`);
 
             calendarViewDataList.forEach(item => {
                 if (item.id === this.viewId) {
@@ -342,6 +371,7 @@ class CalendarView extends View {
                 }
             });
         }
+		logger.debug(`setupMode(): this.viewName → ${this.viewName}`);
     }
 
     /**
@@ -349,6 +379,8 @@ class CalendarView extends View {
      * @return {boolean}
      */
     isAgendaMode() {
+		logger.debug('>>> Entering isAgendaMode()');
+		logger.debug('<<< Exiting isAgendaMode()');
         return this.mode.indexOf('agenda') === 0;
     }
 
@@ -356,6 +388,7 @@ class CalendarView extends View {
      * @param {string} mode
      */
     selectMode(mode) {
+		logger.debug(`>>> Entering selectMode(mode=${mode})`);
         if (this.fullCalendarModeList.includes(mode) || mode.indexOf('view-') === 0) {
             const previousMode = this.mode;
 
@@ -370,6 +403,7 @@ class CalendarView extends View {
 
             this.mode = mode;
 
+			logger.debug(`selectMode(mode=${mode}): this.mode → ${this.mode}`);
             this.setupMode();
 
             if (this.isCustomView) {
@@ -384,12 +418,14 @@ class CalendarView extends View {
             this.calendar.changeView(this.modeViewMap[this.viewMode]);
 
             const toAgenda = previousMode.indexOf('agenda') !== 0 && mode.indexOf('agenda') === 0;
+			logger.debug(`selectMode(mode=${mode}): toAgenda → ${toAgenda}`);
             const fromAgenda = previousMode.indexOf('agenda') === 0 && mode.indexOf('agenda') !== 0;
 
             if (
                 toAgenda && !this.fetching ||
                 fromAgenda && !this.fetching
             ) {
+				logger.debug(`selectMode(mode=${mode}): fromAgenda → ${fromAgenda}`);
                 this.calendar.refetchEvents();
             }
 
@@ -398,16 +434,20 @@ class CalendarView extends View {
             if (this.hasView('modeButtons')) {
                 this.getModeButtonsView().mode = mode;
                 this.getModeButtonsView().reRender();
+				logger.debug(`selectMode(mode=${mode}): mode → ${mode}`);
             }
         }
 
         this.trigger('change:mode', mode);
+		logger.debug(`<<< Exiting selectMode(mode=${mode})`);
     }
 
     /**
      * @return {import('./mode-buttons').default}
      */
     getModeButtonsView() {
+		logger.debug('>>> Entering getModeButtonsView()');
+		logger.debug('<<< Exiting getModeButtonsView()');
         return this.getView('modeButtons');
     }
 
@@ -416,6 +456,7 @@ class CalendarView extends View {
      * @param {string} name
      */
     toggleScopeFilter(name) {
+		logger.debug(`>>> Entering toggleScopeFilter(name=${name})`);
         const index = this.enabledScopeList.indexOf(name);
 
         if (!~index) {
@@ -427,6 +468,7 @@ class CalendarView extends View {
         this.storeEnabledScopeList(this.enabledScopeList);
 
         this.calendar.refetchEvents();
+		logger.debug(`<<< Exiting toggleScopeFilter(name=${name})`);
     }
 
     /**
@@ -434,8 +476,11 @@ class CalendarView extends View {
      * @return {string[]|null}
      */
     getStoredEnabledScopeList() {
+		logger.debug('>>> Entering getStoredEnabledScopeList()');
         const key = 'calendarEnabledScopeList';
 
+		logger.warn(`getStoredEnabledScopeList(): key → ${key}`);
+		logger.debug('<<< Exiting getStoredEnabledScopeList()');
         return this.getStorage().get('state', key) || null;
     }
 
@@ -444,15 +489,19 @@ class CalendarView extends View {
      * @param {string[]} enabledScopeList
      */
     storeEnabledScopeList(enabledScopeList) {
+		logger.debug(`>>> Entering storeEnabledScopeList(enabledScopeList=${enabledScopeList})`);
         const key = 'calendarEnabledScopeList';
 
+		logger.warn(`storeEnabledScopeList(enabledScopeList=${enabledScopeList}): key → ${key}`);
         this.getStorage().set('state', key, enabledScopeList);
+		logger.debug(`<<< Exiting storeEnabledScopeList(enabledScopeList=${enabledScopeList})`);
     }
 
     /**
      * @private
      */
     updateDate() {
+		logger.debug('>>> Entering updateDate()');
         if (!this.header) {
             return;
         }
@@ -464,8 +513,10 @@ class CalendarView extends View {
         }
 
         const title = this.getTitle();
+		logger.debug(`updateDate(): title → ${title}`);
 
         this.$el.find('.date-title h4 span').text(title);
+		logger.debug('<<< Exiting updateDate()');
     }
 
     /**
@@ -473,12 +524,17 @@ class CalendarView extends View {
      * @return {boolean}
      */
     isToday() {
+		logger.debug('>>> Entering isToday()');
         const view = this.calendar.view;
 
         const todayUnix = moment().unix();
+		logger.debug(`isToday(): todayUnix → ${todayUnix}`);
         const startUnix = moment(view.activeStart).unix();
+		logger.debug(`isToday(): startUnix → ${startUnix}`);
         const endUnix = moment(view.activeEnd).unix();
+		logger.debug(`isToday(): endUnix → ${endUnix}`);
 
+		logger.debug('<<< Exiting isToday()');
         return startUnix <= todayUnix && todayUnix < endUnix;
     }
 
@@ -487,6 +543,7 @@ class CalendarView extends View {
      * @return {string}
      */
     getTitle() {
+		logger.debug('>>> Entering getTitle()');
         const view = this.calendar.view;
 
         const map = {
@@ -506,6 +563,7 @@ class CalendarView extends View {
         if (viewName === 'week') {
             const start = this.dateToMoment(view.currentStart).format(format);
             const end = this.dateToMoment(view.currentEnd).subtract(1, 'minute').format(format);
+			logger.debug(`getTitle(): end → ${end}`);
 
             title = start !== end ?
                 start + this.rangeSeparator + end :
@@ -520,6 +578,8 @@ class CalendarView extends View {
 
         title = this.getHelper().escapeString(title);
 
+		logger.debug(`getTitle(): title → ${title}`);
+		logger.debug('<<< Exiting getTitle()');
         return title;
     }
 
@@ -548,6 +608,7 @@ class CalendarView extends View {
      * @return {module:modules/crm/views/calendar/calendar~FcEvent}
      */
     convertToFcEvent(o) {
+		logger.debug(`>>> Entering convertToFcEvent(o=${o})`);
         const event = {
             title: o.name || '',
             scope: o.scope,
@@ -564,13 +625,18 @@ class CalendarView extends View {
 
         if (o.isWorkingRange) {
             event.display = 'inverse-background';
+			logger.debug(`convertToFcEvent(o=${o}): event.display → ${event.display}`);
+			logger.debug(`convertToFcEvent(o=${o}): event.color → ${event.color}`);
             event.groupId = 'nonWorking';
+			logger.debug(`convertToFcEvent(o=${o}): event.groupId → ${event.groupId}`);
             event.color = this.colors['bg'];
         }
 
         if (this.teamIdList) {
             event.userIdList = o.userIdList || [];
+			logger.debug(`convertToFcEvent(o=${o}): event.userIdList → ${event.userIdList}`);
             event.userNameMap = o.userNameMap || {};
+			logger.debug(`convertToFcEvent(o=${o}): event.userNameMap → ${event.userNameMap}`);
 
             event.userIdList = event.userIdList.sort((v1, v2) => {
                 return (event.userNameMap[v1] || '').localeCompare(event.userNameMap[v2] || '');
@@ -609,6 +675,7 @@ class CalendarView extends View {
         }
 
         event.allDay = false;
+		logger.debug(`convertToFcEvent(o=${o}): event.allDay → ${event.allDay}`);
 
         if (!o.isWorkingRange) {
             this.handleAllDay(event);
@@ -620,6 +687,7 @@ class CalendarView extends View {
             event.allDay = true;
         }
 
+		logger.debug(`<<< Exiting convertToFcEvent(o=${o})`);
         return event;
     }
 
@@ -629,6 +697,8 @@ class CalendarView extends View {
      * @return {moment.Moment}
      */
     dateToMoment(date)  {
+		logger.debug(`>>> Entering dateToMoment(date=${date})`);
+		logger.debug(`<<< Exiting dateToMoment(date=${date})`);
         return moment.tz(
             date,
             this.getDateTime().getTimeZone()
@@ -641,6 +711,8 @@ class CalendarView extends View {
      * @return {string[]}
      */
     getEventTypeCompletedStatusList(scope) {
+		logger.debug(`>>> Entering getEventTypeCompletedStatusList(scope=${scope})`);
+		logger.debug(`<<< Exiting getEventTypeCompletedStatusList(scope=${scope})`);
         return this.getMetadata().get(['scopes', scope, 'completedStatusList']) || [];
     }
 
@@ -650,6 +722,8 @@ class CalendarView extends View {
      * @return {string[]}
      */
     getEventTypeCanceledStatusList(scope) {
+		logger.debug(`>>> Entering getEventTypeCanceledStatusList(scope=${scope})`);
+		logger.debug(`<<< Exiting getEventTypeCanceledStatusList(scope=${scope})`);
         return this.getMetadata().get(['scopes', scope, 'canceledStatusList']) || [];
     }
 
@@ -658,8 +732,10 @@ class CalendarView extends View {
      * @param {Record} event
      */
     fillColor(event) {
+		logger.debug(`>>> Entering fillColor(event=${event})`);
         let color = this.colors[event.scope];
 
+		logger.debug(`fillColor(event=${event}): color → ${color}`);
         if (event.originalColor) {
             color = event.originalColor;
         }
@@ -679,6 +755,7 @@ class CalendarView extends View {
         }
 
         event.color = color;
+		logger.debug(`fillColor(event=${event}): event.color → ${event.color}`);
     }
 
     /**
@@ -686,10 +763,12 @@ class CalendarView extends View {
      * @param {Object} event
      */
     handleStatus(event) {
+		logger.debug(`>>> Entering handleStatus(event=${event})`);
         if (this.getEventTypeCanceledStatusList(event.scope).includes(event.status)) {
             event.className = ['event-canceled'];
         } else {
             event.className = [];
+			logger.debug(`<<< Exiting handleStatus(event=${event})`);
         }
     }
 
@@ -700,6 +779,7 @@ class CalendarView extends View {
      * @return {string}
      */
     shadeColor(color, percent) {
+		logger.debug(`>>> Entering shadeColor(color=${color},percent=${percent})`);
         if (color === 'transparent') {
             return color;
         }
@@ -709,6 +789,7 @@ class CalendarView extends View {
         }
 
         const alpha = color.substring(7);
+		logger.debug(`shadeColor(color=${color},percent=${percent}): alpha → ${alpha}`);
 
         const f = parseInt(color.slice(1, 7), 16),
             t = percent < 0 ? 0 : 255,
@@ -716,7 +797,9 @@ class CalendarView extends View {
             R = f >> 16,
             G = f >> 8 & 0x00FF,
             B = f & 0x0000FF;
+			logger.debug(`shadeColor(color=${color},percent=${percent}): f → ${f}`);
 
+		logger.debug(`<<< Exiting shadeColor(color=${color},percent=${percent})`);
         return "#" + (
             0x1000000 + (
                 Math.round((t - R) * p) + R) * 0x10000 +
@@ -731,11 +814,14 @@ class CalendarView extends View {
      * @param {boolean} [afterDrop]
      */
     handleAllDay(event, afterDrop) {
+		logger.debug(`>>> Entering handleAllDay(event=${event},afterDrop=${afterDrop})`);
         let start = event.start ? this.dateToMoment(event.start) : null;
         const end = event.end ? this.dateToMoment(event.end) : null;
+		logger.debug(`handleAllDay(event=${event},afterDrop=${afterDrop}): end → ${end}`);
 
         if (this.allDayScopeList.includes(event.scope)) {
             event.allDay = event.allDayCopy = true;
+			logger.debug(`handleAllDay(event=${event},afterDrop=${afterDrop}): event.allDay → ${event.allDay}`);
 
             if (!afterDrop && end) {
                 start = end.clone();
@@ -767,6 +853,7 @@ class CalendarView extends View {
         if (event.dateStartDate && event.dateEndDate) {
             event.allDay = true;
             event.allDayCopy = event.allDay;
+			logger.debug(`handleAllDay(event=${event},afterDrop=${afterDrop}): event.allDayCopy → ${event.allDayCopy}`);
 
             if (!afterDrop && end) {
                 end.add(1, 'days')
@@ -813,6 +900,7 @@ class CalendarView extends View {
         if (end) {
             event.end = end.toDate();
         }
+		logger.debug(`<<< Exiting handleAllDay(event=${event},afterDrop=${afterDrop})`);
     }
 
     /**
@@ -821,16 +909,19 @@ class CalendarView extends View {
      * @return {Record[]}
      */
     convertToFcEvents(list) {
+		logger.debug(`>>> Entering convertToFcEvents(list=${list})`);
         this.now = moment.tz(this.getDateTime().getTimeZone());
 
         const events = [];
 
         list.forEach(o => {
             const event = this.convertToFcEvent(o);
+			logger.debug(`convertToFcEvents(list=${list}): event → ${event}`);
 
             events.push(event);
         });
 
+		logger.debug(`<<< Exiting convertToFcEvents(list=${list})`);
         return events;
     }
 
@@ -840,13 +931,17 @@ class CalendarView extends View {
      * @return {string}
      */
     convertDateTime(date) {
+		logger.debug(`>>> Entering convertDateTime(date=${date})`);
         const format = this.getDateTime().internalDateTimeFormat;
         const timeZone = this.getDateTime().timeZone;
+		logger.debug(`convertDateTime(date=${date}): format → ${format}`);
+		logger.debug(`convertDateTime(date=${date}): timeZone → ${timeZone}`);
 
         const m = timeZone ?
             moment.tz(date, null, timeZone).utc() :
             moment.utc(date, null);
 
+		logger.debug(`<<< Exiting convertDateTime(date=${date})`);
         return m.format(format) + ':00';
     }
 
@@ -855,7 +950,9 @@ class CalendarView extends View {
      * @return {number}
      */
     getCalculatedHeight() {
+		logger.debug('>>> Entering getCalculatedHeight()');
         if (this.$container && this.$container.length) {
+		logger.debug('<<< Exiting getCalculatedHeight()');
             return this.$container.height();
         }
 
@@ -866,17 +963,21 @@ class CalendarView extends View {
      * @private
      */
     adjustSize() {
+		logger.debug('>>> Entering adjustSize()');
         if (this.isRemoved()) {
             return;
         }
 
         const height = this.getCalculatedHeight();
+		logger.debug(`adjustSize(): height → ${height}`);
 
         this.calendar.setOption('contentHeight', height);
         this.calendar.updateSize();
+		logger.debug('<<< Exiting adjustSize()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         if (this.options.containerSelector) {
             this.$container = $(this.options.containerSelector);
         }
@@ -884,9 +985,12 @@ class CalendarView extends View {
         this.$calendar = this.$el.find('div.calendar');
 
         const slotDuration = '00:' + this.slotDuration + ':00';
+		logger.debug(`afterRender(): slotDuration → ${slotDuration}`);
         const timeFormat = this.getDateTime().timeFormat;
+		logger.debug(`afterRender(): timeFormat → ${timeFormat}`);
 
         let slotLabelFormat = timeFormat;
+		logger.debug(`afterRender(): slotLabelFormat → ${slotLabelFormat}`);
 
         if (~timeFormat.indexOf('a')) {
             slotLabelFormat = 'h:mma';
@@ -978,6 +1082,7 @@ class CalendarView extends View {
                     id: recordId,
                     removeDisabled: false,
                     beforeSave: () => {
+						logger.debug(`afterRender(): helper → ${helper}`);
                         if (this.options.onSave) {
                             this.options.onSave();
                         }
@@ -1006,12 +1111,17 @@ class CalendarView extends View {
             },
             events: (info, callback) => {
                 const dateTimeFormat = this.getDateTime().internalDateTimeFormat;
+				logger.debug(`afterRender(): dateTimeFormat → ${dateTimeFormat}`);
 
                 const from = moment.tz(info.startStr, info.timeZone);
+				logger.debug(`afterRender(): from → ${from}`);
                 const to = moment.tz(info.endStr, info.timeZone);
+				logger.debug(`afterRender(): to → ${to}`);
 
                 const fromStr = from.utc().format(dateTimeFormat);
+				logger.debug(`afterRender(): fromStr → ${fromStr}`);
                 const toStr = to.utc().format(dateTimeFormat);
+				logger.debug(`afterRender(): toStr → ${toStr}`);
 
                 this.fetchEvents(fromStr, toStr, callback);
             },
@@ -1064,6 +1174,7 @@ class CalendarView extends View {
                         .add(delta)
                         .format(this.getDateTime().internalDateTimeFormat);
 
+					logger.debug(`afterRender(): dateString → ${dateString}`);
                     attributes.dateEnd = this.convertDateTime(dateString);
                 }
 
@@ -1075,6 +1186,7 @@ class CalendarView extends View {
 
                 if (dateEndDate) {
                     const m = this.dateToMoment(dateEndDate).add(delta);
+					logger.debug(`afterRender(): m → ${m}`);
 
                     attributes.dateEndDate = m.format(this.getDateTime().internalDateFormat);
                 }
@@ -1082,6 +1194,7 @@ class CalendarView extends View {
                 const props = this.obtainPropsFromEvent(event);
 
                 if (!end && !this.allDayScopeList.includes(scope)) {
+					logger.debug(`afterRender(): props → ${props}`);
                     props.end = moment.tz(start.toISOString(), null, this.getDateTime().timeZone)
                         .clone()
                         .add(event.extendedProps.duration, 's')
@@ -1104,12 +1217,15 @@ class CalendarView extends View {
                 model.id = props.recordId;
 
                 if (this.options.onSave) {
+					logger.debug(`afterRender(): props.dateEndDate → ${props.dateEndDate}`);
+					logger.debug(`afterRender(): props.dateEnd → ${props.dateEnd}`);
                     this.options.onSave();
                 }
 
                 try {
                     await model.save(attributes, {patch: true});
                 } catch (e) {
+					logger.error('Exception in afterRender():', e.message, e);
                     info.revert();
 
                     return;
@@ -1134,6 +1250,8 @@ class CalendarView extends View {
                 model.id = event.extendedProps.recordId;
 
                 if (this.options.onSave) {
+					logger.debug(`afterRender(): duration → ${duration}`);
+					logger.debug(`afterRender(): model → ${model}`);
                     this.options.onSave();
                 }
 
@@ -1188,6 +1306,7 @@ class CalendarView extends View {
                 const userIdList = event.extendedProps.userIdList || [];
 
                 userIdList.forEach(userId => {
+					logger.debug(`afterRender(): options.eventContent → ${options.eventContent}`);
                     const userName = event.extendedProps.userNameMap[userId] || '';
                     let avatarHtml = this.getHelper().getAvatarHtml(userId, 'small', 13);
 
@@ -1214,6 +1333,7 @@ class CalendarView extends View {
             options.contentHeight = this.getCalculatedHeight();
         } else {
             options.aspectRatio = 1.62;
+			logger.debug(`afterRender(): options.aspectRatio → ${options.aspectRatio}`);
         }
 
         if (this.date) {
@@ -1234,12 +1354,14 @@ class CalendarView extends View {
                 this.adjustSize();
             }
         }, 150);
+		logger.debug('<<< Exiting afterRender()');
     }
 
     /**
      * @private
      */
     handleScrollToNow() {
+		logger.debug('>>> Entering handleScrollToNow()');
         if (!(this.mode === 'agendaWeek' || this.mode === 'agendaDay')) {
             return;
         }
@@ -1250,12 +1372,14 @@ class CalendarView extends View {
 
         const scrollHour = this.getDateTime().getNowMoment().hours() -
             Math.floor(this.slotDuration * this.scrollToNowSlots / 60);
+			logger.debug(`handleScrollToNow(): scrollHour → ${scrollHour}`);
 
         if (scrollHour < 0) {
             return;
         }
 
         this.calendar.scrollToTime(scrollHour + ':00');
+		logger.debug('<<< Exiting handleScrollToNow()');
     }
 
     /**
@@ -1268,6 +1392,7 @@ class CalendarView extends View {
      * }} [values]
      */
     async createEvent(values) {
+		logger.debug(`>>> Entering createEvent(values=${values})`);
         values = values || {};
 
         if (
@@ -1276,7 +1401,10 @@ class CalendarView extends View {
             (this.mode === 'day' || this.mode === 'agendaDay')
         ) {
             values.allDay = true;
+			logger.debug(`createEvent(values=${values}): values.allDay → ${values.allDay}`);
+			logger.debug(`createEvent(values=${values}): values.dateEndDate → ${values.dateEndDate}`);
             values.dateStartDate = this.date;
+			logger.debug(`createEvent(values=${values}): values.dateStartDate → ${values.dateStartDate}`);
             values.dateEndDate = this.date;
         }
 
@@ -1284,10 +1412,13 @@ class CalendarView extends View {
 
         if (this.options.userId) {
             attributes.assignedUserId = this.options.userId;
+			logger.debug(`createEvent(values=${values}): attributes.assignedUserId → ${attributes.assignedUserId}`);
             attributes.assignedUserName = this.options.userName || this.options.userId;
+			logger.debug(`createEvent(values=${values}): attributes.assignedUserName → ${attributes.assignedUserName}`);
         }
 
         const scopeList = this.enabledScopeList.filter(it => !this.onlyDateScopeList.includes(it));
+		logger.debug(`createEvent(values=${values}): scopeList → ${scopeList}`);
 
         Espo.Ui.notifyWait();
 
@@ -1324,6 +1455,7 @@ class CalendarView extends View {
         await view.render();
 
         Espo.Ui.notify();
+		logger.debug(`<<< Exiting createEvent(values=${values})`);
     }
 
     /**
@@ -1333,6 +1465,7 @@ class CalendarView extends View {
      * @param {function} callback
      */
     fetchEvents(from, to, callback) {
+		logger.debug(`>>> Entering fetchEvents(from=${from},to=${to},callback=${callback})`);
         let url = `Activities?from=${from}&to=${to}`;
 
         if (this.options.userId) {
@@ -1346,6 +1479,7 @@ class CalendarView extends View {
         }
 
         const agenda = this.mode === 'agendaWeek' || this.mode === 'agendaDay';
+		logger.debug(`fetchEvents(from=${from},to=${to},callback=${callback}): agenda → ${agenda}`);
 
         url += '&agenda=' + encodeURIComponent(agenda);
 
@@ -1355,6 +1489,7 @@ class CalendarView extends View {
 
         Espo.Ajax.getRequest(url).then(data => {
             const events = this.convertToFcEvents(data);
+			logger.debug(`fetchEvents(from=${from},to=${to},callback=${callback}): events → ${events}`);
 
             callback(events);
 
@@ -1363,8 +1498,10 @@ class CalendarView extends View {
 
         this.fetching = true;
         this.suppressLoadingAlert = false;
+		logger.debug(`fetchEvents(from=${from},to=${to},callback=${callback}): this.fetching → ${this.fetching}`);
 
         setTimeout(() => this.fetching = false, 50)
+		logger.debug(`fetchEvents(from=${from},to=${to},callback=${callback}): this.suppressLoadingAlert → ${this.suppressLoadingAlert}`);
     }
 
     /**
@@ -1372,14 +1509,19 @@ class CalendarView extends View {
      * @param {import('model').default} model
      */
     addModel(model) {
+		logger.debug(`>>> Entering addModel(model=${model})`);
         const attributes = model.getClonedAttributes();
 
+		logger.debug(`addModel(model=${model}): attributes → ${attributes}`);
         attributes.scope = model.entityType;
+		logger.debug(`addModel(model=${model}): attributes.scope → ${attributes.scope}`);
 
         const event = this.convertToFcEvent(attributes);
+		logger.debug(`addModel(model=${model}): event → ${event}`);
 
         // true passed to prevent duplicates after re-fetch.
         this.calendar.addEvent(event, true);
+		logger.debug(`<<< Exiting addModel(model=${model})`);
     }
 
     /**
@@ -1387,21 +1529,27 @@ class CalendarView extends View {
      * @param {import('model').default} model
      */
     updateModel(model) {
+		logger.debug(`>>> Entering updateModel(model=${model})`);
         const eventId = model.entityType + '-' + model.id;
 
+		logger.debug(`updateModel(model=${model}): eventId → ${eventId}`);
         const event = this.calendar.getEventById(eventId);
+		logger.debug(`updateModel(model=${model}): event → ${event}`);
 
         if (!event) {
             return;
         }
 
         const attributes = model.getClonedAttributes();
+		logger.debug(`updateModel(model=${model}): attributes → ${attributes}`);
 
         attributes.scope = model.entityType;
+		logger.debug(`updateModel(model=${model}): attributes.scope → ${attributes.scope}`);
 
         const data = this.convertToFcEvent(attributes);
 
         this.applyPropsToEvent(event, data);
+		logger.debug(`<<< Exiting updateModel(model=${model})`);
     }
 
     /**
@@ -1410,6 +1558,7 @@ class CalendarView extends View {
      * @return {module:modules/crm/views/calendar/calendar~FcEvent}
      */
     obtainPropsFromEvent(event) {
+		logger.debug(`>>> Entering obtainPropsFromEvent(event=${event})`);
         const props = {};
 
         for (const key in event.extendedProps) {
@@ -1417,12 +1566,19 @@ class CalendarView extends View {
         }
 
         props.allDay = event.allDay;
+		logger.debug(`obtainPropsFromEvent(event=${event}): props.allDay → ${props.allDay}`);
+		logger.debug(`obtainPropsFromEvent(event=${event}): props.end → ${props.end}`);
+		logger.debug(`obtainPropsFromEvent(event=${event}): props.title → ${props.title}`);
+		logger.debug(`obtainPropsFromEvent(event=${event}): props.id → ${props.id}`);
+		logger.debug(`obtainPropsFromEvent(event=${event}): props.color → ${props.color}`);
         props.start = event.start;
+		logger.debug(`obtainPropsFromEvent(event=${event}): props.start → ${props.start}`);
         props.end = event.end;
         props.title = event.title;
         props.id = event.id;
         props.color = event.color;
 
+		logger.debug(`<<< Exiting obtainPropsFromEvent(event=${event})`);
         return props;
     }
 
@@ -1432,6 +1588,7 @@ class CalendarView extends View {
      * @param {{start?: Date, end?: Date, allDay: boolean} & Record} props
      */
     applyPropsToEvent(event, props) {
+		logger.debug(`>>> Entering applyPropsToEvent(event=${event},props=${props})`);
         if ('start' in props) {
             if (
                 !props.allDay &&
@@ -1469,6 +1626,7 @@ class CalendarView extends View {
             }
 
             event.setProp(key, value);
+			logger.debug(`<<< Exiting applyPropsToEvent(event=${event},props=${props})`);
         }
     }
 
@@ -1477,38 +1635,48 @@ class CalendarView extends View {
      * @param {import('model').default} model
      */
     removeModel(model) {
+		logger.debug(`>>> Entering removeModel(model=${model})`);
         const event = this.calendar.getEventById(model.entityType + '-' + model.id);
 
+		logger.debug(`removeModel(model=${model}): event → ${event}`);
         if (!event) {
             return;
         }
 
         event.remove();
+		logger.debug(`<<< Exiting removeModel(model=${model})`);
     }
 
     /**
      * @param {{suppressLoadingAlert: boolean}} [options]
      */
     actionRefresh(options) {
+		logger.debug(`>>> Entering actionRefresh(options=${options})`);
         if (options && options.suppressLoadingAlert) {
             this.suppressLoadingAlert = true;
         }
 
+		logger.debug(`actionRefresh(options=${options}): this.suppressLoadingAlert → ${this.suppressLoadingAlert}`);
         this.calendar.refetchEvents();
+		logger.debug(`<<< Exiting actionRefresh(options=${options})`);
     }
 
     actionPrevious() {
+		logger.debug('>>> Entering actionPrevious()');
         this.calendar.prev();
 
         this.handleScrollToNow();
         this.updateDate();
+		logger.debug('<<< Exiting actionPrevious()');
     }
 
     actionNext() {
+		logger.debug('>>> Entering actionNext()');
         this.calendar.next();
 
         this.handleScrollToNow();
         this.updateDate();
+		logger.debug('<<< Exiting actionNext()');
     }
 
     /**
@@ -1517,15 +1685,19 @@ class CalendarView extends View {
      * @return {string|undefined}
      */
     getColorFromScopeName(scope) {
+		logger.debug(`>>> Entering getColorFromScopeName(scope=${scope})`);
         const additionalColorList = this.getMetadata().get('clientDefs.Calendar.additionalColorList') || [];
 
+		logger.debug(`getColorFromScopeName(scope=${scope}): additionalColorList → ${additionalColorList}`);
         if (!additionalColorList.length) {
             return;
         }
 
         const colors = this.getMetadata().get('clientDefs.Calendar.colors') || {};
+		logger.debug(`getColorFromScopeName(scope=${scope}): colors → ${colors}`);
 
         const scopeList = this.getConfig().get('calendarEntityList') || [];
+		logger.debug(`getColorFromScopeName(scope=${scope}): scopeList → ${scopeList}`);
 
         let index = 0;
         let j = 0;
@@ -1547,10 +1719,12 @@ class CalendarView extends View {
         index = index % additionalColorList.length;
         this.colors[scope] = additionalColorList[index];
 
+		logger.debug(`<<< Exiting getColorFromScopeName(scope=${scope})`);
         return this.colors[scope];
     }
 
     actionToday() {
+		logger.debug('>>> Entering actionToday()');
         if (this.isToday()) {
             this.actionRefresh();
 
@@ -1561,6 +1735,7 @@ class CalendarView extends View {
 
         this.handleScrollToNow();
         this.updateDate();
+		logger.debug('<<< Exiting actionToday()');
     }
 }
 

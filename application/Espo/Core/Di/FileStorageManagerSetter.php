@@ -40,6 +40,8 @@ trait FileStorageManagerSetter
 
     public function setFileStorageManager(FileStorageManager $fileStorageManager): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->fileStorageManager = $fileStorageManager;
+		error_log(sprintf('>>> Entering setFileStorageManager($fileStorageManager=%s)', is_scalar($fileStorageManager) ? $fileStorageManager : gettype($fileStorageManager)));
     }
 }

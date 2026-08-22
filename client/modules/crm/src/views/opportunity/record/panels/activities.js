@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,20 +28,29 @@
  ************************************************************************/
 
 define('crm:views/opportunity/record/panels/activities', ['crm:views/record/panels/activities'], function (Dep) {
+logger.debug(`>>> Entering define(getComposeEmailAttributes=${getComposeEmailAttributes})`);
 
     return Dep.extend({
 
         getComposeEmailAttributes: function (scope, data, callback) {
+			logger.debug(`>>> Entering getComposeEmailAttributes(scope=${scope},data=${data},callback=${callback})`);
             data = data || {};
 
+			logger.debug(`getComposeEmailAttributes(scope=${scope},data=${data},callback=${callback}): data → ${data}`);
             Espo.Ui.notifyWait();
 
             Dep.prototype.getComposeEmailAttributes.call(this, scope, data, (attributes) => {
                 Espo.Ajax.getRequest('Opportunity/action/emailAddressList?id=' + this.model.id).then(list => {
                     attributes.to = '';
+					logger.debug(`define(getComposeEmailAttributes=${getComposeEmailAttributes}): attributes.to → ${attributes.to}`);
+					logger.debug(`define(getComposeEmailAttributes=${getComposeEmailAttributes}): attributes.nameHash → ${attributes.nameHash}`);
                     attributes.cc = '';
+					logger.debug(`define(getComposeEmailAttributes=${getComposeEmailAttributes}): attributes.cc → ${attributes.cc}`);
                     attributes.nameHash = {};
 
+					logger.debug(`getComposeEmailAttributes(scope=${scope},data=${data},callback=${callback}): attributes.to → ${attributes.to}`);
+					logger.debug(`getComposeEmailAttributes(scope=${scope},data=${data},callback=${callback}): attributes.cc → ${attributes.cc}`);
+					logger.debug(`getComposeEmailAttributes(scope=${scope},data=${data},callback=${callback}): attributes.nameHash → ${attributes.nameHash}`);
                     list.forEach(item => {
                         attributes.to += item.emailAddress + ';';
                         attributes.nameHash[item.emailAddress] = item.name;

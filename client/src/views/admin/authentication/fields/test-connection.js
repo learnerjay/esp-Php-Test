@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 export default class extends BaseFieldView {
 
@@ -39,17 +40,23 @@ export default class extends BaseFieldView {
     `
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
         return {};
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.addActionHandler('testConnection', () => this.testConnection());
+		logger.debug('<<< Exiting setup()');
     }
 
 
     getConnectionData() {
+		logger.debug('>>> Entering getConnectionData()');
+		logger.debug('<<< Exiting getConnectionData()');
         return {
             'host': this.model.get('ldapHost'),
             'port': this.model.get('ldapPort'),
@@ -65,8 +72,10 @@ export default class extends BaseFieldView {
     }
 
     testConnection() {
+		logger.debug('>>> Entering testConnection()');
         const data = this.getConnectionData();
 
+		logger.debug(`testConnection(): data → ${data}`);
         this.$el.find('button').prop('disabled', true);
 
         Espo.Ui.notify(this.translate('Connecting', 'labels', 'Settings'));
@@ -79,10 +88,13 @@ export default class extends BaseFieldView {
             })
             .catch(xhr => {
                 let statusReason = xhr.getResponseHeader('X-Status-Reason') || '';
+				logger.error('Exception in testConnection()');
                 statusReason = statusReason.replace(/ $/, '');
                 statusReason = statusReason.replace(/,$/, '');
+				logger.debug(`testConnection(): statusReason → ${statusReason}`);
 
                 let msg = this.translate('Error') + ' ' + xhr.status;
+				logger.debug(`testConnection(): msg → ${msg}`);
 
                 if (statusReason) {
                     msg += ': ' + statusReason;
@@ -93,8 +105,10 @@ export default class extends BaseFieldView {
                 console.error(msg);
 
                 xhr.errorIsHandled = true;
+				logger.debug(`testConnection(): xhr.errorIsHandled → ${xhr.errorIsHandled}`);
 
                 this.$el.find('button').prop('disabled', false);
             });
+			logger.debug('<<< Exiting testConnection()');
     }
 }

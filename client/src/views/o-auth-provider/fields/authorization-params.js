@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 /**
  * @type {{
@@ -61,28 +62,35 @@ export default class OAuthProviderAuthorizationParamsFieldView extends BaseField
     maxLineEditCount = 200
 
     data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         const value = this.model.attributes[this.name];
 
         data.containerId = this.containerId;
+		logger.debug(`data(): data.containerId → ${data.containerId}`);
         data.isNotEmpty = value != null;
         data.isSet = value !== undefined;
 
         try {
             data.value = value ? JSON.stringify(value, null, '  ') : null;
         } catch (e) {
+			logger.error('Exception in data():', e.message, e);
             data.value = null;
+			logger.debug(`data(): data.value → ${data.value}`);
         }
 
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.height = this.options.height || this.params.height || this.height;
 
+		logger.debug(`setup(): this.height → ${this.height}`);
         this.maxLineDetailCount =
             this.options.maxLineDetailCount ||
             this.params.maxLineDetailCount ||
@@ -108,9 +116,12 @@ export default class OAuthProviderAuthorizationParamsFieldView extends BaseField
         });
 
         this.validations.push(() => this.validateJson());
+		logger.debug('<<< Exiting setup()');
     }
 
     requireAce() {
+		logger.debug('>>> Entering requireAce()');
+		logger.debug('<<< Exiting requireAce()');
         return Espo.loader.requirePromise('lib!ace')
             .then(lib => {
                 ace = lib;
@@ -131,6 +142,7 @@ export default class OAuthProviderAuthorizationParamsFieldView extends BaseField
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         this.$editor = this.$el.find('#' + this.containerId);
@@ -150,6 +162,7 @@ export default class OAuthProviderAuthorizationParamsFieldView extends BaseField
             }
 
             const editor = this.editor = ace.edit(this.containerId);
+			logger.debug(`afterRender(): editor → ${editor}`);
 
             editor.setOptions({fontFamily: 'var(--font-family-monospace)'});
             editor.setFontSize('var(--font-size-base)');
@@ -187,8 +200,10 @@ export default class OAuthProviderAuthorizationParamsFieldView extends BaseField
             editor.setHighlightActiveLine(false);
 
             const Mode = ace.require('ace/mode/json').Mode;
+			logger.debug(`afterRender(): Mode → ${Mode}`);
 
             editor.session.setMode(new Mode());
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
@@ -197,8 +212,10 @@ export default class OAuthProviderAuthorizationParamsFieldView extends BaseField
      * @return {boolean}
      */
     validateJson() {
+		logger.debug('>>> Entering validateJson()');
         const raw = this.editor.getValue();
 
+		logger.debug(`validateJson(): raw → ${raw}`);
         if (!raw) {
             return false;
         }
@@ -206,10 +223,13 @@ export default class OAuthProviderAuthorizationParamsFieldView extends BaseField
         try {
             JSON.parse(raw);
         } catch (e) {
+			logger.error('Exception in validateJson():', e.message, e);
             const message = this.translate('Not valid');
+			logger.debug(`validateJson(): message → ${message}`);
 
             this.showValidationMessage(message, '.ace_editor');
 
+		logger.debug('<<< Exiting validateJson()');
             return true;
         }
 
@@ -217,10 +237,14 @@ export default class OAuthProviderAuthorizationParamsFieldView extends BaseField
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         let value = null;
 
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
+		logger.debug(`fetch(): value → ${value}`);
         const raw = this.editor.getValue();
 
+		logger.debug(`fetch(): raw → ${raw}`);
         if (!raw) {
             return {[this.name]: null};
         }
@@ -228,7 +252,9 @@ export default class OAuthProviderAuthorizationParamsFieldView extends BaseField
         try {
             value = JSON.parse(raw);
         } catch (e) {}
+		logger.error('Exception in fetch():', e.message, e);
 
+		logger.debug('<<< Exiting fetch()');
         return {[this.name]: value};
     }
 }

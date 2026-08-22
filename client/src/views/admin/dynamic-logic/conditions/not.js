@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import DynamicLogicConditionGroupBaseView from 'views/admin/dynamic-logic/conditions/group-base';
+const logger = console;
 
 export default class extends DynamicLogicConditionGroupBaseView {
 
@@ -35,6 +36,8 @@ export default class extends DynamicLogicConditionGroupBaseView {
     operator = 'not'
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             viewKey: this.viewKey,
             operator: this.operator,
@@ -45,38 +48,53 @@ export default class extends DynamicLogicConditionGroupBaseView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.level = this.options.level || 0;
         this.number = this.options.number || 0;
         this.scope = this.options.scope;
+		logger.debug(`setup(): this.level → ${this.level}`);
 
         this.itemData = this.options.itemData || {};
+		logger.debug(`setup(): this.number → ${this.number}`);
         this.viewList = [];
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         const i = 0;
         const key = this.getKey();
+		logger.warn(`setup(): key → ${key}`);
+		logger.debug(`setup(): this.itemData → ${this.itemData}`);
 
         if (this.itemData.value) {
             this.createItemView(i, key, this.itemData.value);
+			logger.debug(`setup(): this.viewList → ${this.viewList}`);
         }
 
         this.viewKey = key;
+		logger.debug(`setup(): this.viewKey → ${this.viewKey}`);
     }
 
     removeItem() {
+		logger.debug('>>> Entering removeItem()');
         const key = this.getKey();
 
+		logger.warn(`removeItem(): key → ${key}`);
         this.clearView(key);
 
         this.controlAddItemVisibility();
+		logger.debug('<<< Exiting removeItem()');
     }
 
     getKey() {
+		logger.debug('>>> Entering getKey()');
         const i = 0;
 
+		logger.debug('<<< Exiting getKey()');
         return `view-${this.level.toString()}-${this.number.toString()}-${i.toString()}`;
     }
 
     getIndexForNewItem() {
+		logger.debug('>>> Entering getIndexForNewItem()');
+		logger.debug('<<< Exiting getIndexForNewItem()');
         return 0;
     }
 
@@ -85,8 +103,11 @@ export default class extends DynamicLogicConditionGroupBaseView {
     addViewDataListItem() {}
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         /** @type {import('./field-types/base').default} */
         const view = this.getView(this.viewKey);
+		const _start_fetch = Date.now();
+		logger.debug(`fetch(): view → ${view}`);
 
         if (!view) {
             return {
@@ -97,6 +118,7 @@ export default class extends DynamicLogicConditionGroupBaseView {
 
         const value = view.fetch();
 
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
         return {
             type: this.operator,
             value: value,
@@ -104,10 +126,12 @@ export default class extends DynamicLogicConditionGroupBaseView {
     }
 
     controlAddItemVisibility() {
+		logger.debug('>>> Entering controlAddItemVisibility()');
         if (this.getView(this.getKey())) {
             this.$el.find(' > .group-bottom').addClass('hidden');
         } else {
             this.$el.find(' > .group-bottom').removeClass('hidden');
+			logger.debug('<<< Exiting controlAddItemVisibility()');
         }
     }
 }

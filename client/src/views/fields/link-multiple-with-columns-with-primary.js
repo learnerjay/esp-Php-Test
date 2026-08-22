@@ -28,6 +28,7 @@
 
 import LinkMultipleWithColumnsFieldView from 'views/fields/link-multiple-with-columns';
 import LinkMultipleWithPrimaryFieldView from 'views/fields/link-multiple-with-primary';
+const logger = console;
 
 /**
  * A link-multiple field with columns and a primary.
@@ -41,15 +42,19 @@ class LinkMultipleWithColumnsWithPrimaryFieldView extends LinkMultipleWithColumn
     primaryLink
 
     getAttributeList() {
+		logger.debug('>>> Entering getAttributeList()');
         const list = super.getAttributeList();
 
+		logger.debug(`getAttributeList(): list → ${list}`);
         list.push(this.primaryIdAttribute);
         list.push(this.primaryNameAttribute);
 
+		logger.debug('<<< Exiting getAttributeList()');
         return list;
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.primaryLink = this.primaryLink || this.model.getFieldParam(this.name, 'primaryLink');
 
         this.primaryIdAttribute = this.primaryLink + 'Id';
@@ -57,12 +62,14 @@ class LinkMultipleWithColumnsWithPrimaryFieldView extends LinkMultipleWithColumn
 
         super.setup();
 
+		logger.debug(`setup(): this.primaryIdAttribute → ${this.primaryIdAttribute}`);
         this.events['click [data-action="switchPrimary"]'] = e => {
             const $target = $(e.currentTarget);
             const id = $target.data('id');
 
             this.switchPrimary(id);
         };
+		logger.debug(`setup(): this.primaryNameAttribute → ${this.primaryNameAttribute}`);
 
         this.primaryId = this.model.get(this.primaryIdAttribute);
         this.primaryName = this.model.get(this.primaryNameAttribute);
@@ -71,16 +78,20 @@ class LinkMultipleWithColumnsWithPrimaryFieldView extends LinkMultipleWithColumn
             this.primaryId = this.model.get(this.primaryIdAttribute);
             this.primaryName = this.model.get(this.primaryNameAttribute);
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     setPrimaryId(id) {
+		logger.debug(`>>> Entering setPrimaryId(id=${id})`);
         this.primaryId = id;
 
         this.primaryName = id ?
             this.nameHash[id] : null;
+			logger.debug(`setPrimaryId(id=${id}): this.primaryId → ${this.primaryId}`);
     }
 
     switchPrimary(id) {
+		logger.debug(`>>> Entering switchPrimary(id=${id})`);
         const $switch = this.$el.find(`[data-id="${id}"][data-action="switchPrimary"]`);
 
         if (!$switch.hasClass('active')) {
@@ -94,10 +105,12 @@ class LinkMultipleWithColumnsWithPrimaryFieldView extends LinkMultipleWithColumn
             this.setPrimaryId(id);
 
             this.trigger('change');
+			logger.debug(`<<< Exiting switchPrimary(id=${id})`);
         }
     }
 
     renderLinks() {
+		logger.debug('>>> Entering renderLinks()');
         if (this.primaryId) {
             this.addLinkHtml(this.primaryId, this.primaryName);
         }
@@ -105,11 +118,13 @@ class LinkMultipleWithColumnsWithPrimaryFieldView extends LinkMultipleWithColumn
         this.ids.forEach(id => {
             if (id !== this.primaryId) {
                 this.addLinkHtml(id, this.nameHash[id]);
+				logger.debug('<<< Exiting renderLinks()');
             }
         });
     }
 
     getValueForDisplay() {
+		logger.debug('>>> Entering getValueForDisplay()');
         if (this.isDetailMode() || this.isListMode()) {
             const itemList = [];
 
@@ -131,6 +146,7 @@ class LinkMultipleWithColumnsWithPrimaryFieldView extends LinkMultipleWithColumn
                 }
             });
 
+			logger.debug('<<< Exiting getValueForDisplay()');
             return itemList
                 .map(item => $('<div>').append(item).addClass('link-multiple-item').get(0).outerHTML)
                 .join('');
@@ -138,22 +154,28 @@ class LinkMultipleWithColumnsWithPrimaryFieldView extends LinkMultipleWithColumn
     }
 
     deleteLink(id) {
+		logger.debug(`>>> Entering deleteLink(id=${id})`);
         if (id === this.primaryId) {
             this.setPrimaryId(null);
         }
 
         super.deleteLink(id);
+		logger.debug(`<<< Exiting deleteLink(id=${id})`);
     }
 
     deleteLinkHtml(id) {
+		logger.debug(`>>> Entering deleteLinkHtml(id=${id})`);
         super.deleteLinkHtml(id);
 
         this.managePrimaryButton();
+		logger.debug(`<<< Exiting deleteLinkHtml(id=${id})`);
     }
 
     addLinkHtml(id, name) {
+		logger.debug(`>>> Entering addLinkHtml(id=${id},name=${name})`);
         name = name || id;
 
+		logger.debug(`addLinkHtml(id=${id},name=${name}): name → ${name}`);
         if (this.isSearchMode()) {
             return super.addLinkHtml(id, name);
         }
@@ -165,6 +187,7 @@ class LinkMultipleWithColumnsWithPrimaryFieldView extends LinkMultipleWithColumn
         const $el = super.addLinkHtml(id, name);
 
         const isPrimary = (id === this.primaryId);
+		logger.debug(`addLinkHtml(id=${id},name=${name}): isPrimary → ${isPrimary}`);
 
         const $star = $('<span>')
             .addClass('fas fa-star fa-sm')
@@ -182,10 +205,12 @@ class LinkMultipleWithColumnsWithPrimaryFieldView extends LinkMultipleWithColumn
 
         this.managePrimaryButton();
 
+		logger.debug(`<<< Exiting addLinkHtml(id=${id},name=${name})`);
         return $el;
     }
 
     managePrimaryButton() {
+		logger.debug('>>> Entering managePrimaryButton()');
         const $primary = this.$el.find('button[data-action="switchPrimary"]');
 
         if ($primary.length > 1) {
@@ -201,22 +226,29 @@ class LinkMultipleWithColumnsWithPrimaryFieldView extends LinkMultipleWithColumn
                 $first.addClass('active').children().removeClass('text-muted');
 
                 const id = $first.data('id');
+				logger.debug(`managePrimaryButton(): id → ${id}`);
 
                 this.setPrimaryId(id);
 
                 if (id !== this.primaryId) {
                     this.trigger('change');
+					logger.debug('<<< Exiting managePrimaryButton()');
                 }
             }
         }
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const data = super.fetch();
 
+		const _start_fetch = Date.now();
+		logger.debug(`fetch(): data → ${data}`);
         data[this.primaryIdAttribute] = this.primaryId;
         data[this.primaryNameAttribute] = this.primaryName;
 
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 }

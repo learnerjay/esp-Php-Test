@@ -68,14 +68,18 @@ abstract class Base
         ?Entity $entity = null,
         ?stdClass $variables = null,
     ) {
+		$level = Logger::toMonologLevel($levelCode);
         $this->name = $name;
+		error_log(sprintf('>>> Entering __construct($name=%s,$processor=%s,$entity=%s,$variables=%s)', is_scalar($name) ? $name : gettype($name), is_scalar($processor) ? $processor : gettype($processor), is_scalar($entity) ? $entity : gettype($entity), is_scalar($variables) ? $variables : gettype($variables)));
         $this->processor = $processor;
         $this->entity = $entity;
         $this->variables = $variables;
+		error_log(sprintf('<<< Exiting __construct($name=%s,$processor=%s,$entity=%s,$variables=%s)', is_scalar($name) ? $name : gettype($name), is_scalar($processor) ? $processor : gettype($processor), is_scalar($entity) ? $entity : gettype($entity), is_scalar($variables) ? $variables : gettype($variables)));
     }
 
     protected function getVariables(): stdClass
     {
+		error_log(sprintf('>>> Entering getVariables()'));
         return $this->variables ?? (object) [];
     }
 
@@ -84,7 +88,10 @@ abstract class Base
      */
     protected function getEntity() /** @phpstan-ignore-line */
     {
+		error_log(sprintf('>>> Entering getEntity()'));
         if (!$this->entity) {
+			error_log(sprintf('Throwing Error from getEntity()'));
+		error_log(sprintf('<<< Exiting getEntity()'));
             throw new Error('Formula: Entity required but not passed.');
         }
 
@@ -104,8 +111,10 @@ abstract class Base
      */
     protected function evaluate($item)
     {
+		error_log(sprintf('>>> Entering evaluate($item=%s)', is_scalar($item) ? $item : gettype($item)));
         $item = new Argument($item);
 
+		error_log(sprintf('<<< Exiting evaluate($item=%s)', is_scalar($item) ? $item : gettype($item)));
         return $this->processor->process($item);
     }
 
@@ -115,6 +124,7 @@ abstract class Base
      */
     protected function fetchArguments(stdClass $item): array
     {
+		error_log(sprintf('>>> Entering fetchArguments($item=%s)', is_scalar($item) ? $item : gettype($item)));
         $args = $item->value ?? [];
 
         $eArgs = [];
@@ -123,6 +133,7 @@ abstract class Base
             $eArgs[] = $this->evaluate($item);
         }
 
+		error_log(sprintf('<<< Exiting fetchArguments($item=%s)', is_scalar($item) ? $item : gettype($item)));
         return $eArgs;
     }
 
@@ -131,6 +142,7 @@ abstract class Base
      */
     protected function fetchRawArguments(stdClass $item): array
     {
+		error_log(sprintf('>>> Entering fetchRawArguments($item=%s)', is_scalar($item) ? $item : gettype($item)));
         return $item->value ?? [];
     }
 }

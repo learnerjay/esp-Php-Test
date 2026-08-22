@@ -29,6 +29,7 @@
 import EnumFieldView from 'views/fields/enum';
 import ThemeManager from 'theme-manager';
 import Select from 'ui/select';
+const logger = console;
 
 export default class ThemeSettingsFieldView extends EnumFieldView {
 
@@ -67,12 +68,14 @@ export default class ThemeSettingsFieldView extends EnumFieldView {
     `
 
     data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         data.navbarOptionList = this.getNavbarOptionList();
         data.navbar = this.getNavbarValue() || this.getDefaultNavbar();
 
         data.navbarTranslatedOptions = {};
+		logger.debug(`data(): data.navbarTranslatedOptions → ${data.navbarTranslatedOptions}`);
         data.navbarOptionList.forEach(item => {
             data.navbarTranslatedOptions[item] = this.translate(item, 'themeNavbars');
         });
@@ -81,14 +84,17 @@ export default class ThemeSettingsFieldView extends EnumFieldView {
         data.direction = this.getDirectionValue() || this.getDefaultDirection();
 
         data.directionTranslatedOptions = {};
+		logger.debug(`data(): data.directionTranslatedOptions → ${data.directionTranslatedOptions}`);
         data.directionOptionList.forEach(item => {
             data.directionTranslatedOptions[item] = this.translate(item, 'themeDirections');
         });
 
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     setup () {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.initThemeManager();
@@ -97,6 +103,7 @@ export default class ThemeSettingsFieldView extends EnumFieldView {
             this.initThemeManager()
 
             if (o.ui) {
+				logger.debug('<<< Exiting setup()');
                 this.reRender()
                     .then(() => Select.focus(this.$element, {noTrigger: true}));
             }
@@ -104,6 +111,7 @@ export default class ThemeSettingsFieldView extends EnumFieldView {
     }
 
     afterRenderEdit() {
+		logger.debug('>>> Entering afterRenderEdit()');
         this.$navbar = this.$el.find('[data-name="themeNavbar"]');
         this.$direction = this.$el.find('[data-name="themeDirection"]');
 
@@ -112,6 +120,7 @@ export default class ThemeSettingsFieldView extends EnumFieldView {
 
         Select.init(this.$navbar);
         Select.init(this.$direction);
+		logger.debug('<<< Exiting afterRenderEdit()');
     }
 
     /**
@@ -119,8 +128,10 @@ export default class ThemeSettingsFieldView extends EnumFieldView {
      * @return {string}
      */
     getNavbarValue() {
+		logger.debug('>>> Entering getNavbarValue()');
         const params = this.model.get('themeParams') || {};
 
+		logger.debug('<<< Exiting getNavbarValue()');
         return params.navbar;
     }
 
@@ -129,6 +140,7 @@ export default class ThemeSettingsFieldView extends EnumFieldView {
      * @return {Record|null}
      */
     getNavbarDefs() {
+		logger.debug('>>> Entering getNavbarDefs()');
         if (!this.themeManager) {
             return null;
         }
@@ -136,6 +148,7 @@ export default class ThemeSettingsFieldView extends EnumFieldView {
         const params = this.themeManager.getParam('params');
 
         if (!params || !params.navbar) {
+		logger.debug('<<< Exiting getNavbarDefs()');
             return null;
         }
 
@@ -147,8 +160,10 @@ export default class ThemeSettingsFieldView extends EnumFieldView {
      * @return {string[]}
      */
     getNavbarOptionList() {
+		logger.debug('>>> Entering getNavbarOptionList()');
         const defs = this.getNavbarDefs();
 
+		logger.debug(`getNavbarOptionList(): defs → ${defs}`);
         if (!defs) {
             return [];
         }
@@ -156,6 +171,7 @@ export default class ThemeSettingsFieldView extends EnumFieldView {
         const optionList = defs.options || [];
 
         if (!optionList.length || optionList.length === 1) {
+		logger.debug('<<< Exiting getNavbarOptionList()');
             return [];
         }
 
@@ -167,8 +183,11 @@ export default class ThemeSettingsFieldView extends EnumFieldView {
      * @return {string|null}
      */
     getDefaultNavbar() {
+		logger.debug('>>> Entering getDefaultNavbar()');
         const defs = this.getNavbarDefs() || {};
 
+		logger.debug(`getDefaultNavbar(): defs → ${defs}`);
+		logger.debug('<<< Exiting getDefaultNavbar()');
         return defs.default || null;
     }
 
@@ -177,8 +196,10 @@ export default class ThemeSettingsFieldView extends EnumFieldView {
      * @return {string}
      */
     getDirectionValue() {
+		logger.debug('>>> Entering getDirectionValue()');
         const params = this.model.get('themeParams') || {};
 
+		logger.debug('<<< Exiting getDirectionValue()');
         return params.direction;
     }
 
@@ -187,6 +208,7 @@ export default class ThemeSettingsFieldView extends EnumFieldView {
      * @return {Record|null}
      */
     getDirectionDefs() {
+		logger.debug('>>> Entering getDirectionDefs()');
         if (!this.themeManager) {
             return null;
         }
@@ -194,6 +216,7 @@ export default class ThemeSettingsFieldView extends EnumFieldView {
         const params = this.themeManager.getParam('params');
 
         if (!params || !params.direction) {
+		logger.debug('<<< Exiting getDirectionDefs()');
             return null;
         }
 
@@ -205,8 +228,10 @@ export default class ThemeSettingsFieldView extends EnumFieldView {
      * @return {string[]}
      */
     getDirectionOptionList() {
+		logger.debug('>>> Entering getDirectionOptionList()');
         const defs = this.getDirectionDefs();
 
+		logger.debug(`getDirectionOptionList(): defs → ${defs}`);
         if (!defs) {
             return [];
         }
@@ -214,6 +239,7 @@ export default class ThemeSettingsFieldView extends EnumFieldView {
         const optionList = defs.options || [];
 
         if (!optionList.length || optionList.length === 1) {
+		logger.debug('<<< Exiting getDirectionOptionList()');
             return [];
         }
 
@@ -225,8 +251,11 @@ export default class ThemeSettingsFieldView extends EnumFieldView {
      * @return {string|null}
      */
     getDefaultDirection() {
+		logger.debug('>>> Entering getDefaultDirection()');
         const defs = this.getDirectionDefs() || {};
 
+		logger.debug(`getDefaultDirection(): defs → ${defs}`);
+		logger.debug('<<< Exiting getDefaultDirection()');
         return defs.default || null;
     }
 
@@ -234,11 +263,14 @@ export default class ThemeSettingsFieldView extends EnumFieldView {
      * @private
      */
     initThemeManager() {
+		logger.debug('>>> Entering initThemeManager()');
         const theme = this.model.get('theme');
 
+		logger.debug(`initThemeManager(): theme → ${theme}`);
         if (!theme) {
             this.themeManager = null;
 
+			logger.debug('<<< Exiting initThemeManager()');
             return;
         }
 
@@ -248,22 +280,29 @@ export default class ThemeSettingsFieldView extends EnumFieldView {
             this.getMetadata(),
             theme
         );
+		logger.debug(`initThemeManager(): this.themeManager → ${this.themeManager}`);
     }
 
     getAttributeList() {
+		logger.debug('>>> Entering getAttributeList()');
+		logger.debug('<<< Exiting getAttributeList()');
         return [this.name, 'themeParams'];
     }
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         this.params.options = Object.keys(this.getMetadata().get('themes') || {})
             .sort(
                 (v1, v2) => this.translate(v1, 'theme').localeCompare(this.translate(v2, 'theme'))
             );
+			logger.debug('<<< Exiting setupOptions()');
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const data = super.fetch();
 
+		const _start_fetch = Date.now();
         const params = {};
 
         if (this.$navbar.length) {
@@ -275,7 +314,10 @@ export default class ThemeSettingsFieldView extends EnumFieldView {
         }
 
         data.themeParams = params;
+		logger.debug(`fetch(): data.themeParams → ${data.themeParams}`);
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
 
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 }

@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -41,8 +42,12 @@ export {container};
  * @return {function(typeof Object)}
  */
 export function register(argumentList = []) {
+	logger.debug(`>>> Entering register(argumentList=${argumentList})`);
+	logger.debug(`>>> Entering function(classObject=${classObject})`);
+	logger.debug(`<<< Exiting function(value=${value},context=${context})`);
     return function(classObject) {
         registry.set(classObject, argumentList);
+		logger.debug(`<<< Exiting register(argumentList=${argumentList})`);
     };
 }
 
@@ -53,9 +58,11 @@ export function register(argumentList = []) {
  * @return {(function(*, Object): void)}
  */
 export function inject(classObject) {
+	logger.debug(`>>> Entering inject(classObject=${classObject})`);
     /**
      * @param {{addInitializer: function(function())}} context
      */
+	logger.debug(`<<< Exiting inject(classObject=${classObject})`);
     return function(value, context) {
         context.addInitializer(function() {
             let instance = container.get(classObject);

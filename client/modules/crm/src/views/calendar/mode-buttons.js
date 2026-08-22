@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 /** @module modules/crm/views/calendar/mode-buttons */
 
@@ -37,8 +38,10 @@ class CalendarModeButtons extends View {
     visibleModeListCount = 3
 
     data() {
+		logger.debug('>>> Entering data()');
         const scopeFilterList = Espo.Utils.clone(this.scopeList);
         scopeFilterList.unshift('all');
+		logger.debug(`data(): scopeFilterList → ${scopeFilterList}`);
 
         const scopeFilterDataList = [];
 
@@ -47,11 +50,13 @@ class CalendarModeButtons extends View {
 
             if (!this.getCalendarParentView().enabledScopeList.includes(scope)) {
                 o.disabled = true;
+				logger.debug(`data(): o.disabled → ${o.disabled}`);
             }
 
             scopeFilterDataList.push(o);
         });
 
+		logger.debug('<<< Exiting data()');
         return {
             mode: this.mode,
             visibleModeDataList: this.getVisibleModeDataList(),
@@ -70,14 +75,19 @@ class CalendarModeButtons extends View {
      * }
      */
     getCalendarParentView() {
+		logger.debug('>>> Entering getCalendarParentView()');
         // noinspection JSValidateTypes
+		logger.debug('<<< Exiting getCalendarParentView()');
         return this.getParentView();
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.isCustomViewAvailable = this.options.isCustomViewAvailable;
         this.modeList = this.options.modeList;
         this.scopeList = this.options.scopeList;
+		logger.debug(`setup(): this.isCustomViewAvailable → ${this.isCustomViewAvailable}`);
+		logger.debug(`setup(): this.modeList → ${this.modeList}`);
         this.mode = this.options.mode;
     }
 
@@ -86,6 +96,7 @@ class CalendarModeButtons extends View {
      * @return {Object.<string, *>[]}
      */
     getModeDataList(originalOrder) {
+		logger.debug(`>>> Entering getModeDataList(originalOrder=${originalOrder})`);
         const list = [];
 
         this.modeList.forEach(name => {
@@ -103,7 +114,9 @@ class CalendarModeButtons extends View {
                 item = Espo.Utils.clone(item);
 
                 item.mode = 'view-' + item.id;
+				logger.debug(`getModeDataList(originalOrder=${originalOrder}): item.mode → ${item.mode}`);
                 item.label = item.name;
+				logger.debug(`getModeDataList(originalOrder=${originalOrder}): item.label → ${item.label}`);
                 item.labelShort = (item.name || '').substring(0, 2);
                 list.push(item);
             });
@@ -121,26 +134,34 @@ class CalendarModeButtons extends View {
             }
         });
 
+		logger.debug(`<<< Exiting getModeDataList(originalOrder=${originalOrder})`);
         return list;
     }
 
     getVisibleModeDataList() {
+		logger.debug('>>> Entering getVisibleModeDataList()');
         const fullList = this.getModeDataList();
 
+		logger.debug(`getVisibleModeDataList(): fullList → ${fullList}`);
         const current = fullList.find(it => it.mode === this.mode);
+		logger.debug(`getVisibleModeDataList(): current → ${current}`);
 
         const list = fullList.slice(0, this.visibleModeListCount);
+		logger.debug(`getVisibleModeDataList(): list → ${list}`);
 
         if (current && !list.find(it => it.mode === this.mode)) {
             list.push(current);
         }
 
+		logger.debug('<<< Exiting getVisibleModeDataList()');
         return list;
     }
 
     getHiddenModeDataList() {
+		logger.debug('>>> Entering getHiddenModeDataList()');
         const fullList = this.getModeDataList();
 
+		logger.debug(`getHiddenModeDataList(): fullList → ${fullList}`);
         const list = [];
 
         fullList.forEach((o, i) => {
@@ -151,6 +172,7 @@ class CalendarModeButtons extends View {
             list.push(o);
         });
 
+		logger.debug('<<< Exiting getHiddenModeDataList()');
         return list;
     }
 }

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class HeaderSiteView extends View {
 
@@ -41,12 +42,14 @@ class HeaderSiteView extends View {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         const navbarView = this.getMetadata().get(this.customViewPath) || this.navbarView;
 
         this.createView('navbar', navbarView, {
             fullSelector: '#navbar',
             title: this.title,
         });
+		logger.debug('<<< Exiting setup()');
     }
 }
 

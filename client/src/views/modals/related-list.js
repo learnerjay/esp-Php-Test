@@ -34,6 +34,7 @@ import $ from 'jquery';
 import SelectRelatedHelper from 'helpers/record/select-related';
 import CreateRelatedHelper from 'helpers/record/create-related';
 import Utils from 'utils';
+const logger = console;
 
 /**
  * A related-list modal.
@@ -65,7 +66,9 @@ class RelatedListModalView extends ModalView {
         },
         /** @this RelatedListModalView */
         'Control+Comma': function (e) {
+			logger.debug('>>> Entering function()');
             this.handleShortcutKeyCtrlComma(e);
+			logger.debug(`<<< Exiting function(e=${e})`);
         },
         /** @this RelatedListModalView */
         'Control+Period': function (e) {
@@ -89,6 +92,7 @@ class RelatedListModalView extends ModalView {
         /** @this RelatedListModalView */
         'click .action': function (e) {
             const isHandled = Espo.Utils.handleAction(this, e.originalEvent, e.currentTarget);
+			logger.debug(`function(e=${e}): isHandled → ${isHandled}`);
 
             if (isHandled) {
                 return;
@@ -99,6 +103,7 @@ class RelatedListModalView extends ModalView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.primaryFilterName = this.options.primaryFilterName || null;
 
         this.buttonList = [
@@ -108,49 +113,71 @@ class RelatedListModalView extends ModalView {
             }
         ];
 
+		logger.debug(`setup(): this.primaryFilterName → ${this.primaryFilterName}`);
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.scope = this.options.scope || this.options.entityType || this.scope;
+		logger.debug(`setup(): this.scope → ${this.scope}`);
 
         this.defaultOrderBy = this.options.defaultOrderBy;
         this.defaultOrder = this.options.defaultOrder;
+		logger.debug(`setup(): this.defaultOrderBy → ${this.defaultOrderBy}`);
 
         this.panelName = this.options.panelName;
+		logger.debug(`setup(): this.defaultOrder → ${this.defaultOrder}`);
         this.link = this.options.link;
 
+		logger.debug(`setup(): this.panelName → ${this.panelName}`);
         this.defs = this.options.defs || {};
 
+		logger.debug(`setup(): this.link → ${this.link}`);
         this.filterList = this.options.filterList;
         this.filter = this.options.filter;
+		logger.debug(`setup(): this.defs → ${this.defs}`);
         this.layoutName = this.options.layoutName || this.layoutName;
         this.url = this.options.url;
+		logger.debug(`setup(): this.filterList → ${this.filterList}`);
         this.listViewName = this.options.listViewName;
         this.rowActionsView = this.options.rowActionsView;
+		logger.debug(`setup(): this.filter → ${this.filter}`);
 
         this.createDisabled = this.options.createDisabled || this.createDisabled;
+		logger.debug(`setup(): this.layoutName → ${this.layoutName}`);
         this.selectDisabled = this.options.selectDisabled || this.selectDisabled;
 
+		logger.debug(`setup(): this.url → ${this.url}`);
         this.massUnlinkDisabled = this.options.massUnlinkDisabled || this.massUnlinkDisabled;
 
         this.massActionRemoveDisabled = this.options.massActionRemoveDisabled ||
             this.massActionRemoveDisabled;
+			logger.debug(`setup(): this.listViewName → ${this.listViewName}`);
 
         this.massActionMassUpdateDisabled = this.options.massActionMassUpdateDisabled ||
             this.massActionMassUpdateDisabled;
+			logger.debug(`setup(): this.rowActionsView → ${this.rowActionsView}`);
+			logger.debug(`setup(): this.createDisabled → ${this.createDisabled}`);
+			logger.debug(`setup(): this.selectDisabled → ${this.selectDisabled}`);
+			logger.debug(`setup(): this.massUnlinkDisabled → ${this.massUnlinkDisabled}`);
 
         this.panelCollection = this.options.panelCollection;
 
         if (this.options.searchPanelDisabled) {
             this.searchPanel = false;
+			logger.debug(`setup(): this.massActionRemoveDisabled → ${this.massActionRemoveDisabled}`);
         }
 
+		logger.debug(`setup(): this.massActionMassUpdateDisabled → ${this.massActionMassUpdateDisabled}`);
         if (this.panelCollection) {
             this.listenTo(this.panelCollection, 'sync', (c, r, o) => {
+				logger.debug(`setup(): this.panelCollection → ${this.panelCollection}`);
                 if (o.skipCollectionSync) {
+				logger.debug(`setup(): this.searchPanel → ${this.searchPanel}`);
                     return;
                 }
 
                 this.collection.fetch();
             });
 
+			logger.info(`setup(): API call took ${Date.now() - _start_setup} ms`);
             // Sync changing models.
             this.listenTo(this.panelCollection, 'change', (m, o) => {
                 // Prevent change after save.
@@ -159,6 +186,7 @@ class RelatedListModalView extends ModalView {
                 }
 
                 const model = this.collection.get(m.id);
+				logger.debug(`setup(): model → ${model}`);
 
                 if (!model) {
                     return;
@@ -177,6 +205,7 @@ class RelatedListModalView extends ModalView {
 
             if (this.model) {
                 this.listenTo(this.model, 'after:unrelate', () => {
+					logger.debug('<<< Exiting setup()');
                     this.panelCollection.fetch({
                         skipCollectionSync: true,
                     });
@@ -342,7 +371,9 @@ class RelatedListModalView extends ModalView {
     }
 
     setFilter(filter) {
+		logger.debug(`>>> Entering setFilter(filter=${filter})`);
         this.searchManager.setPrimary(filter);
+		logger.debug(`<<< Exiting setFilter(filter=${filter})`);
     }
 
     /**
@@ -350,6 +381,8 @@ class RelatedListModalView extends ModalView {
      * @return {module:views/record/search}
      */
     getSearchView() {
+		logger.debug('>>> Entering getSearchView()');
+		logger.debug('<<< Exiting getSearchView()');
         return this.getView('search');
     }
 
@@ -358,10 +391,13 @@ class RelatedListModalView extends ModalView {
      * @return {module:views/record/list}
      */
     getRecordView() {
+		logger.debug('>>> Entering getRecordView()');
+		logger.debug('<<< Exiting getRecordView()');
         return this.getView('list');
     }
 
     setupSearch() {
+		logger.debug('>>> Entering setupSearch()');
         this.searchManager = new SearchManager(this.collection, {emptyOnReset: true});
 
         const primaryFilterName = this.primaryFilterName;
@@ -417,10 +453,12 @@ class RelatedListModalView extends ModalView {
             }, view => {
                 this.listenTo(view, 'reset', () => {});
             });
+			logger.debug('<<< Exiting setupSearch()');
         }
     }
 
     setupList() {
+		logger.debug('>>> Entering setupList()');
         const viewName =
             this.listViewName ||
             this.getMetadata().get(['clientDefs', this.scope, 'recordViews', 'listRelated']) ||
@@ -478,6 +516,7 @@ class RelatedListModalView extends ModalView {
             }
 
             const fetch = () => {
+				logger.debug('>>> Entering fetch()');
                 this.whenRendered().then(() => {
                     Espo.Ui.notifyWait();
 
@@ -487,7 +526,9 @@ class RelatedListModalView extends ModalView {
                 // Timeout to make notify work.
                 /*setTimeout(() => {
                     Espo.Ui.notifyWait();
+					const _start_setupList = Date.now();
 
+					logger.debug('<<< Exiting fetch()');
                     this.collection.fetch()
                         .then(() => Espo.Ui.notify(false));
                 }, 1);*/
@@ -496,6 +537,7 @@ class RelatedListModalView extends ModalView {
             if (this.options.forceSelectAllAttributes || this.forceSelectAllAttributes) {
                 fetch();
 
+				logger.debug('<<< Exiting setupList()');
                 return;
             }
 
@@ -526,6 +568,7 @@ class RelatedListModalView extends ModalView {
 
     // noinspection JSUnusedGlobalSymbols
     actionUnlinkRelated(data) {
+		logger.debug(`>>> Entering actionUnlinkRelated(data=${data})`);
         const id = data.id;
 
         this.confirm({
@@ -533,11 +576,14 @@ class RelatedListModalView extends ModalView {
             confirmText: this.translate('Unlink'),
         }, () => {
             Espo.Ui.notifyWait();
+			logger.debug(`actionUnlinkRelated(data=${data}): id → ${id}`);
 
             Espo.Ajax.deleteRequest(this.collection.url, {id: id}).then(() => {
                 Espo.Ui.success(this.translate('Unlinked'));
 
                 this.collection.fetch();
+				const _start_actionUnlinkRelated = Date.now();
+				logger.info(`actionUnlinkRelated(data=${data}): API call took ${Date.now() - _start_actionUnlinkRelated} ms`);
 
                 this.model.trigger('after:unrelate');
                 this.model.trigger('after:unrelate:' + this.link);
@@ -549,19 +595,24 @@ class RelatedListModalView extends ModalView {
      * @private
      */
     actionCreateRelated() {
+		logger.debug('>>> Entering actionCreateRelated()');
         // noinspection JSUnresolvedReference
         const actionName = this.defs.createAction || 'createRelated';
+		logger.debug(`actionCreateRelated(): actionName → ${actionName}`);
 
         if (actionName === 'createRelated') {
             const helper = new CreateRelatedHelper(this);
+			logger.debug(`actionCreateRelated(): helper → ${helper}`);
             helper.process(this.model, this.link);
 
             return;
         }
 
         const methodName = 'action' + Espo.Utils.upperCaseFirst(actionName);
+		logger.debug(`actionCreateRelated(): methodName → ${methodName}`);
 
         let p = this.getParentView();
+		logger.debug(`actionCreateRelated(): p → ${p}`);
 
         let view = null;
 
@@ -579,23 +630,29 @@ class RelatedListModalView extends ModalView {
             link: this.link,
             scope: this.scope,
         });
+		logger.debug('<<< Exiting actionCreateRelated()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionSelectRelated() {
+		logger.debug('>>> Entering actionSelectRelated()');
         // noinspection JSUnresolvedReference
         const actionName = this.defs.selectAction || 'selectRelated';
+		logger.debug(`actionSelectRelated(): actionName → ${actionName}`);
 
         if (actionName === 'selectRelated') {
             const helper = new SelectRelatedHelper(this);
+			logger.debug(`actionSelectRelated(): helper → ${helper}`);
             helper.process(this.model, this.link);
 
             return;
         }
 
         const methodName = 'action' + Espo.Utils.upperCaseFirst(actionName);
+		logger.debug(`actionSelectRelated(): methodName → ${methodName}`);
 
         let p = this.getParentView();
+		logger.debug(`actionSelectRelated(): p → ${p}`);
 
         let view = null;
 
@@ -615,10 +672,12 @@ class RelatedListModalView extends ModalView {
             boolFilterList: this.defs.selectBoolFilterList,
             massSelect: this.defs.massSelect,
         });
+		logger.debug('<<< Exiting actionSelectRelated()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionRemoveRelated(data) {
+		logger.debug(`>>> Entering actionRemoveRelated(data=${data})`);
         const id = data.id;
 
         this.confirm({
@@ -626,6 +685,8 @@ class RelatedListModalView extends ModalView {
             confirmText: this.translate('Remove'),
         }, () => {
             const model = this.collection.get(id);
+			logger.debug(`actionRemoveRelated(data=${data}): id → ${id}`);
+			logger.debug(`actionRemoveRelated(data=${data}): model → ${model}`);
 
             Espo.Ui.notifyWait();
 
@@ -635,6 +696,8 @@ class RelatedListModalView extends ModalView {
                     Espo.Ui.success(this.translate('Removed'));
 
                     this.collection.fetch();
+					const _start_actionRemoveRelated = Date.now();
+					logger.info(`actionRemoveRelated(data=${data}): API call took ${Date.now() - _start_actionRemoveRelated} ms`);
 
                     this.model.trigger('after:unrelate');
                     this.model.trigger('after:unrelate:' + this.link);
@@ -647,6 +710,7 @@ class RelatedListModalView extends ModalView {
      * @param {KeyboardEvent} e
      */
     handleShortcutKeyCtrlSlash(e) {
+		logger.debug(`>>> Entering handleShortcutKeyCtrlSlash(e=${e})`);
         if (!this.searchPanel) {
             return;
         }
@@ -661,6 +725,7 @@ class RelatedListModalView extends ModalView {
         e.stopPropagation();
 
         $search.focus();
+		logger.debug(`<<< Exiting handleShortcutKeyCtrlSlash(e=${e})`);
     }
 
     /**
@@ -668,6 +733,7 @@ class RelatedListModalView extends ModalView {
      * @param {KeyboardEvent} e
      */
     handleShortcutKeyCtrlSpace(e) {
+		logger.debug(`>>> Entering handleShortcutKeyCtrlSpace(e=${e})`);
         if (this.createDisabled) {
             return;
         }
@@ -680,28 +746,33 @@ class RelatedListModalView extends ModalView {
         e.stopPropagation();
 
         this.actionCreateRelated();
+		logger.debug(`<<< Exiting handleShortcutKeyCtrlSpace(e=${e})`);
     }
 
     /**
      * @protected
      */
     handleShortcutKeyCtrlComma() {
+		logger.debug('>>> Entering handleShortcutKeyCtrlComma()');
         if (!this.getSearchView()) {
             return;
         }
 
         this.getSearchView().selectPreviousPreset();
+		logger.debug('<<< Exiting handleShortcutKeyCtrlComma()');
     }
 
     /**
      * @protected
      */
     handleShortcutKeyCtrlPeriod() {
+		logger.debug('>>> Entering handleShortcutKeyCtrlPeriod()');
         if (!this.getSearchView()) {
             return;
         }
 
         this.getSearchView().selectNextPreset();
+		logger.debug('<<< Exiting handleShortcutKeyCtrlPeriod()');
     }
 
     /**
@@ -709,11 +780,13 @@ class RelatedListModalView extends ModalView {
      * @param {KeyboardEvent} e
      */
     handleShortcutKeyControlArrowLeft(e) {
+		logger.debug(`>>> Entering handleShortcutKeyControlArrowLeft(e=${e})`);
         if (Utils.isKeyEventInTextInput(e)) {
             return;
         }
 
         this.getRecordView().trigger('request-page', 'previous');
+		logger.debug(`<<< Exiting handleShortcutKeyControlArrowLeft(e=${e})`);
     }
 
     /**
@@ -721,11 +794,13 @@ class RelatedListModalView extends ModalView {
      * @param {KeyboardEvent} e
      */
     handleShortcutKeyControlArrowRight(e) {
+		logger.debug(`>>> Entering handleShortcutKeyControlArrowRight(e=${e})`);
         if (Utils.isKeyEventInTextInput(e)) {
             return;
         }
 
         this.getRecordView().trigger('request-page', 'next');
+		logger.debug(`<<< Exiting handleShortcutKeyControlArrowRight(e=${e})`);
     }
 }
 

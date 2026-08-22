@@ -28,6 +28,7 @@
 
 import ModalView from 'views/modal';
 import Model from 'model';
+const logger = console;
 
 class MassActionModalView extends ModalView {
 
@@ -37,12 +38,15 @@ class MassActionModalView extends ModalView {
     checkInterval = 4000
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             infoText: this.translate('infoText', 'messages', 'MassAction'),
         };
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.action = this.options.action;
         this.id = this.options.id;
         this.status = 'Pending';
@@ -50,8 +54,10 @@ class MassActionModalView extends ModalView {
         this.headerText =
             this.translate('Mass Action', 'scopeNames') + ' · ' +
             this.translate(this.action, 'massActions', this.options.scope);
+			logger.debug(`setup(): this.action → ${this.action}`);
 
         this.model = new Model();
+		logger.debug(`setup(): this.status → ${this.status}`);
         this.model.name = 'MassAction';
 
         this.model.setDefs({
@@ -111,6 +117,7 @@ class MassActionModalView extends ModalView {
                 status !== 'Pending' &&
                 status !== 'Running'
             ) {
+				logger.debug(`setup(): status → ${status}`);
                 return;
             }
 
@@ -118,13 +125,16 @@ class MassActionModalView extends ModalView {
         });
 
         this.checkStatus();
+		logger.debug('<<< Exiting setup()');
     }
 
     checkStatus() {
+		logger.debug('>>> Entering checkStatus()');
         Espo.Ajax
             .getRequest(`MassAction/${this.id}/status`)
             .then(response => {
                 const status = response.status;
+				logger.debug(`checkStatus(): status → ${status}`);
 
                 this.model.set('status', status);
 
@@ -146,6 +156,7 @@ class MassActionModalView extends ModalView {
 
                 if (this.$el) {
                     this.$el.find('.info-text').addClass('hidden');
+					logger.debug('<<< Exiting checkStatus()');
                 }
             });
     }

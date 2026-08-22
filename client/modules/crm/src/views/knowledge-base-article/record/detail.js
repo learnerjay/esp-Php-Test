@@ -28,18 +28,21 @@
 
 import KnowledgeBaseHelper from 'modules/crm/knowledge-base-helper';
 import DetailRecordView from 'views/record/detail';
+const logger = console;
 
 class KnowledgeBaseRecordDetailView extends DetailRecordView {
 
     saveAndContinueEditingAction = true
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         if (this.getUser().isPortal()) {
             this.sideDisabled = true;
         }
 
+		logger.debug(`setup(): this.sideDisabled → ${this.sideDisabled}`);
         if (this.getAcl().checkScope('Email', 'create')) {
             this.dropdownItemList.push({
                 'label': 'Send in Email',
@@ -58,6 +61,7 @@ class KnowledgeBaseRecordDetailView extends DetailRecordView {
             this.listenToOnce(this.model, 'sync', () => {
                 if (this.model.getLinkMultipleIdList('attachments').length) {
                     this.showField('attachments');
+					logger.debug('<<< Exiting setup()');
                 }
             });
         }
@@ -65,9 +69,11 @@ class KnowledgeBaseRecordDetailView extends DetailRecordView {
 
     // noinspection JSUnusedGlobalSymbols
     actionSendInEmail() {
+		logger.debug('>>> Entering actionSendInEmail()');
         Espo.Ui.notifyWait();
 
         const helper = new KnowledgeBaseHelper(this.getLanguage());
+		logger.debug(`actionSendInEmail(): helper → ${helper}`);
 
         helper.getAttributesForEmail(this.model, {}, attributes => {
             const viewName = this.getMetadata().get('clientDefs.Email.modalViews.compose') ||

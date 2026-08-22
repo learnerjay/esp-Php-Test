@@ -37,6 +37,7 @@ import Ajax from 'ajax';
 import Ui from 'ui';
 import {SelectRelatedHandler} from 'contracts/relation';
 import CreateRelatedHandler from 'handlers/create-related';
+const logger = console;
 
 
 interface LinkMultipleParams extends BaseParams{
@@ -242,9 +243,11 @@ class LinkMultipleFieldView<
     protected mandatorySelectAttributeList: string[] | null = null
 
     protected data() {
+		logger.debug('>>> Entering data()');
         const ids = this.model.get(this.idsName);
         const createButton = this.createButton && (!this.createDisabled || this.forceCreateButton);
 
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             idValues: this.model.get(this.idsName),
@@ -261,6 +264,7 @@ class LinkMultipleFieldView<
      * Can be extended.
      */
     protected getSelectFilters(): Record<string, AdvancedFilter> | null {
+		logger.debug('>>> Entering getSelectFilters()');
         return null;
     }
 
@@ -269,6 +273,8 @@ class LinkMultipleFieldView<
      * Can be extended.
      */
     protected getSelectBoolFilterList(): string[] | null {
+		logger.debug('>>> Entering getSelectBoolFilterList()');
+		logger.debug('<<< Exiting getSelectBoolFilterList()');
         return this.selectBoolFilterList;
     }
 
@@ -277,6 +283,8 @@ class LinkMultipleFieldView<
      * Can be extended.
      */
     protected getSelectPrimaryFilterName(): string | null {
+		logger.debug('>>> Entering getSelectPrimaryFilterName()');
+		logger.debug('<<< Exiting getSelectPrimaryFilterName()');
         return this.selectPrimaryFilterName;
     }
 
@@ -285,6 +293,8 @@ class LinkMultipleFieldView<
      * Can be extended.
      */
     protected getSelectFilterList(): string[] | null {
+		logger.debug('>>> Entering getSelectFilterList()');
+		logger.debug('<<< Exiting getSelectFilterList()');
         return this.selectFilterList;
     }
 
@@ -293,12 +303,14 @@ class LinkMultipleFieldView<
      * Can be extended.
      */
     protected getCreateAttributes(): Record<string, unknown> | null {
+		logger.debug('>>> Entering getCreateAttributes()');
         const attributeMap: Record<string, string> = this.panelDefs.createAttributeMap ?? {};
 
         const attributes: Record<string, unknown> = {};
 
         Object.keys(attributeMap).forEach(attr => attributes[attributeMap[attr]] = this.model.get(attr));
 
+		logger.debug('<<< Exiting getCreateAttributes()');
         return {
             ...attributes,
             ...this._getCascadingCreateAttributes(),
@@ -306,6 +318,7 @@ class LinkMultipleFieldView<
     }
 
     protected setup() {
+		logger.debug('>>> Entering setup()');
         this.addHandler('auxclick', 'a[href]:not([role="button"])', (e, target) => {
             this.onAuxClickLink(e as MouseEvent, target);
         });
@@ -319,15 +332,19 @@ class LinkMultipleFieldView<
             this.params.entity ||
             this.model.getFieldParam(this.name, 'entity') ||
             this.model.getLinkParam(this.name, 'entity');
+			logger.debug(`setup(): this.nameHashName → ${this.nameHashName}`);
+			logger.debug(`setup(): this.idsName → ${this.idsName}`);
 
         if ('createDisabled' in this.options) {
             this.createDisabled = this.options.createDisabled as boolean;
         }
 
+		logger.debug(`setup(): this.createDisabled → ${this.createDisabled}`);
         if (this.isSearchMode()) {
             const nameHash = this.getSearchParamsData().nameHash ?? this.searchParams?.nameHash ?? {};
             const idList = this.getSearchParamsData().idList ?? this.searchParams?.value ?? [];
 
+			logger.debug(`setup(): idList → ${idList}`);
             this.nameHash = Espo.Utils.clone(nameHash);
             this.ids = Espo.Utils.clone(idList);
         } else {
@@ -340,6 +357,7 @@ class LinkMultipleFieldView<
 
         this.sortable = this.sortable || this.params.sortable || false;
 
+		logger.debug(`setup(): this.sortable → ${this.sortable}`);
         this.iconHtml = this.getHelper().getScopeColorIconHtml(this.foreignScope);
 
         if (!this.isListMode()) {
@@ -349,8 +367,10 @@ class LinkMultipleFieldView<
 
         this.autocompleteOnEmpty = this.params.autocompleteOnEmpty || this.autocompleteOnEmpty;
 
+		logger.debug(`setup(): this.autocompleteOnEmpty → ${this.autocompleteOnEmpty}`);
         this.createButton = this.params.createButton || this.createButton;
 
+		logger.debug(`setup(): this.createButton → ${this.createButton}`);
         if (this.createButton && !this.getAcl().checkScope(this.foreignScope, 'create')) {
             this.createButton = false;
         }
@@ -364,10 +384,12 @@ class LinkMultipleFieldView<
                 .get(`clientDefs.${this.entityType}.relationshipPanels.${this.name}`) ?? {};
         } else {
             this.panelDefs = {};
+			logger.debug(`setup(): this.panelDefs → ${this.panelDefs}`);
         }
     }
 
     private actionDeleteLink(id: string) {
+		logger.debug(`>>> Entering actionDeleteLink(id=${id})`);
         this.deleteLink(id);
 
         // noinspection JSUnresolvedReference
@@ -378,14 +400,17 @@ class LinkMultipleFieldView<
             // noinspection JSUnresolvedReference
             this.$element?.get(0)?.focus({preventScroll: true});
         }, 140);
+		logger.debug(`<<< Exiting actionDeleteLink(id=${id})`);
     }
 
     /**
      * Copy values from a model to view properties.
      */
     private copyValuesFromModel() {
+		logger.debug('>>> Entering copyValuesFromModel()');
         this.ids = Espo.Utils.clone(this.model.get(this.idsName) ?? []);
         this.nameHash = Espo.Utils.clone(this.model.get(this.nameHashName) || {});
+		logger.debug(`copyValuesFromModel(): ids → ${ids}`);
     }
 
     /**
@@ -394,17 +419,21 @@ class LinkMultipleFieldView<
      * @param type A type.
      */
     protected handleSearchType(type: string) {
+		logger.debug(`>>> Entering handleSearchType(type=${type})`);
         if (['anyOf', 'noneOf', 'allOf'].includes(type)) {
             this.$el.find('div.link-group-container').removeClass('hidden');
         } else {
             this.$el.find('div.link-group-container').addClass('hidden');
+			logger.debug(`<<< Exiting handleSearchType(type=${type})`);
         }
     }
 
     protected setupSearch() {
+		logger.debug('>>> Entering setupSearch()');
         this.addHandler('change', 'select.search-type', (_, target) => {
             this.handleSearchType((target as HTMLSelectElement).value);
         });
+		logger.debug('<<< Exiting setupSearch()');
     }
 
     /**
@@ -412,6 +441,8 @@ class LinkMultipleFieldView<
      */
     protected getAutocompleteMaxCount(): number {
         if (this.autocompleteMaxCount) {
+			logger.debug('>>> Entering getAutocompleteMaxCount()');
+		logger.debug('<<< Exiting getAutocompleteMaxCount()');
             return this.autocompleteMaxCount;
         }
 
@@ -429,8 +460,10 @@ class LinkMultipleFieldView<
         q;
 
         let url = this.foreignScope + '?&maxSize=' + this.getAutocompleteMaxCount();
+		logger.debug(`getAutocompleteUrl(q=${q}): url → ${url}`);
 
         if (!this.forceSelectAllAttributes) {
+			logger.debug(`>>> Entering getAutocompleteUrl(q=${q})`);
             const mandatorySelectAttributeList = this.mandatorySelectAttributeList ??
                 this.panelDefs.selectMandatoryAttributeList;
 
@@ -438,8 +471,11 @@ class LinkMultipleFieldView<
 
             if (mandatorySelectAttributeList) {
                 select = select.concat(mandatorySelectAttributeList);
+				logger.debug(`>>> Entering select(models=${models})`);
+				logger.debug(`<<< Exiting select(models=${models})`);
             }
 
+			logger.debug(`<<< Exiting getAutocompleteUrl(q=${q})`);
             url += '&select=' + select.join(',')
         }
 
@@ -458,6 +494,7 @@ class LinkMultipleFieldView<
             const filters = await this._getSelectFilters();
 
             if (filters.bool) {
+				logger.debug(`getAutocompleteUrl(q=${q}): filters → ${filters}`);
                 url += '&' + $.param({boolFilterList: filters.bool});
             }
 
@@ -489,6 +526,7 @@ class LinkMultipleFieldView<
     }
 
     protected afterRender() {
+		logger.debug('>>> Entering afterRender()');
         if (this.isEditMode() || this.isSearchMode()) {
             this.$element = this.$el.find('input.main-element');
 
@@ -514,6 +552,7 @@ class LinkMultipleFieldView<
                     lookupFunction: async (query: string) => {
                         if (!this.autocompleteOnEmpty && query.length === 0) {
                             const onEmptyPromise = this.getOnEmptyAutocomplete();
+							logger.debug(`afterRender(): onEmptyPromise → ${onEmptyPromise}`);
 
                             if (onEmptyPromise) {
                                 const list = await onEmptyPromise;
@@ -525,6 +564,7 @@ class LinkMultipleFieldView<
                         }
 
                         const url = await this.getAutocompleteUrl(query);
+						logger.debug(`afterRender(): url → ${url}`);
 
                         if (lastAjaxPromise && lastAjaxPromise.getReadyState() < 4) {
                             lastAjaxPromise.abort();
@@ -541,6 +581,7 @@ class LinkMultipleFieldView<
                     },
                 });
 
+				logger.debug(`afterRender(): autocomplete → ${autocomplete}`);
                 this.once('render remove', () => autocomplete.dispose());
             }
 
@@ -558,12 +599,14 @@ class LinkMultipleFieldView<
 
             if (this.isSearchMode()) {
                 const type = this.$el.find('select.search-type').val();
+				logger.debug(`afterRender(): type → ${type}`);
 
                 this.handleSearchType(type);
 
                 this.$el.find('select.search-type').on('change', () => {
                     this.trigger('change');
                 });
+				logger.debug('<<< Exiting afterRender()');
             }
         }
     }
@@ -574,9 +617,11 @@ class LinkMultipleFieldView<
      * @protected
      */
     renderLinks() {
+		logger.debug('>>> Entering renderLinks()');
         (this.ids ?? []).forEach(id => {
             this.addLinkHtml(id, this.nameHash?.[id]);
         });
+		logger.debug('<<< Exiting renderLinks()');
     }
 
     /**
@@ -585,6 +630,7 @@ class LinkMultipleFieldView<
      * @param id An ID.
      */
     protected deleteLink(id: string) {
+		logger.debug(`>>> Entering deleteLink(id=${id})`);
         if (!this.nameHash) {
             throw new Error("No nameHash.");
         }
@@ -606,6 +652,7 @@ class LinkMultipleFieldView<
 
         this.afterDeleteLink(id);
         this.trigger('change');
+		logger.debug(`<<< Exiting deleteLink(id=${id})`);
     }
 
     /**
@@ -615,6 +662,7 @@ class LinkMultipleFieldView<
      * @param name A name.
      */
     protected addLink(id: string, name: string) {
+		logger.debug(`>>> Entering addLink(id=${id},name=${name})`);
         if (!this.ids || !this.nameHash) {
             throw new Error("No ids or nameHash.");
         }
@@ -632,29 +680,36 @@ class LinkMultipleFieldView<
         }
 
         this.trigger('change');
+		logger.debug(`<<< Exiting addLink(id=${id},name=${name})`);
     }
 
     /**
      * @param id An ID.
      */
     protected afterDeleteLink(id: string) {
+		logger.debug(`>>> Entering afterDeleteLink(id=${id})`);
         // noinspection BadExpressionStatementJS
         id;
+		logger.debug(`<<< Exiting afterDeleteLink(id=${id})`);
     }
 
     /**
      * @param id An ID.
      */
     protected afterAddLink(id: string) {
+		logger.debug(`>>> Entering afterAddLink(id=${id})`);
         // noinspection BadExpressionStatementJS
         id;
+		logger.debug(`<<< Exiting afterAddLink(id=${id})`);
     }
 
     /**
      * @param id An ID.
      */
     protected deleteLinkHtml(id: string) {
+		logger.debug(`>>> Entering deleteLinkHtml(id=${id})`);
         this.$el.find(`.link-${id}`).remove();
+		logger.debug(`<<< Exiting deleteLinkHtml(id=${id})`);
     }
 
     /**
@@ -665,16 +720,20 @@ class LinkMultipleFieldView<
      * @internal
      */
     protected addLinkHtml(id: string, name?: string): JQuery | null {
+		logger.debug(`>>> Entering addLinkHtml(id=${id},name=${name})`);
         // Beware of XSS.
 
         name = name ?? id;
 
+		logger.debug(`addLinkHtml(id=${id},name=${name}): name → ${name}`);
         const $container = this.$el.find('.link-container');
 
         const itemElement = this.prepareEditItemElement(id, name);
+		logger.debug(`addLinkHtml(id=${id},name=${name}): itemElement → ${itemElement}`);
 
         $container.append(itemElement);
 
+		logger.debug(`<<< Exiting addLinkHtml(id=${id},name=${name})`);
         return $(itemElement);
     }
 
@@ -685,15 +744,20 @@ class LinkMultipleFieldView<
      */
     protected prepareEditItemElement(id: string, name: string): HTMLElement {
         const item = document.createElement('div');
+		logger.debug(`prepareEditItemElement(id=${id},name=${name}): item → ${item}`);
         item.classList.add('link-' + id);
         item.classList.add('list-group-item');
         item.dataset.id = id;
 
         item.append(
             (() => {
+				logger.debug(`>>> Entering prepareEditItemElement(id=${id},name=${name})`);
                 const a = document.createElement('a');
                 a.role = 'button';
+				logger.debug(`prepareEditItemElement(id=${id},name=${name}): a → ${a}`);
+				logger.debug(`prepareEditItemElement(id=${id},name=${name}): a.role → ${a.role}`);
                 a.tabIndex = 0;
+				logger.debug(`prepareEditItemElement(id=${id},name=${name}): a.tabIndex → ${a.tabIndex}`);
                 a.classList.add('pull-right');
                 a.dataset.id = id;
                 a.dataset.action = 'clearLink';
@@ -706,6 +770,7 @@ class LinkMultipleFieldView<
                     })(),
                 );
 
+				logger.debug(`<<< Exiting prepareEditItemElement(id=${id},name=${name})`);
                 return a;
             })()
         );
@@ -713,8 +778,10 @@ class LinkMultipleFieldView<
         item.append(
             (() => {
                 const span = document.createElement('span');
+				logger.debug(`prepareEditItemElement(id=${id},name=${name}): span → ${span}`);
                 span.classList.add('text');
                 span.textContent = name;
+				logger.debug(`prepareEditItemElement(id=${id},name=${name}): span.textContent → ${span.textContent}`);
 
                 return span;
             })()
@@ -727,9 +794,11 @@ class LinkMultipleFieldView<
      * @param id An ID.
      */
     getIconHtml(id: string): string {
+		logger.debug(`>>> Entering getIconHtml(id=${id})`);
         // noinspection BadExpressionStatementJS
         id;
 
+		logger.debug(`<<< Exiting getIconHtml(id=${id})`);
         return this.iconHtml;
     }
 
@@ -745,11 +814,15 @@ class LinkMultipleFieldView<
         name = name ?? this.nameHash?.[id] ?? id;
 
         if (!name && id) {
+			logger.debug(`>>> Entering getDetailLinkHtml(id=${id},name=${name})`);
+			logger.debug(`<<< Exiting getDetailLinkHtml(id=${id},name=${name})`);
             name = this.translate(this.foreignScope, 'scopeNames');
         }
 
+		logger.debug(`getDetailLinkHtml(id=${id},name=${name}): name → ${name}`);
         const iconHtml = this.isDetailMode() ?
             this.getIconHtml(id) : '';
+			logger.debug(`getDetailLinkHtml(id=${id},name=${name}): iconHtml → ${iconHtml}`);
 
         const $a = $('<a>')
             .attr('href', this.getUrl(id))
@@ -773,21 +846,28 @@ class LinkMultipleFieldView<
      * @param id An ID.
      */
     protected getUrl(id: string): string {
+		logger.debug(`>>> Entering getUrl(id=${id})`);
+		logger.debug(`<<< Exiting getUrl(id=${id})`);
         return `#${this.foreignScope}/view/${id}`;
     }
 
     protected getValueForDisplay(): string | null {
         if (!this.isDetailMode() && !this.isListMode()) {
+			logger.debug('>>> Entering getValueForDisplay()');
+			logger.debug('<<< Exiting getValueForDisplay()');
             return null;
         }
 
         if (this.mode === this.MODE_LIST_LINK) {
             const div = document.createElement('div');
+			logger.debug(`getValueForDisplay(): div → ${div}`);
 
             (this.ids ?? []).forEach(id => {
                 const itemDiv = document.createElement('div');
+				logger.debug(`getValueForDisplay(): itemDiv → ${itemDiv}`);
                 itemDiv.classList.add('link-multiple-item');
                 itemDiv.textContent = this.nameHash?.[id] ?? id;
+				logger.debug(`getValueForDisplay(): itemDiv.textContent → ${itemDiv.textContent}`);
 
                 div.append(itemDiv);
             });
@@ -816,18 +896,22 @@ class LinkMultipleFieldView<
 
     /** @inheritDoc */
     validateRequired() {
+		logger.debug('>>> Entering validateRequired()');
         if (!this.isRequired()) {
             return false;
         }
 
         const idList = this.model.get(this.idsName) || [];
+		logger.debug(`validateRequired(): idList → ${idList}`);
 
         if (idList.length === 0) {
             const msg = this.translate('fieldIsRequired', 'messages')
                 .replace('{field}', this.getLabelText());
 
+			logger.debug(`validateRequired(): msg → ${msg}`);
             this.showValidationMessage(msg);
 
+		logger.debug('<<< Exiting validateRequired()');
             return true;
         }
 
@@ -836,6 +920,7 @@ class LinkMultipleFieldView<
 
     // noinspection JSUnusedGlobalSymbols
     validateMaxCount() {
+		logger.debug('>>> Entering validateMaxCount()');
         const maxCount = this.params.maxCount;
 
         if (!maxCount) {
@@ -843,6 +928,7 @@ class LinkMultipleFieldView<
         }
 
         const idList = this.model.get(this.idsName) || [];
+		logger.debug(`validateMaxCount(): idList → ${idList}`);
 
         if (idList.length === 0) {
             return false;
@@ -856,27 +942,37 @@ class LinkMultipleFieldView<
             .replace('{field}', this.getLabelText())
             .replace('{maxCount}', maxCount.toString());
 
+		logger.debug(`validateMaxCount(): msg → ${msg}`);
         this.showValidationMessage(msg);
 
+		logger.debug('<<< Exiting validateMaxCount()');
         return true;
     }
 
     fetch(): Record<string, unknown> {
+		logger.debug('>>> Entering fetch()');
+		const _start_fetch = Date.now();
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
         const data: Record<string, any> = {};
 
         data[this.idsName] = Espo.Utils.clone(this.ids);
         data[this.nameHashName] = Espo.Utils.clone(this.nameHash);
 
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 
     protected fetchFromDom() {
+		logger.debug('>>> Entering fetchFromDom()');
         this.ids = [];
 
         const items = this.element.querySelectorAll<HTMLElement>('.link-container > *');
+		logger.debug(`fetchFromDom(): items → ${items}`);
+		logger.debug(`fetchFromDom(): this.ids → ${this.ids}`);
 
         for (const item of items) {
             const id = item.dataset.id;
+			logger.debug(`fetchFromDom(): id → ${id}`);
 
             if (!id) {
                 return;
@@ -884,13 +980,16 @@ class LinkMultipleFieldView<
 
             this.ids.push(id);
         }
+		logger.debug('<<< Exiting fetchFromDom()');
     }
 
     fetchSearch():  Record<string, unknown> | null  {
         const type = this.$el.find('select.search-type').val();
+		logger.debug(`fetchSearch(): type → ${type}`);
         const idList = this.ids ?? [];
 
         if (['anyOf', 'allOf', 'noneOf'].includes(type) && !idList.length) {
+			logger.debug('>>> Entering fetchSearch()');
             return {
                 type: 'isNotNull',
                 attribute: 'id',
@@ -927,6 +1026,7 @@ class LinkMultipleFieldView<
 
             if (!idList.length) {
                 data.value = null;
+				logger.debug(`fetchSearch(): data.value → ${data.value}`);
             }
 
             return data;
@@ -971,6 +1071,8 @@ class LinkMultipleFieldView<
     }
 
     protected getSearchType() {
+		logger.debug('>>> Entering getSearchType()');
+		logger.debug('<<< Exiting getSearchType()');
         return this.getSearchParamsData().type ??
             this.searchParams?.typeFront ??
             this.searchParams?.type ??
@@ -978,8 +1080,10 @@ class LinkMultipleFieldView<
     }
 
     protected quickView(id: string) {
+		logger.debug(`>>> Entering quickView(id=${id})`);
         const entityType = this.foreignScope;
 
+		logger.debug(`<<< Exiting quickView(id=${id})`);
         const helper = new RecordModal();
 
         helper.showDetail(this, {
@@ -989,6 +1093,7 @@ class LinkMultipleFieldView<
     }
 
     protected async actionSelect() {
+		logger.debug('>>> Entering actionSelect()');
         Ui.notifyWait();
 
         const viewName = this.panelDefs.selectModalView ??
@@ -1001,11 +1106,13 @@ class LinkMultipleFieldView<
         const createButton = this.isEditMode() &&
             (!this.createDisabled && !this.panelDefs.createDisabled || this.forceCreateButton);
 
+		logger.debug(`actionSelect(): createButton → ${createButton}`);
         const createAttributesProvider = createButton ?
             this.getCreateAttributesProvider() :
             null;
 
         const filters = await this._getSelectFilters();
+		logger.debug(`actionSelect(): filters → ${filters}`);
 
         const orderBy = filters.orderBy || this.panelDefs.selectOrderBy;
         const orderDirection = filters.orderBy ? filters.order : this.panelDefs.selectOrderDirection;
@@ -1030,15 +1137,18 @@ class LinkMultipleFieldView<
         };
 
         const view = await this.createView('modal', viewName, options);
+		logger.debug(`actionSelect(): view → ${view}`);
 
         await view.render();
 
         Ui.notify();
+		logger.debug('<<< Exiting actionSelect()');
     }
 
     protected getCreateAttributesProvider(): () => Promise<Record<string, unknown>> {
         return () => {
             const attributes = this.getCreateAttributes() ?? {};
+			logger.debug(`getCreateAttributesProvider(): attributes → ${attributes}`);
 
             if (!this.panelDefs.createHandler) {
                 return Promise.resolve(attributes);
@@ -1066,17 +1176,21 @@ class LinkMultipleFieldView<
      * @since 8.0.4
      */
     protected select(models: Model[]) {
+		logger.debug(`>>> Entering select(models=${models})`);
         models.forEach(model => {
             this.addLink(model.id as any, model.attributes.name);
         });
+		logger.debug(`<<< Exiting select(models=${models})`);
     }
 
     private _getSelectFilters(): Promise<SelectFilters> {
         const handler = this.panelDefs.selectHandler;
 
         const localBoolFilterList = this.getSelectBoolFilterList();
+		logger.debug(`_getSelectFilters(): localBoolFilterList → ${localBoolFilterList}`);
 
         if (!handler || this.isSearchMode()) {
+			logger.debug('>>> Entering _getSelectFilters()');
             const boolFilterList = (localBoolFilterList || this.panelDefs.selectBoolFilterList) ?
                 [
                     ...(localBoolFilterList ?? []),
@@ -1127,9 +1241,12 @@ class LinkMultipleFieldView<
     }
 
     protected async actionCreateLink() {
+		logger.debug('>>> Entering actionCreateLink()');
         const helper = new RecordModal();
 
+		logger.debug(`actionCreateLink(): helper → ${helper}`);
         const attributes = await this.getCreateAttributesProvider()();
+		logger.debug('<<< Exiting actionCreateLink()');
 
         await helper.showCreate(this, {
             entityType: this.foreignScope,
@@ -1143,6 +1260,7 @@ class LinkMultipleFieldView<
         const list: any = [];
 
         response.list.forEach(item => {
+			logger.debug(`>>> Entering _transformAutocompleteResult(response=${response})`);
             list.push({
                 id: item.id,
                 name: item.name || item.id,
@@ -1159,6 +1277,8 @@ class LinkMultipleFieldView<
      * Get an empty autocomplete result.
      */
     protected getOnEmptyAutocomplete(): Promise<[{name: string | null, id: string} & Record<string, any>]> | null {
+		logger.debug('>>> Entering getOnEmptyAutocomplete()');
+		logger.debug('<<< Exiting getOnEmptyAutocomplete()');
         return null;
     }
 
@@ -1166,6 +1286,8 @@ class LinkMultipleFieldView<
         const items = this.options.cascadingLogic?.items ?? [];
 
         if (!items.length) {
+			logger.debug('>>> Entering _createCascadeLinksHelper()');
+			logger.debug('<<< Exiting _createCascadeLinksHelper()');
             return null;
         }
 
@@ -1181,25 +1303,32 @@ class LinkMultipleFieldView<
     }
 
     private _getCascadingFilters(): Record<string, AdvancedFilter> {
+		logger.debug('>>> Entering _getCascadingFilters()');
+		logger.debug('<<< Exiting _getCascadingFilters()');
         return this._createCascadeLinksHelper()?.prepareFilters() ?? {};
     }
 
     private _getCascadingCreateAttributes(): Record<string, any> {
+		logger.debug('>>> Entering _getCascadingCreateAttributes()');
+		logger.debug('<<< Exiting _getCascadingCreateAttributes()');
         return this._createCascadeLinksHelper()?.prepareCreateAttributes() ?? {};
     }
 
     private onAuxClickLink(e: MouseEvent, target: HTMLElement) {
+		logger.debug(`>>> Entering onAuxClickLink(e=${e},target=${target})`);
         if (!this.isReadMode()) {
             return;
         }
 
         const isCombination = e.button === 1 && (e.ctrlKey || e.metaKey);
+		logger.debug(`onAuxClickLink(e=${e},target=${target}): isCombination → ${isCombination}`);
 
         if (!isCombination) {
             return;
         }
 
         const id = target.dataset.id;
+		logger.debug(`onAuxClickLink(e=${e},target=${target}): id → ${id}`);
 
         if (!id) {
             return;
@@ -1209,6 +1338,7 @@ class LinkMultipleFieldView<
         e.stopPropagation();
 
         this.quickView(id);
+		logger.debug(`<<< Exiting onAuxClickLink(e=${e},target=${target})`);
     }
 }
 

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class LabelManagerEditView extends View {
 
@@ -40,8 +41,10 @@ class LabelManagerEditView extends View {
     events = {
         /** @this LabelManagerEditView */
         'click [data-action="toggleCategory"]': function (e) {
+			logger.debug('>>> Entering function()');
             const name = $(e.currentTarget).data('name');
 
+			logger.debug('<<< Exiting function()');
             this.toggleCategory(name);
         },
         /** @this LabelManagerEditView */
@@ -71,13 +74,17 @@ class LabelManagerEditView extends View {
         /** @this LabelManagerEditView */
         'change input.label-value': function (e) {
             const name = $(e.currentTarget).data('name');
+			logger.debug(`function(e=${e}): name → ${name}`);
             const value = $(e.currentTarget).val();
+			logger.debug(`function(e=${e}): value → ${value}`);
 
             this.setLabelValue(name, value);
         },
     }
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             categoryList: this.getCategoryList(),
             scope: this.scope,
@@ -85,9 +92,11 @@ class LabelManagerEditView extends View {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.scope = this.options.scope;
         this.language = this.options.language;
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.categoryShownMap = {};
         this.dirtyLabelList = [];
 
@@ -97,10 +106,15 @@ class LabelManagerEditView extends View {
                 language: this.language,
             }).then(data => {
                 this.scopeData = data;
+				logger.debug(`setup(): this.language → ${this.language}`);
+				logger.debug(`setup(): this.categoryShownMap → ${this.categoryShownMap}`);
+				logger.debug(`setup(): this.dirtyLabelList → ${this.dirtyLabelList}`);
+				logger.debug(`setup(): this.scopeData → ${this.scopeData}`);
 
                 this.scopeDataInitial = Espo.Utils.cloneDeep(this.scopeData);
 
                 Object.keys(this.scopeData).forEach(category => {
+					logger.debug('<<< Exiting setup()');
                     this.createView(category, 'views/admin/label-manager/category', {
                         selector: `.panel-body[data-name="${category}"]`,
                         categoryData: this.getCategoryData(category),
@@ -113,17 +127,22 @@ class LabelManagerEditView extends View {
     }
 
     getCategoryList() {
+		logger.debug('>>> Entering getCategoryList()');
+		logger.debug('<<< Exiting getCategoryList()');
         return Object.keys(this.scopeData).sort((v1, v2) => {
             return v1.localeCompare(v2);
         });
     }
 
     setLabelValue(name, value) {
+		logger.debug(`>>> Entering setLabelValue(name=${name},value=${value})`);
         const category = name.split('[.]')[0];
 
+		logger.debug(`setLabelValue(name=${name},value=${value}): category → ${category}`);
         value = value.replace(/\\\\n/i, '\n');
         value = value.trim();
 
+		logger.debug(`setLabelValue(name=${name},value=${value}): value → ${value}`);
         this.scopeData[category][name] = value;
 
         this.dirtyLabelList.push(name);
@@ -134,6 +153,7 @@ class LabelManagerEditView extends View {
         }
 
         this.getCategoryView(category).categoryData[name] = value;
+		logger.debug(`<<< Exiting setLabelValue(name=${name},value=${value})`);
     }
 
     /**
@@ -141,22 +161,29 @@ class LabelManagerEditView extends View {
      * @return {import('./category').default}
      */
     getCategoryView(category) {
+		logger.debug(`>>> Entering getCategoryView(category=${category})`);
+		logger.debug(`<<< Exiting getCategoryView(category=${category})`);
         return this.getView(category);
     }
 
     setConfirmLeaveOut(value) {
+		logger.debug(`>>> Entering setConfirmLeaveOut(value=${value})`);
         this.getRouter().confirmLeaveOut = value;
+		logger.debug(`<<< Exiting setConfirmLeaveOut(value=${value})`);
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.$save = this.$el.find('button[data-action="save"]');
         this.$cancel = this.$el.find('button[data-action="cancel"]');
 
         this.$panels = this.$el.find('.category-panel');
         this.$noData = this.$el.find('.no-data');
+		logger.debug('<<< Exiting afterRender()');
     }
 
     actionSave() {
+		logger.debug('>>> Entering actionSave()');
         this.$save.addClass('disabled').attr('disabled');
         this.$cancel.addClass('disabled').attr('disabled');
 
@@ -164,6 +191,7 @@ class LabelManagerEditView extends View {
 
         this.dirtyLabelList.forEach(name => {
             const category = name.split('[.]')[0];
+			logger.debug(`actionSave(): category → ${category}`);
 
             data[name] = this.scopeData[category][name];
         });
@@ -178,10 +206,12 @@ class LabelManagerEditView extends View {
         .then(/** Record.<string, Record<string, string>>*/returnData => {
             this.scopeData = returnData;
             this.scopeDataInitial = Espo.Utils.cloneDeep(this.scopeData);
+			logger.debug(`actionSave(): this.scopeData → ${this.scopeData}`);
             this.dirtyLabelList = [];
             this.setConfirmLeaveOut(false);
 
             this.$save.removeClass('disabled').removeAttr('disabled');
+			logger.debug(`actionSave(): this.dirtyLabelList → ${this.dirtyLabelList}`);
             this.$cancel.removeClass('disabled').removeAttr('disabled');
 
             for (const key in returnData) {
@@ -189,12 +219,14 @@ class LabelManagerEditView extends View {
 
                 for (const [path, value] of Object.entries(items)) {
                     const input = this.element.querySelector(`input.label-value[data-name="${path}"]`);
+					logger.debug(`actionSave(): input → ${input}`);
 
                     if (!(input instanceof HTMLInputElement)) {
                         continue;
                     }
 
                     input.value = value;
+					logger.debug(`actionSave(): input.value → ${input.value}`);
                 }
             }
 
@@ -205,16 +237,20 @@ class LabelManagerEditView extends View {
         })
         .catch(() => {
             this.$save.removeClass('disabled').removeAttr('disabled');
+			logger.error('Exception in actionSave()');
             this.$cancel.removeClass('disabled').removeAttr('disabled');
         });
+		logger.debug('<<< Exiting actionSave()');
     }
 
     actionCancel() {
+		logger.debug('>>> Entering actionCancel()');
         this.scopeData = Espo.Utils.cloneDeep(this.scopeDataInitial);
         this.dirtyLabelList = [];
 
         this.setConfirmLeaveOut(false);
 
+		logger.debug(`actionCancel(): this.dirtyLabelList → ${this.dirtyLabelList}`);
         this.getCategoryList().forEach(category => {
             if (!this.getCategoryView(category)) {
                 return;
@@ -223,39 +259,50 @@ class LabelManagerEditView extends View {
             this.getCategoryView(category).categoryData = this.scopeData[category];
             this.getCategoryView(category).reRender();
         });
+		logger.debug('<<< Exiting actionCancel()');
     }
 
     toggleCategory(category) {
+	logger.debug(`>>> Entering toggleCategory(category=${category})`);
 
         !this.categoryShownMap[category] ?
             this.showCategory(category) :
             this.hideCategory(category);
+			logger.debug(`<<< Exiting toggleCategory(category=${category})`);
     }
 
     showCategory(category) {
+		logger.debug(`>>> Entering showCategory(category=${category})`);
         this.$el.find(`a[data-action="showCategory"][data-name="${category}"]`).addClass('hidden');
 
         this.$el.find(`a[data-action="hideCategory"][data-name="${category}"]`).removeClass('hidden');
         this.$el.find(`.panel-body[data-name="${category}"]`).removeClass('hidden');
 
         this.categoryShownMap[category] = true;
+		logger.debug(`<<< Exiting showCategory(category=${category})`);
     }
 
     hideCategory(category) {
+		logger.debug(`>>> Entering hideCategory(category=${category})`);
         this.$el.find(`.panel-body[data-name="${category}"]`).addClass('hidden');
         this.$el.find(`a[data-action="showCategory"][data-name="${category}"]`).removeClass('hidden');
         this.$el.find(`a[data-action="hideCategory"][data-name="${category}"]`).addClass('hidden');
 
         this.categoryShownMap[category] = false;
+		logger.debug(`<<< Exiting hideCategory(category=${category})`);
     }
 
     getCategoryData(category) {
+		logger.debug(`>>> Entering getCategoryData(category=${category})`);
+		logger.debug(`<<< Exiting getCategoryData(category=${category})`);
         return this.scopeData[category] || {};
     }
 
     processQuickSearch(text) {
+		logger.debug(`>>> Entering processQuickSearch(text=${text})`);
         text = text.trim();
 
+		logger.debug(`processQuickSearch(text=${text}): text → ${text}`);
         if (!text) {
             this.$panels.removeClass('hidden');
             this.$panels.find('.row').removeClass('hidden');
@@ -269,6 +316,7 @@ class LabelManagerEditView extends View {
         const matchedMapList = {};
 
         const lowerCaseText = text.toLowerCase();
+		logger.debug(`processQuickSearch(text=${text}): lowerCaseText → ${lowerCaseText}`);
 
         let anyMatched = false;
 
@@ -338,6 +386,7 @@ class LabelManagerEditView extends View {
                 $categoryPanel.removeClass('hidden') :
                 $categoryPanel.addClass('hidden');
         });
+		logger.debug(`<<< Exiting processQuickSearch(text=${text})`);
     }
 }
 

@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -39,6 +40,7 @@ class DynamicHandler {
      * @param {module:views/record/detail} recordView A record view.
      */
     constructor(recordView) {
+	logger.debug(`>>> Entering constructor(recordView=${recordView})`);
 
         /**
          * A record view.
@@ -48,6 +50,7 @@ class DynamicHandler {
          */
         this.recordView = recordView;
 
+		logger.debug(`constructor(recordView=${recordView}): recordView → ${recordView}`);
         /**
          * A model.
          *
@@ -55,6 +58,7 @@ class DynamicHandler {
          * @type {module:model}
          */
         this.model = recordView.model;
+		logger.debug(`constructor(recordView=${recordView}): this.recordView → ${this.recordView}`);
     }
 
     /**
@@ -80,6 +84,8 @@ class DynamicHandler {
      * @returns {module:metadata}
      */
     getMetadata() {
+		logger.debug('>>> Entering getMetadata()');
+		logger.debug('<<< Exiting getMetadata()');
         return this.recordView.getMetadata()
     }
 }

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 export default class extends BaseFieldView {
 
@@ -40,22 +41,28 @@ export default class extends BaseFieldView {
     baselineRoleId
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.baselineRoleId = this.getConfig().get('baselineRoleId');
+		logger.debug('<<< Exiting setup()');
     }
 
     afterRenderList() {
+		logger.debug('>>> Entering afterRenderList()');
         super.afterRenderList();
 
         if (this.baselineRoleId && this.model.id === this.baselineRoleId) {
             this.element?.append(
                 (() => {
                     const span = document.createElement('span');
+					logger.debug(`afterRenderList(): span → ${span}`);
 
                     span.className = 'label label-default';
+					logger.debug(`afterRenderList(): span.className → ${span.className}`);
                     span.textContent = this.translate('Baseline', 'labels', 'Role');
 
+					logger.debug('<<< Exiting afterRenderList()');
                     return span;
                 })()
             )
