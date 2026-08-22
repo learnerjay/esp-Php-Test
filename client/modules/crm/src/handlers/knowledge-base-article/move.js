@@ -27,16 +27,20 @@
  ************************************************************************/
 
 import RowActionHandler from 'handlers/row-action';
+const logger = console;
 
 class MoveActionHandler extends RowActionHandler {
 
     isAvailable(model, action) {
+		logger.debug(`>>> Entering isAvailable(model=${model},action=${action})`);
+		logger.debug(`<<< Exiting isAvailable(model=${model},action=${action})`);
         return model.collection &&
             model.collection.orderBy === 'order' &&
             model.collection.order === 'asc';
     }
 
     process(model, action) {
+		logger.debug(`>>> Entering process(model=${model},action=${action})`);
         if (action === 'moveToTop') {
             this.moveToTop(model);
 
@@ -58,9 +62,11 @@ class MoveActionHandler extends RowActionHandler {
         if (action === 'moveDown') {
             this.moveDown(model);
         }
+		logger.debug(`<<< Exiting process(model=${model},action=${action})`);
     }
 
     moveToTop(model) {
+		logger.debug(`>>> Entering moveToTop(model=${model})`);
         const index = this.collection.indexOf(model);
 
         if (index === 0) {
@@ -76,9 +82,12 @@ class MoveActionHandler extends RowActionHandler {
             this.collection.fetch()
                 .then(() => Espo.Ui.notify(false));
         });
+		const _start_moveToTop = Date.now();
+		logger.debug(`<<< Exiting moveToTop(model=${model})`);
     }
 
     moveUp(model) {
+		logger.debug(`>>> Entering moveUp(model=${model})`);
         const index = this.collection.indexOf(model);
 
         if (index === 0) {
@@ -94,9 +103,12 @@ class MoveActionHandler extends RowActionHandler {
             this.collection.fetch()
                 .then(() => Espo.Ui.notify(false));
         });
+		const _start_moveUp = Date.now();
+		logger.debug(`<<< Exiting moveUp(model=${model})`);
     }
 
     moveDown(model) {
+		logger.debug(`>>> Entering moveDown(model=${model})`);
         const index = this.collection.indexOf(model);
 
         if ((index === this.collection.length - 1) && (this.collection.length === this.collection.total)) {
@@ -112,9 +124,12 @@ class MoveActionHandler extends RowActionHandler {
             this.collection.fetch()
                 .then(() => Espo.Ui.notify(false));
         });
+		const _start_moveDown = Date.now();
+		logger.debug(`<<< Exiting moveDown(model=${model})`);
     }
 
     moveToBottom(model) {
+		logger.debug(`>>> Entering moveToBottom(model=${model})`);
         const index = this.collection.indexOf(model);
 
         if ((index === this.collection.length - 1) && (this.collection.length === this.collection.total)) {
@@ -130,6 +145,7 @@ class MoveActionHandler extends RowActionHandler {
             this.collection.fetch()
                 .then(() => Espo.Ui.notify(false));
         });
+		logger.debug(`<<< Exiting moveToBottom(model=${model})`);
     }
 }
 

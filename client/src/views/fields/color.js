@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 /**
  * @since 10.0.0
@@ -103,6 +104,7 @@ class ColorFieldView extends BaseFieldView {
 
     // noinspection JSCheckFunctionSignatures
     data() {
+		logger.debug('>>> Entering data()');
         const value = this.model.attributes[this.name];
 
         if (this.isEditMode()) {
@@ -137,21 +139,25 @@ class ColorFieldView extends BaseFieldView {
             };
         }
 
+		logger.debug('<<< Exiting data()');
         return super.data();
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         /** @type {string[]} */
         this.colors = this.getHelper().themeManager.getParam('chartColorList') || [];
 
         this.addActionHandler('selectColor', (e, element) => {
             const value = element.dataset.value !== '' ?
                 parseInt(element.dataset.value) : null;
+				logger.debug(`setup(): value → ${value}`);
 
             this.model.set(this.name, value, {ui: true});
 
             this.reRender();
         });
+		logger.debug('<<< Exiting setup()');
     }
 }
 

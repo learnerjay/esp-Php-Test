@@ -28,6 +28,7 @@
 
 import DefaultsPreparator from 'handlers/model/defaults-preparator';
 import Metadata from 'metadata';
+const logger = console;
 import {inject} from 'di';
 
 // noinspection JSUnusedGlobalSymbols
@@ -41,15 +42,19 @@ export default class extends DefaultsPreparator {
     metadata
 
     prepare(model) {
+		logger.debug(`>>> Entering prepare(model=${model})`);
         const probabilityMap = this.metadata.get('entityDefs.Opportunity.fields.stage.probabilityMap') || {};
         const stage = model.attributes.stage;
+		logger.debug(`prepare(model=${model}): probabilityMap → ${probabilityMap}`);
 
         const attributes = {};
 
         if (stage in probabilityMap) {
             attributes.probability = probabilityMap[stage];
+			logger.debug(`prepare(model=${model}): attributes.probability → ${attributes.probability}`);
         }
 
+		logger.debug(`<<< Exiting prepare(model=${model})`);
         return Promise.resolve(attributes);
     }
 }

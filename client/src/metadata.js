@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -43,17 +44,20 @@ class Metadata {
      * @param {module:cache} [cache] A cache.
      */
     constructor(cache) {
+		logger.debug(`>>> Entering constructor(cache=${cache})`);
         /**
          * @private
          * @type {module:cache|null}
          */
         this.cache = cache || null;
 
+		logger.debug(`constructor(cache=${cache}): cache → ${cache}`);
         /**
          * @private
          * @type {Object}
          */
         this.data = {};
+		logger.debug(`constructor(cache=${cache}): this.data → ${this.data}`);
     }
 
     /** @private */
@@ -67,8 +71,10 @@ class Metadata {
      * @returns {Promise}
      */
     load(callback, disableCache) {
+		logger.debug(`>>> Entering load(callback=${callback},disableCache=${disableCache})`);
         if (!disableCache) {
             if (this.loadFromCache()) {
+				const _start_load = Date.now();
                 this.trigger('sync');
 
                 if (callback) {
@@ -79,6 +85,8 @@ class Metadata {
             }
         }
 
+		logger.info(`load(callback=${callback}, disableCache=${disableCache}): API call took ${Date.now() - _start_load} ms`);
+		logger.debug(`<<< Exiting load(callback=${callback},disableCache=${disableCache})`);
         return this.fetch()
             .then(() => {
                 if (callback) {
@@ -93,6 +101,8 @@ class Metadata {
      * @returns {Promise}
      */
     loadSkipCache() {
+		logger.debug('>>> Entering loadSkipCache()');
+		logger.debug('<<< Exiting loadSkipCache()');
         return this.load(null, true);
     }
 
@@ -101,12 +111,16 @@ class Metadata {
      * @returns {Promise}
      */
     fetch() {
+		logger.debug('>>> Entering fetch()');
         return Espo.Ajax.getRequest(this.url)
             .then(data => {
+				logger.debug('<<< Exiting fetch()');
+				logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
                 this.data = data;
                 this.storeToCache();
                 this.trigger('sync');
             });
+			logger.debug(`fetch(): this.data → ${this.data}`);
     }
 
     /**
@@ -117,6 +131,7 @@ class Metadata {
      * @returns {*} Null if not set.
      */
     get(path, defaultValue) {
+		logger.debug(`>>> Entering get(path=${path},defaultValue=${defaultValue})`);
         defaultValue = defaultValue || null;
 
         let arr;
@@ -128,11 +143,14 @@ class Metadata {
             arr = path.split('.');
         }
 
+		logger.debug(`get(path=${path},defaultValue=${defaultValue}): arr → ${arr}`);
         let pointer = this.data;
         let result = defaultValue;
+		logger.debug(`get(path=${path},defaultValue=${defaultValue}): result → ${result}`);
 
         for (let i = 0; i < arr.length; i++) {
             const key = arr[i];
+			logger.warn(`get(path=${path},defaultValue=${defaultValue}): key → ${key}`);
 
             if (pointer == null || !(key in pointer)) {
                 result = defaultValue;
@@ -147,6 +165,7 @@ class Metadata {
             pointer = pointer[key];
         }
 
+		logger.debug(`<<< Exiting get(path=${path},defaultValue=${defaultValue})`);
         return result;
     }
 
@@ -155,23 +174,29 @@ class Metadata {
      * @returns {boolean|null} True if success.
      */
     loadFromCache() {
+		logger.debug('>>> Entering loadFromCache()');
         if (this.cache) {
             const cached = this.cache.get('app', 'metadata');
+			logger.debug(`loadFromCache(): cached → ${cached}`);
 
             if (cached) {
                 this.data = cached;
 
+				logger.debug(`loadFromCache(): this.data → ${this.data}`);
                 return true;
             }
         }
 
+		logger.debug('<<< Exiting loadFromCache()');
         return null;
     }
 
     /** @private */
     storeToCache() {
+		logger.debug('>>> Entering storeToCache()');
         if (this.cache) {
             this.cache.set('app', 'metadata', this.data);
+			logger.debug('<<< Exiting storeToCache()');
         }
     }
 
@@ -179,11 +204,13 @@ class Metadata {
      * Clear cache.
      */
     clearCache() {
+		logger.debug('>>> Entering clearCache()');
         if (!this.cache) {
             return;
         }
 
         this.cache.clear('app', 'metadata');
+		logger.debug('<<< Exiting clearCache()');
     }
 
     /**
@@ -192,8 +219,10 @@ class Metadata {
      * @returns {string[]}
      */
     getScopeList () {
+		logger.debug('>>> Entering getScopeList()');
         const scopes = this.get('scopes') || {};
         const scopeList = [];
+		logger.debug(`getScopeList(): scopes → ${scopes}`);
 
         for (const scope in scopes) {
             const d = scopes[scope];
@@ -205,6 +234,7 @@ class Metadata {
             scopeList.push(scope);
         }
 
+		logger.debug('<<< Exiting getScopeList()');
         return scopeList;
     }
 
@@ -214,8 +244,10 @@ class Metadata {
      * @returns {string[]}
      */
     getScopeObjectList () {
+		logger.debug('>>> Entering getScopeObjectList()');
         const scopes = this.get('scopes') || {};
         const scopeList = [];
+		logger.debug(`getScopeObjectList(): scopes → ${scopes}`);
 
         for (const scope in scopes) {
             const d = scopes[scope];
@@ -231,6 +263,7 @@ class Metadata {
             scopeList.push(scope);
         }
 
+		logger.debug('<<< Exiting getScopeObjectList()');
         return scopeList;
     }
 
@@ -240,8 +273,10 @@ class Metadata {
      * @returns {string[]}
      */
     getScopeEntityList () {
+		logger.debug('>>> Entering getScopeEntityList()');
         const scopes = this.get('scopes') || {};
         const scopeList = [];
+		logger.debug(`getScopeEntityList(): scopes → ${scopes}`);
 
         for (const scope in scopes) {
             const d = scopes[scope];
@@ -257,6 +292,7 @@ class Metadata {
             scopeList.push(scope);
         }
 
+		logger.debug('<<< Exiting getScopeEntityList()');
         return scopeList;
     }
 

@@ -31,6 +31,7 @@
 import {marked, Lexer} from 'marked';
 import DOMPurify from 'dompurify';
 import Handlebars from 'handlebars';
+const logger = console;
 
 /**
  * A view helper.
@@ -38,6 +39,7 @@ import Handlebars from 'handlebars';
 class ViewHelper {
 
     constructor() {
+		logger.debug('>>> Entering constructor()');
         this._registerHandlebarsHelpers();
 
         /** @private */
@@ -45,6 +47,8 @@ class ViewHelper {
             /*{
                 regex: /```\n?([\s\S]*?)```/g,
                 value: (s, string) => {
+					logger.debug(`constructor(): this.mdBeforeList → ${this.mdBeforeList}`);
+					logger.debug('<<< Exiting constructor()');
                     return '```\n' + string.replace(/\\\>/g, '>') + '```';
                 },
             },*/
@@ -68,9 +72,12 @@ class ViewHelper {
         marked.use({
             tokenizer: {
                 tag(src) {
+					logger.debug(`>>> Entering tag(src=${src})`);
                     const cap = Lexer.rules.inline.tag.exec(src);
 
+					logger.debug(`tag(src=${src}): cap → ${cap}`);
                     if (!cap) {
+					logger.debug(`<<< Exiting tag(src=${src})`);
                         return;
                     }
 
@@ -83,8 +90,10 @@ class ViewHelper {
                     };
                 },
                 html(src) {
+					logger.debug(`>>> Entering html(src=${src})`);
                     const cap = Lexer.rules.block.html.exec(src);
 
+					logger.debug(`html(src=${src}): cap → ${cap}`);
                     if (!cap) {
                         return;
                     }
@@ -97,17 +106,21 @@ class ViewHelper {
                     };
 
                     token.tokens = [];
+					logger.debug(`html(src=${src}): token.tokens → ${token.tokens}`);
                     this.lexer.inline(token.text, token.tokens);
 
+					logger.debug(`<<< Exiting html(src=${src})`);
                     return token;
                 },
             },
         });
 
         DOMPurify.addHook('beforeSanitizeAttributes', function (node) {
+			logger.debug('>>> Entering addHook()');
             if (node instanceof HTMLAnchorElement) {
                 if (node.getAttribute('target')) {
                     node.targetBlank = true;
+					logger.debug(`addHook(): node.targetBlank → ${node.targetBlank}`);
                 }
                 else {
                     node.targetBlank = false;
@@ -131,13 +144,16 @@ class ViewHelper {
             if (node instanceof HTMLButtonElement) {
                 if (node.type === 'submit') {
                     node.type = 'button';
+					logger.debug(`addHook(): node.type → ${node.type}`);
                 }
+			logger.debug(`<<< Exiting addHook(href=${href})`);
             }
         });
 
         DOMPurify.addHook('afterSanitizeAttributes', function (node) {
             if (node instanceof HTMLAnchorElement) {
                 const href = node.getAttribute('href');
+				logger.debug(`addHook(href=${href}): href → ${href}`);
 
                 if (href && !href.startsWith('#')) {
                     node.setAttribute('rel', 'noopener noreferrer');
@@ -339,6 +355,7 @@ class ViewHelper {
      * @private
      */
     _registerHandlebarsHelpers() {
+		logger.debug('>>> Entering _registerHandlebarsHelpers()');
         Handlebars.registerHelper('img', img => {
             return new Handlebars.SafeString(`<img src="img/${img}" alt="img">`);
         });
@@ -363,6 +380,7 @@ class ViewHelper {
             }
 
             let contents = context[name];
+			logger.debug(`_registerHandlebarsHelpers(): contents → ${contents}`);
 
             if (options.hash.trim) {
                 contents = contents.trim();
@@ -372,6 +390,8 @@ class ViewHelper {
         });
 
         Handlebars.registerHelper('concat', function (left, right) {
+			logger.debug('>>> Entering registerHelper()');
+			logger.debug(`>>> Entering registerHelper(value=${value})`);
             return left + right;
         });
 
@@ -441,6 +461,7 @@ class ViewHelper {
             const label = options.hash.label;
             const labelTranslation = options.hash.labelTranslation;
             const data = options.hash.data;
+			logger.debug(`_registerHandlebarsHelpers(): data → ${data}`);
             const hidden = options.hash.hidden;
             const disabled = options.hash.disabled;
             const title = options.hash.title;
@@ -521,6 +542,7 @@ class ViewHelper {
 
         Handlebars.registerHelper('button', (name, options) => {
             const style = options.hash.style || 'default';
+			logger.debug(`_registerHandlebarsHelpers(): style → ${style}`);
             const scope = options.hash.scope || null;
             const label = options.hash.label || name;
             const labelTranslation = options.hash.labelTranslation;
@@ -717,7 +739,9 @@ class ViewHelper {
      * @returns {*}
      */
     getAppParam(name) {
+		logger.debug(`>>> Entering getAppParam(name=${name})`);
         if (!this.appParams) {
+		logger.debug(`<<< Exiting getAppParam(name=${name})`);
             return undefined;
         }
 
@@ -731,6 +755,8 @@ class ViewHelper {
      * @returns {string}
      */
     escapeString(text) {
+		logger.debug(`>>> Entering escapeString(text=${text})`);
+		logger.debug(`<<< Exiting escapeString(text=${text})`);
         return Handlebars.Utils.escapeExpression(text);
     }
 
@@ -778,6 +804,8 @@ class ViewHelper {
      * @returns {Handlebars.SafeString} HTML.
      */
     transformMarkdownInlineText(text) {
+		logger.debug(`>>> Entering transformMarkdownInlineText(text=${text})`);
+		logger.debug(`<<< Exiting transformMarkdownInlineText(text=${text})`);
         return this.transformMarkdownText(text, {inline: true});
     }
 
@@ -789,6 +817,7 @@ class ViewHelper {
      * @returns {Handlebars.SafeString} HTML.
      */
     transformMarkdownText(text, options) {
+		logger.debug(`>>> Entering transformMarkdownText(text=${text},options=${options})`);
         text = text || '';
 
         this.mdBeforeList.forEach(item => {
@@ -812,6 +841,7 @@ class ViewHelper {
             '<a role="button" class="selectable" data-email-address="$1" data-action="mailTo"'
         );
 
+		logger.debug(`<<< Exiting transformMarkdownText(text=${text},options=${options})`);
         return new Handlebars.SafeString(text);
     }
 
@@ -858,6 +888,8 @@ class ViewHelper {
      * @returns {string}
      */
     sanitizeHtml(text) {
+		logger.debug(`>>> Entering sanitizeHtml(text=${text})`);
+		logger.debug(`<<< Exiting sanitizeHtml(text=${text})`);
         return DOMPurify.sanitize(text).toString();
     }
 
@@ -868,11 +900,13 @@ class ViewHelper {
      * @returns {string}
      */
     moderateSanitizeHtml(value) {
+		logger.debug(`>>> Entering moderateSanitizeHtml(value=${value})`);
         const params = {
             ADD_ATTR: ['x-if', 'iterate'],
             ADD_TAGS: ['#comment'],
         };
 
+		logger.debug(`<<< Exiting moderateSanitizeHtml(value=${value})`);
         return DOMPurify.sanitize(value || '', params).toString();
     }
 
@@ -883,15 +917,20 @@ class ViewHelper {
      * @returns {number}
      */
     calculateContentContainerHeight(element) {
+		logger.debug(`>>> Entering calculateContentContainerHeight(element=${element})`);
         const smallScreenWidth = this.themeManager.getParam('screenWidthXs');
 
+		logger.debug(`calculateContentContainerHeight(element=${element}): smallScreenWidth → ${smallScreenWidth}`);
         const $window = $(window);
 
         const footerHeight = $('#footer').height() || 26;
+		logger.debug(`calculateContentContainerHeight(element=${element}): footerHeight → ${footerHeight}`);
         let top = 0;
+		logger.debug(`calculateContentContainerHeight(element=${element}): top → ${top}`);
 
         element = $(element).get(0);
 
+		logger.debug(`calculateContentContainerHeight(element=${element}): element → ${element}`);
         if (element) {
             top = element.getBoundingClientRect().top;
 
@@ -906,6 +945,7 @@ class ViewHelper {
 
         const spaceHeight = top + footerHeight;
 
+		logger.debug(`<<< Exiting calculateContentContainerHeight(element=${element})`);
         return $window.height() - spaceHeight - 20;
     }
 
@@ -918,10 +958,12 @@ class ViewHelper {
      * @return Promise
      */
     processSetupHandlers(view, type, scope) {
+		logger.debug(`>>> Entering processSetupHandlers(view=${view},type=${type},scope=${scope})`);
         // noinspection JSUnresolvedReference
         scope = scope || view.scope || view.entityType;
 
         let handlerIdList = this.metadata.get(['clientDefs', 'Global', 'viewSetupHandlers', type]) || [];
+		logger.debug(`processSetupHandlers(view=${view},type=${type},scope=${scope}): handlerIdList → ${handlerIdList}`);
 
         if (scope) {
             handlerIdList = handlerIdList
@@ -961,9 +1003,11 @@ class ViewHelper {
                 });
             });
 
+			logger.debug(`processSetupHandlers(view=${view},type=${type},scope=${scope}): promise → ${promise}`);
             promiseList.push(promise);
         }
 
+		logger.debug(`<<< Exiting processSetupHandlers(view=${view},type=${type},scope=${scope})`);
         return Promise.all(promiseList);
     }
 
@@ -976,10 +1020,12 @@ class ViewHelper {
      * @return {boolean}
      */
     isXsScreen() {
+		logger.debug('>>> Entering isXsScreen()');
         if (this._isXsScreen == null) {
             this._isXsScreen = window.innerWidth < this.themeManager.getParam('screenWidthXs');
         }
 
+		logger.debug('<<< Exiting isXsScreen()');
         return this._isXsScreen;
     }
 }

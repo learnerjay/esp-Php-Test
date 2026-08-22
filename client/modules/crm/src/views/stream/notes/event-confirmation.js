@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import NoteStreamView from 'views/stream/note';
+const logger = console;
 
 class EventConfirmationNoteView extends NoteStreamView {
 
@@ -56,12 +57,14 @@ class EventConfirmationNoteView extends NoteStreamView {
     `
 
     data() {
+		logger.debug('>>> Entering data()');
         const statusIconClass = ({
             'success': 'fas fa-check fa-sm',
             'danger': 'fas fa-times fa-sm',
             'warning': 'fas fa-question fa-sm',
         })[this.style] || '';
 
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             statusText: this.statusText,
@@ -72,14 +75,18 @@ class EventConfirmationNoteView extends NoteStreamView {
     }
 
     init() {
+		logger.debug('>>> Entering init()');
         if (this.getUser().isAdmin()) {
             this.isRemovable = true;
         }
 
+		logger.debug(`init(): this.isRemovable → ${this.isRemovable}`);
         super.init();
+		logger.debug('<<< Exiting init()');
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.inviteeType = this.model.get('relatedType');
         this.inviteeId = this.model.get('relatedId');
         this.inviteeName = this.model.get('relatedName');
@@ -87,6 +94,7 @@ class EventConfirmationNoteView extends NoteStreamView {
         const data = this.model.get('data') || {};
 
         const status = data.status || 'Tentative';
+		logger.debug(`setup(): status → ${status}`);
         this.style = data.style || 'default';
         this.statusText = this.getLanguage().translateOption(status, 'acceptanceStatus', 'Meeting');
 
@@ -94,6 +102,7 @@ class EventConfirmationNoteView extends NoteStreamView {
 
         if (this.isThis) {
             this.messageName += 'This';
+			logger.debug(`setup(): this.style → ${this.style}`);
         }
 
         this.messageData['invitee'] =
@@ -102,8 +111,10 @@ class EventConfirmationNoteView extends NoteStreamView {
                 .attr('data-id', this.inviteeId)
                 .attr('data-scope', this.inviteeType)
                 .text(this.inviteeName);
+			logger.debug(`setup(): this.messageName → ${this.messageName}`);
 
         this.createMessage();
+		logger.debug('<<< Exiting setup()');
     }
 }
 

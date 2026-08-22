@@ -29,6 +29,7 @@
 /** @module views/record/panels/side */
 
 import View from 'view';
+const logger = console;
 
 /**
  * @typedef {Object} module:views/record/panels/side~defs
@@ -125,14 +126,18 @@ class SidePanelView extends View {
     events = {
         /** @this SidePanelView */
         'click .action': function (e) {
+			logger.debug(`>>> Entering function(e=${e})`);
             Espo.Utils.handleAction(this, e.originalEvent, e.currentTarget, {
                 actionItems: [...this.buttonList, ...this.actionList],
                 className: 'panel-action',
             });
+			logger.debug(`<<< Exiting function(e=${e})`);
         },
     }
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             fieldList: this.getFieldList(),
             hiddenFields: this.recordHelper.getHiddenFields(),
@@ -140,14 +145,19 @@ class SidePanelView extends View {
     }
 
     init() {
+		logger.debug('>>> Entering init()');
         this.panelName = this.options.panelName;
         this.defs = this.options.defs || {};
         this.recordHelper = this.options.recordHelper;
+		logger.debug(`init(): this.panelName → ${this.panelName}`);
 
         if ('disabled' in this.options) {
+			logger.debug(`init(): this.defs → ${this.defs}`);
             this.disabled = this.options.disabled;
         }
 
+		logger.debug(`init(): this.recordHelper → ${this.recordHelper}`);
+		logger.debug(`init(): this.disabled → ${this.disabled}`);
         this.buttonList = Espo.Utils.clone(this.defs.buttonList || this.buttonList || []);
         this.actionList = Espo.Utils.clone(this.defs.actionList || this.actionList || []);
 
@@ -155,15 +165,20 @@ class SidePanelView extends View {
 
         this.mode = this.options.mode || this.mode;
 
+		logger.debug(`init(): this.fieldList → ${this.fieldList}`);
         this.readOnlyLocked = this.options.readOnlyLocked || this.readOnly;
         this.readOnly = this.readOnly || this.options.readOnly;
+		logger.debug(`init(): this.mode → ${this.mode}`);
         this.inlineEditDisabled = this.inlineEditDisabled || this.options.inlineEditDisabled;
 
+		logger.debug(`init(): this.readOnlyLocked → ${this.readOnlyLocked}`);
         this.recordViewObject = /** @type {import('views/record/base').default} */
             this.options.recordViewObject;
+			logger.debug(`init(): this.readOnly → ${this.readOnly}`);
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.setupFields();
 
         this.fieldList = this.fieldList.map(d => {
@@ -182,6 +197,8 @@ class SidePanelView extends View {
             item.label = item.label || item.name;
 
             if (item.labelTranslation) {
+				logger.debug(`setup(): item.label → ${item.label}`);
+				logger.debug(`setup(): item.viewKey → ${item.viewKey}`);
                 item.labelText = this.getLanguage().translatePath(item.labelTranslation);
             }
 
@@ -207,11 +224,14 @@ class SidePanelView extends View {
         });
 
         this.createFields();
+		logger.debug('<<< Exiting setup()');
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         if (this.$el.children().length === 0 && this.defs.isForm) {
             this.$el.parent().addClass('hidden');
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
@@ -234,11 +254,13 @@ class SidePanelView extends View {
      * @param {Object<string,*>} [options] View options.
      */
     createField(field, viewName, params, mode, readOnly, options) {
+		logger.debug(`>>> Entering createField(field=${field},viewName=${viewName},params=${params},mode=${mode},readOnly=${readOnly},options=${options})`);
         const type = this.model.getFieldType(field) || 'base';
 
         viewName = viewName ||
             this.model.getFieldParam(field, 'view') ||
             this.getFieldManager().getViewName(type);
+			logger.debug(`createField(field=${field},viewName=${viewName},params=${params},mode=${mode},readOnly=${readOnly},options=${options}): type → ${type}`);
 
         const o = {
             model: this.model,
@@ -261,6 +283,7 @@ class SidePanelView extends View {
 
         if (this.readOnly) {
             o.readOnly = true;
+			logger.debug(`createField(field=${field},viewName=${viewName},params=${params},mode=${mode},readOnly=${readOnly},options=${options}): o.readOnly → ${o.readOnly}`);
         }
         else {
             if (readOnly !== null) {
@@ -274,14 +297,17 @@ class SidePanelView extends View {
 
         if (this.inlineEditDisabled) {
             o.inlineEditDisabled = true;
+			logger.debug(`createField(field=${field},viewName=${viewName},params=${params},mode=${mode},readOnly=${readOnly},options=${options}): o.inlineEditDisabled → ${o.inlineEditDisabled}`);
         }
 
         if (this.recordHelper.getFieldStateParam(field, 'hidden')) {
             o.disabled = true;
+			logger.debug(`createField(field=${field},viewName=${viewName},params=${params},mode=${mode},readOnly=${readOnly},options=${options}): o.disabled → ${o.disabled}`);
         }
 
         if (this.recordHelper.getFieldStateParam(field, 'hiddenLocked')) {
             o.disabledLocked = true;
+			logger.debug(`createField(field=${field},viewName=${viewName},params=${params},mode=${mode},readOnly=${readOnly},options=${options}): o.disabledLocked → ${o.disabledLocked}`);
         }
 
         if (this.recordHelper.getFieldStateParam(field, 'readOnly')) {
@@ -298,6 +324,7 @@ class SidePanelView extends View {
 
         if (readOnlyLocked) {
             o.readOnlyLocked = readOnlyLocked;
+			logger.debug(`createField(field=${field},viewName=${viewName},params=${params},mode=${mode},readOnly=${readOnly},options=${options}): o.readOnlyLocked → ${o.readOnlyLocked}`);
         }
 
         if (this.recordHelper.hasFieldOptionList(field)) {
@@ -309,16 +336,20 @@ class SidePanelView extends View {
         }
 
         o.recordHelper = this.recordHelper;
+		logger.debug(`createField(field=${field},viewName=${viewName},params=${params},mode=${mode},readOnly=${readOnly},options=${options}): o.recordHelper → ${o.recordHelper}`);
 
         const viewKey = field + 'Field';
+		logger.debug(`createField(field=${field},viewName=${viewName},params=${params},mode=${mode},readOnly=${readOnly},options=${options}): viewKey → ${viewKey}`);
 
         this.createView(viewKey, viewName, o);
+		logger.debug(`<<< Exiting createField(field=${field},viewName=${viewName},params=${params},mode=${mode},readOnly=${readOnly},options=${options})`);
     }
 
     /**
      * @private
      */
     createFields() {
+		logger.debug('>>> Entering createFields()');
         this.getFieldList().forEach(item => {
             let view = null;
             let field;
@@ -336,6 +367,7 @@ class SidePanelView extends View {
                 field = item;
             }
 
+			logger.debug(`createFields(): field → ${field}`);
             if (!item.isAdditional && !(field in this.model.defs.fields)) {
                 return;
             }
@@ -344,6 +376,7 @@ class SidePanelView extends View {
 
             this.createField(field, view, null, null, readOnly, item.options);
         });
+		logger.debug('<<< Exiting createFields()');
     }
 
     /**
@@ -352,6 +385,7 @@ class SidePanelView extends View {
      * @return {Object.<string, module:views/fields/base>}
      */
     getFieldViews() {
+		logger.debug('>>> Entering getFieldViews()');
         const fields = {};
 
         this.getFieldList().forEach(item => {
@@ -360,6 +394,7 @@ class SidePanelView extends View {
             }
         });
 
+		logger.debug('<<< Exiting getFieldViews()');
         return fields;
     }
 
@@ -369,6 +404,7 @@ class SidePanelView extends View {
      * @return {module:views/record/panels/side~field[]}
      */
     getFieldList() {
+		logger.debug('>>> Entering getFieldList()');
         return this.fieldList.map(item => {
             if (typeof item !== 'object') {
                 return {
@@ -376,6 +412,7 @@ class SidePanelView extends View {
                 };
             }
 
+		logger.debug('<<< Exiting getFieldList()');
             return item;
         });
     }
@@ -384,6 +421,8 @@ class SidePanelView extends View {
      * @return {module:views/record/panels-container~action[]}
      */
     getActionList() {
+		logger.debug('>>> Entering getActionList()');
+		logger.debug('<<< Exiting getActionList()');
         return this.actionList || [];
     }
 
@@ -391,6 +430,8 @@ class SidePanelView extends View {
      * @return {module:views/record/panels-container~button[]}
      */
     getButtonList() {
+		logger.debug('>>> Entering getButtonList()');
+		logger.debug('<<< Exiting getButtonList()');
         return this.buttonList || [];
     }
 
@@ -398,11 +439,15 @@ class SidePanelView extends View {
      * A `refresh` action.
      */
     async actionRefresh() {
+		logger.debug('>>> Entering actionRefresh()');
         Espo.Ui.notifyWait();
 
+		const _start_actionRefresh = Date.now();
         await this.model.fetch();
 
+		logger.info(`actionRefresh(): API call took ${Date.now() - _start_actionRefresh} ms`);
         Espo.Ui.notify();
+		logger.debug('<<< Exiting actionRefresh()');
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -412,11 +457,13 @@ class SidePanelView extends View {
      * @return {boolean}
      */
     isTabHidden() {
+		logger.debug('>>> Entering isTabHidden()');
         if (this.defs.tabNumber === -1 || typeof this.defs.tabNumber === 'undefined') {
             return false;
         }
 
         const parentView = this.getParentView();
+		logger.debug(`isTabHidden(): parentView → ${parentView}`);
 
         if (!parentView) {
             return this.defs.tabNumber > 0;
@@ -424,6 +471,7 @@ class SidePanelView extends View {
 
         // noinspection JSUnresolvedReference
         if (parentView && parentView.hasTabs) {
+		logger.debug('<<< Exiting isTabHidden()');
             return parentView.currentTab !== this.defs.tabNumber;
         }
 

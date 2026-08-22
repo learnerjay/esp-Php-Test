@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseDashletView from 'views/dashlets/abstract/base';
+const logger = console;
 
 class CalendarDashletView extends BaseDashletView {
 
@@ -36,12 +37,16 @@ class CalendarDashletView extends BaseDashletView {
     templateContent =`<div class="calendar-container">{{{calendar}}}</div>`
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         const mode = this.getOption('mode');
 
+		logger.debug(`afterRender(): mode → ${mode}`);
         if (mode === 'timeline') {
             const userList = [];
             const userIdList = this.getOption('usersIds') || [];
+			logger.debug(`afterRender(): userIdList → ${userIdList}`);
             const userNames = this.getOption('usersNames') || {};
+			logger.debug(`afterRender(): userNames → ${userNames}`);
 
             userIdList.forEach(id => {
                 userList.push({
@@ -68,6 +73,7 @@ class CalendarDashletView extends BaseDashletView {
         }
 
         let teamIdList = null;
+		logger.debug(`afterRender(): teamIdList → ${teamIdList}`);
 
         if (['basicWeek', 'month', 'basicDay'].includes(mode)) {
             teamIdList = this.getOption('teamsIds');
@@ -87,6 +93,7 @@ class CalendarDashletView extends BaseDashletView {
             suppressLoadingAlert: true,
         }, view => {
             this.listenTo(view, 'view', () => {
+				logger.debug(`afterRender(): viewName → ${viewName}`);
                 if (this.getOption('mode') === 'month') {
                     const title = this.getOption('title');
 
@@ -109,9 +116,11 @@ class CalendarDashletView extends BaseDashletView {
                 setTimeout(() => view.adjustSize(), 50);
             });
         });
+		logger.debug('<<< Exiting afterRender()');
     }
 
     setupActionList() {
+		logger.debug('>>> Entering setupActionList()');
         this.actionList.unshift({
             name: 'viewCalendar',
             text: this.translate('View Calendar', 'labels', 'Calendar'),
@@ -119,9 +128,11 @@ class CalendarDashletView extends BaseDashletView {
             iconClass: 'far fa-calendar-alt',
             onClick: () => this.actionViewCalendar(),
         });
+		logger.debug('<<< Exiting setupActionList()');
     }
 
     setupButtonList() {
+		logger.debug('>>> Entering setupButtonList()');
         if (this.getOption('mode') !== 'timeline') {
             this.buttonList.push({
                 name: 'previous',
@@ -134,6 +145,7 @@ class CalendarDashletView extends BaseDashletView {
                 html: '<span class="fas fa-chevron-right"></span>',
                 onClick: () => this.actionNext(),
             });
+			logger.debug('<<< Exiting setupButtonList()');
         }
     }
 
@@ -144,51 +156,67 @@ class CalendarDashletView extends BaseDashletView {
      * }
      */
     getCalendarView() {
+		logger.debug('>>> Entering getCalendarView()');
+		logger.debug('<<< Exiting getCalendarView()');
         return this.getView('calendar');
     }
 
     actionRefresh() {
+		logger.debug('>>> Entering actionRefresh()');
         const view = this.getCalendarView();
 
+		logger.debug(`actionRefresh(): view → ${view}`);
         if (!view) {
             return;
         }
 
         view.actionRefresh();
+		logger.debug('<<< Exiting actionRefresh()');
     }
 
     autoRefresh() {
+		logger.debug('>>> Entering autoRefresh()');
         const view = this.getCalendarView();
 
+		logger.debug(`autoRefresh(): view → ${view}`);
         if (!view) {
             return;
         }
 
         view.actionRefresh({suppressLoadingAlert: true});
+		logger.debug('<<< Exiting autoRefresh()');
     }
 
     actionNext() {
+		logger.debug('>>> Entering actionNext()');
         const view = this.getCalendarView();
 
+		logger.debug(`actionNext(): view → ${view}`);
         if (!view) {
             return;
         }
 
         view.actionNext();
+		logger.debug('<<< Exiting actionNext()');
     }
 
     actionPrevious() {
+		logger.debug('>>> Entering actionPrevious()');
         const view = this.getCalendarView();
 
+		logger.debug(`actionPrevious(): view → ${view}`);
         if (!view) {
             return;
         }
 
         view.actionPrevious();
+		logger.debug('<<< Exiting actionPrevious()');
     }
 
     actionViewCalendar() {
+		logger.debug('>>> Entering actionViewCalendar()');
         this.getRouter().navigate('#Calendar', {trigger: true});
+		logger.debug('<<< Exiting actionViewCalendar()');
     }
 }
 

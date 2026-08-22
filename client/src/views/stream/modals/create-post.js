@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 class CreatePostModalView extends ModalView {
 
@@ -35,6 +36,7 @@ class CreatePostModalView extends ModalView {
     `
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.headerText = this.translate('Create Post');
 
         this.buttonList = [
@@ -54,6 +56,7 @@ class CreatePostModalView extends ModalView {
                 },
             }
         ];
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
 
         this.wait(true);
 
@@ -81,17 +84,22 @@ class CreatePostModalView extends ModalView {
                 this.post();
             }
         };
+		logger.debug(`setup(): this.shortcutKeys → ${this.shortcutKeys}`);
     }
 
     /**
      * @return {import('views/record/edit').default}
      */
     getRecordView() {
+		logger.debug('>>> Entering getRecordView()');
+		logger.debug('<<< Exiting getRecordView()');
         return /** @type {import('views/record/edit').default} */this.getView('record');
     }
 
     post() {
+		logger.debug('>>> Entering post()');
         this.getRecordView().save();
+		logger.debug('<<< Exiting post()');
     }
 }
 

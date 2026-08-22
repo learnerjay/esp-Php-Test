@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -35,8 +36,10 @@ export default class extends ModalView {
     templateContent = `<div class="record no-side-margin">{{{record}}}</div>`
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
+		const _start_setup = Date.now();
         this.headerText = this.translate('attachments', 'fields', 'Email');
 
         this.createView('record', 'views/record/detail', {
@@ -61,6 +64,7 @@ export default class extends ModalView {
         });
 
         if (!this.model.has('attachmentsIds')) {
+			logger.debug('<<< Exiting setup()');
             this.wait(
                 this.model.fetch()
             );

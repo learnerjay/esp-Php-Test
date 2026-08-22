@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,12 +28,14 @@
  ************************************************************************/
 
 define('crm:views/target-list/record/panels/relationship', ['views/record/panels/relationship'], function (Dep) {
+logger.debug(`>>> Entering define(fetchOnModelAfterRelate=${fetchOnModelAfterRelate})`);
 
     return Dep.extend({
 
         fetchOnModelAfterRelate: true,
 
         actionOptOut: function (data) {
+			logger.debug(`>>> Entering actionOptOut(data=${data})`);
             this.confirm(this.translate('confirmation', 'messages'), () => {
                 Espo.Ajax
                     .postRequest('TargetList/action/optOut', {
@@ -42,6 +45,8 @@ define('crm:views/target-list/record/panels/relationship', ['views/record/panels
                     })
                     .then(() => {
                         this.collection.fetch();
+						const _start_define = Date.now();
+						logger.info(`define(fetchOnModelAfterRelate=${fetchOnModelAfterRelate}): API call took ${Date.now() - _start_define} ms`);
                         Espo.Ui.success(this.translate('Done'));
                         this.model.trigger('opt-out');
                     });
@@ -49,7 +54,9 @@ define('crm:views/target-list/record/panels/relationship', ['views/record/panels
         },
 
         actionCancelOptOut: function (data) {
+			logger.debug(`>>> Entering actionCancelOptOut(data=${data})`);
             this.confirm(this.translate('confirmation', 'messages'), () => {
+				logger.debug(`<<< Exiting define(fetchOnModelAfterRelate=${fetchOnModelAfterRelate})`);
                 Espo.Ajax
                     .postRequest('TargetList/action/cancelOptOut', {
                         id: this.model.id,
@@ -58,6 +65,8 @@ define('crm:views/target-list/record/panels/relationship', ['views/record/panels
                     })
                     .then(() => {
                         this.collection.fetch();
+						const _start_actionCancelOptOut = Date.now();
+						logger.info(`actionCancelOptOut(data=${data}): API call took ${Date.now() - _start_actionCancelOptOut} ms`);
                         Espo.Ui.success(this.translate('Done'));
 
                         this.collection.fetch();

@@ -40,6 +40,8 @@ trait LogSetter
 
     public function setLog(Log $log): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->log = $log;
+		error_log(sprintf('>>> Entering setLog($log=%s)', is_scalar($log) ? $log : gettype($log)));
     }
 }

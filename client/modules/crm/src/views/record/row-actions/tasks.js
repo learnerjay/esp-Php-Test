@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,10 +28,12 @@
  ************************************************************************/
 
 define('crm:views/record/row-actions/tasks', ['views/record/row-actions/relationship-no-unlink'], function (Dep) {
+logger.debug(`>>> Entering define(getActionList=${getActionList})`);
 
     return Dep.extend({
 
         getActionList: function () {
+			logger.debug('>>> Entering getActionList()');
             var list = [{
                 action: 'quickView',
                 label: 'View',
@@ -80,6 +83,7 @@ define('crm:views/record/row-actions/tasks', ['views/record/row-actions/relation
                 });
             }
 
+			logger.debug('<<< Exiting getActionList()');
             return list;
         },
     });

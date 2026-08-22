@@ -28,6 +28,7 @@
 
 import ModalView from 'views/modal';
 import SearchManager from 'search-manager';
+const logger = console;
 
 class ActionHistoryModalView extends ModalView {
 
@@ -38,6 +39,7 @@ class ActionHistoryModalView extends ModalView {
     backdrop = true
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.buttonList = [
@@ -47,8 +49,10 @@ class ActionHistoryModalView extends ModalView {
             },
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.scope = this.entityType = this.options.scope || this.scope;
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.$header = $('<a>')
             .attr('href', '#ActionHistoryRecord')
             .addClass('action')
@@ -61,23 +65,29 @@ class ActionHistoryModalView extends ModalView {
             collection.maxSize = this.getConfig().get('recordsPerPage') || 20;
             this.collection = collection;
 
+			logger.debug(`setup(): this.collection → ${this.collection}`);
             this.setupSearch();
             this.setupList();
 
             collection.fetch();
         });
+		const _start_setup = Date.now();
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionListView() {
+		logger.debug('>>> Entering actionListView()');
         this.getRouter().navigate('#ActionHistoryRecord', {trigger: true});
         this.close();
+		logger.debug('<<< Exiting actionListView()');
     }
 
     setupSearch() {
+		logger.debug('>>> Entering setupSearch()');
         this.searchManager = new SearchManager(this.collection);
 
         this.collection.data.boolFilterList = ['onlyMy'];
+		logger.debug('<<< Exiting setupSearch()');
         this.collection.where = this.searchManager.getWhere();
 
         this.createView('search', 'views/record/search', {
@@ -90,10 +100,13 @@ class ActionHistoryModalView extends ModalView {
     }
 
     setupList() {
+		logger.debug('>>> Entering setupList()');
         const viewName = this.getMetadata().get(`clientDefs.${this.scope}.recordViews.list`) ||
             'views/record/list';
 
+		logger.debug(`setupList(): viewName → ${viewName}`);
         this.listenToOnce(this.collection, 'sync', () => {
+			logger.debug('<<< Exiting setupList()');
             this.createView('list', viewName, {
                 collection: this.collection,
                 fullSelector: this.containerSelector + ' .list-container',

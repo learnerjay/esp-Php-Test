@@ -28,15 +28,19 @@
 
 import ActionHandler from 'action-handler';
 import ImportEmlModal from 'views/email/modals/import-eml';
+const logger = console;
 
 class EmailListActionsHandler extends ActionHandler {
 
     // noinspection JSUnusedGlobalSymbols
     async importEml() {
+		logger.debug('>>> Entering importEml()');
         const view = new ImportEmlModal();
 
+		logger.debug(`importEml(): view → ${view}`);
         await this.view.assignView('dialog', view);
         await view.render();
+		logger.debug('<<< Exiting importEml()');
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -44,8 +48,10 @@ class EmailListActionsHandler extends ActionHandler {
      * @return {boolean}
      */
     checkImportEml() {
+		logger.debug('>>> Entering checkImportEml()');
         const acl = this.view.getAcl();
 
+		logger.debug(`checkImportEml(): acl → ${acl}`);
         return acl.checkScope('Email', 'create') &&
             acl.checkScope('Import');
     }

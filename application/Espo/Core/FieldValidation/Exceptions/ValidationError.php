@@ -46,6 +46,7 @@ final class ValidationError extends BadRequest implements HasLogMessage
      */
     public static function createWithBody(string $reason, string|Body $body): self
     {
+		error_log(sprintf('>>> Entering createWithBody($reason=%s,$body=%s)', is_scalar($reason) ? $reason : gettype($reason), is_scalar($body) ? $body : gettype($body)));
         if ($body instanceof Body) {
             $body = $body->encode();
         }
@@ -53,6 +54,8 @@ final class ValidationError extends BadRequest implements HasLogMessage
         $exception = parent::createWithBody($reason, $body);
 
         if (!$exception instanceof self) {
+			error_log(sprintf('Throwing LogicException from createWithBody($reason=%s,$body=%s)', is_scalar($reason) ? $reason : gettype($reason), is_scalar($body) ? $body : gettype($body)));
+		error_log(sprintf('<<< Exiting createWithBody($reason=%s,$body=%s)', is_scalar($reason) ? $reason : gettype($reason), is_scalar($body) ? $body : gettype($body)));
             throw new LogicException();
         }
 
@@ -61,6 +64,7 @@ final class ValidationError extends BadRequest implements HasLogMessage
 
     public static function create(Failure $failure): self
     {
+		error_log(sprintf('>>> Entering create($failure=%s)', is_scalar($failure) ? $failure : gettype($failure)));
         $exception = self::createWithBody(
             'validationFailure',
             Body::create()
@@ -73,6 +77,7 @@ final class ValidationError extends BadRequest implements HasLogMessage
 
         $exception->failure = $failure;
 
+		error_log(sprintf('<<< Exiting create($failure=%s)', is_scalar($failure) ? $failure : gettype($failure)));
         return $exception;
     }
 
@@ -81,12 +86,17 @@ final class ValidationError extends BadRequest implements HasLogMessage
      */
     public function hasFailure(): bool
     {
+		$level = Logger::toMonologLevel($levelCode);
+		error_log(sprintf('>>> Entering hasFailure()'));
         return $this->failure !== null;
     }
 
     public function getFailure(): Failure
     {
+		error_log(sprintf('>>> Entering getFailure()'));
         if (!$this->failure) {
+			error_log(sprintf('Throwing LogicException from getFailure()'));
+		error_log(sprintf('<<< Exiting getFailure()'));
             throw new LogicException();
         }
 
@@ -95,6 +105,7 @@ final class ValidationError extends BadRequest implements HasLogMessage
 
     public function getLogMessage(): string
     {
+		error_log(sprintf('>>> Entering getLogMessage()'));
         if (!$this->failure) {
             return "Field validation failure.";
         }
@@ -103,6 +114,7 @@ final class ValidationError extends BadRequest implements HasLogMessage
         $field = $this->failure->getField();
         $type = $this->failure->getType();
 
+		error_log(sprintf('<<< Exiting getLogMessage()'));
         return "Field validation failure; " .
             "entityType: {$entityType}, field: {$field}, type: {$type}.";
     }

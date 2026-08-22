@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import SettingsEditRecordView from 'views/settings/record/edit';
+const logger = console;
 
 export default class extends SettingsEditRecordView {
 
@@ -35,6 +36,7 @@ export default class extends SettingsEditRecordView {
     saveAndContinueEditingAction = false
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.controlColorsField();
@@ -42,6 +44,7 @@ export default class extends SettingsEditRecordView {
 
         this.on('save', initialAttributes => {
             const themeParams = this.model.get('themeParams') || {};
+			logger.debug(`setup(): themeParams → ${themeParams}`);
             const initialThemeParams = initialAttributes.themeParams || {};
 
             if (
@@ -52,15 +55,18 @@ export default class extends SettingsEditRecordView {
                 this.setConfirmLeaveOut(false);
 
                 window.location.reload();
+				logger.debug('<<< Exiting setup()');
             }
         });
     }
 
     controlColorsField() {
+		logger.debug('>>> Entering controlColorsField()');
         if (this.model.get('scopeColorsDisabled')) {
             this.hideField('tabColorsDisabled');
         } else {
             this.showField('tabColorsDisabled');
+			logger.debug('<<< Exiting controlColorsField()');
         }
     }
 }

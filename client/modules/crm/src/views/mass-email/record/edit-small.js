@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -28,12 +29,15 @@
 
 define('crm:views/mass-email/record/edit-small',
 ['views/record/edit-small', 'crm:views/mass-email/record/edit'], function (Dep, Edit) {
+logger.debug(`>>> Entering function(Dep=${Dep},Edit=${Edit})`);
 
     return Dep.extend({
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             Dep.prototype.setup.call(this);
             Edit.prototype.initFieldsControl.call(this);
+			logger.debug('<<< Exiting setup()');
         },
     });
 });

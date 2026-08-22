@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import FoldersView from 'views/email-account/fields/folders';
+const logger = console;
 
 export default class InboundEmailGroupFolderFieldView extends FoldersView {
 
@@ -37,7 +38,9 @@ export default class InboundEmailGroupFolderFieldView extends FoldersView {
     noFolderMap = true
 
     /*async fetchEmailFolders() {
+		logger.debug('>>> Entering fetchEmailFolders()');
         if (!this.model.attributes.assignedUserId) {
+			logger.debug('<<< Exiting fetchEmailFolders()');
             return [];
         }
 

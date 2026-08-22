@@ -30,6 +30,7 @@ import ArrayFieldView, {ArrayOptions, ArrayParams} from 'views/fields/array';
 import {StyleMap} from 'views/fields/enum';
 import RegExpPattern from 'helpers/reg-exp-pattern';
 import MultiSelect from 'ui/multi-select';
+const logger = console;
 import {BaseViewSchema} from 'views/fields/base';
 
 export interface MultiEnumParams extends ArrayParams {
@@ -117,7 +118,9 @@ class MultiEnumFieldView<
     protected allowCustomOptions: boolean = false
 
     protected data() {
+		logger.debug('>>> Entering data()');
         // noinspection JSValidateTypes
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             optionList: this.params.options || [],
@@ -130,6 +133,8 @@ class MultiEnumFieldView<
      * @todo Remove in v11.0.
      */
     getTranslatedOptions() {
+		logger.debug('>>> Entering getTranslatedOptions()');
+		logger.debug('<<< Exiting getTranslatedOptions()');
         return (this.params.options ?? []).map((item: string) => {
             if (this.translatedOptions !== null && item in this.translatedOptions) {
                 return this.translatedOptions[item];
@@ -145,6 +150,8 @@ class MultiEnumFieldView<
         const options: string[] = this.params.options ?? [];
 
         if (options.includes(value)) {
+			logger.debug(`>>> Entering translateValueToEditLabel(value=${value})`);
+			logger.debug(`<<< Exiting translateValueToEditLabel(value=${value})`);
             label = this.getLanguage().translateOption(value, this.name, this.entityType);
         }
 
@@ -158,12 +165,14 @@ class MultiEnumFieldView<
             label = this.translate('None');
         }
 
+		logger.debug(`translateValueToEditLabel(value=${value}): label → ${label}`);
         return label;
     }
 
     protected setupFieldEvents() {}
 
     protected afterRender() {
+		logger.debug('>>> Entering afterRender()');
         if (this.isSearchMode()) {
             this.renderSearch();
 
@@ -175,9 +184,11 @@ class MultiEnumFieldView<
 
             const items = [];
             const valueList = Espo.Utils.clone(this.selected);
+			logger.debug(`afterRender(): valueList → ${valueList}`);
 
             for (const i in valueList) {
                 let value = valueList[i];
+				logger.debug(`afterRender(): value → ${value}`);
                 const originalValue = value;
 
                 if (value === '') {
@@ -226,22 +237,28 @@ class MultiEnumFieldView<
                 this.trigger('change');
             });
         }
+		logger.debug('<<< Exiting afterRender()');
     }
 
     protected createCustomOptionCallback(input: string): {text: string, value: string} | null {
         if (input.length > this.MAX_ITEM_LENGTH) {
+			logger.debug(`>>> Entering createCustomOptionCallback(input=${input})`);
             const message = this.translate('arrayItemMaxLength', 'messages')
                 .replace('{max}', this.MAX_ITEM_LENGTH.toString());
 
+			logger.debug(`createCustomOptionCallback(input=${input}): message → ${message}`);
             this.showValidationMessage(message, '.selectize-control')
 
+			logger.debug(`<<< Exiting createCustomOptionCallback(input=${input})`);
             return null;
         }
 
         if (this.params.pattern) {
             const helper = new RegExpPattern();
+			logger.debug(`createCustomOptionCallback(input=${input}): helper → ${helper}`);
 
             const result = helper.validate(this.params.pattern, input, this.name, this.entityType);
+			logger.debug(`createCustomOptionCallback(input=${input}): result → ${result}`);
 
             if (result) {
                 this.showValidationMessage(result.message, '.selectize-control')
@@ -257,11 +274,16 @@ class MultiEnumFieldView<
     }
 
     protected focusOnInlineEdit() {
+		logger.debug('>>> Entering focusOnInlineEdit()');
         MultiSelect.focus(this.$element as any);
+		logger.debug('<<< Exiting focusOnInlineEdit()');
     }
 
     fetch(): Record<string, any> {
         let list = ((this.$element?.val() ?? '') as string).split(this.itemDelimiter);
+		logger.debug(`fetch(): list → ${list}`);
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
+		logger.debug('>>> Entering fetch()');
 
         if (list.length === 1 && list[0] === '') {
             list = [];
@@ -282,22 +304,27 @@ class MultiEnumFieldView<
             });
         }
 
+		logger.debug('<<< Exiting fetch()');
         return {[this.name]: list};
     }
 
     validateRequired() {
+		logger.debug('>>> Entering validateRequired()');
         if (!this.isRequired()) {
             return false;
         }
 
         const value = this.model.get(this.name);
+		logger.debug(`validateRequired(): value → ${value}`);
 
         if (!value || value.length === 0) {
             const msg = this.translate('fieldIsRequired', 'messages')
                 .replace('{field}', this.getLabelText());
 
+			logger.debug(`validateRequired(): msg → ${msg}`);
             this.showValidationMessage(msg, '.selectize-control');
 
+		logger.debug('<<< Exiting validateRequired()');
             return true;
         }
 
@@ -305,11 +332,13 @@ class MultiEnumFieldView<
     }
 
     validateMaxCount() {
+		logger.debug('>>> Entering validateMaxCount()');
         if (!this.params.maxCount) {
             return false;
         }
 
         const itemList = this.model.get(this.name) || [];
+		logger.debug(`validateMaxCount(): itemList → ${itemList}`);
 
         if (itemList.length > this.params.maxCount) {
             const msg =
@@ -319,6 +348,7 @@ class MultiEnumFieldView<
 
             this.showValidationMessage(msg, '.selectize-control');
 
+		logger.debug('<<< Exiting validateMaxCount()');
             return true;
         }
 

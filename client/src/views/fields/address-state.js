@@ -27,14 +27,18 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 class AddressStateFieldView extends VarcharFieldView {
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         let stateList = this.getConfig().get('addressStateList') || [];
 
+		logger.debug(`setupOptions(): stateList → ${stateList}`);
         if (stateList.length) {
             this.params.options = Espo.Utils.clone(stateList);
+			logger.debug('<<< Exiting setupOptions()');
         }
     }
 }

@@ -40,6 +40,8 @@ trait DateTimeSetter
 
     public function setDateTime(DateTime $dateTime): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->dateTime = $dateTime;
+		error_log(sprintf('>>> Entering setDateTime($dateTime=%s)', is_scalar($dateTime) ? $dateTime : gettype($dateTime)));
     }
 }

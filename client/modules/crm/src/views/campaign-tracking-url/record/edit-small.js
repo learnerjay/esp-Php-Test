@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,6 +28,7 @@
  ************************************************************************/
 
 define('crm:views/campaign-tracking-url/record/edit-small', ['views/record/edit-small'], function (Dep) {
+logger.debug('>>> Entering define()');
 
     return Dep.extend({
     });

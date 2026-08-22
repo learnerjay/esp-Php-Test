@@ -28,6 +28,7 @@
 
 import ModalView from 'views/modal';
 import Model from 'model';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -36,6 +37,7 @@ export default class extends ModalView {
     backdrop = true
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.headerText = this.translate('Attribute');
         this.scope = this.options.scope;
 
@@ -53,6 +55,8 @@ export default class extends ModalView {
             attributeList: this.options.attributeList,
         }, view => {
             this.listenTo(view, 'change', () => {
+				logger.debug(`setup(): model → ${model}`);
+				logger.debug(`setup(): this.scope → ${this.scope}`);
                 const list = model.get('attribute') || [];
 
                 if (!list.length) {
@@ -62,5 +66,6 @@ export default class extends ModalView {
                 this.trigger('add', list[0]);
             });
         });
+		logger.debug('<<< Exiting setup()');
     }
 }

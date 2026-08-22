@@ -28,6 +28,7 @@
 
 import View from 'view';
 import $ from 'jquery';
+const logger = console;
 
 /**
  * To be extended with an own template.
@@ -73,15 +74,21 @@ class PopupNotificationView extends View {
      */
     constructor(options) {
         super(options);
+		logger.debug('>>> Entering onCollapse()');
 
+		logger.debug('<<< Exiting onCollapse()');
         this.options = options;
+		logger.debug(`>>> Entering constructor(options=${options})`);
     }
 
     init() {
+		logger.debug('>>> Entering init()');
         super.init();
 
         const id = this.options.id;
+		logger.debug(`init(): id → ${id}`);
         const containerSelector = this.containerSelector = `#${id}`;
+		logger.debug(`init(): containerSelector → ${containerSelector}`);
 
         this.setSelector(containerSelector);
 
@@ -118,21 +125,28 @@ class PopupNotificationView extends View {
         });
 
         this.on('remove', function () {
+			logger.debug('>>> Entering on()');
             $(containerSelector).remove();
         });
 
         this.notificationData = this.options.notificationData;
         this.notificationId = this.options.notificationId;
+		logger.debug(`init(): this.notificationData → ${this.notificationData}`);
         this.id = this.options.id;
 
         if (!this.notificationId) {
+			logger.debug(`init(): this.notificationId → ${this.notificationId}`);
             this.collapseButton = false;
         }
 
+		logger.debug(`init(): this.id → ${this.id}`);
         this.addActionHandler('collapse', () => this.collapse());
+		logger.debug('<<< Exiting init()');
     }
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             closeButton: this.closeButton,
             notificationData: this.notificationData,
@@ -146,28 +160,36 @@ class PopupNotificationView extends View {
      * @since 10.0
      */
     hide() {
+		logger.debug('>>> Entering hide()');
         this.element = undefined;
 
         $(this.containerSelector).remove();
+		logger.debug('<<< Exiting hide()');
     }
 
     playSound() {
+		logger.debug('>>> Entering playSound()');
         if (!this.getPreferences().get('notificationSound')) {
             return;
         }
 
         const audio = new Audio(this.soundPath);
+		logger.debug(`playSound(): audio → ${audio}`);
         audio.volume = 0.3;
 
+		logger.debug(`playSound(): audio.volume → ${audio.volume}`);
         audio.play();
+		logger.debug('<<< Exiting playSound()');
     }
 
     /**
      * @protected
      */
     onShow() {
+		logger.debug('>>> Entering onShow()');
         if (!this.options.isFirstCheck) {
             this.playSound();
+			logger.debug('<<< Exiting onShow()');
         }
     }
 
@@ -186,15 +208,19 @@ class PopupNotificationView extends View {
     onCancel() {}
 
     resolveConfirm() {
+		logger.debug('>>> Entering resolveConfirm()');
         this.onConfirm();
         this.trigger('confirm');
         this.remove();
+		logger.debug('<<< Exiting resolveConfirm()');
     }
 
     resolveCancel() {
+		logger.debug('>>> Entering resolveCancel()');
         this.onCancel();
         this.trigger('cancel');
         this.remove();
+		logger.debug('<<< Exiting resolveCancel()');
     }
 
     // noinspection JSCheckFunctionSignatures
@@ -202,18 +228,22 @@ class PopupNotificationView extends View {
      * @deprecated Use `resolveConfirm`.
      */
     confirm() {
+		logger.debug('>>> Entering confirm()');
         console.warn(`Method 'confirm' in views/popup-notification is deprecated. Use 'resolveConfirm' instead.`);
 
         this.resolveConfirm();
+		logger.debug('<<< Exiting confirm()');
     }
 
     /**
      * @deprecated Use `resolveCancel`.
      */
     cancel() {
+		logger.debug('>>> Entering cancel()');
         console.warn(`Method 'cancel' in views/popup-notification is deprecated. Use 'resolveCancel' instead.`);
 
         this.resolveCancel();
+		logger.debug('<<< Exiting cancel()');
     }
 
     /**
@@ -223,11 +253,14 @@ class PopupNotificationView extends View {
      * @private
      */
     collapse() {
+		logger.debug('>>> Entering collapse()');
         this.isCollapsed = true;
 
         this.options.onCollapse();
+		logger.debug(`collapse(): this.isCollapsed → ${this.isCollapsed}`);
 
         this.hide();
+		logger.debug('<<< Exiting collapse()');
     }
 
     /**
@@ -237,11 +270,14 @@ class PopupNotificationView extends View {
      * @internal
      */
     expand() {
+		logger.debug('>>> Entering expand()');
         this.isCollapsed = false;
 
         this.options.onExpand();
+		logger.debug(`expand(): this.isCollapsed → ${this.isCollapsed}`);
 
         this.reRender(true);
+		logger.debug('<<< Exiting expand()');
     }
 
     /**
@@ -251,9 +287,11 @@ class PopupNotificationView extends View {
      * @internal
      */
     makeCollapsed() {
+		logger.debug('>>> Entering makeCollapsed()');
         this.isCollapsed = true;
 
         this.hide();
+		logger.debug(`makeCollapsed(): this.isCollapsed → ${this.isCollapsed}`);
     }
 
     /**
@@ -263,9 +301,11 @@ class PopupNotificationView extends View {
      * @internal
      */
     makeExpanded() {
+		logger.debug('>>> Entering makeExpanded()');
         this.isCollapsed = false;
 
         this.reRender(true);
+		logger.debug(`makeExpanded(): this.isCollapsed → ${this.isCollapsed}`);
     }
 
     /**
@@ -275,6 +315,8 @@ class PopupNotificationView extends View {
      * @since 10.0
      */
     getTitle() {
+		logger.debug('>>> Entering getTitle()');
+		logger.debug('<<< Exiting getTitle()');
         return null;
     }
 }

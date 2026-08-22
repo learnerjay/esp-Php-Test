@@ -40,6 +40,8 @@ trait NumberSetter
 
     public function setNumber(NumberUtil $number): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->number = $number;
+		error_log(sprintf('>>> Entering setNumber($number=%s)', is_scalar($number) ? $number : gettype($number)));
     }
 }

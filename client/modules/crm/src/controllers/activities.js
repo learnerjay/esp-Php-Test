@@ -27,20 +27,27 @@
  ************************************************************************/
 
 import Controller from 'controller';
+const logger = console;
 
 export default class ActivitiesController extends Controller {
 
     checkAccess(action) {
+		logger.debug(`>>> Entering checkAccess(action=${action})`);
+		logger.debug(`<<< Exiting checkAccess(action=${action})`);
         return this.getAcl().check('Activities');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionActivities(options) {
+		logger.debug(`>>> Entering actionActivities(options=${options})`);
         this.processList('activities', options.entityType, options.id, options.targetEntityType);
+		logger.debug(`<<< Exiting actionActivities(options=${options})`);
     }
 
     actionHistory(options) {
+		logger.debug(`>>> Entering actionHistory(options=${options})`);
         this.processList('history', options.entityType, options.id, options.targetEntityType);
+		logger.debug(`<<< Exiting actionHistory(options=${options})`);
     }
 
     /**
@@ -51,15 +58,22 @@ export default class ActivitiesController extends Controller {
      * @param {string} targetEntityType
      */
     async processList(type, entityType, id, targetEntityType) {
+		logger.debug(`>>> Entering processList(type=${type},entityType=${entityType},id=${id},targetEntityType=${targetEntityType})`);
         const viewName = 'modules/crm/views/activities/list';
 
+		logger.debug(`processList(type=${type},entityType=${entityType},id=${id},targetEntityType=${targetEntityType}): viewName → ${viewName}`);
         const model = await this.modelFactory.create(entityType)
 
+		logger.debug(`processList(type=${type},entityType=${entityType},id=${id},targetEntityType=${targetEntityType}): model → ${model}`);
         model.id = id;
+		logger.debug(`processList(type=${type},entityType=${entityType},id=${id},targetEntityType=${targetEntityType}): model.id → ${model.id}`);
 
         await model.fetch({main: true});
+		const _startApi_processList = Date.now();
+		logger.info(`processList(type=${type}, entityType=${entityType}, id=${id}, targetEntityType=${targetEntityType}): API call took ${Date.now() - _startApi_processList} ms`);
 
         const collection = await this.collectionFactory.create(targetEntityType);
+		logger.debug(`<<< Exiting processList(type=${type},entityType=${entityType},id=${id},targetEntityType=${targetEntityType})`);
         collection.url = `Activities/${model.entityType}/${id}/${type}/list/${targetEntityType}`;
 
         this.main(viewName, {

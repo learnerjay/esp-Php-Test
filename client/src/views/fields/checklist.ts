@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ArrayFieldView, {ArrayOptions, ArrayParams} from 'views/fields/array';
+const logger = console;
 import {BaseViewSchema} from 'views/fields/base';
 
 export interface ChecklistParams extends ArrayParams {}
@@ -53,6 +54,8 @@ class ChecklistFieldView<
     protected isInversed = false
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             optionDataList: this.getOptionDataList(),
             ...super.data(),
@@ -60,16 +63,19 @@ class ChecklistFieldView<
     }
 
     protected setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.params.options = this.params.options ?? [];
 
         this.isInversed = this.options.isInversed ?? this.isInversed;
+		logger.debug(`setup(): this.isInversed → ${this.isInversed}`);
     }
 
     protected setupFieldEvents() {}
 
     protected afterRender() {
+		logger.debug('>>> Entering afterRender()');
         if (this.isSearchMode()) {
             this.renderSearch();
         }
@@ -78,6 +84,7 @@ class ChecklistFieldView<
             this.$el.find('input').on('change', () => {
                 this.trigger('change');
             });
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
@@ -86,10 +93,14 @@ class ChecklistFieldView<
         const list: Record<string, any>[] = [];
 
         (this.params.options ?? []).forEach(item => {
+			logger.debug('>>> Entering getOptionDataList()');
             let isChecked = valueList.includes(item);
             const dataName = item;
+			logger.debug(`getOptionDataList(): isChecked → ${isChecked}`);
+			logger.debug(`getOptionDataList(): dataName → ${dataName}`);
             const id = this.cid + '-' + Espo.Utils.camelCaseToHyphen(item.replace(/\s+/g, '-'));
 
+			logger.debug(`getOptionDataList(): id → ${id}`);
             if (this.isInversed) {
                 isChecked = !isChecked;
             }
@@ -109,10 +120,13 @@ class ChecklistFieldView<
     fetch(): Record<string, any> {
         const list: string[] = [];
 
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
+		logger.debug('>>> Entering fetch()');
         (this.params.options ?? []).forEach(item => {
             const $item = this.$el.find(`input[data-name="${item}"]`);
 
             let isChecked = $item.get(0) && $item.get(0).checked;
+			logger.debug(`fetch(): isChecked → ${isChecked}`);
 
             if (this.isInversed) {
                 isChecked = !isChecked;
@@ -123,22 +137,27 @@ class ChecklistFieldView<
             }
         });
 
+		logger.debug('<<< Exiting fetch()');
         return {[this.name]: list};
     }
 
     validateRequired() {
+		logger.debug('>>> Entering validateRequired()');
         if (!this.isRequired()) {
             return false;
         }
 
         const value = this.model.get(this.name);
+		logger.debug(`validateRequired(): value → ${value}`);
 
         if (!value || value.length === 0) {
             const msg = this.translate('fieldIsRequired', 'messages')
                 .replace('{field}', this.getLabelText());
 
+			logger.debug(`validateRequired(): msg → ${msg}`);
             this.showValidationMessage(msg, '.checklist-item-container:last-child input');
 
+		logger.debug('<<< Exiting validateRequired()');
             return true;
         }
 
@@ -146,11 +165,13 @@ class ChecklistFieldView<
     }
 
     validateMaxCount() {
+		logger.debug('>>> Entering validateMaxCount()');
         if (!this.params.maxCount) {
             return false;
         }
 
         const itemList = this.model.get(this.name) ?? [];
+		logger.debug(`validateMaxCount(): itemList → ${itemList}`);
 
         if (itemList.length > this.params.maxCount) {
             const msg =
@@ -160,6 +181,7 @@ class ChecklistFieldView<
 
             this.showValidationMessage(msg, '.checklist-item-container:last-child input');
 
+		logger.debug('<<< Exiting validateMaxCount()');
             return true;
         }
 

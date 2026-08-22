@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 export default class extends BaseFieldView {
 
@@ -38,10 +39,12 @@ export default class extends BaseFieldView {
     `
 
     data() {
+		logger.debug('>>> Entering data()');
         /** @type {string} */
         const entityType = this.model.attributes._scope;
 
         const field = this.getMetadata().get(`scopes.${entityType}.statusField`);
+		logger.debug(`data(): field → ${field}`);
 
         if (!field) {
             return {};
@@ -54,8 +57,10 @@ export default class extends BaseFieldView {
         }
 
         const stringValue = this.getLanguage().translateOption(value, field, entityType);
+		logger.debug(`data(): stringValue → ${stringValue}`);
         const style = this.getMetadata().get(`entityDefs.${entityType}.fields.${field}.style.${value}`) ?? 'default';
 
+		logger.debug('<<< Exiting data()');
         return {
             stringValue,
             style,

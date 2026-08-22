@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import LayoutSidePanelsDetailView from 'views/admin/layouts/side-panels-detail';
+const logger = console;
 
 class LayoutBottomPanelsDetail extends LayoutSidePanelsDetailView {
 
@@ -36,12 +37,14 @@ class LayoutBottomPanelsDetail extends LayoutSidePanelsDetailView {
     TAB_BREAK_KEY = '_tabBreak_{n}'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.on('update-item', (name, attributes) => {
             if (this.isTabName(name)) {
                 const $li = $("#layout ul > li[data-name='" + name + "']");
 
+				logger.debug('<<< Exiting setup()');
                 $li.find('.left > span')
                     .text(this.composeTabBreakLabel(attributes));
             }
@@ -49,12 +52,15 @@ class LayoutBottomPanelsDetail extends LayoutSidePanelsDetailView {
     }
 
     composeTabBreakLabel(item) {
+		logger.debug(`>>> Entering composeTabBreakLabel(item=${item})`);
         let label = '. . . ' + this.translate('tabBreak', 'fields', 'LayoutManager');
 
+		logger.debug(`composeTabBreakLabel(item=${item}): label → ${label}`);
         if (item.tabLabel) {
             label += ' : ' + item.tabLabel;
         }
 
+		logger.debug(`<<< Exiting composeTabBreakLabel(item=${item})`);
         return label;
     }
 
@@ -63,6 +69,7 @@ class LayoutBottomPanelsDetail extends LayoutSidePanelsDetailView {
      * @param {Record.<string, Record>} layout
      */
     readDataFromLayout(layout) {
+		logger.debug(`>>> Entering readDataFromLayout(layout=${layout})`);
         const data = this.getDataFromLayout(layout, 'bottomPanels', () => {
             const panelListAll = [];
             const labels = {};
@@ -85,9 +92,11 @@ class LayoutBottomPanelsDetail extends LayoutSidePanelsDetailView {
 
             this.links = {};
 
+			logger.debug(`readDataFromLayout(layout=${layout}): this.links → ${this.links}`);
             if (this.hasRelationships) {
                 /** @type {Record<string, Record>} */
                 const linkDefs = this.getMetadata().get(`entityDefs.${this.scope}.links`) || {};
+				logger.debug(`readDataFromLayout(layout=${layout}): linkDefs → ${linkDefs}`);
 
                 Object.keys(linkDefs).forEach(link => {
                     if (
@@ -132,6 +141,7 @@ class LayoutBottomPanelsDetail extends LayoutSidePanelsDetailView {
 
                     if (!(item.name in layout)) {
                         item.disabled = true;
+						logger.debug(`readDataFromLayout(layout=${layout}): item.disabled → ${item.disabled}`);
                     }
                 });
             }
@@ -158,15 +168,19 @@ class LayoutBottomPanelsDetail extends LayoutSidePanelsDetailView {
                 }
             }
 
+		logger.debug(`readDataFromLayout(layout=${layout}): data → ${data}`);
             return {panelListAll, labels, params};
         });
 
         this.disabledFields = data.disabledFields;
         this.rowLayout = data.rowLayout;
+		logger.debug(`readDataFromLayout(layout=${layout}): this.disabledFields → ${this.disabledFields}`);
+		logger.debug(`readDataFromLayout(layout=${layout}): this.rowLayout → ${this.rowLayout}`);
         this.itemsData = data.itemsData;
     }
 
     onDrop() {
+		logger.debug('>>> Entering onDrop()');
         let tabBreakIndex = -1;
 
         let $tabBreak = null;
@@ -178,6 +192,7 @@ class LayoutBottomPanelsDetail extends LayoutSidePanelsDetailView {
             if (this.isTabName(name)) {
                 if (name !== this.TAB_BREAK_KEY) {
                     const itemIndex = parseInt(name.split('_')[2]);
+					logger.debug(`onDrop(): itemIndex → ${itemIndex}`);
 
                     if (itemIndex > tabBreakIndex) {
                         tabBreakIndex = itemIndex;
@@ -196,6 +211,7 @@ class LayoutBottomPanelsDetail extends LayoutSidePanelsDetailView {
                 $tabBreak = $li.clone();
 
                 const realName = this.TAB_BREAK_KEY.slice(0, -3) + tabBreakIndex;
+				logger.debug(`onDrop(): realName → ${realName}`);
 
                 $li.attr('data-name', realName);
 
@@ -208,6 +224,7 @@ class LayoutBottomPanelsDetail extends LayoutSidePanelsDetailView {
                 const $li = $(li);
 
                 const name = $li.attr('data-name');
+				logger.debug(`onDrop(): name → ${name}`);
 
                 if (this.isTabName(name) && name !== this.TAB_BREAK_KEY) {
                     $li.remove();
@@ -217,21 +234,27 @@ class LayoutBottomPanelsDetail extends LayoutSidePanelsDetailView {
 
         if ($tabBreak) {
             $tabBreak.prependTo(this.$el.find('ul.disabled'));
+			logger.debug('<<< Exiting onDrop()');
         }
     }
 
     isTabName(name) {
+		logger.debug(`>>> Entering isTabName(name=${name})`);
+		logger.debug(`<<< Exiting isTabName(name=${name})`);
         return name.substring(0, this.TAB_BREAK_KEY.length - 3) === this.TAB_BREAK_KEY.slice(0, -3);
     }
 
     getEditAttributesModalViewOptions(attributes) {
+		logger.debug(`>>> Entering getEditAttributesModalViewOptions(attributes=${attributes})`);
         const options = super.getEditAttributesModalViewOptions(attributes);
 
+		logger.debug(`getEditAttributesModalViewOptions(attributes=${attributes}): options → ${options}`);
         if (this.isTabName(attributes.name)) {
             options.attributeList = [
                 'tabLabel',
             ];
 
+			logger.debug(`getEditAttributesModalViewOptions(attributes=${attributes}): options.attributeList → ${options.attributeList}`);
             options.attributeDefs = {
                 tabLabel: {
                     type: 'varchar',
@@ -239,12 +262,17 @@ class LayoutBottomPanelsDetail extends LayoutSidePanelsDetailView {
             };
         }
 
+		logger.debug(`getEditAttributesModalViewOptions(attributes=${attributes}): options.attributeDefs → ${options.attributeDefs}`);
+		logger.debug(`<<< Exiting getEditAttributesModalViewOptions(attributes=${attributes})`);
         return options;
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const layout = super.fetch();
 
+		const _start_fetch = Date.now();
+		logger.debug(`fetch(): layout → ${layout}`);
         const newLayout = {};
 
         for (const name in layout) {
@@ -256,6 +284,7 @@ class LayoutBottomPanelsDetail extends LayoutSidePanelsDetailView {
 
             if (this.isTabName(name) && name !== this.TAB_BREAK_KEY /*&& this.itemsData[name]*/) {
                 const data = this.itemsData[name] || {};
+				logger.debug(`fetch(): data → ${data}`);
 
                 newLayout[name].tabBreak = true;
                 newLayout[name].tabLabel = data.tabLabel;
@@ -268,6 +297,8 @@ class LayoutBottomPanelsDetail extends LayoutSidePanelsDetailView {
 
         delete newLayout[this.TAB_BREAK_KEY];
 
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
+		logger.debug('<<< Exiting fetch()');
         return newLayout;
     }
 

@@ -27,18 +27,26 @@
  ************************************************************************/
 
 import LinkMultiple from 'views/admin/dynamic-logic/conditions/field-types/link-multiple';
+const logger = console;
 
 export default class extends LinkMultiple {
 
     translateLeftString() {
+		logger.debug('>>> Entering translateLeftString()');
+		logger.debug('<<< Exiting translateLeftString()');
         return '$' + this.translate('User', 'scopeNames') + '.' + super.translateLeftString();
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const data = super.fetch();
 
+		const _start_fetch = Date.now();
+		logger.debug(`fetch(): data → ${data}`);
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
         data.attribute = '$user.teamsIds';
 
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 }

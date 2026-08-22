@@ -29,6 +29,7 @@
 import ChecklistFieldView from 'views/fields/checklist';
 import Helper from 'helpers/misc/foreign-field';
 import ForeignArrayFieldView from 'views/fields/foreign-array';
+const logger = console;
 
 class ForeignChecklistFieldView extends ChecklistFieldView {
 
@@ -41,8 +42,11 @@ class ForeignChecklistFieldView extends ChecklistFieldView {
     foreignEntityType
 
     setup() {
+		logger.debug('>>> Entering setup()');
         const helper = new Helper(this);
         const foreignParams = helper.getForeignParams();
+		logger.debug(`setup(): helper → ${helper}`);
+		logger.debug(`setup(): foreignParams → ${foreignParams}`);
 
         for (const param in foreignParams) {
             this.params[param] = foreignParams[param];
@@ -51,10 +55,13 @@ class ForeignChecklistFieldView extends ChecklistFieldView {
         this.foreignEntityType = helper.getEntityType();
 
         super.setup();
+		logger.debug('<<< Exiting setup()');
     }
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         ForeignArrayFieldView.prototype.setupOptions.call(this);
+		logger.debug('<<< Exiting setupOptions()');
     }
 }
 

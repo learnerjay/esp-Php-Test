@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,12 +28,14 @@
  ************************************************************************/
 
 define('crm:views/meeting/record/panels/scheduler', ['views/record/panels/bottom'], function (Dep) {
+logger.debug(`>>> Entering define(templateContent=${templateContent})`);
 
     return Dep.extend({
 
         templateContent: '<div class="scheduler-container no-margin">{{{scheduler}}}</div>',
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
             var viewName = this.getMetadata().get(['clientDefs', this.scope, 'schedulerView']) ||
@@ -44,6 +47,7 @@ define('crm:views/meeting/record/panels/scheduler', ['views/record/panels/bottom
                 model: this.model,
             });
 
+			logger.debug(`setup(): viewName → ${viewName}`);
             this.once('after:render', () => {
                 if (this.disabled) {
                     return;
@@ -58,11 +62,14 @@ define('crm:views/meeting/record/panels/scheduler', ['views/record/panels/bottom
                     this.getView('scheduler').render();
                     this.getView('scheduler').notToRender = false;
                 });
+				logger.debug('<<< Exiting setup()');
             }
         },
 
         actionRefresh: function () {
+			logger.debug('>>> Entering actionRefresh()');
             this.getView('scheduler').reRender();
+			logger.debug(`<<< Exiting define(templateContent=${templateContent})`);
         },
     });
 });

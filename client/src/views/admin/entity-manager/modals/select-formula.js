@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -56,6 +57,8 @@ export default class extends ModalView {
     backdrop = true
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             typeList: this.typeList,
             scope: this.scope,
@@ -63,6 +66,7 @@ export default class extends ModalView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.scope = this.options.scope;
 
         this.typeList = [
@@ -70,6 +74,8 @@ export default class extends ModalView {
             'beforeSaveApiScript',
         ];
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.headerText = this.translate('Formula', 'labels', 'EntityManager')
+		logger.debug('<<< Exiting setup()');
     }
 }

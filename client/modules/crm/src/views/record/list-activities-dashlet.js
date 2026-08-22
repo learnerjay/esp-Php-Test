@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -29,19 +30,26 @@
 define('crm:views/record/list-activities-dashlet',
 ['views/record/list-expanded', 'crm:views/meeting/record/list', 'crm:views/task/record/list'],
 function (Dep, MeetingList, TaskList) {
+logger.debug(`>>> Entering function(Dep=${Dep},MeetingList=${MeetingList},TaskList=${TaskList})`);
 
     return Dep.extend({
 
         actionSetHeld: function (data) {
+			logger.debug(`>>> Entering actionSetHeld(data=${data})`);
             MeetingList.prototype.actionSetHeld.call(this, data);
+			logger.debug(`<<< Exiting actionSetHeld(data=${data})`);
         },
 
         actionSetNotHeld: function (data) {
+			logger.debug(`>>> Entering actionSetNotHeld(data=${data})`);
             MeetingList.prototype.actionSetNotHeld.call(this, data);
+			logger.debug(`<<< Exiting actionSetNotHeld(data=${data})`);
         },
 
         actionSetCompleted: function (data) {
+			logger.debug(`>>> Entering actionSetCompleted(data=${data})`);
             TaskList.prototype.actionSetCompleted.call(this, data);
+			logger.debug(`<<< Exiting function(Dep=${Dep},MeetingList=${MeetingList},TaskList=${TaskList})`);
         },
     });
 });

@@ -29,6 +29,7 @@
 /** @module views/record/detail-side */
 
 import PanelsContainerRecordView from 'views/record/panels-container';
+const logger = console;
 
 /**
  * A detail-side record view.
@@ -76,28 +77,35 @@ class DetailSideRecordView extends PanelsContainerRecordView {
     }
 
     init() {
+		logger.debug('>>> Entering init()');
         this.panelList = this.options.panelList || this.panelList;
         this.scope = this.entityType = this.options.model.entityType;
 
         this.recordHelper = this.options.recordHelper;
 
         this.panelList = Espo.Utils.clone(this.panelList);
+		logger.debug(`init(): this.panelList → ${this.panelList}`);
+		logger.debug(`init(): this.scope → ${this.scope}`);
 
         this.readOnlyLocked = this.options.readOnlyLocked || this.readOnly;
         this.readOnly = this.options.readOnly || this.readOnly;
+		logger.debug(`init(): this.recordHelper → ${this.recordHelper}`);
         this.inlineEditDisabled = this.options.inlineEditDisabled || this.inlineEditDisabled;
 
         this.recordViewObject = this.options.recordViewObject;
+		logger.debug(`init(): this.recordViewObject → ${this.recordViewObject}`);
     }
 
     /** @inheritDoc */
     setupPanels() {}
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.type = this.mode;
 
         if ('type' in this.options) {
             this.type = this.options.type;
+			logger.debug(`setup(): this.type → ${this.type}`);
         }
 
         this.setupInitial();
@@ -108,6 +116,7 @@ class DetailSideRecordView extends PanelsContainerRecordView {
             const additionalPanels = this.getMetadata()
                 .get(['clientDefs', this.scope, 'sidePanels', this.type]) || [];
 
+			logger.debug(`setup(): additionalPanels → ${additionalPanels}`);
             additionalPanels.forEach((panel) => {
                 this.panelList.push(panel);
             });
@@ -146,6 +155,7 @@ class DetailSideRecordView extends PanelsContainerRecordView {
 
         this.panelList = this.panelList.map((p) => {
             const item = Espo.Utils.clone(p);
+			logger.debug(`setup(): item → ${item}`);
 
             if (this.recordHelper.getPanelStateParam(p.name, 'hidden') !== null) {
                 item.hidden = this.recordHelper.getPanelStateParam(p.name, 'hidden');
@@ -169,6 +179,7 @@ class DetailSideRecordView extends PanelsContainerRecordView {
                         (layoutData) => {
                             this.layoutData = layoutData;
 
+							logger.debug(`setup(): this.layoutData → ${this.layoutData}`);
                             resolve();
                         });
                 }),
@@ -190,6 +201,7 @@ class DetailSideRecordView extends PanelsContainerRecordView {
                         .get(this.scope, 'defaultSidePanel', (layoutData) => {
                             this.defaultSidePanelLayoutData = layoutData;
 
+							logger.debug(`setup(): this.defaultSidePanelLayoutData → ${this.defaultSidePanelLayoutData}`);
                             resolve();
                         });
                 }),
@@ -203,6 +215,7 @@ class DetailSideRecordView extends PanelsContainerRecordView {
                 this.setupPanelViews();
             })
         );
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
@@ -211,6 +224,7 @@ class DetailSideRecordView extends PanelsContainerRecordView {
      * @protected
      */
     setupDefaultPanel() {
+		logger.debug('>>> Entering setupDefaultPanel()');
         let met = false;
 
         this.panelList.forEach((item) => {
@@ -224,6 +238,7 @@ class DetailSideRecordView extends PanelsContainerRecordView {
         }
 
         let defaultPanelDefs = this.getMetadata().get(['clientDefs', this.scope, 'defaultSidePanel', this.type]);
+		logger.debug(`setupDefaultPanel(): defaultPanelDefs → ${defaultPanelDefs}`);
 
         if (defaultPanelDefs === false) {
             return;
@@ -257,6 +272,7 @@ class DetailSideRecordView extends PanelsContainerRecordView {
 
         if (fieldList) {
             defaultPanelDefs.options = defaultPanelDefs.options || {};
+			logger.debug(`setupDefaultPanel(): defaultPanelDefs.options → ${defaultPanelDefs.options}`);
             defaultPanelDefs.options.fieldList = fieldList;
         }
 
@@ -288,6 +304,7 @@ class DetailSideRecordView extends PanelsContainerRecordView {
             });
 
             const fieldDefs = this.getMetadata().get(['entityDefs', this.entityType, 'fields']) || {};
+			logger.debug(`setupDefaultPanel(): fieldDefs → ${fieldDefs}`);
 
             defaultPanelDefs.options.fieldList = fieldList.filter(item => {
                 const defs = fieldDefs[item.name] || {}
@@ -297,6 +314,7 @@ class DetailSideRecordView extends PanelsContainerRecordView {
         }
 
         this.panelList.unshift(defaultPanelDefs);
+		logger.debug('<<< Exiting setupDefaultPanel()');
     }
 }
 

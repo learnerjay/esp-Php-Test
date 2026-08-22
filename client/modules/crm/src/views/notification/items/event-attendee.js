@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,6 +28,7 @@
  ************************************************************************/
 
 define('crm:views/notification/items/event-attendee', ['views/notification/items/base'], function (Dep) {
+logger.debug(`>>> Entering define(messageName=${messageName})`);
 
     return Dep.extend({
 
@@ -45,11 +47,14 @@ define('crm:views/notification/items/event-attendee', ['views/notification/items
         `,
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             let data = this.model.get('data') || {};
 
             this.userId = data.userId;
+			logger.debug(`setup(): data → ${data}`);
 
             this.messageData['entityType'] = this.translateEntityType(data.entityType);
+			logger.debug(`setup(): this.userId → ${this.userId}`);
 
             this.messageData['entity'] =
                 $('<a>')
@@ -57,6 +62,7 @@ define('crm:views/notification/items/event-attendee', ['views/notification/items
                     .attr('data-id', data.entityId)
                     .attr('data-scope', data.entityType)
                     .text(data.entityName);
+				logger.debug(`define(messageName=${messageName}): this.userId → ${this.userId}`);
 
             this.messageData['user'] =
                 $('<a>')
@@ -66,6 +72,7 @@ define('crm:views/notification/items/event-attendee', ['views/notification/items
                     .text(data.userName);
 
             this.createMessage();
+			logger.debug('<<< Exiting setup()');
         },
     });
 });

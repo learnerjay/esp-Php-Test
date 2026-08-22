@@ -27,12 +27,14 @@
  ************************************************************************/
 
 import DetailRecordView from 'views/record/detail';
+const logger = console;
 
 export default class extends DetailRecordView {
 
     hasModifyDetailLayout = true
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.setupFieldsBehaviour();
@@ -43,10 +45,12 @@ export default class extends DetailRecordView {
             this.setFieldNotReadOnly('assignedUser');
         } else {
             this.setFieldReadOnly('assignedUser');
+			logger.debug('<<< Exiting setup()');
         }
     }
 
     modifyDetailLayout(layout) {
+		logger.debug(`>>> Entering modifyDetailLayout(layout=${layout})`);
         layout.filter(panel => panel.tabLabel === '$label:SMTP').forEach(panel => {
             panel.rows.forEach(row => {
                 row.forEach(item => {
@@ -54,6 +58,7 @@ export default class extends DetailRecordView {
 
                     if (labelText && labelText.indexOf('SMTP ') === 0) {
                         item.labelText = Espo.Utils.upperCaseFirst(labelText.substring(5));
+						logger.debug(`<<< Exiting modifyDetailLayout(layout=${layout})`);
                     }
                 });
             })
@@ -61,6 +66,7 @@ export default class extends DetailRecordView {
     }
 
     setupFieldsBehaviour() {
+		logger.debug('>>> Entering setupFieldsBehaviour()');
         this.controlStatusField();
 
         this.listenTo(this.model, 'change:status', (model, value, o) => {
@@ -79,12 +85,15 @@ export default class extends DetailRecordView {
             this.setFieldReadOnly('fetchSince');
         } else {
             this.setFieldNotReadOnly('fetchSince');
+			logger.debug('<<< Exiting setupFieldsBehaviour()');
         }
     }
 
     controlStatusField() {
+		logger.debug('>>> Entering controlStatusField()');
         const list = ['username', 'port', 'host', 'monitoredFolders'];
 
+		logger.debug(`controlStatusField(): list → ${list}`);
         if (this.model.get('status') === 'Active' && this.model.get('useImap')) {
             list.forEach(item => {
                 this.setFieldRequired(item);
@@ -96,10 +105,13 @@ export default class extends DetailRecordView {
         list.forEach(item => {
             this.setFieldNotRequired(item);
         });
+		logger.debug('<<< Exiting controlStatusField()');
     }
 
     wasFetched() {
+		logger.debug('>>> Entering wasFetched()');
         if (!this.model.isNew()) {
+		logger.debug('<<< Exiting wasFetched()');
             return !!((this.model.get('fetchData') || {}).lastUID);
         }
 
@@ -107,6 +119,7 @@ export default class extends DetailRecordView {
     }
 
     initSslFieldListening() {
+		logger.debug('>>> Entering initSslFieldListening()');
         this.listenTo(this.model, 'change:security', (model, value, o) => {
             if (!o.ui) {
                 return;
@@ -127,19 +140,23 @@ export default class extends DetailRecordView {
                     this.model.set('smtpPort', 587);
                 } else {
                     this.model.set('smtpPort', 25);
+					logger.debug('<<< Exiting initSslFieldListening()');
                 }
             }
         });
     }
 
     initSmtpFieldsControl() {
+		logger.debug('>>> Entering initSmtpFieldsControl()');
         this.controlSmtpFields();
 
         this.listenTo(this.model, 'change:useSmtp', this.controlSmtpFields, this);
         this.listenTo(this.model, 'change:smtpAuth', this.controlSmtpFields, this);
+		logger.debug('<<< Exiting initSmtpFieldsControl()');
     }
 
     controlSmtpFields() {
+		logger.debug('>>> Entering controlSmtpFields()');
         if (this.model.get('useSmtp')) {
             this.showField('smtpHost');
             this.showField('smtpPort');
@@ -167,9 +184,11 @@ export default class extends DetailRecordView {
         this.setFieldNotRequired('smtpHost');
         this.setFieldNotRequired('smtpPort');
         this.setFieldNotRequired('smtpUsername');
+		logger.debug('<<< Exiting controlSmtpFields()');
     }
 
     controlSmtpAuthField() {
+		logger.debug('>>> Entering controlSmtpAuthField()');
         if (this.model.get('smtpAuth')) {
             this.showField('smtpUsername');
             this.showField('smtpPassword');
@@ -183,5 +202,6 @@ export default class extends DetailRecordView {
         this.hideField('smtpPassword');
         this.hideField('smtpAuthMechanism');
         this.setFieldNotRequired('smtpUsername');
+		logger.debug('<<< Exiting controlSmtpAuthField()');
     }
 }

@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -28,12 +29,15 @@
 
 define('crm:views/mass-email/record/row-actions/for-campaign',
 ['views/record/row-actions/relationship-no-unlink'], function (Dep) {
+logger.debug(`>>> Entering function(Dep=${Dep})`);
 
     return Dep.extend({
 
         getActionList: function () {
+			logger.debug('>>> Entering getActionList()');
             var actionList = Dep.prototype.getActionList.call(this);
 
+			logger.debug(`getActionList(): actionList → ${actionList}`);
             if (this.options.acl.edit && !~['Complete'].indexOf(this.model.get('status'))) {
                 actionList.unshift({
                     action: 'sendTest',
@@ -44,6 +48,7 @@ define('crm:views/mass-email/record/row-actions/for-campaign',
                 });
             }
 
+			logger.debug('<<< Exiting getActionList()');
             return actionList;
         }
     });

@@ -27,18 +27,21 @@
  ************************************************************************/
 
 import ListView from 'views/list';
+const logger = console;
 
 class EmailAccountListView extends ListView {
 
     keepCurrentRootUrl = true
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.options.params = this.options.params || {};
         const params = this.options.params || {};
 
         this.userId = params.userId;
 
         super.setup();
+		logger.debug(`setup(): this.userId → ${this.userId}`);
 
         if (this.userId) {
             this.collection.where = [{
@@ -46,29 +49,37 @@ class EmailAccountListView extends ListView {
                 field: 'assignedUserId',
                 value: params.userId,
             }];
+				logger.debug('<<< Exiting setup()');
         }
     }
 
     setupSearchPanel() {
+		logger.debug('>>> Entering setupSearchPanel()');
         if (this.userId || !this.getUser().isAdmin()) {
             this.searchPanel = false;
 
+			logger.debug(`setupSearchPanel(): this.searchPanel → ${this.searchPanel}`);
             this.searchManager.reset();
 
             return;
         }
 
         super.setupSearchPanel();
+		logger.debug('<<< Exiting setupSearchPanel()');
     }
 
     getCreateAttributes() {
+		logger.debug('>>> Entering getCreateAttributes()');
         const attributes = {};
 
         if (this.options.params.userId) {
             attributes.assignedUserId = this.options.params.userId;
+			logger.debug(`getCreateAttributes(): attributes.assignedUserId → ${attributes.assignedUserId}`);
             attributes.assignedUserName = this.options.params.userName || this.options.params.userId;
+			logger.debug(`getCreateAttributes(): attributes.assignedUserName → ${attributes.assignedUserName}`);
         }
 
+		logger.debug('<<< Exiting getCreateAttributes()');
         return attributes;
     }
 }

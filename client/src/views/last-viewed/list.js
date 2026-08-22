@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ListView from 'views/list';
+const logger = console;
 
 export default class extends ListView {
 
@@ -34,8 +35,10 @@ export default class extends ListView {
     createButton = false
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.collection.url = 'LastViewed';
+		logger.debug('<<< Exiting setup()');
     }
 }

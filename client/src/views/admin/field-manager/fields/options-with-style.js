@@ -27,12 +27,14 @@
  ************************************************************************/
 
 import OptionsView from 'views/admin/field-manager/fields/options';
+const logger = console;
 
 export default class extends OptionsView {
 
     noDragHandle = true
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.optionsStyleMap = this.model.get('style') || {};
@@ -46,17 +48,21 @@ export default class extends OptionsView {
             'primary',
         ];
 
+		logger.debug(`setup(): this.styleList → ${this.styleList}`);
         this.addActionHandler('selectOptionItemStyle', (e, target) => {
             const style = target.dataset.style;
             const value = target.dataset.value;
 
             this.changeStyle(value, style);
         })
+		logger.debug('<<< Exiting setup()');
     }
 
     changeStyle(value, style) {
+		logger.debug(`>>> Entering changeStyle(value=${value},style=${style})`);
         const val = CSS.escape(value);
 
+		logger.debug(`changeStyle(value=${value},style=${style}): val → ${val}`);
         this.$el
             .find(`[data-action="selectOptionItemStyle"][data-value="${val}"] .check-icon`)
             .addClass('hidden');
@@ -78,12 +84,15 @@ export default class extends OptionsView {
         }
 
         this.optionsStyleMap[value] = style;
+		logger.debug(`<<< Exiting changeStyle(value=${value},style=${style})`);
     }
 
     getItemHtml(value) {
+		logger.debug(`>>> Entering getItemHtml(value=${value})`);
         // Do not use the `html` method to avoid XSS.
 
         const html = super.getItemHtml(value);
+		logger.debug(`getItemHtml(value=${value}): html → ${html}`);
 
         const styleList = this.styleList;
         const styleMap = this.optionsStyleMap;
@@ -105,6 +114,7 @@ export default class extends OptionsView {
             }
 
             const text = this.getLanguage().translateOption(item, 'style', 'LayoutManager');
+			logger.debug(`getItemHtml(value=${value}): text → ${text}`);
 
             const $li = $('<li>')
                 .append(
@@ -148,13 +158,18 @@ export default class extends OptionsView {
         $item.find('.item-text').addClass(`text-${style}`);
         $item.addClass('link-group-item-with-columns');
 
+		logger.debug(`<<< Exiting getItemHtml(value=${value})`);
         return $item.get(0).outerHTML;
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const data = super.fetch();
 
+		const _start_fetch = Date.now();
+		logger.debug(`fetch(): data → ${data}`);
         data.style = {};
+		logger.debug(`fetch(): data.style → ${data.style}`);
 
         (data.options || []).forEach(item => {
             const style = this.optionsStyleMap[item];
@@ -166,6 +181,8 @@ export default class extends OptionsView {
             data.style[item] = style;
         });
 
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 }

@@ -28,6 +28,7 @@
 
 import View from 'view';
 import type {Button, DropdownItem} from 'views/record/detail';
+const logger = console;
 import {ButtonComponent, DropdownItemComponent} from 'components/controls';
 import {h, fragment, VNode} from 'bullbone';
 
@@ -51,6 +52,7 @@ export default class DetailRecordButtonsView extends View<{
         const buttons: any[] = [];
 
         data.buttonList.forEach(it => {
+			logger.debug('>>> Entering content()');
             let className = this.options.actionClassName;
 
             if (it.iconClass && !(it.label || it.labelTranslation || it.text || it.html)) {
@@ -135,6 +137,8 @@ export default class DetailRecordButtonsView extends View<{
             );
         }
 
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return fragment(elements);
     }
 
@@ -142,6 +146,7 @@ export default class DetailRecordButtonsView extends View<{
         const data = this.options.dataProvider();
 
         const dropdownEmpty = data.dropdownItemList.filter(it => it && !it.hidden).length === 0;
+		logger.debug(`data(): dropdownEmpty → ${dropdownEmpty}`);
 
         const dropdownItemList = data.dropdownItemList
             .filter(it => it === false || !it.hidden)

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import PhoneFieldView from 'views/fields/phone';
+const logger = console;
 
 class ForeignPhoneFieldView extends PhoneFieldView {
 
@@ -34,10 +35,12 @@ class ForeignPhoneFieldView extends PhoneFieldView {
     readOnly = true
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         // Numeric search does not work for foreign.
         this.isNumeric = false;
+		logger.debug(`setup(): this.isNumeric → ${this.isNumeric}`);
     }
 }
 

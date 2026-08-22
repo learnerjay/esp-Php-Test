@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,12 +28,15 @@
  ************************************************************************/
 
 define('crm:views/record/row-actions/relationship-target', ['views/record/row-actions/relationship-unlink-only'], function (Dep) {
+logger.debug(`>>> Entering define(getActionList=${getActionList})`);
 
     return Dep.extend({
 
         getActionList: function () {
+			logger.debug('>>> Entering getActionList()');
             var list = Dep.prototype.getActionList.call(this);
 
+			logger.debug(`getActionList(): list → ${list}`);
             if (this.options.acl.edit) {
                 if (this.model.get('isOptedOut')) {
                     list.push({
@@ -55,6 +59,7 @@ define('crm:views/record/row-actions/relationship-target', ['views/record/row-ac
                 }
             }
 
+			logger.debug('<<< Exiting getActionList()');
             return list;
         },
     });

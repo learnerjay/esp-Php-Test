@@ -43,6 +43,8 @@ trait PreferencesSetter
 
     public function setPreferences(Preferences $preferences): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->preferences = $preferences;
+		error_log(sprintf('>>> Entering setPreferences($preferences=%s)', is_scalar($preferences) ? $preferences : gettype($preferences)));
     }
 }

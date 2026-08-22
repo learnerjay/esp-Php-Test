@@ -30,6 +30,7 @@
 
 import BaseFieldView from 'views/fields/base';
 import Select from 'ui/select';
+const logger = console;
 import {BaseOptions as BaseOptions} from 'views/fields/base';
 import {BaseParams as BaseParams} from 'views/fields/base';
 import {BaseViewSchema} from 'views/fields/base';
@@ -58,14 +59,17 @@ export default class BoolFieldView<
     initialSearchIsNotIdle = true
 
     data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         data.valueIsSet = this.model.has(this.name);
 
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     protected afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.mode === this.MODE_SEARCH && this.$element) {
@@ -74,24 +78,30 @@ export default class BoolFieldView<
             });
 
             Select.init(this.$element);
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const element = this.mainInputElement as HTMLInputElement | null
 
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
         const value = element?.checked
 
         const data = {} as Record<string, any>;
 
         data[this.name] = value;
 
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 
     fetchSearch() {
+		logger.debug('>>> Entering fetchSearch()');
         const type = this.$element?.val();
 
+		logger.debug(`fetchSearch(): type → ${type}`);
         if (!type) {
             return null;
         }
@@ -115,6 +125,7 @@ export default class BoolFieldView<
             };
         }
 
+		logger.debug('<<< Exiting fetchSearch()');
         return {
             type: type,
             data: {
@@ -124,6 +135,8 @@ export default class BoolFieldView<
     }
 
     protected getSearchType(): string {
+		logger.debug('>>> Entering getSearchType()');
+		logger.debug('<<< Exiting getSearchType()');
         return this.getSearchParamsData().type ?? this.searchParams?.type ?? 'isTrue';
     }
 }

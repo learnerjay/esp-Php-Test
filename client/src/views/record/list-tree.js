@@ -31,6 +31,7 @@
 import ListRecordView from 'views/record/list';
 import RecordModal from 'helpers/record-modal';
 import ListTreeDraggableHelper from 'helpers/list/misc/list-tree-draggable';
+const logger = console;
 
 class ListTreeRecordView extends ListRecordView {
 
@@ -85,11 +86,14 @@ class ListTreeRecordView extends ListRecordView {
 
     // noinspection JSCheckFunctionSignatures
     data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         data.createDisabled = this.createDisabled;
+		logger.debug(`data(): data.createDisabled → ${data.createDisabled}`);
 
         data.showRoot = this.showRoot;
+		logger.debug(`data(): data.showRoot → ${data.showRoot}`);
 
         if (data.showRoot) {
             data.rootName = this.rootName || this.translate('Top Level');
@@ -97,44 +101,58 @@ class ListTreeRecordView extends ListRecordView {
 
         if (this.level === 0 && this.selectable && (this.selectedData || {}).id === null) {
             data.rootIsSelected = true;
+			logger.debug(`data(): data.rootIsSelected → ${data.rootIsSelected}`);
         }
 
         if (this.level === 0) {
             data.isExpanded = this.isExpanded;
+			logger.debug(`data(): data.isExpanded → ${data.isExpanded}`);
         }
 
         data.noData = data.createDisabled && !data.rowDataList.length && !data.showRoot;
+		logger.debug(`data(): data.noData → ${data.noData}`);
         data.expandToggleInactive = this.expandToggleInactive;
+		logger.debug(`data(): data.expandToggleInactive → ${data.expandToggleInactive}`);
         data.hasExpandToggle = !this.getUser().isPortal();
 
         data.isEditable = this.level === 0 && !this.readOnly;
 
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         if ('selectable' in this.options) {
             this.selectable = this.options.selectable;
         }
 
+		logger.debug(`setup(): this.selectable → ${this.selectable}`);
         this.readOnly = this.options.readOnly;
         this.createDisabled = this.readOnly || this.options.createDisabled || this.createDisabled;
+		logger.debug(`setup(): this.readOnly → ${this.readOnly}`);
         this.isExpanded = this.options.isExpanded;
 
+		logger.debug(`setup(): this.createDisabled → ${this.createDisabled}`);
         if ('showRoot' in this.options) {
             this.showRoot = this.options.showRoot;
+			logger.debug(`setup(): this.isExpanded → ${this.isExpanded}`);
 
             if ('rootName' in this.options) {
+				logger.debug(`setup(): this.showRoot → ${this.showRoot}`);
                 this.rootName = this.options.rootName;
             }
         }
 
+		logger.debug(`setup(): this.rootName → ${this.rootName}`);
         if ('level' in this.options) {
             this.level = this.options.level;
         }
 
+		logger.debug(`setup(): this.level → ${this.level}`);
         this.rootView = this.options.rootView || this;
 
+		logger.debug(`setup(): this.rootView → ${this.rootView}`);
         if (this.level === 0) {
             this.selectedData = {
                 id: null,
@@ -143,12 +161,14 @@ class ListTreeRecordView extends ListRecordView {
             };
         }
 
+		logger.debug(`setup(): this.selectedData → ${this.selectedData}`);
         if ('selectedData' in this.options) {
             this.selectedData = this.options.selectedData;
         }
 
         this.entityType = this.collection.entityType;
 
+		logger.debug(`setup(): this.entityType → ${this.entityType}`);
         this.moveSupported = !!this.getMetadata().get(`entityDefs.${this.entityType}.fields.order`);
 
         super.setup();
@@ -165,6 +185,7 @@ class ListTreeRecordView extends ListRecordView {
                         this.setSelected(o.id);
 
                         o.selectedData = this.selectedData;
+						logger.debug(`setup(): o.selectedData → ${o.selectedData}`);
                     }
                 }
 
@@ -177,6 +198,7 @@ class ListTreeRecordView extends ListRecordView {
         if (this.level === 0) {
             this.once('after:render', () => {
                 const collection = /** @type {import('collections/tree').default} */this.collection;
+				logger.debug(`setup(): collection → ${collection}`);
 
                 if (collection.openPath) {
                     /**
@@ -188,6 +210,7 @@ class ListTreeRecordView extends ListRecordView {
                         const id = path.shift()
 
                         const itemView = view.getItemViews().find(view => view.model.id === id);
+						logger.debug(`open(view=${view},path=${path}): itemView → ${itemView}`);
 
                         if (!itemView) {
                             return;
@@ -200,11 +223,13 @@ class ListTreeRecordView extends ListRecordView {
                         }
 
                         await open(itemView.getChildrenView(), path);
+						logger.debug(`<<< Exiting open(view=${view},path=${path})`);
                     }
 
                     open(this, collection.openPath);
 
                     collection.openPath = null;
+					logger.debug(`setup(): collection.openPath → ${collection.openPath}`);
                 }
             });
         }
@@ -215,24 +240,29 @@ class ListTreeRecordView extends ListRecordView {
 
                 if (index > -1) {
                     this.rowList.splice(index, 1);
+					logger.debug('<<< Exiting setup()');
                 }
             }
         });
     }
 
     onRemove() {
+		logger.debug('>>> Entering onRemove()');
         super.onRemove();
 
         if (this.draggableHelper) {
             this.draggableHelper.destroy();
+			logger.debug('<<< Exiting onRemove()');
         }
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.level === 0 && !this.readOnly && this.moveSupported) {
             this.initDraggableRoot();
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
@@ -240,6 +270,7 @@ class ListTreeRecordView extends ListRecordView {
      * @param {string|null} id
      */
     setSelected(id) {
+		logger.debug(`>>> Entering setSelected(id=${id})`);
         if (id === null) {
             this.selectedData.id = null;
         } else {
@@ -248,15 +279,18 @@ class ListTreeRecordView extends ListRecordView {
 
         this.rowList.forEach(key => {
             const view = /** @type module:views/record/list-tree-item */this.getView(key);
+			logger.debug(`setSelected(id=${id}): view → ${view}`);
 
             if (view.model.id === id) {
                 view.setIsSelected();
             } else {
                 view.isSelected = false;
+				logger.debug(`setSelected(id=${id}): view.isSelected → ${view.isSelected}`);
             }
 
             if (view.hasView('children')) {
                 view.getChildrenView().setSelected(id);
+				logger.debug(`<<< Exiting setSelected(id=${id})`);
             }
         });
     }
@@ -265,22 +299,29 @@ class ListTreeRecordView extends ListRecordView {
      * @return {import('views/record/list-tree-item').default[]}
      */
     getItemViews() {
+		logger.debug('>>> Entering getItemViews()');
+		logger.debug('<<< Exiting getItemViews()');
         return this.rowList.map(key => this.getView(key));
     }
 
     buildRows(callback) {
+		logger.debug(`>>> Entering buildRows(callback=${callback})`);
         this.checkedList = [];
         this.rowList = [];
 
+		logger.debug(`buildRows(callback=${callback}): this.checkedList → ${this.checkedList}`);
         if (this.collection.length > 0) {
             this.wait(true);
+			logger.debug(`buildRows(callback=${callback}): this.rowList → ${this.rowList}`);
 
             const modelList = this.collection.models;
             const count = modelList.length;
+			logger.debug(`buildRows(callback=${callback}): count → ${count}`);
             let built = 0;
 
             modelList.forEach(model => {
                 const key = model.id;
+				logger.warn(`buildRows(callback=${callback}): key → ${key}`);
 
                 this.rowList.push(key);
 
@@ -316,27 +357,37 @@ class ListTreeRecordView extends ListRecordView {
         if (typeof callback === 'function') {
             callback();
         }
+		logger.debug(`<<< Exiting buildRows(callback=${callback})`);
     }
 
     getRowSelector(id) {
+		logger.debug(`>>> Entering getRowSelector(id=${id})`);
+		logger.debug(`<<< Exiting getRowSelector(id=${id})`);
         return 'li[data-id="' + id + '"]';
     }
 
     getCellSelector(model, item) {
+		logger.debug(`>>> Entering getCellSelector(model=${model},item=${item})`);
+		logger.debug(`<<< Exiting getCellSelector(model=${model},item=${item})`);
         return `${this.getSelector() + this.getRowSelector(model.id)} span.cell[data-name="${item.name}"]`;
     }
 
     getCreateAttributes() {
+		logger.debug('>>> Entering getCreateAttributes()');
+		logger.debug('<<< Exiting getCreateAttributes()');
         return {};
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionCreate(data, e) {
+		logger.debug(`>>> Entering actionCreate(data=${data},e=${e})`);
         e.stopPropagation();
 
         const attributes = this.getCreateAttributes();
+		logger.debug(`actionCreate(data=${data},e=${e}): attributes → ${attributes}`);
 
         let maxOrder = 0;
+		logger.debug(`actionCreate(data=${data},e=${e}): maxOrder → ${maxOrder}`);
 
         this.collection.models.forEach(m => {
             if (m.get('order') > maxOrder) {
@@ -345,9 +396,12 @@ class ListTreeRecordView extends ListRecordView {
         });
 
         attributes.order = maxOrder + 1;
+		logger.debug(`actionCreate(data=${data},e=${e}): attributes.order → ${attributes.order}`);
 
         attributes.parentId = null;
+		logger.debug(`actionCreate(data=${data},e=${e}): attributes.parentId → ${attributes.parentId}`);
         attributes.parentName = null;
+		logger.debug(`actionCreate(data=${data},e=${e}): attributes.parentName → ${attributes.parentName}`);
 
         if (this.model) {
             attributes.parentId = this.model.id;
@@ -366,8 +420,11 @@ class ListTreeRecordView extends ListRecordView {
                 model.set('childCollection', collection.createSeed());
 
                 if (model.attributes.parentId !== attributes.parentId) {
+					logger.debug(`actionCreate(data=${data},e=${e}): helper → ${helper}`);
+					logger.debug(`actionCreate(data=${data},e=${e}): collection → ${collection}`);
                     let v = this;
 
+					logger.debug(`actionCreate(data=${data},e=${e}): v → ${v}`);
                     while (1) {
                         if (v.level) {
                             v = v.getParentView().getParentView();
@@ -377,6 +434,8 @@ class ListTreeRecordView extends ListRecordView {
                     }
 
                     v.collection.fetch();
+					const _start_actionCreate = Date.now();
+					logger.info(`actionCreate(data=${data}, e=${e}): API call took ${Date.now() - _start_actionCreate} ms`);
 
                     return;
                 }
@@ -384,10 +443,12 @@ class ListTreeRecordView extends ListRecordView {
                 this.collection.fetch();
             },
         });
+		logger.debug(`<<< Exiting actionCreate(data=${data},e=${e})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionSelectRoot() {
+		logger.debug('>>> Entering actionSelectRoot()');
         this.trigger('select', {id: null});
 
         if (this.selectable) {
@@ -395,6 +456,7 @@ class ListTreeRecordView extends ListRecordView {
             this.$el.find('a.link[data-action="selectRoot"]').addClass('text-bold');
 
             this.setSelected(null);
+			logger.debug('<<< Exiting actionSelectRoot()');
         }
     }
 
@@ -402,11 +464,13 @@ class ListTreeRecordView extends ListRecordView {
      * @private
      */
     initDraggableRoot() {
+		logger.debug('>>> Entering initDraggableRoot()');
         if (!this.draggableHelper) {
             this.draggableHelper = new ListTreeDraggableHelper(this);
         }
 
         this.draggableHelper.init();
+		logger.debug('<<< Exiting initDraggableRoot()');
     }
 }
 

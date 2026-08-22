@@ -27,14 +27,18 @@
  ************************************************************************/
 
 import LayoutIndexView from 'views/admin/layouts/index';
+const logger = console;
 
 class LayoutsView extends LayoutIndexView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         const setId = this.setId = this.options.layoutSetId;
 
+		logger.debug(`setup(): setId → ${setId}`);
         this.baseUrl = `#LayoutSet/editLayouts/id=${setId}`;
 
+		logger.debug(`setup(): this.baseUrl → ${this.baseUrl}`);
         super.setup();
 
         this.wait(
@@ -43,20 +47,27 @@ class LayoutsView extends LayoutIndexView {
                 .then(m => {
                     this.sModel = m;
                     m.id = setId;
+					logger.debug(`setup(): this.sModel → ${this.sModel}`);
+					logger.debug(`setup(): m.id → ${m.id}`);
 
                     return m.fetch();
                 })
         );
+		logger.info(`setup(): API call took ${Date.now() - _start_setup} ms`);
     }
 
     getLayoutScopeDataList() {
+		logger.debug('>>> Entering getLayoutScopeDataList()');
         const dataList = [];
         const list = this.sModel.get('layoutList') || [];
+		logger.debug(`getLayoutScopeDataList(): dataList → ${dataList}`);
+		logger.debug(`getLayoutScopeDataList(): list → ${list}`);
 
         const scopeList = [];
 
         list.forEach(item => {
             const arr = item.split('.');
+			logger.debug(`getLayoutScopeDataList(): arr → ${arr}`);
             const scope = arr[0];
 
             if (scopeList.includes(scope)) {
@@ -70,7 +81,10 @@ class LayoutsView extends LayoutIndexView {
             const o = {};
 
             o.scope = scope;
+			logger.debug(`getLayoutScopeDataList(): o.scope → ${o.scope}`);
+			logger.debug(`getLayoutScopeDataList(): o.typeDataList → ${o.typeDataList}`);
             o.url = this.baseUrl + '&scope=' + scope;
+			logger.debug(`getLayoutScopeDataList(): o.url → ${o.url}`);
             o.typeDataList = [];
 
             const typeList = [];
@@ -94,16 +108,20 @@ class LayoutsView extends LayoutIndexView {
             });
 
             o.typeList = typeList;
+			logger.debug(`getLayoutScopeDataList(): o.typeList → ${o.typeList}`);
 
             dataList.push(o);
         });
 
+		logger.debug('<<< Exiting getLayoutScopeDataList()');
         return dataList;
     }
 
     getHeaderHtml() {
+		logger.debug('>>> Entering getHeaderHtml()');
         const separatorHtml = ' <span class="breadcrumb-separator"><span></span></span> ';
 
+		logger.debug('<<< Exiting getHeaderHtml()');
         return $('<span>')
             .append(
                 $('<a>')
@@ -121,9 +139,12 @@ class LayoutsView extends LayoutIndexView {
     }
 
     navigate(scope, type) {
+		logger.debug(`>>> Entering navigate(scope=${scope},type=${type})`);
         const url = '#LayoutSet/editLayouts/id=' + this.setId + '&scope=' + scope + '&type=' + type;
 
+		logger.debug(`navigate(scope=${scope},type=${type}): url → ${url}`);
         this.getRouter().navigate(url, {trigger: false});
+		logger.debug(`<<< Exiting navigate(scope=${scope},type=${type})`);
     }
 }
 

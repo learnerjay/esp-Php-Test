@@ -32,6 +32,7 @@ import type AclManager from 'acl-manager';
 import type Model from 'model';
 import type User from 'models/user';
 import _ from 'underscore';
+const logger = console;
 
 export interface AccessDefs {
     /**
@@ -264,6 +265,7 @@ const Utils = {
             }
         }
 
+		logger.debug(`<<< Exiting checkActionAvailability(helper=${helper},item=${item})`);
         return true;
     },
 
@@ -427,6 +429,7 @@ const Utils = {
                 break;
         }
 
+		logger.debug(`<<< Exiting convert(string=${string},p=${p})`);
         return result;
     },
 
@@ -437,6 +440,8 @@ const Utils = {
      */
     isObject: function (obj: unknown): boolean {
         if (obj === null) {
+			logger.debug(`>>> Entering isObject(obj=${obj})`);
+		logger.debug(`<<< Exiting isObject(obj=${obj})`);
             return false;
         }
 
@@ -482,6 +487,8 @@ const Utils = {
      * @param a2 An argument 2.
      */
     areEqual: function (a1: unknown, a2: unknown): boolean {
+		logger.debug(`>>> Entering areEqual(a1=${a1},a2=${a2})`);
+		logger.debug(`<<< Exiting areEqual(a1=${a1},a2=${a2})`);
         return _.isEqual(a1, a2);
     },
 
@@ -497,6 +504,7 @@ const Utils = {
         if (module) {
             module = this.camelCaseToHyphen(module);
             name = this.camelCaseToHyphen(name).split('.').join('/');
+			logger.debug(`composeClassName(module=${module},name=${name},location=${location}): module → ${module}`);
             location = this.camelCaseToHyphen(location || '');
 
             return module + ':' + location + '/' + name;
@@ -504,6 +512,8 @@ const Utils = {
 
         name = this.camelCaseToHyphen(name).split('.').join('/');
 
+		logger.debug(`composeClassName(module=${module},name=${name},location=${location}): name → ${name}`);
+		logger.debug(`<<< Exiting composeClassName(module=${module},name=${name},location=${location})`);
         return location + '/' + name;
     },
 
@@ -530,6 +540,8 @@ const Utils = {
 
         name = this.camelCaseToHyphen(name).split('.').join('/');
 
+		logger.debug(`composeViewClassName(name=${name}): name → ${name}`);
+		logger.debug(`<<< Exiting composeViewClassName(name=${name})`);
         return `views/${name}`;
     },
 
@@ -540,9 +552,11 @@ const Utils = {
      * @param string A string.
      */
     toDom: function (string: string): string {
+		logger.debug(`>>> Entering toDom(string=${string})`);
         return Utils.convert(string, 'c-h')
             .split('.')
             .join('-');
+			logger.debug(`<<< Exiting toDom(string=${string})`);
     },
 
     /**
@@ -552,6 +566,8 @@ const Utils = {
      */
     lowerCaseFirst: function (string: string): string {
         if (string === null) {
+			logger.debug(`>>> Entering lowerCaseFirst(string=${string})`);
+		logger.debug(`<<< Exiting lowerCaseFirst(string=${string})`);
             return string;
         }
 
@@ -565,6 +581,8 @@ const Utils = {
      */
     upperCaseFirst: function (string: string): string {
         if (string === null) {
+			logger.debug(`>>> Entering upperCaseFirst(string=${string})`);
+		logger.debug(`<<< Exiting upperCaseFirst(string=${string})`);
             return string;
         }
 
@@ -578,6 +596,8 @@ const Utils = {
      */
     hyphenToUpperCamelCase: function (string: string): string {
         if (string === null) {
+			logger.debug(`>>> Entering hyphenToUpperCamelCase(string=${string})`);
+			logger.debug(`<<< Exiting hyphenToUpperCamelCase(string=${string})`);
             return string;
         }
 
@@ -585,6 +605,8 @@ const Utils = {
             string.replace(
                 /-([a-z])/g,
                 function (g) {
+					logger.debug(`>>> Entering function(g=${g})`);
+					logger.debug(`<<< Exiting function(g=${g})`);
                     return g[1].toUpperCase();
                 }
             )
@@ -598,6 +620,8 @@ const Utils = {
      */
     hyphenToCamelCase: function (string: string): string {
         if (string === null) {
+			logger.debug(`>>> Entering hyphenToCamelCase(string=${string})`);
+			logger.debug(`<<< Exiting hyphenToCamelCase(string=${string})`);
             return string;
         }
 
@@ -615,7 +639,9 @@ const Utils = {
      * @param string A string.
      */
     camelCaseToHyphen: function (string: string) {
+		logger.debug(`>>> Entering camelCaseToHyphen(string=${string})`);
         if (string === null) {
+		logger.debug(`<<< Exiting camelCaseToHyphen(string=${string})`);
             return string;
         }
 
@@ -629,6 +655,8 @@ const Utils = {
      */
     trimSlash: function (string: string): string {
         if (string.slice(-1) === '/') {
+			logger.debug(`>>> Entering trimSlash(string=${string})`);
+		logger.debug(`<<< Exiting trimSlash(string=${string})`);
             return string.slice(0, -1);
         }
 
@@ -642,6 +670,8 @@ const Utils = {
      */
     parseUrlOptionsParam: function (string: string): Record<string, string | boolean> {
         if (!string) {
+			logger.debug(`>>> Entering parseUrlOptionsParam(string=${string})`);
+			logger.debug(`<<< Exiting parseUrlOptionsParam(string=${string})`);
             return {};
         }
 
@@ -654,6 +684,7 @@ const Utils = {
         if (typeof string !== 'undefined') {
             string.split('&').forEach(item => {
                 const p = item.split('=');
+				logger.debug(`parseUrlOptionsParam(string=${string}): p → ${p}`);
 
                 options[p[0]] = true;
 
@@ -678,6 +709,8 @@ const Utils = {
         key = (keyMap as Record<string, string>)[key] ?? key;
 
         if (event.shiftKey) {
+			logger.debug(`>>> Entering getKeyFromKeyEvent(event=${event})`);
+			logger.debug(`<<< Exiting getKeyFromKeyEvent(event=${event})`);
             key = 'Shift+' + key;
         }
 
@@ -689,6 +722,7 @@ const Utils = {
             key = 'Control+' + key;
         }
 
+		logger.warn(`getKeyFromKeyEvent(event=${event}): key → ${key}`);
         return key;
     },
 
@@ -700,6 +734,8 @@ const Utils = {
      */
     isKeyEventInTextInput: function (event: KeyboardEvent): boolean {
         if (!(event.target instanceof HTMLElement)) {
+			logger.debug(`>>> Entering isKeyEventInTextInput(event=${event})`);
+			logger.debug(`<<< Exiting isKeyEventInTextInput(event=${event})`);
             return false;
         }
 
@@ -731,6 +767,8 @@ const Utils = {
      * @internal
      */
     generateId: function (): string {
+		logger.debug('>>> Entering generateId()');
+		logger.debug('<<< Exiting generateId()');
         return (Math.floor(Math.random() * 10000001)).toString()
     },
 
@@ -743,8 +781,10 @@ const Utils = {
         let baseUrl = window.location.origin + window.location.pathname;
 
         if (baseUrl.slice(-1) !== '/') {
+			logger.debug('>>> Entering obtainBaseUrl()');
             baseUrl = window.location.pathname.includes('.') ?
                 baseUrl.slice(0, baseUrl.lastIndexOf('/')) + '/' :
+			logger.debug('<<< Exiting obtainBaseUrl()');
                 baseUrl + '/';
         }
 
@@ -761,6 +801,7 @@ Espo.Utils = Utils;
 export default Utils;
 
 function _processAfterActionDropdown($target: JQuery) {
+	logger.debug('>>> Entering _processAfterActionDropdown()');
     const $dropdown = $target.closest('.dropdown-menu');
 
     if (!$dropdown.length) {
@@ -774,6 +815,7 @@ function _processAfterActionDropdown($target: JQuery) {
     }
 
     let isDisabled = false;
+	logger.debug(`_processAfterActionDropdown(): isDisabled → ${isDisabled}`);
 
     if ($dropdownToggle.attr('disabled')) {
         isDisabled = true;
@@ -790,4 +832,5 @@ function _processAfterActionDropdown($target: JQuery) {
     if (isDisabled) {
         $dropdownToggle.attr('disabled', 'disabled').addClass('disabled');
     }
+	logger.debug('<<< Exiting _processAfterActionDropdown()');
 }

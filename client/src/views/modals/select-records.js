@@ -31,6 +31,7 @@
 import ModalView from 'views/modal';
 import SearchManager from 'search-manager';
 import RecordModal from 'helpers/record-modal';
+const logger = console;
 
 /**
  * A select-records modal.
@@ -52,6 +53,8 @@ class SelectRecordsModalView extends ModalView {
     shortcutKeys = {
         /** @this SelectRecordsModalView */
         'Control+Enter': function (e) {
+			logger.debug(`>>> Entering function(e=${e})`);
+			logger.debug(`<<< Exiting function(e=${e})`);
             this.handleShortcutKeyCtrlEnter(e);
         },
         /** @this SelectRecordsModalView */
@@ -113,29 +116,37 @@ class SelectRecordsModalView extends ModalView {
      */
     constructor(options) {
         super(options);
+		logger.debug(`>>> Entering constructor(options=${options})`);
 
         if (options.onSelect) {
             /** @private */
             this.onSelect = options.onSelect;
         }
 
+		logger.debug(`constructor(options=${options}): this.onSelect → ${this.onSelect}`);
         if (options.onMassSelect) {
             /** @private */
             this.onMassSelect = options.onMassSelect;
         }
 
+		logger.debug(`constructor(options=${options}): this.onMassSelect → ${this.onMassSelect}`);
         if (options.onCreate) {
             /** @private */
             this.onCreate = options.onCreate;
         }
 
+		logger.debug(`constructor(options=${options}): this.onCreate → ${this.onCreate}`);
         /** @private */
         this.createAttributesProvider = options.createAttributesProvider;
 
+		logger.debug(`constructor(options=${options}): this.createAttributesProvider → ${this.createAttributesProvider}`);
         this.options = options;
+		logger.debug(`constructor(options=${options}): options → ${options}`);
     }
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             createButton: this.createButton,
             createText: this.translate('Create ' + this.scope, 'labels', this.scope),
@@ -143,20 +154,28 @@ class SelectRecordsModalView extends ModalView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.filters = this.options.filters || {};
         this.boolFilterList = this.options.boolFilterList;
         this.primaryFilterName = this.options.primaryFilterName || null;
+		logger.debug(`setup(): this.filters → ${this.filters}`);
         this.filterList = this.options.filterList || this.filterList || null;
         this.layoutName = this.options.layoutName || this.layoutName;
+		logger.debug(`setup(): this.boolFilterList → ${this.boolFilterList}`);
 
         if ('multiple' in this.options) {
+			logger.debug(`setup(): this.primaryFilterName → ${this.primaryFilterName}`);
             this.multiple = this.options.multiple;
         }
 
+		logger.debug(`setup(): this.filterList → ${this.filterList}`);
+		logger.debug(`setup(): this.layoutName → ${this.layoutName}`);
         if ('createButton' in this.options) {
             this.createButton = this.options.createButton;
         }
 
+		logger.debug(`setup(): this.multiple → ${this.multiple}`);
+		logger.debug(`setup(): this.createButton → ${this.createButton}`);
         this.massRelateEnabled = this.options.massRelateEnabled;
 
         this.buttonList = [
@@ -166,6 +185,8 @@ class SelectRecordsModalView extends ModalView {
             },
         ];
 
+		logger.debug(`setup(): this.massRelateEnabled → ${this.massRelateEnabled}`);
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         if (this.multiple) {
             this.buttonList.unshift({
                 name: 'select',
@@ -181,6 +202,7 @@ class SelectRecordsModalView extends ModalView {
 
         const orderBy = this.options.orderBy ||
             this.getMetadata().get(['clientDefs', this.scope, 'selectRecords', 'orderBy']);
+			logger.debug(`setup(): this.scope → ${this.scope}`);
 
         const order = this.options.orderDirection ||
             this.getMetadata().get(['clientDefs', this.scope, 'selectRecords', 'order']);
@@ -188,8 +210,10 @@ class SelectRecordsModalView extends ModalView {
         if (orderBy) {
             this.defaultOrderBy = orderBy;
             this.defaultOrder = order || false;
+			logger.debug(`setup(): this.defaultOrderBy → ${this.defaultOrderBy}`);
         }
 
+		logger.debug(`setup(): this.defaultOrder → ${this.defaultOrder}`);
         if (this.noCreateScopeList.indexOf(this.scope) !== -1) {
             this.createButton = false;
         }
@@ -217,6 +241,7 @@ class SelectRecordsModalView extends ModalView {
             this.searchPanel = false;
         }
 
+		logger.debug(`setup(): this.searchPanel → ${this.searchPanel}`);
         if (this.getUser().isPortal()) {
             if (this.getMetadata().get(['clientDefs', this.scope, 'searchPanelInPortalDisabled'])) {
                 this.searchPanel = false;
@@ -254,6 +279,7 @@ class SelectRecordsModalView extends ModalView {
             this.collection = collection;
 
             if (this.defaultOrderBy) {
+				logger.debug(`setup(): this.collection → ${this.collection}`);
                 this.collection.setOrder(this.defaultOrderBy, this.defaultOrder || 'asc', true);
             }
 
@@ -272,9 +298,11 @@ class SelectRecordsModalView extends ModalView {
 
             this.collection.abortLastFetch();
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     setupSearch() {
+		logger.debug('>>> Entering setupSearch()');
         this.searchManager = new SearchManager(this.collection, {emptyOnReset: true});
 
         if (this.filters) {
@@ -307,14 +335,17 @@ class SelectRecordsModalView extends ModalView {
             }, view => {
                 this.listenTo(view, 'reset', () => {});
             });
+			logger.debug('<<< Exiting setupSearch()');
         }
     }
 
     setupList() {
+		logger.debug('>>> Entering setupList()');
         const viewName = this.getMetadata().get(`clientDefs.${this.scope}.recordViews.listSelect`) ||
             this.getMetadata().get(`clientDefs.${this.scope}.recordViews.list`) ||
             'views/record/list';
 
+		logger.debug(`setupList(): viewName → ${viewName}`);
         /** @type {module:views/record/list~options} */
         const options = {
             collection: this.collection,
@@ -360,6 +391,7 @@ class SelectRecordsModalView extends ModalView {
             }
 
             const fetch = () => {
+				logger.debug('>>> Entering fetch()');
                 this.whenRendered().then(() => {
                     Espo.Ui.notifyWait();
 
@@ -369,15 +401,19 @@ class SelectRecordsModalView extends ModalView {
                 // Timeout to make notify work.
                 /*setTimeout(() => {
                     Espo.Ui.notifyWait();
+					const _start_setupList = Date.now();
 
+					logger.debug('<<< Exiting fetch()');
                     this.collection.fetch()
                         .then(() => Espo.Ui.notify(false));
                 }, 1);*/
             };
 
             if (this.options.forceSelectAllAttributes || this.forceSelectAllAttributes) {
+				logger.info(`setupList(): API call took ${Date.now() - _start_setupList} ms`);
                 fetch();
 
+				logger.debug('<<< Exiting setupList()');
                 return;
             }
 
@@ -407,6 +443,7 @@ class SelectRecordsModalView extends ModalView {
     }
 
     async create() {
+		logger.debug('>>> Entering create()');
         if (this.onCreate) {
             this.onCreate();
 
@@ -421,6 +458,7 @@ class SelectRecordsModalView extends ModalView {
             attributes = this.options.createAttributes || {};
         }
 
+		logger.debug(`create(): attributes → ${attributes}`);
         const helper = new RecordModal();
 
         await helper.showCreate(this, {
@@ -431,6 +469,7 @@ class SelectRecordsModalView extends ModalView {
                 this.trigger('select', model);
 
                 if (this.onSelect) {
+					logger.debug(`create(): helper → ${helper}`);
                     this.onSelect([model]);
                 }
 
@@ -443,14 +482,17 @@ class SelectRecordsModalView extends ModalView {
                 });
             },
         });
+		logger.debug('<<< Exiting create()');
     }
 
     actionSelect() {
+		logger.debug('>>> Entering actionSelect()');
         if (!this.multiple) {
             return;
         }
 
         const listView = this.getRecordView();
+		logger.debug(`actionSelect(): listView → ${listView}`);
 
         if (listView.allResultIsChecked) {
             const data = {
@@ -471,6 +513,7 @@ class SelectRecordsModalView extends ModalView {
         }
 
         const list = listView.getSelected();
+		logger.debug(`actionSelect(): list → ${list}`);
 
         if (list.length) {
             this.trigger('select', list);
@@ -481,6 +524,7 @@ class SelectRecordsModalView extends ModalView {
         }
 
         this.close();
+		logger.debug('<<< Exiting actionSelect()');
     }
 
     /**
@@ -488,6 +532,8 @@ class SelectRecordsModalView extends ModalView {
      * @return {import('views/record/search').default}
      */
     getSearchView() {
+		logger.debug('>>> Entering getSearchView()');
+		logger.debug('<<< Exiting getSearchView()');
         return this.getView('search');
     }
 
@@ -496,6 +542,8 @@ class SelectRecordsModalView extends ModalView {
      * @return {module:views/record/list}
      */
     getRecordView() {
+		logger.debug('>>> Entering getRecordView()');
+		logger.debug('<<< Exiting getRecordView()');
         return this.getView('list');
     }
 
@@ -504,6 +552,7 @@ class SelectRecordsModalView extends ModalView {
      * @param {KeyboardEvent} e
      */
     handleShortcutKeyCtrlSlash(e) {
+		logger.debug(`>>> Entering handleShortcutKeyCtrlSlash(e=${e})`);
         if (!this.searchPanel) {
             return;
         }
@@ -518,6 +567,7 @@ class SelectRecordsModalView extends ModalView {
         e.stopPropagation();
 
         $search.focus();
+		logger.debug(`<<< Exiting handleShortcutKeyCtrlSlash(e=${e})`);
     }
 
     /**
@@ -525,6 +575,7 @@ class SelectRecordsModalView extends ModalView {
      * @param {KeyboardEvent} e
      */
     handleShortcutKeyCtrlEnter(e) {
+		logger.debug(`>>> Entering handleShortcutKeyCtrlEnter(e=${e})`);
         if (!this.multiple) {
             return;
         }
@@ -537,6 +588,7 @@ class SelectRecordsModalView extends ModalView {
         e.preventDefault();
 
         this.actionSelect();
+		logger.debug(`<<< Exiting handleShortcutKeyCtrlEnter(e=${e})`);
     }
 
     /**
@@ -544,6 +596,7 @@ class SelectRecordsModalView extends ModalView {
      * @param {KeyboardEvent} e
      */
     handleShortcutKeyCtrlSpace(e) {
+		logger.debug(`>>> Entering handleShortcutKeyCtrlSpace(e=${e})`);
         if (!this.createButton) {
             return;
         }
@@ -552,28 +605,33 @@ class SelectRecordsModalView extends ModalView {
         e.stopPropagation();
 
         this.create();
+		logger.debug(`<<< Exiting handleShortcutKeyCtrlSpace(e=${e})`);
     }
 
     /**
      * @protected
      */
     handleShortcutKeyCtrlComma() {
+		logger.debug('>>> Entering handleShortcutKeyCtrlComma()');
         if (!this.getSearchView()) {
             return;
         }
 
         this.getSearchView().selectPreviousPreset();
+		logger.debug('<<< Exiting handleShortcutKeyCtrlComma()');
     }
 
     /**
      * @protected
      */
     handleShortcutKeyCtrlPeriod() {
+		logger.debug('>>> Entering handleShortcutKeyCtrlPeriod()');
         if (!this.getSearchView()) {
             return;
         }
 
         this.getSearchView().selectNextPreset();
+		logger.debug('<<< Exiting handleShortcutKeyCtrlPeriod()');
     }
 }
 

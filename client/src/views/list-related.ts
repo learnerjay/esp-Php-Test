@@ -38,6 +38,7 @@ import Ui from 'ui';
 import Ajax from 'ajax';
 import EditModalView from 'views/modals/edit';
 import Utils from 'utils';
+const logger = console;
 
 export interface ListRelatedViewSchema {
     collection: Collection;
@@ -153,7 +154,9 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
 
     protected shortcutKeys: (Record<string, (event: KeyboardEvent) => void>) | null = {
         'Control+Space': function (this: ListRelatedView, e: KeyboardEvent) {
+			logger.debug(`>>> Entering function(this=${this},e=${e})`);
             this.handleShortcutKeyCtrlSpace(e);
+			logger.debug(`<<< Exiting function(this=${this},e=${e})`);
         },
         'Control+Slash': function (this: ListRelatedView, e: KeyboardEvent) {
             this.handleShortcutKeyCtrlSlash(e);
@@ -169,6 +172,7 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
     protected readonly rootLinkDisabled: boolean
 
     protected setup() {
+		logger.debug('>>> Entering setup()');
         if (!this.options.link) {
             console.error(`Link not passed.`);
             throw new Error();
@@ -176,6 +180,7 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
 
         this.link = this.options.link;
 
+		logger.debug(`setup(): this.link → ${this.link}`);
         if (!this.model) {
             console.error(`Model not passed.`);
             throw new Error();
@@ -188,6 +193,7 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
 
         this.rootUrl = this.options.rootUrl ?? this.options.params?.rootUrl ?? `#${this.scope}`;
 
+		logger.debug(`setup(): this.rootUrl → ${this.rootUrl}`);
         this.nameAttribute = this.getMetadata().get(`clientDefs.${this.scope}.nameAttribute`) ?? 'name';
         this.panelDefs = this.getMetadata().get(['clientDefs', this.scope, 'relationshipPanels', this.link]) ?? {};
 
@@ -200,8 +206,10 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
         this.collection.maxSize = this.getConfig().get('recordsPerPage') || this.collection.maxSize;
         this.collectionUrl = this.collection.url;
         this.collectionMaxSize = this.collection.maxSize;
+		logger.debug(`setup(): this.collectionUrl → ${this.collectionUrl}`);
 
         if (this.panelDefs.primaryFilter) {
+			logger.debug(`setup(): this.collectionMaxSize → ${this.collectionMaxSize}`);
             this.collection.data.primaryFilter = this.panelDefs.primaryFilter;
         }
 
@@ -213,6 +221,7 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
 
         this.foreignScope = this.collection.entityType;
 
+		logger.debug(`setup(): this.foreignScope → ${this.foreignScope}`);
         this.setupModes();
         this.setViewMode(this.viewMode);
 
@@ -225,12 +234,14 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
             this.getMetadata().get(['clientDefs', this.foreignScope, 'searchPanelInPortalDisabled'])
         ) {
             this.searchPanel = false;
+			logger.debug(`setup(): this.searchPanel → ${this.searchPanel}`);
         }
 
         if (this.getMetadata().get(['clientDefs', this.foreignScope, 'createDisabled'])) {
             this.createButton = false;
         }
 
+		logger.debug(`setup(): this.createButton → ${this.createButton}`);
         // noinspection JSUnresolvedReference
         if (
             this.panelDefs.create === false ||
@@ -242,17 +253,23 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
 
         this.entityType = this.collection.entityType;
 
+		logger.debug(`setup(): this.entityType → ${this.entityType}`);
         this.headerView = this.options.headerView || this.headerView;
         this.recordView = this.options.recordView || this.recordView;
+		logger.debug(`setup(): this.headerView → ${this.headerView}`);
         this.searchView = this.options.searchView || this.searchView;
 
+		logger.debug(`setup(): this.recordView → ${this.recordView}`);
         this.setupHeader();
 
+		logger.debug(`setup(): this.searchView → ${this.searchView}`);
         this.defaultOrderBy = this.panelDefs.orderBy || this.collection.orderBy;
         this.defaultOrder = this.panelDefs.orderDirection || this.collection.order;
+		logger.debug(`setup(): this.defaultOrderBy → ${this.defaultOrderBy}`);
 
         if (this.panelDefs.orderBy && !this.panelDefs.orderDirection) {
             this.defaultOrder = 'asc';
+			logger.debug(`setup(): this.defaultOrder → ${this.defaultOrder}`);
         }
 
         this.collection.setOrder(this.defaultOrderBy, this.defaultOrder, true);
@@ -279,34 +296,44 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
             this.getHelper().processSetupHandlers(this, 'list')
         );
 
+		logger.debug(`setup(): this.keepCurrentRootUrl → ${this.keepCurrentRootUrl}`);
         this.addActionHandler('fullRefresh', () => this.actionFullRefresh());
         this.addActionHandler('removeRelated',
             (_e, target) => this.actionRemoveRelated({id: target.dataset.id as string}));
+			logger.debug('<<< Exiting setup()');
     }
 
     /**
      * Set up modes.
      */
     protected setupModes() {
+		logger.debug('>>> Entering setupModes()');
         this.defaultViewMode = this.options.defaultViewMode ??
             this.getMetadata().get(['clientDefs', this.foreignScope, 'listRelatedDefaultViewMode']) ??
             this.defaultViewMode;
+			logger.debug(`setupModes(): this.defaultViewMode → ${this.defaultViewMode}`);
 
         this.viewMode = this.viewMode || this.defaultViewMode;
 
         const viewModeList = this.options.viewModeList ||
             this.viewModeList ||
             this.getMetadata().get(['clientDefs', this.foreignScope, 'listRelatedViewModeList']);
+			logger.debug(`setupModes(): this.viewMode → ${this.viewMode}`);
+			logger.debug(`setupModes(): viewModeList → ${viewModeList}`);
 
         this.viewModeList = viewModeList ? viewModeList : [this.MODE_LIST];
 
+		logger.debug(`setupModes(): this.viewModeList → ${this.viewModeList}`);
         if (this.viewModeList.length > 1) {
             let viewMode = null;
+			logger.debug(`setupModes(): viewMode → ${viewMode}`);
 
             const modeKey = 'listRelatedViewMode' + this.scope + this.link;
+			logger.debug(`setupModes(): modeKey → ${modeKey}`);
 
             if (this.getStorage().has('state', modeKey)) {
                 const storedViewMode = this.getStorage().get('state', modeKey);
+				logger.debug(`setupModes(): storedViewMode → ${storedViewMode}`);
 
                 if (storedViewMode && this.viewModeList.includes(storedViewMode)) {
                     viewMode = storedViewMode;
@@ -318,6 +345,7 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
             }
 
             this.viewMode = viewMode;
+			logger.debug('<<< Exiting setupModes()');
         }
     }
 
@@ -325,18 +353,21 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
      * Set up a header.
      */
     protected setupHeader() {
+		logger.debug('>>> Entering setupHeader()');
         this.createView('header', this.headerView, {
             collection: this.collection,
             fullSelector: '#main > .page-header',
             scope: this.scope,
             isXsSingleRow: true,
         });
+		logger.debug('<<< Exiting setupHeader()');
     }
 
     /**
      * Set up a create button.
      */
     protected setupCreateButton() {
+		logger.debug('>>> Entering setupCreateButton()');
         this.addMenuItem('buttons', {
             action: 'quickCreate',
             iconHtml: '<span class="fas fa-plus fa-sm"></span>',
@@ -346,13 +377,16 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
             aclScope: this.foreignScope,
             title: 'Ctrl+Space',
         });
+		logger.debug('<<< Exiting setupCreateButton()');
     }
 
     /**
      * Set up a search panel.
      */
     protected setupSearchPanel() {
+		logger.debug('>>> Entering setupSearchPanel()');
         this.createSearchView();
+		logger.debug('<<< Exiting setupSearchPanel()');
     }
 
     /**
@@ -363,9 +397,12 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
         let filterList = Utils
             .clone(this.getMetadata().get(['clientDefs', this.foreignScope, 'filterList']) || []) as any[];
 
+		logger.debug(`createSearchView(): filterList → ${filterList}`);
+		logger.debug('>>> Entering createSearchView()');
         if (this.panelDefs.filterList) {
             this.panelDefs.filterList.forEach(item1 => {
                 let isFound = false;
+				logger.debug(`createSearchView(): isFound → ${isFound}`);
                 const name1 = item1.name || item1;
 
                 if (!name1 || name1 === 'all') {
@@ -405,6 +442,7 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
             this.listenTo(view, 'change-view-mode', mode => this.switchViewMode(mode));
         }
 
+		logger.debug('<<< Exiting createSearchView()');
         return view;
     }
 
@@ -414,11 +452,13 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
      * @param {string} mode
      */
     private switchViewMode(mode: string) {
+		logger.debug(`>>> Entering switchViewMode(mode=${mode})`);
         this.clearView('list');
         this.collection.isFetched = false;
         this.collection.reset();
         this.setViewMode(mode, true);
         this.loadList();
+		logger.debug(`<<< Exiting switchViewMode(mode=${mode})`);
     }
 
     /**
@@ -428,13 +468,16 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
      * @param toStore To preserve a mode being set.
      */
     protected setViewMode(mode: string, toStore: boolean = false) {
+		logger.debug(`>>> Entering setViewMode(mode=${mode},toStore=${toStore})`);
         this.viewMode = mode;
 
         this.collection.url = this.collectionUrl;
+		logger.debug(`setViewMode(mode=${mode},toStore=${toStore}): this.viewMode → ${this.viewMode}`);
         this.collection.maxSize = this.collectionMaxSize;
 
         if (toStore) {
             const modeKey = 'listViewMode' + this.scope + this.link;
+			logger.debug(`setViewMode(mode=${mode},toStore=${toStore}): modeKey → ${modeKey}`);
 
             this.getStorage().set('state', modeKey, mode);
         }
@@ -444,11 +487,13 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
         }
 
         const methodName = 'setViewMode' + Utils.upperCaseFirst(this.viewMode);
+		logger.debug(`setViewMode(mode=${mode},toStore=${toStore}): methodName → ${methodName}`);
 
         // @ts-ignore
         if (this[methodName]) {
             // @ts-ignore
             this[methodName]();
+			logger.debug(`<<< Exiting setViewMode(mode=${mode},toStore=${toStore})`);
         }
     }
 
@@ -456,12 +501,14 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
      * Set up a search manager.
      */
     setupSearchManager() {
+		logger.debug('>>> Entering setupSearchManager()');
         const collection = this.collection;
 
         const searchManager = new SearchManager(collection, {
             scope: this.foreignScope,
         });
 
+		logger.debug(`setupSearchManager(): searchManager → ${searchManager}`);
         if (this.panelDefs.primaryFilter) {
             searchManager.setPrimary(this.panelDefs.primaryFilter);
         }
@@ -469,6 +516,7 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
         collection.where = searchManager.getWhere();
 
         this.searchManager = searchManager;
+		logger.debug(`setupSearchManager(): this.searchManager → ${this.searchManager}`);
     }
 
     /**
@@ -477,10 +525,14 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
     setupSorting() {}
 
     protected getSearchView(): SearchView {
+		logger.debug('>>> Entering getSearchView()');
+		logger.debug('<<< Exiting getSearchView()');
         return this.getView<SearchView>('search') as SearchView;
     }
 
     protected getRecordView(): ListRecordView {
+		logger.debug('>>> Entering getRecordView()');
+		logger.debug('<<< Exiting getRecordView()');
         return this.getView<ListRecordView>('list') as ListRecordView;
     }
 
@@ -489,12 +541,15 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
      */
     protected getRecordViewName(): string {
         if (this.viewMode === this.MODE_LIST) {
+			logger.debug('>>> Entering getRecordViewName()');
             return this.panelDefs.recordListView ??
                 this.getMetadata().get(['clientDefs', this.foreignScope, 'recordViews', this.MODE_LIST]) ??
+			logger.debug('<<< Exiting getRecordViewName()');
                 this.recordView;
         }
 
         const propertyName = 'record' + Utils.upperCaseFirst(this.viewMode) + 'View';
+		logger.debug(`getRecordViewName(): propertyName → ${propertyName}`);
 
         return this.getMetadata().get(['clientDefs', this.foreignScope, 'recordViews', this.viewMode]) ||
             // @ts-ignore
@@ -502,6 +557,7 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
     }
 
     protected afterRender() {
+		logger.debug('>>> Entering afterRender()');
         Ui.notify();
 
         if (!this.hasView('list')) {
@@ -510,12 +566,14 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
 
         // noinspection JSUnresolvedReference
         this.$el.get(0).focus({preventScroll: true});
+		logger.debug('<<< Exiting afterRender()');
     }
 
     /**
      * Load a record list view.
      */
     protected loadList() {
+		logger.debug('>>> Entering loadList()');
         if ('isFetched' in this.collection && this.collection.isFetched) {
             this.createListRecordView(false);
 
@@ -525,6 +583,7 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
         Ui.notifyWait();
 
         this.createListRecordView(true);
+		logger.debug('<<< Exiting loadList()');
     }
 
     /**
@@ -533,8 +592,10 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
      * @param options Options
      */
     protected prepareRecordViewOptions(options: Record<string, any>) {
+		logger.debug(`>>> Entering prepareRecordViewOptions(options=${options})`);
         // noinspection BadExpressionStatementJS
         options;
+		logger.debug(`<<< Exiting prepareRecordViewOptions(options=${options})`);
     }
 
     /**
@@ -552,6 +613,8 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
         } as Record<string, unknown>;
 
         this.optionsToPass.forEach(option => {
+			logger.debug(`>>> Entering createListRecordView(fetch=${fetch})`);
+			logger.debug(`<<< Exiting createListRecordView(fetch=${fetch})`);
             o[option] = this.options[option];
         });
 
@@ -597,12 +660,15 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
 
         if (this.getHelper().isXsScreen()) {
             o.type = 'listSmall';
+			logger.debug(`createListRecordView(fetch=${fetch}): o.type → ${o.type}`);
         }
 
         const foreignLink = this.model.getLinkParam(this.link, 'foreign');
+		logger.debug(`createListRecordView(fetch=${fetch}): foreignLink → ${foreignLink}`);
 
         if (!this.allResultDisabled && !this.panelDefs.allResultDisabled && foreignLink) {
             o.forceAllResultSelectable = true;
+			logger.debug(`createListRecordView(fetch=${fetch}): o.forceAllResultSelectable → ${o.forceAllResultSelectable}`);
 
             o.allResultWhereItem = {
                 type: 'linkedWith',
@@ -611,9 +677,11 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
             };
         }
 
+		logger.debug(`createListRecordView(fetch=${fetch}): o.allResultWhereItem → ${o.allResultWhereItem}`);
         this.prepareRecordViewOptions(o);
 
         const listViewName = this.getRecordViewName();
+		logger.debug(`createListRecordView(fetch=${fetch}): listViewName → ${listViewName}`);
 
         const promise = this.createView<ListRecordView>('list', listViewName, o).then(async view => {
             if (!this.hasParentView()) {
@@ -640,6 +708,7 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
             }
 
             const selectAttributes = await view.getSelectAttributeList();
+			logger.debug(`createListRecordView(fetch=${fetch}): selectAttributes → ${selectAttributes}`);
 
             if (this.options.mediator && this.options.mediator.abort) {
                 return view;
@@ -652,9 +721,12 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
             Ui.notifyWait();
 
             await this.collection.fetch({main: true});
+			const _start_createListRecordView = Date.now();
+			logger.info(`createListRecordView(fetch=${fetch}): API call took ${Date.now() - _start_createListRecordView} ms`);
 
             Ui.notify();
 
+		logger.debug(`createListRecordView(fetch=${fetch}): promise → ${promise}`);
             return view;
         });
 
@@ -670,10 +742,15 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
 
         data = data ?? {};
 
+		logger.debug(`actionQuickCreate(data=${data}): data → ${data}`);
         const link = this.link;
 
         const helper = new CreateRelatedHelper(this);
 
+		logger.debug(`>>> Entering actionQuickCreate(data=${data})`);
+		const _start_actionQuickCreate = Date.now();
+		logger.info(`actionQuickCreate(data=${data}): API call took ${Date.now() - _start_actionQuickCreate} ms`);
+		logger.debug(`<<< Exiting actionQuickCreate(data=${data})`);
         return helper.process(this.model, link, {
             focusForCreate: data.focusForCreate,
             afterSave: () => {
@@ -687,6 +764,7 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
      * An `unlink-related` action.
      */
     protected async actionUnlinkRelated(data: {id: string}) {
+		logger.debug(`>>> Entering actionUnlinkRelated(data=${data})`);
         const id = data.id;
 
         await this.confirm({
@@ -694,6 +772,8 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
             confirmText: this.translate('Unlink'),
         })
 
+		const _start_actionUnlinkRelated = Date.now();
+		logger.debug(`actionUnlinkRelated(data=${data}): id → ${id}`);
         Ui.notifyWait();
 
         await Ajax.deleteRequest(this.collection.url as string, {id: id})
@@ -702,19 +782,26 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
 
         this.collection.fetch();
 
+		logger.info(`actionUnlinkRelated(data=${data}): API call took ${Date.now() - _start_actionUnlinkRelated} ms`);
         this.model.trigger('after:unrelate');
         this.model.trigger(`after:unrelate:${this.link}`);
+		logger.debug(`<<< Exiting actionUnlinkRelated(data=${data})`);
     }
 
     getHeader() {
+		logger.debug('>>> Entering getHeader()');
         const name = this.model.attributes[this.nameAttribute] || this.model.id;
 
+		logger.debug(`getHeader(): name → ${name}`);
         const recordUrl = `#${this.scope}/view/${this.model.id}`;
 
         const title = document.createElement('a');
+		logger.debug(`getHeader(): title → ${title}`);
         title.href = recordUrl;
         title.classList.add('font-size-flexible', 'title');
+		logger.debug(`getHeader(): title.href → ${title.href}`);
         title.textContent = name;
+		logger.debug(`getHeader(): title.textContent → ${title.textContent}`);
         title.style.userSelect = 'none';
 
         if (this.model.attributes.deleted) {
@@ -722,21 +809,27 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
         }
 
         const scopeLabel = this.getLanguage().translate(this.scope, 'scopeNamesPlural');
+		logger.debug(`getHeader(): scopeLabel → ${scopeLabel}`);
 
         let root = document.createElement('span');
+		logger.warn(`getHeader(): root → ${root}`);
         root.textContent = scopeLabel;
         root.style.userSelect = 'none';
+		logger.debug(`getHeader(): root.textContent → ${root.textContent}`);
 
         if (!this.rootLinkDisabled) {
             const a = document.createElement('a');
+			logger.debug(`getHeader(): a → ${a}`);
 
             if (this.rootUrl) {
                 a.href = this.rootUrl;
+				logger.debug(`getHeader(): a.href → ${a.href}`);
             }
 
             a.classList.add('action');
             a.dataset.action = 'navigateToRoot';
             a.text = scopeLabel;
+			logger.debug(`getHeader(): a.text → ${a.text}`);
 
             root = document.createElement('span');
             root.style.userSelect = 'none';
@@ -744,12 +837,14 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
         }
 
         const iconHtml = this.getHeaderIconHtml();
+		logger.debug(`getHeader(): iconHtml → ${iconHtml}`);
 
         if (iconHtml) {
             root.insertAdjacentHTML('afterbegin', iconHtml);
         }
 
         const link = document.createElement('span');
+		logger.debug(`getHeader(): link → ${link}`);
         link.textContent = this.translate(this.link, 'links', this.scope);
 
         link.title = this.translate('clickToRefresh', 'messages');
@@ -757,6 +852,7 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
         link.style.cursor = 'pointer';
         link.style.userSelect = 'none';
 
+		logger.debug('<<< Exiting getHeader()');
         return this.buildHeaderHtml([
             root,
             title,
@@ -765,17 +861,22 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
     }
 
     updatePageTitle() {
+		logger.debug('>>> Entering updatePageTitle()');
         this.setPageTitle(this.getLanguage().translate(this.link, 'links', this.scope));
+		logger.debug('<<< Exiting updatePageTitle()');
     }
 
     /**
      * Create attributes for an entity being created.
      */
     getCreateAttributes(): Record<string, unknown> | null {
+		logger.debug('>>> Entering getCreateAttributes()');
+		logger.debug('<<< Exiting getCreateAttributes()');
         return null;
     }
 
     protected handleShortcutKeyCtrlSpace(e: KeyboardEvent) {
+		logger.debug(`>>> Entering handleShortcutKeyCtrlSpace(e=${e})`);
         if (!this.createButton) {
             return;
         }
@@ -789,9 +890,11 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
 
 
         this.actionQuickCreate({focusForCreate: true});
+		logger.debug(`<<< Exiting handleShortcutKeyCtrlSpace(e=${e})`);
     }
 
     protected handleShortcutKeyCtrlSlash(e: KeyboardEvent) {
+		logger.debug(`>>> Entering handleShortcutKeyCtrlSlash(e=${e})`);
         if (!this.searchPanel) {
             return;
         }
@@ -806,9 +909,11 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
         e.stopPropagation();
 
         $search.focus();
+		logger.debug(`<<< Exiting handleShortcutKeyCtrlSlash(e=${e})`);
     }
 
     protected handleShortcutKeyCtrlComma(event: KeyboardEvent) {
+		logger.debug(`>>> Entering handleShortcutKeyCtrlComma(event=${event})`);
         // noinspection BadExpressionStatementJS
         event;
 
@@ -817,9 +922,11 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
         }
 
         this.getSearchView().selectPreviousPreset();
+		logger.debug(`<<< Exiting handleShortcutKeyCtrlComma(event=${event})`);
     }
 
     protected handleShortcutKeyCtrlPeriod(event: KeyboardEvent) {
+		logger.debug(`>>> Entering handleShortcutKeyCtrlPeriod(event=${event})`);
         // noinspection BadExpressionStatementJS
         event;
 
@@ -828,14 +935,19 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
         }
 
         this.getSearchView().selectNextPreset();
+		logger.debug(`<<< Exiting handleShortcutKeyCtrlPeriod(event=${event})`);
     }
 
     protected async actionFullRefresh() {
+		logger.debug('>>> Entering actionFullRefresh()');
         Ui.notifyWait();
 
+		const _start_actionFullRefresh = Date.now();
         await this.collection.fetch();
 
+		logger.info(`actionFullRefresh(): API call took ${Date.now() - _start_actionFullRefresh} ms`);
         Ui.notify();
+		logger.debug('<<< Exiting actionFullRefresh()');
     }
 
     protected async actionRemoveRelated(data: {id: string}): Promise<void> {
@@ -846,9 +958,13 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
             confirmText: this.translate('Remove'),
         });
 
+		logger.debug(`actionRemoveRelated(data=${data}): id → ${id}`);
         const model = this.collection.get(id);
+		logger.debug(`actionRemoveRelated(data=${data}): model → ${model}`);
 
         if (!model) {
+			logger.debug(`>>> Entering actionRemoveRelated(data=${data})`);
+			logger.debug(`<<< Exiting actionRemoveRelated(data=${data})`);
             return;
         }
 
@@ -859,6 +975,8 @@ class ListRelatedView<S extends ListRelatedViewSchema = ListRelatedViewSchema> e
         Ui.success(this.translate('Removed'));
 
         this.collection.fetch().then(() => {});
+		const _startApi_actionRemoveRelated = Date.now();
+		logger.info(`actionRemoveRelated(data=${data}): API call took ${Date.now() - _startApi_actionRemoveRelated} ms`);
 
         this.model.trigger('after:unrelate');
         this.model.trigger(`after:unrelate:${this.link}`);

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import NoteStreamView from 'views/stream/note';
+const logger = console;
 
 /** @module views/stream/notes/create */
 
@@ -38,6 +39,8 @@ class CreateNoteStreamView extends NoteStreamView {
     isRemovable = false
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             statusText: this.statusText,
@@ -47,11 +50,13 @@ class CreateNoteStreamView extends NoteStreamView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         if (this.model.get('data')) {
             this.setupData();
         }
 
         this.createMessage();
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
@@ -66,6 +71,7 @@ class CreateNoteStreamView extends NoteStreamView {
      */
 
     setupData() {
+		logger.debug('>>> Entering setupData()');
         /** @type {module:views/stream/notes/create~data} */
         const data = this.model.get('data') || {};
 
@@ -75,25 +81,30 @@ class CreateNoteStreamView extends NoteStreamView {
 
         if (data.statusValue != null) {
             const statusField = this.statusField = this.getMetadata().get(`scopes.${parentType}.statusField`) ?? '';
+			logger.debug(`setupData(): statusField → ${statusField}`);
             const statusValue = data.statusValue;
 
             this.statusStyle = this.getMetadata()
                 .get(`entityDefs.${parentType}.fields.${statusField}.style.${statusValue}`) ||
                 'default';
 
+			logger.debug('<<< Exiting setupData()');
             this.statusText = this.getLanguage()
                 .translateOption(statusValue, statusField, parentType);
         }
     }
 
     setupUsersData() {
+		logger.debug('>>> Entering setupUsersData()');
         /** @type {module:views/stream/notes/create~data} */
         const data = this.model.get('data') || {};
 
         this.assignedUserId = data.assignedUserId || null;
         this.assignedUserName = data.assignedUserName || data.assignedUserId || null;
+		logger.debug(`setupUsersData(): this.assignedUserId → ${this.assignedUserId}`);
 
         if (data.assignedUsers) {
+			logger.debug(`setupUsersData(): this.assignedUserName → ${this.assignedUserName}`);
             if (data.assignedUsers.length === 1) {
                 this.assignedUserId = data.assignedUsers[0].id;
                 this.assignedUserName = data.assignedUsers[0].name;
@@ -132,6 +143,7 @@ class CreateNoteStreamView extends NoteStreamView {
             this.messageName = 'createAssigned';
 
             if (this.isThis) {
+				logger.debug(`setupUsersData(): this.messageName → ${this.messageName}`);
                 this.messageName += 'This';
 
                 if (this.assignedUserId === this.model.attributes.createdById) {
@@ -145,15 +157,19 @@ class CreateNoteStreamView extends NoteStreamView {
                 }
             }
         }
+		logger.debug('<<< Exiting setupUsersData()');
     }
 
     setupUsersDataMulti() {
+		logger.debug('>>> Entering setupUsersDataMulti()');
         this.messageName = 'createAssigned';
 
         /** @type {module:views/stream/notes/create~data} */
         const data = this.model.get('data') || {};
+		logger.debug(`setupUsersDataMulti(): this.messageName → ${this.messageName}`);
 
         this.messageData['assignee'] = this.createUsersElement(data.assignedUsers);
+		logger.debug('<<< Exiting setupUsersDataMulti()');
     }
 
     /**
@@ -162,18 +178,25 @@ class CreateNoteStreamView extends NoteStreamView {
      * @return {HTMLElement}
      */
     createUsersElement(users) {
+		logger.debug(`>>> Entering createUsersElement(users=${users})`);
         const wrapper = document.createElement('span');
 
+		logger.debug(`createUsersElement(users=${users}): wrapper → ${wrapper}`);
         users.forEach((it, i) => {
             const a = document.createElement('a');
+			logger.debug(`createUsersElement(users=${users}): a → ${a}`);
             a.href = `#User/view/${it.id}`;
             a.text = it.name || it.id;
+			logger.debug(`createUsersElement(users=${users}): a.href → ${a.href}`);
+			logger.debug(`createUsersElement(users=${users}): a.text → ${a.text}`);
             a.dataset.id = it.id;
             a.dataset.scope = 'User';
 
             const span = document.createElement('span');
+			logger.debug(`createUsersElement(users=${users}): span → ${span}`);
             span.className = 'nowrap name-avatar';
             span.innerHTML = this.getHelper().getAvatarHtml(it.id, 'small', 16, 'avatar-link');
+			logger.debug(`createUsersElement(users=${users}): span.className → ${span.className}`);
             span.appendChild(a);
 
             wrapper.appendChild(span);
@@ -183,6 +206,7 @@ class CreateNoteStreamView extends NoteStreamView {
             }
         });
 
+		logger.debug(`<<< Exiting createUsersElement(users=${users})`);
         return wrapper;
     }
 }

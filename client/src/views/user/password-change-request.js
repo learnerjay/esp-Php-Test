@@ -28,12 +28,15 @@
 
 import View from 'view';
 import Model from 'model';
+const logger = console;
 
 export default class extends View {
 
     template = 'user/password-change-request'
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             requestId: this.options.requestId,
             notFound: this.options.notFound,
@@ -42,9 +45,11 @@ export default class extends View {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addHandler('click', '#btn-submit', () => this.submit());
 
         const model = this.model = new Model();
+		logger.debug(`setup(): model → ${model}`);
         model.entityType = model.name = 'User';
 
         this.createView('password', 'views/user/fields/password', {
@@ -96,11 +101,14 @@ export default class extends View {
         });
 
         this.model.on('change:passwordPreview', () => this.reRender());
+		logger.debug(`setup(): model.entityType → ${model.entityType}`);
 
         const url = this.baseUrl = window.location.href.split('?')[0];
 
+		logger.debug(`setup(): url → ${url}`);
         this.notFoundMessage = this.translate('passwordChangeRequestNotFound', 'messages', 'User')
             .replace('{url}', url);
+			logger.debug('<<< Exiting setup()');
     }
 
     /**
@@ -108,10 +116,13 @@ export default class extends View {
      * @return {import('views/fields/base').default}
      */
     getFieldView(name) {
+		logger.debug(`>>> Entering getFieldView(name=${name})`);
+		logger.debug(`<<< Exiting getFieldView(name=${name})`);
         return /** @type {import('views/fields/base').default} */this.getView(name);
     }
 
     submit() {
+		logger.debug('>>> Entering submit()');
         this.getFieldView('password').fetchToModel();
         this.getFieldView('passwordConfirm').fetchToModel();
 
@@ -140,18 +151,23 @@ export default class extends View {
                 const url = data.url || this.baseUrl;
 
                 const a = document.createElement('a');
+				logger.debug(`submit(): a → ${a}`);
                 a.href = url;
                 a.innerText = this.translate('Login', 'labels', 'User');
+				logger.debug(`submit(): a.href → ${a.href}`);
 
                 const message = this.translate('passwordChangedByRequest', 'messages', 'User');
+				logger.debug(`submit(): message → ${message}`);
 
                 const html = this.getHelper().escapeString(message) + ' ' + a.outerHTML;
 
+				logger.debug(`submit(): html → ${html}`);
                 this.$el.find('.msg-box')
                     .removeClass('hidden')
                     .html('<span class="text-success">' + html + '</span>');
             })
             .catch(() => {
+			logger.debug('<<< Exiting submit()');
                 return $submit.removeClass('disabled');
             });
     }

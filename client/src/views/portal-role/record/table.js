@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import RoleRecordTableView from 'views/role/record/table';
+const logger = console;
 
 export default class extends RoleRecordTableView {
 
@@ -54,12 +55,16 @@ export default class extends RoleRecordTableView {
     lowestLevelByDefault = true
 
     setupScopeList() {
+		logger.debug('>>> Entering setupScopeList()');
         this.aclTypeMap = {};
         this.scopeList = [];
 
+		logger.debug(`setupScopeList(): this.aclTypeMap → ${this.aclTypeMap}`);
         const scopeListAll = this.getSortedScopeList();
+		logger.debug(`setupScopeList(): scopeListAll → ${scopeListAll}`);
 
         scopeListAll.forEach(scope => {
+			logger.debug(`setupScopeList(): this.scopeList → ${this.scopeList}`);
             if (
                 this.getMetadata().get(`scopes.${scope}.disabled`) ||
                 this.getMetadata().get(`scopes.${scope}.disabledPortal`)
@@ -68,6 +73,7 @@ export default class extends RoleRecordTableView {
             }
 
             const acl = this.getMetadata().get(`scopes.${scope}.aclPortal`);
+			logger.debug(`setupScopeList(): acl → ${acl}`);
 
             if (acl) {
                 this.scopeList.push(scope);
@@ -75,12 +81,15 @@ export default class extends RoleRecordTableView {
 
                 if (acl === true) {
                     this.aclTypeMap[scope] = 'record';
+					logger.debug('<<< Exiting setupScopeList()');
                 }
             }
         });
     }
 
     isAclFieldLevelDisabledForScope(scope) {
+		logger.debug(`>>> Entering isAclFieldLevelDisabledForScope(scope=${scope})`);
+		logger.debug(`<<< Exiting isAclFieldLevelDisabledForScope(scope=${scope})`);
         return !!this.getMetadata().get(`scopes.${scope}.aclPortalFieldLevelDisabled`);
     }
 }

@@ -28,6 +28,7 @@
 
 import ListView from 'views/list';
 import Utils from 'utils';
+const logger = console;
 
 class EmailListView extends ListView {
 
@@ -64,8 +65,10 @@ class EmailListView extends ListView {
      * @inheritDoc
      */
     async createListRecordView(fetch) {
+		logger.debug(`>>> Entering createListRecordView(fetch=${fetch})`);
         const view = await super.createListRecordView(fetch);
 
+		logger.debug(`createListRecordView(fetch=${fetch}): view → ${view}`);
         // Handles return.
         if (view.isRendered()) {
             this.whenRendered().then(() => this.initDraggable(null));
@@ -74,6 +77,7 @@ class EmailListView extends ListView {
         this.listenTo(view, 'after:render', () => this.initDraggable(null));
         this.listenTo(view, 'after:show-more', fromIndex_1 => this.initDraggable(fromIndex_1));
 
+		logger.debug(`<<< Exiting createListRecordView(fetch=${fetch})`);
         return view;
     }
 
@@ -81,6 +85,7 @@ class EmailListView extends ListView {
      * @private
      */
     initDroppable() {
+		logger.debug('>>> Entering initDroppable()');
         // noinspection JSUnresolvedReference
         this.$el.find('.folders-container .folder-list > .droppable')
             .droppable({
@@ -118,9 +123,11 @@ class EmailListView extends ListView {
                     $target.find('a').css('pointer-events', '');
 
                     const folderId = $target.attr('data-id');
+					logger.debug(`initDroppable(): folderId → ${folderId}`);
 
                     let id = $helper.attr('data-id');
                     id = id === '' ? true : id;
+					logger.debug(`initDroppable(): id → ${id}`);
 
                     this.onDrop(folderId, id);
 
@@ -130,6 +137,7 @@ class EmailListView extends ListView {
                     setTimeout(() => {
                         $target.removeClass('success');
                     }, 1000);
+					logger.debug('<<< Exiting initDroppable()');
                 },
             });
     }
@@ -139,9 +147,11 @@ class EmailListView extends ListView {
      * @param {?Number} fromIndex
      */
     initDraggable(fromIndex) {
+		logger.debug(`>>> Entering initDraggable(fromIndex=${fromIndex})`);
         fromIndex = fromIndex || 0;
 
         const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+		logger.debug(`initDraggable(fromIndex=${fromIndex}): isTouchDevice → ${isTouchDevice}`);
 
         if (isTouchDevice) {
             return;
@@ -150,6 +160,7 @@ class EmailListView extends ListView {
         const $container = this.$el.find('.list-container > .list');
 
         const recordView = this.getEmailRecordView();
+		logger.debug(`initDraggable(fromIndex=${fromIndex}): recordView → ${recordView}`);
 
         this.collection.models.slice(fromIndex).forEach(m => {
             const $row = $container.find(`.list-row[data-id="${m.id}"]`).first();
@@ -212,11 +223,14 @@ class EmailListView extends ListView {
                 },
             });
         });
+		logger.debug(`<<< Exiting initDraggable(fromIndex=${fromIndex})`);
     }
 
     isDroppable(e) {
+		logger.debug(`>>> Entering isDroppable(e=${e})`);
         const $target = $(e.target);
         const folderId = $target.attr('data-id');
+		logger.debug(`isDroppable(e=${e}): folderId → ${folderId}`);
 
         if (this.selectedFolderId === this.FOLDER_DRAFTS) {
             return false;
@@ -262,6 +276,7 @@ class EmailListView extends ListView {
                 return true;
             }
 
+		logger.debug(`<<< Exiting isDroppable(e=${e})`);
             return false;
         }
 
@@ -269,6 +284,7 @@ class EmailListView extends ListView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.addMenuItem('dropdown', false);
@@ -298,10 +314,12 @@ class EmailListView extends ListView {
             this.getMetadata().get(['scopes', this.folderScope, 'disabled']) ||
             !this.getAcl().checkScope(this.folderScope);
 
+		logger.debug(`setup(): this.foldersDisabled → ${this.foldersDisabled}`);
         const params = this.options.params || {};
 
         this.selectedFolderId = params.folder || this.defaultFolderId;
 
+		logger.debug(`setup(): this.selectedFolderId → ${this.selectedFolderId}`);
         if (this.foldersDisabled) {
             this.selectedFolderId = null;
         }
@@ -314,23 +332,30 @@ class EmailListView extends ListView {
             $(window).off('resize.email-folders');
             $(window).off('scroll.email-folders');
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     data() {
+		logger.debug('>>> Entering data()');
         const data = {};
         data.foldersDisabled = this.foldersDisabled;
+		logger.debug(`data(): data.foldersDisabled → ${data.foldersDisabled}`);
 
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     /** @inheritDoc */
     createSearchView() {
+		logger.debug('>>> Entering createSearchView()');
         const promise = super.createSearchView();
 
+		logger.debug(`createSearchView(): promise → ${promise}`);
         promise.then(view => {
             this.listenTo(view, 'update-ui', () => {
                 this.stickableTop = null;
 
+				logger.debug(`createSearchView(): this.stickableTop → ${this.stickableTop}`);
                 setTimeout(() => {
                     $(window).trigger('scroll')
 
@@ -340,10 +365,12 @@ class EmailListView extends ListView {
             });
         });
 
+		logger.debug('<<< Exiting createSearchView()');
         return promise;
     }
 
     initEmailShortcuts() {
+		logger.debug('>>> Entering initEmailShortcuts()');
         this.shortcutKeys['Control+Delete'] = e => {
             if (Utils.isKeyEventInTextInput(e)) {
                 return;
@@ -408,6 +435,7 @@ class EmailListView extends ListView {
 
             this.getEmailRecordView().actionMarkAllAsRead();
         };
+		logger.debug('<<< Exiting initEmailShortcuts()');
     }
 
     /**
@@ -415,13 +443,17 @@ class EmailListView extends ListView {
      * @return {boolean}
      */
     hasSelectedRecords() {
+		logger.debug('>>> Entering hasSelectedRecords()');
         const recordView = this.getEmailRecordView();
 
+		logger.debug(`hasSelectedRecords(): recordView → ${recordView}`);
+		logger.debug('<<< Exiting hasSelectedRecords()');
         return recordView.getCheckedIds().length > 0 && !recordView.isAllResultChecked();
     }
 
     /** @inheritDoc */
     setupReuse(params) {
+		logger.debug(`>>> Entering setupReuse(params=${params})`);
         super.setupReuse(params);
 
         this.applyRoutingParams(params);
@@ -429,14 +461,17 @@ class EmailListView extends ListView {
         this.initStickableFolders();
 
         const recordView = /** @type {import('views/email/record/list').default} */this.getRecordView();
+		logger.debug(`setupReuse(params=${params}): recordView → ${recordView}`);
 
         recordView.removeQueuedRecord();
+		logger.debug(`<<< Exiting setupReuse(params=${params})`);
     }
 
     /**
      * @param {Object.<string,*>} [data]
      */
     actionComposeEmail(data) {
+		logger.debug(`>>> Entering actionComposeEmail(data=${data})`);
         data = data || {};
 
         Espo.Ui.notifyWait();
@@ -444,6 +479,7 @@ class EmailListView extends ListView {
         const viewName = this.getMetadata().get('clientDefs.Email.modalViews.compose') ||
             'views/modals/compose-email';
 
+		logger.debug(`actionComposeEmail(data=${data}): viewName → ${viewName}`);
         const options = {
             attributes: {
                 status: 'Draft',
@@ -459,13 +495,16 @@ class EmailListView extends ListView {
                 this.collection.fetch();
             });
         });
+		logger.info(`actionComposeEmail(data=${data}): API call took ${Date.now() - _start_actionComposeEmail} ms`);
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         if (!this.foldersDisabled && !this.hasView('folders')) {
             this.loadFolders();
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
@@ -474,9 +513,12 @@ class EmailListView extends ListView {
      * @param {function(import('collection').default)} callback
      */
     getFolderCollection(callback) {
+		logger.debug(`>>> Entering getFolderCollection(callback=${callback})`);
         this.getCollectionFactory().create(this.folderScope, (collection) => {
             collection.url = 'EmailFolder/action/listAll';
+			logger.debug(`getFolderCollection(callback=${callback}): collection.url → ${collection.url}`);
             collection.maxSize = 200;
+			logger.debug(`getFolderCollection(callback=${callback}): collection.maxSize → ${collection.maxSize}`);
 
             this.listenToOnce(collection, 'sync', () =>{
                 callback.call(this, collection);
@@ -484,9 +526,11 @@ class EmailListView extends ListView {
 
             collection.fetch();
         });
+		const _start_getFolderCollection = Date.now();
     }
 
     loadFolders() {
+		logger.debug('>>> Entering loadFolders()');
         let xhr = null;
 
         const auxFolderList = [
@@ -512,6 +556,7 @@ class EmailListView extends ListView {
             collection.forEach((model, i) => {
                 if (this.noDropFolderIdList.indexOf(model.id) === -1) {
                     model.droppable = true;
+					logger.debug(`loadFolders(): model.droppable → ${model.droppable}`);
                 }
 
                 if (model.id === this.FOLDER_INBOX) {
@@ -529,6 +574,7 @@ class EmailListView extends ListView {
                 }
 
                 model.iconClass = iconMap[model.id];
+				logger.debug(`loadFolders(): model.iconClass → ${model.iconClass}`);
 
                 if (model.id.indexOf('group:') === 0) {
                     model.title = this.translate('groupFolder', 'fields', 'Email');
@@ -553,6 +599,7 @@ class EmailListView extends ListView {
                 this.listenTo(view, 'select', (id) => {
                     this.selectedFolderId = id;
                     this.applyFolder();
+					logger.debug(`loadFolders(): this.selectedFolderId → ${this.selectedFolderId}`);
 
                     if (xhr && xhr.readyState < 4) {
                         xhr.abort();
@@ -566,6 +613,8 @@ class EmailListView extends ListView {
                         .fetch()
                         .then(() => Espo.Ui.notify(false));
 
+					const _start_loadFolders = Date.now();
+					logger.info(`loadFolders(): API call took ${Date.now() - _start_loadFolders} ms`);
                     if (id !== this.defaultFolderId) {
                         this.getRouter().navigate(`#Email/list/folder=${id}`);
                     } else {
@@ -579,6 +628,7 @@ class EmailListView extends ListView {
     }
 
     applyFolder() {
+		logger.debug('>>> Entering applyFolder()');
         this.rootData.selectedFolderId = this.selectedFolderId;
         this.collection.trigger('select-folder');
 
@@ -597,6 +647,7 @@ class EmailListView extends ListView {
                 }
             ];
         };
+		logger.debug('<<< Exiting applyFolder()');
     }
 
     /**
@@ -604,21 +655,26 @@ class EmailListView extends ListView {
      * @return {import('views/email-folder/list-side').default}
      */
     getFoldersView() {
+		logger.debug('>>> Entering getFoldersView()');
         // noinspection JSValidateTypes
+		logger.debug('<<< Exiting getFoldersView()');
         return this.getView('folders')
     }
 
     applyRoutingParams(params) {
+		logger.debug(`>>> Entering applyRoutingParams(params=${params})`);
         let id;
 
         if ('folder' in params) {
             id = params.folder || 'inbox';
         } else {
+			logger.debug(`applyRoutingParams(params=${params}): id → ${id}`);
             return;
         }
 
         if (!params.isReturnThroughLink && id !== this.selectedFolderId) {
             const foldersView = this.getFoldersView();
+			logger.debug(`applyRoutingParams(params=${params}): foldersView → ${foldersView}`);
 
             if (foldersView) {
                 foldersView.actionSelectFolder(id);
@@ -626,11 +682,14 @@ class EmailListView extends ListView {
                 $(window).scrollTop(0);
             }
         }
+		logger.debug(`<<< Exiting applyRoutingParams(params=${params})`);
     }
 
     onDrop(folderId, id) {
+		logger.debug(`>>> Entering onDrop(folderId=${folderId},id=${id})`);
         const recordView = this.getEmailRecordView();
 
+		logger.debug(`onDrop(folderId=${folderId},id=${id}): recordView → ${recordView}`);
         if (folderId === this.FOLDER_IMPORTANT) {
             setTimeout(() => {
                 id === true ?
@@ -668,6 +727,7 @@ class EmailListView extends ListView {
         id === true ?
             recordView.massMoveToFolder(folderId) :
             recordView.actionMoveToFolder({id: id, folderId: folderId});
+			logger.debug(`<<< Exiting onDrop(folderId=${folderId},id=${id})`);
     }
 
     /**
@@ -675,6 +735,8 @@ class EmailListView extends ListView {
      * @return {module:views/email/record/list}
      */
     getEmailRecordView() {
+		logger.debug('>>> Entering getEmailRecordView()');
+		logger.debug('<<< Exiting getEmailRecordView()');
         return /** @type {module:views/email/record/list} */this.getRecordView();
     }
 
@@ -682,22 +744,29 @@ class EmailListView extends ListView {
      * @private
      */
     initStickableFolders() {
+		logger.debug('>>> Entering initStickableFolders()');
         const $window = $(window);
         const $list = this.$el.find('.list-container');
         const $container = this.$el.find('.folders-container');
         const $left = this.$el.find('.left-container').first();
 
         const screenWidthXs = this.getThemeManager().getParam('screenWidthXs');
+		logger.debug(`initStickableFolders(): screenWidthXs → ${screenWidthXs}`);
         const isSmallScreen = $(window.document).width() < screenWidthXs;
+		logger.debug(`initStickableFolders(): isSmallScreen → ${isSmallScreen}`);
 
         const factor = this.getThemeManager().getFontSizeFactor();
+		logger.debug(`initStickableFolders(): factor → ${factor}`);
 
         const offset = this.getThemeManager().getParam('navbarHeight') * factor +
             (this.getThemeManager().getParam('buttonsContainerHeight') || 47) * factor;
+			logger.debug(`initStickableFolders(): offset → ${offset}`);
 
         const bottomSpaceHeight = parseInt(window.getComputedStyle($('#content').get(0)).paddingBottom, 10);
+		logger.debug(`initStickableFolders(): bottomSpaceHeight → ${bottomSpaceHeight}`);
 
         const getOffsetTop = (/** JQuery */$element) => {
+			logger.debug('>>> Entering getOffsetTop()');
             let element = $element.get(0);
 
             let value = 0;
@@ -709,6 +778,7 @@ class EmailListView extends ListView {
             }
 
             if (isSmallScreen) {
+			logger.debug('<<< Exiting getOffsetTop()');
                 return value;
             }
 
@@ -718,6 +788,7 @@ class EmailListView extends ListView {
         this.stickableTop = getOffsetTop($list);
 
         const control = () => {
+			logger.debug('>>> Entering control()');
             let start = this.stickableTop;
 
             if (start === null) {
@@ -725,6 +796,7 @@ class EmailListView extends ListView {
             }
 
             const scrollTop = $window.scrollTop();
+			logger.debug(`control(): scrollTop → ${scrollTop}`);
 
             if (scrollTop <= start || isSmallScreen) {
                 $container
@@ -741,6 +813,7 @@ class EmailListView extends ListView {
 
             if (scrollTop > start) {
                 const scroll = $window.scrollTop() - start;
+				logger.debug(`control(): scroll → ${scroll}`);
 
                 $container
                     .addClass('sticked')
@@ -748,15 +821,19 @@ class EmailListView extends ListView {
                     .scrollTop(scroll);
 
                 const topStickPosition = parseInt(window.getComputedStyle($container.get(0)).top);
+				logger.debug(`control(): topStickPosition → ${topStickPosition}`);
 
                 const maxHeight = $window.height() - topStickPosition - bottomSpaceHeight;
+				logger.debug(`control(): maxHeight → ${maxHeight}`);
 
                 $container.css({maxHeight: maxHeight});
             }
+			logger.debug('<<< Exiting control()');
         };
 
         $window.on('resize.email-folders', () => control());
         $window.on('scroll.email-folders', () => control());
+		logger.debug('<<< Exiting initStickableFolders()');
     }
 
     /**
@@ -764,6 +841,7 @@ class EmailListView extends ListView {
      * @param {KeyboardEvent} e
      */
     handleShortcutKeyCtrlSpace(e) {
+		logger.debug(`>>> Entering handleShortcutKeyCtrlSpace(e=${e})`);
         if (Utils.isKeyEventInTextInput(e)) {
             return;
         }
@@ -776,6 +854,7 @@ class EmailListView extends ListView {
         e.stopPropagation();
 
         this.actionComposeEmail({focusForCreate: true});
+		logger.debug(`<<< Exiting handleShortcutKeyCtrlSpace(e=${e})`);
     }
 }
 

@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,13 +28,17 @@
  ************************************************************************/
 
 define('crm:views/lead/record/panels/converted-to', ['views/record/panels/side'], function (Dep) {
+logger.debug(`>>> Entering define(setupFields=${setupFields})`);
 
     return Dep.extend({
 
         setupFields: function () {
+			logger.debug('>>> Entering setupFields()');
             this.fieldList = [];
 
+			logger.debug(`define(setupFields=${setupFields}): this.fieldList → ${this.fieldList}`);
             if (this.getAcl().check('Account') && !this.getMetadata().get('scopes.Account.disabled')) {
+				logger.debug(`setupFields(): this.fieldList → ${this.fieldList}`);
                 this.fieldList.push('createdAccount');
             }
 
@@ -43,6 +48,7 @@ define('crm:views/lead/record/panels/converted-to', ['views/record/panels/side']
 
             if (this.getAcl().check('Opportunity') && !this.getMetadata().get('scopes.Opportunity.disabled')) {
                 this.fieldList.push('createdOpportunity');
+				logger.debug('<<< Exiting setupFields()');
             }
         },
     });

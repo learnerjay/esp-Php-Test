@@ -43,11 +43,14 @@ readonly class AttachmentWrapper
 
     public function getAttachment(): Attachment
     {
+		$level = Logger::toMonologLevel($levelCode);
+		error_log(sprintf('>>> Entering getAttachment()'));
         return $this->attachment;
     }
 
     public function getDescription(): ?string
     {
+		error_log(sprintf('>>> Entering getDescription()'));
         return $this->description;
     }
 }

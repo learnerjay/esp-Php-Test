@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -37,17 +38,22 @@ class RemindersHandler  {
      * @param {import('views/record/detail').default} view
      */
     constructor(view) {
+		logger.debug(`>>> Entering constructor(view=${view})`);
         this.view = view;
         this.model = view.model;
+		logger.debug(`constructor(view=${view}): view → ${view}`);
+		logger.debug(`constructor(view=${view}): this.view → ${this.view}`);
         this.user = this.view.getUser();
 
         this.ignoreStatusList = [
             ...(this.view.getMetadata().get(['scopes', this.view.entityType, 'completedStatusList']) || []),
             ...(this.view.getMetadata().get(['scopes', this.view.entityType, 'canceledStatusList']) || []),
         ];
+			logger.debug(`<<< Exiting constructor(view=${view})`);
     }
 
     process() {
+		logger.debug('>>> Entering process()');
         this.control();
 
         this.listenTo(this.model, 'change', () => {
@@ -63,9 +69,11 @@ class RemindersHandler  {
 
             this.control();
         });
+		logger.debug('<<< Exiting process()');
     }
 
     control() {
+		logger.debug('>>> Entering control()');
         if (!this.model.attributes.dateEnd && !this.model.attributes.dateEndDate) {
             this.view.hideField('reminders');
 
@@ -88,6 +96,7 @@ class RemindersHandler  {
         }
 
         this.view.hideField('reminders');
+		logger.debug('<<< Exiting control()');
     }
 }
 

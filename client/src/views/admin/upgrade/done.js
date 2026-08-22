@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -35,6 +36,8 @@ export default class extends ModalView {
     cssName = 'done-modal'
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             version: this.options.version,
             text: this.translate('upgradeDone', 'messages', 'Admin')
@@ -43,6 +46,7 @@ export default class extends ModalView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.on('remove', () => window.location.reload());
 
         this.buttonList = [
@@ -51,6 +55,7 @@ export default class extends ModalView {
                 label: 'Close',
                 onClick: dialog => {
                     setTimeout(() => {
+						logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
                         this.getRouter().navigate('#Admin', {trigger: true});
                     }, 500);
 
@@ -60,5 +65,6 @@ export default class extends ModalView {
         ]
 
         this.headerText = this.getLanguage().translate('Upgraded successfully', 'labels', 'Admin');
+		logger.debug('<<< Exiting setup()');
     }
 }

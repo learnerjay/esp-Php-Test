@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -49,12 +50,15 @@ export default class ListColumnWidthControlHelper {
      * }} options
      */
     constructor(options) {
+		logger.debug(`>>> Entering constructor(options=${options})`);
         /** @private */
         this.view = options.view;
         /** @private */
         this.helper = options.helper;
+		logger.debug(`constructor(options=${options}): this.view → ${this.view}`);
         /** @private */
         this.layoutProvider = options.layoutProvider;
+		logger.debug(`constructor(options=${options}): this.layoutProvider → ${this.layoutProvider}`);
     }
 
     /**
@@ -67,16 +71,19 @@ export default class ListColumnWidthControlHelper {
      * @return {boolean}
      */
     adjust(options = {}) {
+		logger.debug(`>>> Entering adjust(options=${options})`);
         let tableWidthData;
 
         if (options.tableWidth === undefined || options.staticWidth === undefined) {
             tableWidthData = this.getTableWidths();
         }
 
+		logger.debug(`adjust(options=${options}): tableWidthData → ${tableWidthData}`);
         const tableWidth = options.tableWidth === undefined ? tableWidthData.table : options.tableWidth;
         const staticWidth = options.staticWidth === undefined ? tableWidthData.static : options.staticWidth;
 
         const widthMap = this.helper.getColumnWidthMap();
+		logger.debug(`adjust(options=${options}): widthMap → ${widthMap}`);
 
         /**
          * @type {{
@@ -93,6 +100,8 @@ export default class ListColumnWidthControlHelper {
             .filter(it => !this.helper.isColumnHidden(it.name, it.hidden))
             .map(it => {
                 let widthItem = widthMap[it.name];
+				logger.debug(`adjust(options=${options}): list → ${list}`);
+				logger.debug(`adjust(options=${options}): widthItem → ${widthItem}`);
 
                 const isCustom = !!widthItem;
 
@@ -107,6 +116,7 @@ export default class ListColumnWidthControlHelper {
                 }
 
                 let widthPx = null;
+				logger.debug(`adjust(options=${options}): widthPx → ${widthPx}`);
 
                 if (widthItem) {
                     if (widthItem.unit === 'px') {
@@ -125,6 +135,7 @@ export default class ListColumnWidthControlHelper {
             });
 
         const flexColumnCount = list.filter(it => !it.width).length;
+		logger.debug(`adjust(options=${options}): flexColumnCount → ${flexColumnCount}`);
         const extraWidth = flexColumnCount * this.minWidth;
 
         let sumWidth = 0;
@@ -162,7 +173,9 @@ export default class ListColumnWidthControlHelper {
             };
         } else {
             const factor = Math.pow(10, 4);
+			logger.debug(`adjust(options=${options}): factor → ${factor}`);
             const reducePercent = Math.floor(factor * (reduceWidthPx / tableWidth) * 100) / factor;
+			logger.debug(`adjust(options=${options}): reducePercent → ${reducePercent}`);
 
             newWidth = {
                 value: item.width.value - reducePercent,
@@ -171,12 +184,14 @@ export default class ListColumnWidthControlHelper {
         }
 
         const map = this.helper.getColumnWidthMap();
+		logger.debug(`adjust(options=${options}): map → ${map}`);
         map[item.name] = newWidth;
 
         this.helper.storeColumnWidthMap(map);
 
         this.adjust({tableWidth, staticWidth});
 
+		logger.debug(`<<< Exiting adjust(options=${options})`);
         return false;
     }
 
@@ -188,8 +203,10 @@ export default class ListColumnWidthControlHelper {
      * }|null}
      */
     getTableWidths() {
+		logger.debug('>>> Entering getTableWidths()');
         const tableElement = this.view.element.querySelector('.list > table');
 
+		logger.debug(`getTableWidths(): tableElement → ${tableElement}`);
         if (!tableElement) {
             return null;
         }
@@ -206,6 +223,7 @@ export default class ListColumnWidthControlHelper {
             }
         });
 
+		logger.debug('<<< Exiting getTableWidths()');
         return {
             table: tableWidth,
             static: staticWidth,

@@ -29,6 +29,7 @@
 import type {CreateRelatedHandler as CreateRelatedHandlerInterface} from 'contracts/relation';
 import type ViewHelper from 'view-helper';
 import type Model from 'model';
+const logger = console;
 
 /**
  * Prepares attributes for a related record that is being created.
@@ -44,6 +45,7 @@ abstract class CreateRelatedHandler<M extends Model = Model> implements CreateRe
      * @internal
      */
     constructor(viewHelper: ViewHelper) {
+		logger.debug(`>>> Entering constructor(viewHelper=${viewHelper})`);
         this.viewHelper = viewHelper;
     }
 
@@ -55,11 +57,13 @@ abstract class CreateRelatedHandler<M extends Model = Model> implements CreateRe
      * @return {Promise<Object.<string, unknown>>} Attributes.
      */
     async getAttributes(model: M, link: string): Promise<Record<string, unknown>> {
+		logger.debug(`>>> Entering getAttributes(model=${model},link=${link})`);
         // noinspection BadExpressionStatementJS
         model;
         // noinspection BadExpressionStatementJS
         link;
 
+		logger.debug(`<<< Exiting getAttributes(model=${model},link=${link})`);
         return {};
     }
 }

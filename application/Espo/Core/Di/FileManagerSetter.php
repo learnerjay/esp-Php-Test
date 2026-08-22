@@ -40,6 +40,8 @@ trait FileManagerSetter
 
     public function setFileManager(FileManager $fileManager): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->fileManager = $fileManager;
+		error_log(sprintf('>>> Entering setFileManager($fileManager=%s)', is_scalar($fileManager) ? $fileManager : gettype($fileManager)));
     }
 }

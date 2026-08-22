@@ -58,6 +58,7 @@ import PageTitle from 'page-title';
 import BroadcastChannel from 'broadcast-channel';
 import uiAppInit from 'ui/app-init';
 import AppParams from 'app-params';
+const logger = console;
 import {container} from 'di';
 
 /**
@@ -72,6 +73,7 @@ class App {
      * @param {function(App): void} callback A callback.
      */
     constructor(options, callback) {
+		logger.debug(`>>> Entering constructor(options=${options},callback=${callback})`);
         options = options || {};
 
         /**
@@ -89,9 +91,12 @@ class App {
          * @type {boolean}
          */
         this.useCache = options.useCache || this.useCache;
+		logger.debug(`constructor(options=${options},callback=${callback}): this.id → ${this.id}`);
+		logger.debug(`constructor(options=${options},callback=${callback}): this.useCache → ${this.useCache}`);
 
         this.apiUrl = options.apiUrl || this.apiUrl;
 
+		logger.debug(`constructor(options=${options},callback=${callback}): this.apiUrl → ${this.apiUrl}`);
         /**
          * A base path.
          *
@@ -106,6 +111,8 @@ class App {
          * @type {Number}
          */
         this.ajaxTimeout = options.ajaxTimeout || 0;
+		logger.debug(`constructor(options=${options},callback=${callback}): this.basePath → ${this.basePath}`);
+		logger.debug(`constructor(options=${options},callback=${callback}): this.ajaxTimeout → ${this.ajaxTimeout}`);
 
         /**
          * A list of internal modules.
@@ -115,11 +122,13 @@ class App {
          */
         this.internalModuleList = options.internalModuleList || [];
 
+		logger.debug(`constructor(options=${options},callback=${callback}): this.internalModuleList → ${this.internalModuleList}`);
         /**
          * @private
          */
         this.themeName = options.theme || null;
 
+		logger.debug(`constructor(options=${options},callback=${callback}): this.themeName → ${this.themeName}`);
         /**
          * A list of bundled modules.
          *
@@ -128,8 +137,10 @@ class App {
          */
         this.bundledModuleList = options.bundledModuleList || [];
 
+		logger.debug(`constructor(options=${options},callback=${callback}): this.bundledModuleList → ${this.bundledModuleList}`);
         this.appTimestamp = options.appTimestamp;
 
+		logger.debug(`constructor(options=${options},callback=${callback}): this.appTimestamp → ${this.appTimestamp}`);
         this.initCache(options)
             .then(async () => {
                 await this.init(options);
@@ -138,6 +149,7 @@ class App {
             });
 
         uiAppInit();
+		logger.debug(`<<< Exiting constructor(options=${options},callback=${callback})`);
     }
 
     /**
@@ -344,6 +356,7 @@ class App {
      * @param {module:app~Options} options
      */
     async initCache(options) {
+		logger.debug(`>>> Entering initCache(options=${options})`);
         if (!this.useCache) {
             return;
         }
@@ -353,6 +366,7 @@ class App {
         this.cache = new Cache(timestamp);
 
         const storedTimestamp = this.cache.getCacheTimestamp();
+		logger.debug(`initCache(options=${options}): storedTimestamp → ${storedTimestamp}`);
 
         timestamp ?
             this.cache.handleActuality(timestamp) :
@@ -372,6 +386,7 @@ class App {
             this.responseCache = await caches.open('espo');
         } catch (e) {
             console.error(`Could not open 'espo' cache.`);
+			logger.debug(`<<< Exiting initCache(options=${options})`);
         }
     }
 
@@ -380,6 +395,7 @@ class App {
      * @param {module:app~Options} options
      */
     async init(options) {
+		logger.debug(`>>> Entering init(options=${options})`);
         this.appParams = new AppParams();
 
         this.controllers = {};
@@ -389,8 +405,10 @@ class App {
          * @private
          */
         this.loader = Espo.loader;
+		logger.debug(`init(options=${options}): this.controllers → ${this.controllers}`);
 
         this.loader.setResponseCache(this.responseCache);
+		logger.debug(`init(options=${options}): this.loader → ${this.loader}`);
 
         if (this.useCache && !this.loader.getCacheTimestamp() && options.cacheTimestamp) {
             this.loader.setCacheTimestamp(options.cacheTimestamp);
@@ -449,16 +467,19 @@ class App {
         this.initUtils();
         this.initView();
         this.initBaseController();
+		logger.debug(`<<< Exiting init(options=${options})`);
     }
 
     /**
      * Start the application.
      */
     start() {
+		logger.debug('>>> Entering start()');
         this.initAuth();
 
         this.started = true;
 
+		logger.debug(`start(): this.started → ${this.started}`);
         if (!this.auth) {
             this.baseController.login();
 
@@ -466,6 +487,7 @@ class App {
         }
 
         this.initUserData(null, () => this.onAuth());
+		logger.debug('<<< Exiting start()');
     }
 
     /**
@@ -473,6 +495,7 @@ class App {
      * @param {boolean} [afterLogin]
      */
     async onAuth(afterLogin = false) {
+		logger.debug(`>>> Entering onAuth(afterLogin=${afterLogin})`);
         await this.metadata.load();
 
         this.fieldManager.defs = this.metadata.get('fields') || {};
@@ -506,6 +529,7 @@ class App {
         const aclImplementationClassMap = {};
 
         const clientDefs = this.metadata.get('clientDefs') || {};
+		logger.debug(`onAuth(afterLogin=${afterLogin}): clientDefs → ${clientDefs}`);
 
         Object.keys(clientDefs).forEach(scope => {
             const o = clientDefs[scope];
@@ -548,6 +572,7 @@ class App {
         }
 
         const promise = Promise.all(promiseList);
+		logger.debug(`onAuth(afterLogin=${afterLogin}): promise → ${promise}`);
 
         if (afterLogin) {
             this.broadcastChannel.postMessage('logged-in');
@@ -560,14 +585,17 @@ class App {
         this.initRouter();
 
         this.webSocketManager.subscribe('appParamsUpdate', () => this.appParams.load());
+		logger.debug(`<<< Exiting onAuth(afterLogin=${afterLogin})`);
     }
 
     /**
      * @private
      */
     initRouter() {
+		logger.debug('>>> Entering initRouter()');
         const routes = this.metadata.get('app.clientRoutes') || {};
 
+		logger.debug(`initRouter(): routes → ${routes}`);
         this.router = new Router({routes: routes});
 
         container.set(Router, this.router);
@@ -585,7 +613,9 @@ class App {
         try {
             Backbone.history.start({root: window.location.pathname});
         } catch (e) {
+			logger.error('Exception in initRouter():', e.message, e);
             Backbone.history.loadUrl();
+			logger.debug('<<< Exiting initRouter()');
         }
     }
 
@@ -601,6 +631,7 @@ class App {
      * }} params
      */
     doAction(params) {
+		logger.debug(`>>> Entering doAction(params=${params})`);
         this.trigger('action', params);
 
         this.baseController.trigger('action');
@@ -637,21 +668,26 @@ class App {
         }
 
         this.getController(params.controller, callback);
+		logger.debug(`<<< Exiting doAction(params=${params})`);
     }
 
     /**
      * @private
      */
     initBaseController() {
+		logger.debug('>>> Entering initBaseController()');
         this.baseController = new BaseController({}, this.getControllerInjection());
 
         this.viewHelper.baseController = this.baseController;
+		logger.debug('<<< Exiting initBaseController()');
     }
 
     /**
      * @private
      */
     getControllerInjection() {
+		logger.debug('>>> Entering getControllerInjection()');
+		logger.debug('<<< Exiting getControllerInjection()');
         return {
             viewFactory: this.viewFactory,
             modelFactory: this.modelFactory,
@@ -676,6 +712,7 @@ class App {
      * @private
      */
     getController(name, callback) {
+		logger.debug(`>>> Entering getController(name=${name},callback=${callback})`);
         if (!name) {
             callback(this.baseController);
 
@@ -707,6 +744,7 @@ class App {
 
             this.createController(className, name, callback);
         } catch (e) {
+			logger.error(`Exception in getController(name=${name},callback=${callback}): ${e.message}`, e);
             this.baseController.error404();
         }
     }
@@ -738,12 +776,14 @@ class App {
      * @private
      */
     initUtils() {
+		logger.debug('>>> Entering initUtils()');
         this.dateTime = new DateTime();
         this.dateTime.setSettingsAndPreferences(this.settings, this.preferences);
         this.numberUtil = new NumberUtil(this.settings, this.preferences);
 
         container.set(DateTime, this.dateTime);
         container.set(NumberUtil, this.numberUtil);
+		logger.debug('<<< Exiting initUtils()');
     }
 
     /**
@@ -753,6 +793,8 @@ class App {
      * @return {module:acl-manager}
      */
     createAclManager() {
+		logger.debug('>>> Entering createAclManager()');
+		logger.debug('<<< Exiting createAclManager()');
         return new AclManager(this.user, null, this.settings.get('aclAllowDeleteCreated'));
     }
 
@@ -760,12 +802,33 @@ class App {
      * @private
      */
     initView() {
+		logger.debug('>>> Entering initView()');
         const helper = this.viewHelper = new ViewHelper();
 
         helper.layoutManager = new LayoutManager(this.cache, this.id);
+		logger.debug(`initView(): helper → ${helper}`);
         helper.settings = this.settings;
         helper.config = this.settings;
+		logger.debug(`initView(): helper.settings → ${helper.settings}`);
+		logger.debug(`initView(): helper.config → ${helper.config}`);
+		logger.debug(`initView(): helper.preferences → ${helper.preferences}`);
+		logger.debug(`initView(): helper.acl → ${helper.acl}`);
+		logger.debug(`initView(): helper.modelFactory → ${helper.modelFactory}`);
+		logger.debug(`initView(): helper.collectionFactory → ${helper.collectionFactory}`);
+		logger.debug(`initView(): helper.storage → ${helper.storage}`);
+		logger.debug(`initView(): helper.sessionStorage → ${helper.sessionStorage}`);
+		logger.debug(`initView(): helper.dateTime → ${helper.dateTime}`);
+		logger.debug(`initView(): helper.language → ${helper.language}`);
+		logger.debug(`initView(): helper.metadata → ${helper.metadata}`);
+		logger.debug(`initView(): helper.fieldManager → ${helper.fieldManager}`);
+		logger.debug(`initView(): helper.cache → ${helper.cache}`);
+		logger.debug(`initView(): helper.themeManager → ${helper.themeManager}`);
+		logger.debug(`initView(): helper.numberUtil → ${helper.numberUtil}`);
+		logger.debug(`initView(): helper.basePath → ${helper.basePath}`);
+		logger.debug(`initView(): helper.appParams → ${helper.appParams}`);
+		logger.debug(`initView(): helper.broadcastChannel → ${helper.broadcastChannel}`);
         helper.user = this.user;
+		logger.debug(`initView(): helper.user → ${helper.user}`);
         helper.preferences = this.preferences;
         helper.acl = this.acl;
         helper.modelFactory = this.modelFactory;
@@ -805,6 +868,7 @@ class App {
         };
 
         const getResourceInnerPath = (type, name) => {
+			logger.debug(`>>> Entering getResourceInnerPath(type=${type},name=${name})`);
             let path = null;
 
             switch (type) {
@@ -823,10 +887,12 @@ class App {
                     break;
             }
 
+			logger.debug(`<<< Exiting getResourceInnerPath(type=${type},name=${name})`);
             return path;
         };
 
         const getResourcePath = (type, name) => {
+			logger.debug(`>>> Entering getResourcePath(type=${type},name=${name})`);
             if (!name.includes(':')) {
                 return 'client/' + getResourceInnerPath(type, name);
             }
@@ -838,6 +904,7 @@ class App {
             }
 
             if (isModuleInternal(mod)) {
+			logger.debug(`<<< Exiting getResourcePath(type=${type},name=${name})`);
                 return 'client/modules/' + mod + '/' + getResourceInnerPath(type, path);
             }
 
@@ -863,8 +930,10 @@ class App {
                         }
 
                         const path = getResourcePath('layoutTemplate', name);
+						logger.debug(`initView(): path → ${path}`);
 
                         this.loader.require('res!' + path, callback);
+						logger.debug('<<< Exiting initView()');
                     },
                 },
             },
@@ -891,12 +960,16 @@ class App {
      * @public
      */
     initAuth() {
+		logger.debug('>>> Entering initAuth()');
         this.auth = this.storage.get('user', 'auth') || null;
         this.anotherUser = this.storage.get('user', 'anotherUser') || null;
 
         this.baseController.on('login', /** module:app~LoginData */ data => {
             const userId = data.user.id;
+			logger.debug(`initAuth(): userId → ${userId}`);
+			logger.debug(`initAuth(): anotherUser → ${anotherUser}`);
             const userName = data.auth.userName;
+			logger.debug(`initAuth(): userName → ${userName}`);
             const token = data.auth.token;
             const anotherUser = data.auth.anotherUser || null;
 
@@ -904,6 +977,8 @@ class App {
             this.anotherUser = anotherUser;
 
             const lastUserId = this.storage.get('user', 'lastUserId');
+			logger.debug(`initAuth(): lastUserId → ${lastUserId}`);
+			logger.debug(`initAuth(): this.anotherUser → ${this.anotherUser}`);
 
             if (lastUserId !== userId) {
                 this.metadata.clearCache();
@@ -919,6 +994,7 @@ class App {
         });
 
         this.baseController.on('logout', () => this.logout());
+		logger.debug('<<< Exiting initAuth()');
     }
 
     /**
@@ -927,10 +1003,14 @@ class App {
      * @param {boolean} [silent]
      */
     logout(afterFail, silent) {
+		logger.debug(`>>> Entering logout(afterFail=${afterFail},silent=${silent})`);
         let logoutWait = false;
 
+		const _start_logout = Date.now();
+		logger.debug(`logout(afterFail=${afterFail},silent=${silent}): logoutWait → ${logoutWait}`);
         if (this.auth && !afterFail) {
             const arr = Base64.decode(this.auth).split(':');
+			logger.debug(`logout(afterFail=${afterFail},silent=${silent}): arr → ${arr}`);
 
             if (arr.length > 1) {
                 logoutWait = this.appParams.get('logoutWait') || false;
@@ -938,6 +1018,7 @@ class App {
                 Ajax.postRequest('App/destroyAuthToken', {token: arr[1]}, {resolveWithXhr: true})
                     .then(/** XMLHttpRequest */xhr => {
                         const redirectUrl = xhr.getResponseHeader('X-Logout-Redirect-Url');
+						logger.debug(`logout(afterFail=${afterFail},silent=${silent}): redirectUrl → ${redirectUrl}`);
 
                         if (redirectUrl) {
                             setTimeout(() => window.location.href = redirectUrl, 50);
@@ -952,6 +1033,7 @@ class App {
             }
         }
 
+		logger.info(`logout(afterFail=${afterFail}, silent=${silent}): API call took ${Date.now() - _start_logout} ms`);
         if (this.webSocketManager.isEnabled()) {
             this.webSocketManager.close();
         }
@@ -962,8 +1044,10 @@ class App {
 
         this.auth = null;
         this.anotherUser = null;
+		logger.debug(`logout(afterFail=${afterFail},silent=${silent}): this.auth → ${this.auth}`);
 
         this.user.clear();
+		logger.debug(`logout(afterFail=${afterFail},silent=${silent}): this.anotherUser → ${this.anotherUser}`);
         this.preferences.clear();
         this.acl.clear();
 
@@ -975,6 +1059,7 @@ class App {
         }
 
         const action = logoutWait ? 'logoutWait' : 'login';
+		logger.debug(`logout(afterFail=${afterFail},silent=${silent}): action → ${action}`);
 
         this.doAction({action: action});
 
@@ -993,57 +1078,73 @@ class App {
         }
 
         this.loadStylesheet();
+		logger.debug(`<<< Exiting logout(afterFail=${afterFail},silent=${silent})`);
     }
 
     /**
      * @private
      */
     sendLogoutRequest() {
+		logger.debug('>>> Entering sendLogoutRequest()');
         const xhr = new XMLHttpRequest;
 
+		const _start_sendLogoutRequest = Date.now();
+		logger.info(`sendLogoutRequest(): API call took ${Date.now() - _start_sendLogoutRequest} ms`);
+		logger.debug(`sendLogoutRequest(): xhr → ${xhr}`);
         xhr.open('GET', this.basePath + this.apiUrl + '/');
         xhr.setRequestHeader('Authorization', 'Basic ' + Base64.encode('**logout:logout'));
         xhr.send('');
         xhr.abort();
+		logger.debug('<<< Exiting sendLogoutRequest()');
     }
 
     /**
      * @private
      */
     loadStylesheet() {
+		logger.debug('>>> Entering loadStylesheet()');
         if (!this.metadata.get(['themes'])) {
             return;
         }
 
         const path = this.basePath + this.themeManager.getStylesheet();
+		logger.debug(`loadStylesheet(): path → ${path}`);
 
         const element = document.querySelector('#main-stylesheet');
+		logger.debug(`loadStylesheet(): element → ${element}`);
 
         if (!element) {
             return;
         }
 
         element.setAttribute('href', path);
+		logger.debug('<<< Exiting loadStylesheet()');
     }
 
     /**
      * @private
      */
     applyThemeDirection() {
+		logger.debug('>>> Entering applyThemeDirection()');
         const direction = this.themeManager.getDirection();
 
+		logger.debug(`applyThemeDirection(): direction → ${direction}`);
         document.documentElement.dir = direction;
         document.body.dataset.direction = direction;
+		logger.debug('<<< Exiting applyThemeDirection()');
     }
 
     /**
      * @private
      */
     applyUserStyle() {
+		logger.debug('>>> Entering applyUserStyle()');
         const pageContentWidth = this.preferences.get('pageContentWidth');
 
+		logger.debug(`applyUserStyle(): pageContentWidth → ${pageContentWidth}`);
         if (pageContentWidth) {
             document.body.dataset.contentWidth = pageContentWidth;
+			logger.debug('<<< Exiting applyUserStyle()');
         }
     }
 
@@ -1064,7 +1165,9 @@ class App {
      * @private
      */
     unsetCookieAuth() {
+		logger.debug('>>> Entering unsetCookieAuth()');
         document.cookie = `auth-token=; SameSite=Lax; expires=Thu, 01 Jan 1970 00:00:01 GMT; path=/`;
+		logger.debug(`unsetCookieAuth(): document.cookie → ${document.cookie}`);
     }
 
     /**
@@ -1085,8 +1188,10 @@ class App {
      * @param {function} callback
      */
     async initUserData(data, callback) {
+		logger.debug(`>>> Entering initUserData(data=${data},callback=${callback})`);
         data = data || {};
 
+		const _start_initUserData = Date.now();
         if (this.auth === null) {
             return;
         }
@@ -1095,6 +1200,7 @@ class App {
             data = await this.requestUserData();
         }
 
+		logger.debug(`initUserData(data=${data},callback=${callback}): data → ${data}`);
         this.language.name = data.language;
 
         await this.language.load();
@@ -1116,10 +1222,12 @@ class App {
         this.appParams.setAll(data.appParams);
 
         if (!this.auth) {
+			logger.info(`initUserData(data=${data}, callback=${callback}): API call took ${Date.now() - _start_initUserData} ms`);
             return;
         }
 
         const xhr = new XMLHttpRequest();
+		logger.debug(`initUserData(data=${data},callback=${callback}): xhr → ${xhr}`);
 
         xhr.open('GET', `${this.basePath}${this.apiUrl}/`);
         xhr.setRequestHeader('Authorization', `Basic ${this.auth}`);
@@ -1127,6 +1235,7 @@ class App {
         xhr.onreadystatechange = () => {
             if (xhr.readyState === XMLHttpRequest.DONE && xhr.status === 200) {
                 const arr = Base64.decode(this.auth).split(':');
+				logger.debug(`initUserData(data=${data},callback=${callback}): arr → ${arr}`);
 
                 this.setCookieAuth(arr[0], arr[1]);
 
@@ -1139,6 +1248,7 @@ class App {
         };
 
         xhr.send('');
+		logger.debug(`<<< Exiting initUserData(data=${data},callback=${callback})`);
     }
 
     /**
@@ -1146,6 +1256,8 @@ class App {
      * @return {Promise<module:app~UserData>}
      */
     async requestUserData() {
+		logger.debug('>>> Entering requestUserData()');
+		logger.debug('<<< Exiting requestUserData()');
         return Ajax.getRequest('App/user', {}, {appStart: true});
     }
 
@@ -1153,12 +1265,14 @@ class App {
      * @private
      */
     setupAjax() {
+		logger.debug('>>> Entering setupAjax()');
         /**
          * @param {XMLHttpRequest} xhr
          * @param {Object.<string, *>} options
          */
         const beforeSend = (xhr, options) => {
             if (this.auth !== null && !options.login) {
+				const _start_setupAjax = Date.now();
                 xhr.setRequestHeader('Authorization', 'Basic ' + this.auth);
                 xhr.setRequestHeader('Espo-Authorization', this.auth);
                 xhr.setRequestHeader('Espo-Authorization-By-Token', 'true');
@@ -1167,6 +1281,7 @@ class App {
             if (this.anotherUser !== null && !options.login) {
                 xhr.setRequestHeader('X-Another-User', this.anotherUser);
             }
+			logger.debug(`<<< Exiting beforeSend(xhr=${xhr},options=${options})`);
         };
 
         let appTimestampChangeProcessed = false;
@@ -1213,6 +1328,7 @@ class App {
                         }
                     });
             }
+			logger.debug(`<<< Exiting onSuccess(xhr=${xhr},options=${options})`);
         };
 
         /**
@@ -1222,6 +1338,7 @@ class App {
         const onError = (xhr, options = {}) => {
             setTimeout(() => {
                 if (xhr.errorIsHandled) {
+					logger.info(`setupAjax(): API call took ${Date.now() - _start_setupAjax} ms`);
                     return;
                 }
 
@@ -1308,14 +1425,20 @@ class App {
                     console.error('Server side error ' + xhr.status + ': ' + statusReason);
                 }
             }, 0);
+			logger.debug(`<<< Exiting onError(xhr=${xhr},options=${options})`);
         };
 
         const onTimeout = () => {
+			logger.debug('>>> Entering onTimeout()');
             Ui.error(this.language.translate('Timeout'), true);
+			logger.debug('<<< Exiting onTimeout()');
         };
 
+		logger.debug('<<< Exiting setupAjax()');
         const onOffline = () => {
+			logger.debug('>>> Entering onOffline()');
             Ui.error(this.language.translate('No internet'));
+			logger.debug('<<< Exiting onOffline()');
         };
 
         Ajax.configure({
@@ -1336,8 +1459,10 @@ class App {
      * @param {boolean} [noDetail]
      */
     _processErrorAlert(xhr, label, noDetail) {
+		logger.debug(`>>> Entering _processErrorAlert(xhr=${xhr},label=${label},noDetail=${noDetail})`);
         let msg = '';
 
+		logger.debug(`_processErrorAlert(xhr=${xhr},label=${label},noDetail=${noDetail}): msg → ${msg}`);
         if (!label) {
             if (xhr.status === 0) {
                 msg += this.language.translate('Network error');
@@ -1365,11 +1490,13 @@ class App {
         if (!isMessageDone && xhr.responseText && xhr.responseText[0] === '{') {
             /** @type {Object.<string, *>|null} */
             let data = null;
+			logger.debug(`_processErrorAlert(xhr=${xhr},label=${label},noDetail=${noDetail}): data → ${data}`);
 
             try {
                 data = JSON.parse(xhr.responseText);
             }
             catch (e) {}
+			logger.error(`Exception in _processErrorAlert(xhr=${xhr},label=${label},noDetail=${noDetail}): ${e.message}`, e);
 
             if (data && data.messageTranslation && data.messageTranslation.label) {
                 let msgDetail = this.language.translate(
@@ -1378,6 +1505,7 @@ class App {
                     data.messageTranslation.scope
                 );
 
+				logger.debug(`_processErrorAlert(xhr=${xhr},label=${label},noDetail=${noDetail}): msgDetail → ${msgDetail}`);
                 const msgData = data.messageTranslation.data || {};
 
                 for (const key in msgData) {
@@ -1386,6 +1514,7 @@ class App {
 
                 obj.msg += '\n' + msgDetail;
                 obj.closeButton = true;
+				logger.debug(`_processErrorAlert(xhr=${xhr},label=${label},noDetail=${noDetail}): obj.closeButton → ${obj.closeButton}`);
 
                 isMessageDone = true;
             }
@@ -1405,6 +1534,7 @@ class App {
 
         if (!isMessageDone) {
             const statusReason = xhr.getResponseHeader('X-Status-Reason');
+			logger.debug(`_processErrorAlert(xhr=${xhr},label=${label},noDetail=${noDetail}): statusReason → ${statusReason}`);
 
             if (statusReason) {
                 obj.msg += '\n' + statusReason;
@@ -1413,12 +1543,14 @@ class App {
         }
 
         Ui.error(obj.msg, obj.closeButton);
+		logger.debug(`<<< Exiting _processErrorAlert(xhr=${xhr},label=${label},noDetail=${noDetail})`);
     }
 
     /**
      * @private
      */
     initBroadcastChannel() {
+		logger.debug('>>> Entering initBroadcastChannel()');
         this.broadcastChannel = new BroadcastChannel();
 
         this.broadcastChannel.subscribe(event => {
@@ -1492,23 +1624,27 @@ class App {
         });
 
         container.set(BroadcastChannel, this.broadcastChannel);
+		logger.debug('<<< Exiting initBroadcastChannel()');
     }
 
     /**
      * @private
      */
     async initTemplateBundles() {
+		logger.debug('>>> Entering initTemplateBundles()');
         if (!this.responseCache) {
             return;
         }
 
         const key = 'templateBundlesCached';
+		logger.warn(`initTemplateBundles(): key → ${key}`);
 
         if (this.cache.get('app', key)) {
             return;
         }
 
         const files = ['client/lib/templates.tpl'];
+		logger.debug(`initTemplateBundles(): files → ${files}`);
 
         this.bundledModuleList.forEach(mod => {
             const file = this.internalModuleList.includes(mod) ?
@@ -1519,7 +1655,9 @@ class App {
         });
 
         const baseUrl = Utils.obtainBaseUrl();
+		logger.debug(`initTemplateBundles(): baseUrl → ${baseUrl}`);
         const timestamp = this.loader.getCacheTimestamp();
+		logger.debug(`initTemplateBundles(): timestamp → ${timestamp}`);
 
         const promiseList = files.map(file => {
             const url = new URL(baseUrl + this.basePath + file);
@@ -1527,6 +1665,8 @@ class App {
 
             return new Promise(resolve => {
                 fetch(url).then(response => {
+					const _start_initTemplateBundles = Date.now();
+					logger.info(`initTemplateBundles(): API call took ${Date.now() - _start_initTemplateBundles} ms`);
                     if (!response.ok) {
                         console.error(`Could not fetch ${url}.`);
                         resolve();
@@ -1576,6 +1716,7 @@ class App {
         await Promise.all(promiseList);
 
         this.cache.set('app', key, true);
+		logger.debug('<<< Exiting initTemplateBundles()');
     }
 }
 

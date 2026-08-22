@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 class EmailFolderDashletFieldView extends EnumFieldView {
 
@@ -34,6 +35,7 @@ class EmailFolderDashletFieldView extends EnumFieldView {
     folderDataList
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         let userId = this.dataObject.userId ?? this.getUser().id;
@@ -44,10 +46,13 @@ class EmailFolderDashletFieldView extends EnumFieldView {
                 .then(() => this.setupOptions())
         );
 
+		logger.debug(`setup(): userId → ${userId}`);
         this.setupOptions();
+		logger.debug('<<< Exiting setup()');
     }
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         if (!this.folderDataList) {
             return;
         }
@@ -63,6 +68,7 @@ class EmailFolderDashletFieldView extends EnumFieldView {
         this.folderDataList.forEach(item => {
             this.translatedOptions[item.id] = item.name;
         });
+		logger.debug('<<< Exiting setupOptions()');
     }
 }
 

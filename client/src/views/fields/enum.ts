@@ -33,6 +33,7 @@ import MultiSelect from 'ui/multi-select';
 import Select from 'ui/select'
 import _ from 'underscore';
 import Utils from 'utils';
+const logger = console;
 
 type OptionItemHandler = (item: {value: string}) => {
     text?: string,
@@ -150,17 +151,22 @@ class EnumFieldView<
     private originalOptionList: string[] | null = null
 
     protected data() {
+		logger.debug('>>> Entering data()');
         const data = super.data();
 
         data.translatedOptions = this.translatedOptions;
+		logger.debug(`data(): data.translatedOptions → ${data.translatedOptions}`);
 
         const value = this.model.get(this.name);
+		logger.debug(`data(): value → ${value}`);
 
         if (this.isReadMode() && this.styleMap) {
             data.style = this.styleMap[value || ''] || 'default';
+			logger.debug(`data(): data.style → ${data.style}`);
         }
 
         data.styleMap = this.styleMap;
+		logger.debug(`data(): data.styleMap → ${data.styleMap}`);
 
         if (this.isReadMode()) {
             if (!this.params.displayAsLabel) {
@@ -186,7 +192,9 @@ class EnumFieldView<
                 (this.translatedOptions || {})[translationKey] !== ''
             )
         ) {
+			logger.debug(`data(): translationKey → ${translationKey}`);
             data.isNotEmpty = true;
+			logger.debug(`data(): data.isNotEmpty → ${data.isNotEmpty}`);
         }
 
         data.valueIsSet = this.model.has(this.name);
@@ -200,24 +208,31 @@ class EnumFieldView<
 
         if (this.isEditMode()) {
             data.nativeSelect = this.nativeSelect;
+			logger.debug(`data(): data.nativeSelect → ${data.nativeSelect}`);
         }
 
         if (this.isReadMode() && this.optionItemHandler && this.model.attributes[this.name]) {
             const item = this.optionItemHandler({value: this.model.attributes[this.name]});
+			logger.debug(`data(): item → ${item}`);
 
             if (item.color != null) {
                 data.color = item.color;
+				logger.debug(`data(): data.color → ${data.color}`);
                 data.hasColor = true;
+				logger.debug(`data(): data.hasColor → ${data.hasColor}`);
             }
         }
 
+		logger.debug('<<< Exiting data()');
         return data;
     }
 
     protected setup() {
+		logger.debug('>>> Entering setup()');
         if (!this.params.options) {
             // @todo Revise.
             const methodName = 'get' + Utils.upperCaseFirst(this.name) + 'Options';
+			logger.debug(`setup(): methodName → ${methodName}`);
 
             if (typeof (this.model as any)[methodName] === 'function') {
                 this.params.options = (((this.model as any)[methodName] as any).call(this.model)) as string[];
@@ -228,9 +243,11 @@ class EnumFieldView<
             this.optionItemHandler = this.options.optionItemHandler;
         }
 
+		logger.debug(`setup(): this.optionItemHandler → ${this.optionItemHandler}`);
         this.styleMap = this.params.style ?? this.model.getFieldParam(this.name, 'style') ?? {};
 
         let optionsPath = this.params.optionsPath;
+		logger.debug(`setup(): optionsPath → ${optionsPath}`);
         const optionsReference = this.params.optionsReference ?? null;
 
         if (!optionsPath && optionsReference) {
@@ -253,6 +270,7 @@ class EnumFieldView<
             this.translatedOptions = this.options.translatedOptions ?? null;
         }
 
+		logger.debug(`setup(): this.translatedOptions → ${this.translatedOptions}`);
         if ('translatedOptions' in this.params) {
             this.translatedOptions = this.params.translatedOptions ?? null;
         }
@@ -282,12 +300,15 @@ class EnumFieldView<
 
         if (this.options.customOptionList) {
             this.setOptionList(this.options.customOptionList);
+			logger.debug('<<< Exiting setup()');
         }
     }
 
     protected setupTranslation() {
+		logger.debug('>>> Entering setupTranslation()');
         let translation = this.params.translation;
         const optionsReference = this.params.optionsReference;
+		logger.debug(`setupTranslation(): translation → ${translation}`);
 
         if (!translation && optionsReference) {
             const [refEntityType, refField] = optionsReference.split('.');
@@ -301,11 +322,13 @@ class EnumFieldView<
 
         this.translatedOptions = null;
 
+		logger.debug(`setupTranslation(): this.translatedOptions → ${this.translatedOptions}`);
         if (!this.params.options) {
             return;
         }
 
         const obj = this.getLanguage().translatePath(translation) as Record<string, string>;
+		logger.debug(`setupTranslation(): obj → ${obj}`);
 
         const map = {} as Record<string, any>;
 
@@ -330,6 +353,7 @@ class EnumFieldView<
         });
 
         const value = this.model.get(this.name);
+		logger.debug(`setupTranslation(): value → ${value}`);
 
         if ((value || value === '') && !(value in map)) {
             if (typeof obj === 'object' && value in obj) {
@@ -338,6 +362,7 @@ class EnumFieldView<
         }
 
         this.translatedOptions = map;
+		logger.debug('<<< Exiting setupTranslation()');
     }
 
     /**
@@ -352,6 +377,7 @@ class EnumFieldView<
      * @since 8.4.0
      */
     setTranslatedOptions(translatedOptions: Record<string, string>) {
+		logger.debug(`>>> Entering setTranslatedOptions(translatedOptions=${translatedOptions})`);
         this.translatedOptions = translatedOptions;
     }
 
@@ -361,24 +387,31 @@ class EnumFieldView<
      * @param optionList An option list.
      */
     async setOptionList(optionList: string[]) {
+		logger.debug(`>>> Entering setOptionList(optionList=${optionList})`);
         const previousOptions = this.params.options;
 
         if (!this.originalOptionList) {
             this.originalOptionList = this.params.options ?? null
         }
 
+		logger.debug(`setOptionList(optionList=${optionList}): this.originalOptionList → ${this.originalOptionList}`);
         const newOptions = Utils.clone(optionList) || [];
+		logger.debug(`setOptionList(optionList=${optionList}): newOptions → ${newOptions}`);
 
         this.params.options = newOptions;
 
         const isChanged = !_(previousOptions).isEqual(optionList);
+		logger.debug(`setOptionList(optionList=${optionList}): isChanged → ${isChanged}`);
 
         if (!this.isEditMode() || !isChanged) {
+			logger.debug(`<<< Exiting setOptionList(optionList=${optionList})`);
             return Promise.resolve();
         }
 
         let triggerChange = false;
+		logger.debug(`setOptionList(optionList=${optionList}): triggerChange → ${triggerChange}`);
         const currentValue = this.model.get(this.name);
+		logger.debug(`setOptionList(optionList=${optionList}): currentValue → ${currentValue}`);
 
         if (!newOptions.includes(currentValue) && this.isReady) {
             this.model.set(this.name, newOptions[0] ?? null, {silent: true});
@@ -398,6 +431,8 @@ class EnumFieldView<
      */
     resetOptionList(): Promise<unknown> {
         if (!this.originalOptionList) {
+			logger.debug('>>> Entering resetOptionList()');
+			logger.debug('<<< Exiting resetOptionList()');
             return Promise.resolve();
         }
 
@@ -406,6 +441,7 @@ class EnumFieldView<
         this.params.options = Utils.clone(this.originalOptionList);
 
         const isChanged = !_(previousOptions).isEqual(this.originalOptionList);
+		logger.debug(`resetOptionList(): isChanged → ${isChanged}`);
 
         if (!this.isEditMode() || !isChanged) {
             return Promise.resolve();
@@ -419,32 +455,39 @@ class EnumFieldView<
     }
 
     protected setupSearch() {
+		logger.debug('>>> Entering setupSearch()');
         this.addHandler('change', 'select.search-type', (_e, target) => {
             this.handleSearchType((target as HTMLSelectElement).value);
         });
+		logger.debug('<<< Exiting setupSearch()');
     }
 
     protected handleSearchType(type: string) {
+		logger.debug(`>>> Entering handleSearchType(type=${type})`);
         const $inputContainer = this.$el.find('div.input-container');
 
         if (['anyOf', 'noneOf'].includes(type)) {
             $inputContainer.removeClass('hidden');
         } else {
             $inputContainer.addClass('hidden');
+			logger.debug(`<<< Exiting handleSearchType(type=${type})`);
         }
     }
 
     protected afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.isSearchMode()) {
             this.$element = this.$el.find('.main-element');
 
             const type = this.$el.find('select.search-type').val();
+			logger.debug(`afterRender(): type → ${type}`);
 
             this.handleSearchType(type);
 
             const valueList = this.getSearchParamsData().valueList ?? this.searchParams?.value ?? [];
+			logger.debug(`afterRender(): valueList → ${valueList}`);
 
             this.$element?.val(valueList.join(':,:'));
 
@@ -452,6 +495,7 @@ class EnumFieldView<
 
             (this.params.options ?? []).forEach(value => {
                 let label = this.getLanguage().translateOption(value, this.name, this.entityType);
+				logger.debug(`afterRender(): label → ${label}`);
 
                 if (this.translatedOptions && value in this.translatedOptions) {
                     label = this.translatedOptions[value];
@@ -481,6 +525,7 @@ class EnumFieldView<
         }
 
         if ((this.isEditMode() || this.isSearchMode()) && !this.nativeSelect) {
+			logger.debug('<<< Exiting afterRender()');
             Select.init(this.$element as any, {
                 matchAnyWord: true,
                 itemHandler: this.optionItemHandler,
@@ -489,27 +534,35 @@ class EnumFieldView<
     }
 
     focusOnInlineEdit() {
+		logger.debug('>>> Entering focusOnInlineEdit()');
         Select.focus(this.$element as any);
+		logger.debug('<<< Exiting focusOnInlineEdit()');
     }
 
     validateRequired() {
+		logger.debug('>>> Entering validateRequired()');
         if (this.isRequired()) {
             if (!this.model.get(this.name)) {
                 const msg = this.translate('fieldIsRequired', 'messages')
                     .replace('{field}', this.getLabelText());
 
+				logger.debug(`validateRequired(): msg → ${msg}`);
                 this.showValidationMessage(msg);
 
                 return true;
             }
         }
 
+		logger.debug('<<< Exiting validateRequired()');
         return false;
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         let value = this.$element?.val() as string | null;
 
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
+		logger.debug(`fetch(): value → ${value}`);
         if (this.fetchEmptyValueAsNull && !value) {
             value = null;
         }
@@ -518,17 +571,23 @@ class EnumFieldView<
 
         data[this.name] = value;
 
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 
     protected parseItemForSearch(item: string): string {
+		logger.debug(`>>> Entering parseItemForSearch(item=${item})`);
+		logger.debug(`<<< Exiting parseItemForSearch(item=${item})`);
         return item;
     }
 
     fetchSearch() {
+		logger.debug('>>> Entering fetchSearch()');
         const type = this.fetchSearchType();
 
+		logger.debug(`fetchSearch(): type → ${type}`);
         let list = ((this.$element?.val() ?? '') as string).split(':,:');
+		logger.debug(`fetchSearch(): list → ${list}`);
 
         if (list.length === 1 && list[0] === '') {
             list = [];
@@ -636,10 +695,13 @@ class EnumFieldView<
             };
         }
 
+		logger.debug('<<< Exiting fetchSearch()');
         return null;
     }
 
     protected getSearchType(): string {
+		logger.debug('>>> Entering getSearchType()');
+		logger.debug('<<< Exiting getSearchType()');
         return this.getSearchParamsData().type ?? 'anyOf';
     }
 }

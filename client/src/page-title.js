@@ -29,6 +29,7 @@
 /** @module page-title */
 
 import $ from 'jquery';
+const logger = console;
 
 /**
  * A page-title util.
@@ -40,6 +41,7 @@ class PageTitle {
      * @param {module:models/settings} config A config.
      */
     constructor(config) {
+	logger.debug(`>>> Entering constructor(config=${config})`);
 
         /**
          * @private
@@ -58,6 +60,7 @@ class PageTitle {
          * @type {number}
          */
         this.notificationNumber = 0;
+		logger.debug(`constructor(config=${config}): this.notificationNumber → ${this.notificationNumber}`);
     }
 
     /**
@@ -66,8 +69,11 @@ class PageTitle {
      * @param {string} title A title.
      */
     setTitle(title) {
+		logger.debug(`>>> Entering setTitle(title=${title})`);
         this.title = title;
 
+		logger.debug(`setTitle(title=${title}): title → ${title}`);
+		logger.debug(`setTitle(title=${title}): this.title → ${this.title}`);
         this.update();
     }
 
@@ -77,10 +83,14 @@ class PageTitle {
      * @param {number} notificationNumber A number.
      */
     setNotificationNumber(notificationNumber) {
+		logger.debug(`>>> Entering setNotificationNumber(notificationNumber=${notificationNumber})`);
         this.notificationNumber = notificationNumber;
 
+		logger.debug(`setNotificationNumber(notificationNumber=${notificationNumber}): notificationNumber → ${notificationNumber}`);
+		logger.debug(`setNotificationNumber(notificationNumber=${notificationNumber}): this.notificationNumber → ${this.notificationNumber}`);
         if (this.displayNotificationNumber) {
             this.update();
+			logger.debug(`<<< Exiting setNotificationNumber(notificationNumber=${notificationNumber})`);
         }
     }
 
@@ -88,8 +98,10 @@ class PageTitle {
      * Update a page title.
      */
     update() {
+		logger.debug('>>> Entering update()');
         let value = '';
 
+		logger.debug(`update(): value → ${value}`);
         if (this.displayNotificationNumber && this.notificationNumber) {
             value = '(' + this.notificationNumber.toString() + ')';
 
@@ -101,6 +113,7 @@ class PageTitle {
         value += this.title;
 
         $('head title').text(value);
+		logger.debug('<<< Exiting update()');
     }
 }
 

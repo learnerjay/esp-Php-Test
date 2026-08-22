@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import MainView from 'views/main';
+const logger = console;
 
 class MergeView extends MainView {
 
@@ -38,28 +39,37 @@ class MergeView extends MainView {
     recordView = 'views/record/merge'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.models = this.options.models;
 
         this.setupHeader();
+		logger.debug(`setup(): this.models → ${this.models}`);
         this.setupRecord();
+		logger.debug('<<< Exiting setup()');
     }
 
     setupHeader() {
+		logger.debug('>>> Entering setupHeader()');
         this.createView('header', this.headerView, {
             model: this.model,
             fullSelector: '#main > .page-header'
         });
+		logger.debug('<<< Exiting setupHeader()');
     }
 
     setupRecord() {
+		logger.debug('>>> Entering setupRecord()');
         this.createView('body', this.recordView, {
             fullSelector: '#main > .body',
             models: this.models,
             collection: this.collection
         });
+		logger.debug('<<< Exiting setupRecord()');
     }
 
     getHeader() {
+		logger.debug('>>> Entering getHeader()');
+		logger.debug('<<< Exiting getHeader()');
         return this.buildHeaderHtml([
             $('<a>')
                 .attr('href', '#' + this.models[0].entityType)
@@ -70,7 +80,9 @@ class MergeView extends MainView {
     }
 
     updatePageTitle() {
+		logger.debug('>>> Entering updatePageTitle()');
         this.setPageTitle(this.getLanguage().translate('Merge'));
+		logger.debug('<<< Exiting updatePageTitle()');
     }
 }
 

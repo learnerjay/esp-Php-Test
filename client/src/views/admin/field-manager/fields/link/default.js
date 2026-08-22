@@ -27,23 +27,31 @@
  ************************************************************************/
 
 import LinkFieldView from 'views/fields/link';
+const logger = console;
 
 export default class extends LinkFieldView {
 
     data() {
+		logger.debug('>>> Entering data()');
         const defaultAttributes = this.model.get('defaultAttributes') || {};
         const nameValue = defaultAttributes[this.options.field + 'Name'] || null;
+		logger.debug(`data(): defaultAttributes → ${defaultAttributes}`);
+		logger.debug(`data(): nameValue → ${nameValue}`);
         const idValue = defaultAttributes[this.options.field + 'Id'] || null;
 
+		logger.debug(`data(): idValue → ${idValue}`);
         const data = super.data();
 
         data.nameValue = nameValue;
+		logger.debug(`data(): data.nameValue → ${data.nameValue}`);
         data.idValue = idValue;
 
+		logger.debug(`data(): data.idValue → ${data.idValue}`);
         return data;
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         const entityType = this.options.scope;
@@ -51,11 +59,14 @@ export default class extends LinkFieldView {
 
         this.foreignScope = this.getMetadata().get(['entityDefs', entityType, 'links', field, 'entity']) ??
             this.getMetadata().get(`entityDefs.${entityType}.fields.${field}.entity`);
+			logger.debug('<<< Exiting setup()');
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const data = super.fetch();
 
+		const _start_fetch = Date.now();
         let defaultAttributes = {};
         defaultAttributes[this.options.field + 'Id'] = data[this.idName];
         defaultAttributes[this.options.field + 'Name'] = data[this.nameName];
@@ -64,6 +75,7 @@ export default class extends LinkFieldView {
             defaultAttributes = null;
         }
 
+		logger.debug('<<< Exiting fetch()');
         return {
             defaultAttributes: defaultAttributes
         };

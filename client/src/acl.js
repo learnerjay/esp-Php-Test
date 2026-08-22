@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -43,6 +44,7 @@ class Acl {
      * @param {import('acl-manager').default} aclManager
      */
     constructor(user, scope, params, aclManager) {
+		logger.debug(`>>> Entering constructor(user=${user},scope=${scope},params=${params},aclManager=${aclManager})`);
         /**
          * A user.
          *
@@ -51,16 +53,23 @@ class Acl {
          */
         this.user = user || null;
         this.scope = scope;
+		logger.debug(`constructor(user=${user},scope=${scope},params=${params},aclManager=${aclManager}): user → ${user}`);
+		logger.debug(`constructor(user=${user},scope=${scope},params=${params},aclManager=${aclManager}): this.user → ${this.user}`);
+		logger.debug(`constructor(user=${user},scope=${scope},params=${params},aclManager=${aclManager}): scope → ${scope}`);
+		logger.debug(`constructor(user=${user},scope=${scope},params=${params},aclManager=${aclManager}): this.scope → ${this.scope}`);
 
         params = params || {};
 
         this.aclAllowDeleteCreated = params.aclAllowDeleteCreated;
         this.teamsFieldIsForbidden = params.teamsFieldIsForbidden;
+		logger.debug(`constructor(user=${user},scope=${scope},params=${params},aclManager=${aclManager}): this.aclAllowDeleteCreated → ${this.aclAllowDeleteCreated}`);
 
         /**
          * @type {string[]}
          */
         this.forbiddenFieldList = params.forbiddenFieldList || [];
+		logger.debug(`constructor(user=${user},scope=${scope},params=${params},aclManager=${aclManager}): this.teamsFieldIsForbidden → ${this.teamsFieldIsForbidden}`);
+		logger.debug(`constructor(user=${user},scope=${scope},params=${params},aclManager=${aclManager}): this.forbiddenFieldList → ${this.forbiddenFieldList}`);
 
         /**
          * @protected
@@ -73,6 +82,7 @@ class Acl {
          * @private
          */
         this._aclManager = aclManager;
+		logger.debug(`constructor(user=${user},scope=${scope},params=${params},aclManager=${aclManager}): this._aclManager → ${this._aclManager}`);
     }
 
     /**
@@ -82,6 +92,8 @@ class Acl {
      * @protected
      */
     getUser() {
+		logger.debug('>>> Entering getUser()');
+		logger.debug('<<< Exiting getUser()');
         return this.user;
     }
 
@@ -95,6 +107,7 @@ class Acl {
      * @returns {boolean|null} True if access allowed.
      */
     checkScope(data, action, precise, entityAccessData) {
+		logger.debug(`>>> Entering checkScope(data=${data},action=${action},precise=${precise},entityAccessData=${entityAccessData})`);
         entityAccessData = entityAccessData || {};
 
         const inTeam = entityAccessData.inTeam;
@@ -170,6 +183,7 @@ class Acl {
         }
 
         let result = false;
+		logger.debug(`checkScope(data=${data},action=${action},precise=${precise},entityAccessData=${entityAccessData}): result → ${result}`);
 
         if (value === 'team') {
             if (inTeam === null && precise) {
@@ -185,6 +199,7 @@ class Acl {
             result = null;
         }
 
+		logger.debug(`<<< Exiting checkScope(data=${data},action=${action},precise=${precise},entityAccessData=${entityAccessData})`);
         return result;
     }
 
@@ -199,11 +214,13 @@ class Acl {
      * @returns {boolean|null} True if access allowed, null if not enough data to determine.
      */
     checkModel(model, data, action, precise) {
+		logger.debug(`>>> Entering checkModel(model=${model},data=${data},action=${action},precise=${precise})`);
         if (this.getUser().isAdmin()) {
             return true;
         }
 
         let isShared = false;
+		logger.debug(`checkModel(model=${model},data=${data},action=${action},precise=${precise}): isShared → ${isShared}`);
 
         if (action === 'read' || action === 'stream') {
             isShared = this.checkIsShared(model);
@@ -215,6 +232,7 @@ class Acl {
             isShared: isShared,
         };
 
+		logger.debug(`<<< Exiting checkModel(model=${model},data=${data},action=${action},precise=${precise})`);
         return this.checkScope(data, action, precise, entityAccessData);
     }
 
@@ -229,8 +247,10 @@ class Acl {
      * @returns {boolean} True if access allowed.
      */
     checkModelDelete(model, data, precise) {
+		logger.debug(`>>> Entering checkModelDelete(model=${model},data=${data},precise=${precise})`);
         const result = this.checkModel(model, data, 'delete', precise);
 
+		logger.debug(`checkModelDelete(model=${model},data=${data},precise=${precise}): result → ${result}`);
         if (result) {
             return true;
         }
@@ -263,6 +283,7 @@ class Acl {
             }
         }
 
+		logger.debug(`<<< Exiting checkModelDelete(model=${model},data=${data},precise=${precise})`);
         return result;
     }
 
@@ -273,8 +294,10 @@ class Acl {
      * @returns {boolean|null} True if owner. Null if not clear.
      */
     checkIsOwner(model) {
+		logger.debug(`>>> Entering checkIsOwner(model=${model})`);
         let result = false;
 
+		logger.debug(`checkIsOwner(model=${model}): result → ${result}`);
         if (model.hasField('assignedUser')) {
             if (this.getUser().id === model.get('assignedUserId')) {
                 return true;
@@ -306,6 +329,7 @@ class Acl {
             result = false;
         }
 
+		logger.debug(`<<< Exiting checkIsOwner(model=${model})`);
         return result;
     }
 
@@ -316,8 +340,10 @@ class Acl {
      * @returns {boolean|null} True if in a team. Null if not enough data to determine.
      */
     checkInTeam(model) {
+		logger.debug(`>>> Entering checkInTeam(model=${model})`);
         const userTeamIdList = this.getUser().getTeamIdList();
 
+		logger.debug(`checkInTeam(model=${model}): userTeamIdList → ${userTeamIdList}`);
         if (!model.has('teamsIds')) {
             if (this.teamsFieldIsForbidden) {
                 return true;
@@ -331,6 +357,7 @@ class Acl {
         }
 
         const teamIdList = model.getTeamIdList();
+		logger.debug(`checkInTeam(model=${model}): teamIdList → ${teamIdList}`);
 
         let inTeam = false;
 
@@ -340,6 +367,7 @@ class Acl {
             }
         });
 
+		logger.debug(`<<< Exiting checkInTeam(model=${model})`);
         return inTeam;
     }
 
@@ -350,6 +378,7 @@ class Acl {
      * @returns {boolean|null} True if shared. Null if not enough data to determine.
      */
     checkIsShared(model) {
+		logger.debug(`>>> Entering checkIsShared(model=${model})`);
         if (!model.has('collaboratorsIds')) {
             if (this.collaboratorsFieldIsForbidden) {
                 return true;
@@ -363,7 +392,9 @@ class Acl {
         }
 
         const collaboratorsIds = model.getLinkMultipleIdList('collaborators');
+		logger.debug(`checkIsShared(model=${model}): collaboratorsIds → ${collaboratorsIds}`);
 
+		logger.debug(`<<< Exiting checkIsShared(model=${model})`);
         return collaboratorsIds.includes(this.user.id);
     }
 
@@ -375,6 +406,8 @@ class Acl {
      * @returns {'yes'|'all'|'team'|'no'}
      */
     getPermissionLevel(permission) {
+		logger.debug(`>>> Entering getPermissionLevel(permission=${permission})`);
+		logger.debug(`<<< Exiting getPermissionLevel(permission=${permission})`);
         return this._aclManager.getPermissionLevel(permission);
     }
 }

@@ -27,15 +27,18 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 class CurrencyListFieldView extends EnumFieldView {
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         this.params.options = [];
 
         (this.getConfig().get('currencyList') || []).forEach(item => {
             this.params.options.push(item);
         });
+		logger.debug('<<< Exiting setupOptions()');
     }
 }
 

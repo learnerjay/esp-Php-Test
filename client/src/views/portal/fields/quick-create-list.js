@@ -27,13 +27,16 @@
  ************************************************************************/
 
 import SettingsQuickCreateListFieldView from 'views/settings/fields/quick-create-list';
+const logger = console;
 
 export default class extends SettingsQuickCreateListFieldView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.params.options = this.params.options.filter(tab => {
+		logger.debug('<<< Exiting setup()');
             return !!this.getMetadata().get(`scopes.${tab}.aclPortal`);
         });
     }

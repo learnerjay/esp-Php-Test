@@ -32,6 +32,7 @@ import Autocomplete from 'ui/autocomplete';
 import {BaseOptions, BaseParams, BaseViewSchema, FieldValidator} from 'views/fields/base';
 import Ui from 'ui';
 import Ajax from 'ajax';
+const logger = console;
 
 /**
  * Parameters.
@@ -91,6 +92,7 @@ class EmailFieldView<
         let emailAddressData: Record<string, any>[];
 
         if (this.mode === this.MODE_EDIT) {
+			logger.debug('>>> Entering data()');
             emailAddressData = Espo.Utils.clone(this.model.get(this.dataFieldName));
 
             if (this.model.isNew() || !this.model.get(this.name)) {
@@ -102,6 +104,7 @@ class EmailFieldView<
                     } else {
                         optOut = this.model.get(this.isOptedOutFieldName)
                     }
+						logger.debug(`data(): optOut → ${optOut}`);
 
                     emailAddressData = [{
                         emailAddress: this.model.get(this.name) || '',
@@ -110,6 +113,7 @@ class EmailFieldView<
                         invalid: false,
                     }];
                 }
+			logger.debug('<<< Exiting data()');
             }
         } else {
             emailAddressData = this.model.get(this.dataFieldName) || false;
@@ -129,6 +133,7 @@ class EmailFieldView<
 
             emailAddressData.forEach(item => {
                 const address = item.emailAddress || '';
+				logger.debug(`data(): address → ${address}`);
 
                 item.erased = address.indexOf(this.erasedPlaceholder) === 0;
                 item.lineThrough = item.optOut || item.invalid;
@@ -159,6 +164,8 @@ class EmailFieldView<
 
     private getAutocompleteMaxCount(): number {
         if (this.autocompleteMaxCount) {
+			logger.debug('>>> Entering getAutocompleteMaxCount()');
+		logger.debug('<<< Exiting getAutocompleteMaxCount()');
             return this.autocompleteMaxCount;
         }
 
@@ -170,6 +177,8 @@ class EmailFieldView<
         const data = this.model.get(this.dataFieldName) as Record<string, unknown>[] | undefined;
 
         if (!data || !data.length) {
+			logger.debug('>>> Entering validateEmailData()');
+			logger.debug('<<< Exiting validateEmailData()');
             return false;
         }
 
@@ -183,8 +192,12 @@ class EmailFieldView<
         let notValid = false;
 
         data.forEach((row, i) => {
+			logger.debug(`validateEmailData(): regExp → ${regExp}`);
+			logger.debug(`validateEmailData(): notValid → ${notValid}`);
             const address = (row.emailAddress || '') as string;
             const addressLowerCase = String(address).toLowerCase();
+			logger.debug(`validateEmailData(): address → ${address}`);
+			logger.debug(`validateEmailData(): addressLowerCase → ${addressLowerCase}`);
 
             if (!regExp.test(addressLowerCase) && address.indexOf(this.erasedPlaceholder) !== 0) {
                 const msg = this.translate('fieldShouldBeEmail', 'messages')
@@ -204,6 +217,7 @@ class EmailFieldView<
                 const msg = this.translate('fieldValueDuplicate', 'messages')
                     .replace('{field}', this.getLabelText());
 
+				logger.debug(`validateEmailData(): msg → ${msg}`);
                 this.showValidationMessage(msg, 'div.email-address-block:nth-child(' + (i + 1)
                     .toString() + ') input');
 
@@ -223,17 +237,20 @@ class EmailFieldView<
     }
 
     private focusOnLast(cursorAtEnd?: boolean) {
+		logger.debug(`>>> Entering focusOnLast(cursorAtEnd=${cursorAtEnd})`);
         const $item = this.$el.find('input.form-control').last();
 
         $item.focus();
 
         if (cursorAtEnd && $item[0]) {
+			logger.debug(`<<< Exiting focusOnLast(cursorAtEnd=${cursorAtEnd})`);
             // Not supported for email inputs.
             // $item[0].setSelectionRange($item[0].value.length, $item[0].value.length);
         }
     }
 
     private removeEmailAddress($block: any) {
+		logger.debug('>>> Entering removeEmailAddress()');
         if ($block.parent().children().length === 1) {
             $block.find('input.email-address').val('');
         } else {
@@ -241,9 +258,11 @@ class EmailFieldView<
         }
 
         this.trigger('change');
+		logger.debug('<<< Exiting removeEmailAddress()');
     }
 
     private addEmailAddress() {
+		logger.debug('>>> Entering addEmailAddress()');
         const data = Espo.Utils.cloneDeep(this.fetchEmailAddressData());
 
         const o = {
@@ -258,13 +277,16 @@ class EmailFieldView<
 
         this.model.set(this.dataFieldName, data, {silent: true});
 
+		logger.debug('<<< Exiting addEmailAddress()');
         this.reRender()
             .then(() => this.focusOnLast());
     }
 
     private removeEmailAddressBlock($block: any) {
+		logger.debug('>>> Entering removeEmailAddressBlock()');
         let changePrimary = false;
 
+		logger.debug(`removeEmailAddressBlock(): changePrimary → ${changePrimary}`);
         if ($block.find('button[data-property-type="primary"]').hasClass('active')) {
             changePrimary = true;
         }
@@ -278,9 +300,11 @@ class EmailFieldView<
 
         this.manageButtonsVisibility();
         this.manageAddButton();
+		logger.debug('<<< Exiting removeEmailAddressBlock()');
     }
 
     protected setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('mailTo', (_e, target) => this.mailTo(target.dataset.emailAddress as string));
         this.addActionHandler('switchEmailProperty', (_e, target) => this.switchEmailProperty(target));
         this.addActionHandler('removeEmailAddress', (_e, target) => this.removeEmailAddressHandler(target));
@@ -293,8 +317,10 @@ class EmailFieldView<
         this.dataFieldName = `${this.name}Data`;
         this.isOptedOutFieldName = `${this.name}IsOptedOut`;
         this.isInvalidFieldName = `${this.name}IsInvalid`;
+		logger.debug(`setup(): this.dataFieldName → ${this.dataFieldName}`);
 
         this.erasedPlaceholder = 'ERASED:';
+		logger.debug(`setup(): this.isOptedOutFieldName → ${this.isOptedOutFieldName}`);
 
         this.emailAddressOptedOutByDefault = this.getConfig().get('emailAddressIsOptedOutByDefault');
         this.maxCount = this.getConfig().get('emailAddressMaxCount');
@@ -302,10 +328,13 @@ class EmailFieldView<
         this.itemMaxLength = this.getMetadata()
             .get(['entityDefs', 'EmailAddress', 'fields', 'name', 'maxLength']) || 255;
 
+		logger.debug(`setup(): this.isInvalidFieldName → ${this.isInvalidFieldName}`);
+		logger.debug(`setup(): this.erasedPlaceholder → ${this.erasedPlaceholder}`);
         this.validations.push(() => this.validateMaxCount());
     }
 
     protected afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         this.manageButtonsVisibility();
@@ -349,18 +378,23 @@ class EmailFieldView<
                 },
             });
 
+			logger.debug(`afterRender(): autocomplete → ${autocomplete}`);
             this.once('render remove', () => autocomplete.dispose());
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
     validateRequired(): boolean {
         if (this.isRequired()) {
+			logger.debug('>>> Entering validateRequired()');
             if (!this.model.get(this.name)) {
                 const msg = this.translate('fieldIsRequired', 'messages')
                     .replace('{field}', this.getLabelText());
 
+				logger.debug(`validateRequired(): msg → ${msg}`);
                 this.showValidationMessage(msg, 'div.email-address-block:nth-child(1) input');
 
+			logger.debug('<<< Exiting validateRequired()');
                 return true;
             }
         }
@@ -372,6 +406,8 @@ class EmailFieldView<
         const maxCount = this.maxCount;
 
         if (!maxCount) {
+			logger.debug('>>> Entering validateMaxCount()');
+			logger.debug('<<< Exiting validateMaxCount()');
             return false;
         }
 
@@ -384,12 +420,14 @@ class EmailFieldView<
         const msg = this.translate('fieldExceedsMaxCount', 'messages')
             .replace('{maxCount}', maxCount.toString());
 
+		logger.debug(`validateMaxCount(): msg → ${msg}`);
         this.showValidationMessage(msg, 'div.email-address-block:last-child input');
 
         return true;
     }
 
     private manageAddButton() {
+		logger.debug('>>> Entering manageAddButton()');
         const $input = this.$el.find('input.email-address');
         let c = 0;
 
@@ -410,9 +448,11 @@ class EmailFieldView<
         this.$el.find('[data-action="addEmailAddress"]')
             .addClass('disabled')
             .attr('disabled', 'disabled');
+			logger.debug('<<< Exiting manageAddButton()');
     }
 
     private manageButtonsVisibility() {
+		logger.debug('>>> Entering manageButtonsVisibility()');
         const $primary = this.$el.find('button[data-property-type="primary"]');
         const $remove = this.$el.find('button[data-action="removeEmailAddress"]');
 
@@ -422,10 +462,12 @@ class EmailFieldView<
         } else {
             $primary.addClass('hidden');
             $remove.addClass('hidden');
+			logger.debug('<<< Exiting manageButtonsVisibility()');
         }
     }
 
     private mailTo(emailAddress: string) {
+		logger.debug(`>>> Entering mailTo(emailAddress=${emailAddress})`);
         const attributes = {
             status: 'Draft',
             to: emailAddress,
@@ -437,8 +479,10 @@ class EmailFieldView<
             case 'Account':
             case 'Lead':
                 attributes.parentType = scope;
+				logger.debug(`mailTo(emailAddress=${emailAddress}): attributes.parentType → ${attributes.parentType}`);
                 attributes.parentName = this.model.get('name');
                 attributes.parentId = this.model.id;
+				logger.debug(`mailTo(emailAddress=${emailAddress}): attributes.parentId → ${attributes.parentId}`);
 
                 break;
 
@@ -477,15 +521,18 @@ class EmailFieldView<
                 attributes.parentType = null;
                 attributes.parentId = null;
                 attributes.parentName = null;
+				logger.debug(`mailTo(emailAddress=${emailAddress}): attributes.parentName → ${attributes.parentName}`);
             }
         }
 
         if (this.model.entityType && ['Contact', 'Lead', 'Account'].includes(this.model.entityType)) {
             attributes.nameHash = {};
+			logger.debug(`mailTo(emailAddress=${emailAddress}): attributes.nameHash → ${attributes.nameHash}`);
             attributes.nameHash[emailAddress] = this.model.get('name');
         }
 
         const helper = new MailtoHelper();
+		logger.debug(`mailTo(emailAddress=${emailAddress}): helper → ${helper}`);
 
         if (helper.toUse()) {
             document.location.href = helper.composeLink(attributes);
@@ -494,6 +541,7 @@ class EmailFieldView<
         }
 
         const viewName = 'views/modals/compose-email';
+		logger.debug(`mailTo(emailAddress=${emailAddress}): viewName → ${viewName}`);
 
         Ui.notifyWait();
 
@@ -504,18 +552,24 @@ class EmailFieldView<
 
             Ui.notify();
         });
+		logger.debug(`<<< Exiting mailTo(emailAddress=${emailAddress})`);
     }
 
     private checkParentTypeAvailability(parentType: string): boolean {
+		logger.debug(`>>> Entering checkParentTypeAvailability(parentType=${parentType})`);
         const entityTypeList = (this.getMetadata()
             .get(['entityDefs', 'Email', 'fields', 'parent', 'entityList']) ?? []) as string[];
 
+		logger.debug(`checkParentTypeAvailability(parentType=${parentType}): entityTypeList → ${entityTypeList}`);
+		logger.debug(`<<< Exiting checkParentTypeAvailability(parentType=${parentType})`);
         return entityTypeList.includes(parentType);
     }
 
     private inputKeydownHandler(e: Event, target: HTMLElement) {
+		logger.debug(`>>> Entering inputKeydownHandler(e=${e},target=${target})`);
         const key = Espo.Utils.getKeyFromKeyEvent(e as KeyboardEvent);
 
+		logger.warn(`inputKeydownHandler(e=${e},target=${target}): key → ${key}`);
         const $target = $(target);
 
         if (key === 'Enter') {
@@ -533,6 +587,7 @@ class EmailFieldView<
 
             this._itemJustRemoved = true;
             setTimeout(() => this._itemJustRemoved = false, 100);
+			logger.debug(`inputKeydownHandler(e=${e},target=${target}): this._itemJustRemoved → ${this._itemJustRemoved}`);
 
             e.stopPropagation();
 
@@ -540,9 +595,11 @@ class EmailFieldView<
 
             setTimeout(() => this.focusOnLast(true), 50);
         }
+		logger.debug(`<<< Exiting inputKeydownHandler(e=${e},target=${target})`);
     }
 
     private inputChangeHandler(target: HTMLElement) {
+		logger.debug(`>>> Entering inputChangeHandler(target=${target})`);
         const input = target as HTMLInputElement;
 
         const $block = $(target).closest('div.email-address-block');
@@ -560,9 +617,11 @@ class EmailFieldView<
         this.trigger('change');
 
         this.manageAddButton();
+		logger.debug(`<<< Exiting inputChangeHandler(target=${target})`);
     }
 
     private removeEmailAddressHandler(target: HTMLElement) {
+		logger.debug(`>>> Entering removeEmailAddressHandler(target=${target})`);
         const $block = $(target).closest('div.email-address-block');
 
         this.removeEmailAddress($block);
@@ -572,13 +631,16 @@ class EmailFieldView<
         if ($last.length) {
             // noinspection JSUnresolvedReference
             $last[0].focus({preventScroll: true});
+			logger.debug(`<<< Exiting removeEmailAddressHandler(target=${target})`);
         }
     }
 
     private switchEmailProperty(target: HTMLElement) {
+		logger.debug(`>>> Entering switchEmailProperty(target=${target})`);
         const $target = $(target);
         const $block = $(target).closest('div.email-address-block');
         const property = $target.data('property-type');
+		logger.debug(`switchEmailProperty(target=${target}): property → ${property}`);
         const $input = $block.find('input.email-address');
 
         if (property === 'primary') {
@@ -597,6 +659,7 @@ class EmailFieldView<
         }
 
         let active = false;
+		logger.debug(`switchEmailProperty(target=${target}): active → ${active}`);
 
         if ($target.hasClass('active')) {
             $target.removeClass('active').children().addClass('text-muted');
@@ -619,6 +682,7 @@ class EmailFieldView<
         }
 
         this.trigger('change');
+		logger.debug(`<<< Exiting switchEmailProperty(target=${target})`);
     }
 
     /**
@@ -642,6 +706,7 @@ class EmailFieldView<
         const $list = this.$el.find('div.email-address-block');
 
         if ($list.length) {
+			logger.debug('>>> Entering fetchEmailAddressData()');
             $list.each((_i: number, itemElement: HTMLElement) => {
                 const row = {} as any;
                 const $d = $(itemElement);
@@ -658,6 +723,7 @@ class EmailFieldView<
                 row.lower = row.emailAddress.toLowerCase();
 
                 data.push(row);
+			logger.debug('<<< Exiting fetchEmailAddressData()');
             });
         }
 
@@ -667,9 +733,12 @@ class EmailFieldView<
     fetch(): Record<string, unknown> {
         const data = {} as any;
 
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
         const addressData = this.fetchEmailAddressData();
+		logger.debug(`fetch(): addressData → ${addressData}`);
 
         if (this.params.onlyPrimary) {
+			logger.debug('>>> Entering fetch()');
             if (addressData.length > 0) {
                 data[this.name] = addressData[0].emailAddress;
 
@@ -686,6 +755,7 @@ class EmailFieldView<
 
             }
 
+			logger.debug('<<< Exiting fetch()');
             return data;
         }
 
@@ -695,6 +765,7 @@ class EmailFieldView<
         data[this.isInvalidFieldName] = false;
 
         let primaryIndex = 0;
+		logger.debug(`fetch(): primaryIndex → ${primaryIndex}`);
 
         addressData.forEach((item, i) => {
             if (item.primary) {
@@ -729,8 +800,10 @@ class EmailFieldView<
 
     fetchSearch(): Record<string, unknown> | null {
         const type = this.fetchSearchType();
+		logger.debug(`fetchSearch(): type → ${type}`);
 
         if (['isEmpty', 'isNotEmpty'].includes(type)) {
+			logger.debug('>>> Entering fetchSearch()');
             return {
                 type: type === 'isEmpty' ? 'isNull' : 'isNotNull',
                 attribute: this.name,

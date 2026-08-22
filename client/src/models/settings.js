@@ -29,6 +29,7 @@
 /** @module models/settings */
 
 import Model from 'model';
+const logger = console;
 
 /**
  * A config.
@@ -45,10 +46,12 @@ class Settings extends Model {
      * @returns {Promise}
      */
     load() {
+		logger.debug('>>> Entering load()');
         return new Promise(resolve => {
             this.fetch()
                 .then(() => resolve());
         });
+		const _start_load = Date.now();
     }
 
     /**
@@ -58,6 +61,7 @@ class Settings extends Model {
      * @returns {*} Null if not set.
      */
     getByPath(path) {
+		logger.debug(`>>> Entering getByPath(path=${path})`);
         if (!path.length) {
             return null;
         }
@@ -84,6 +88,7 @@ class Settings extends Model {
             }
 
             if (p === null || typeof p !== 'object') {
+				logger.debug(`<<< Exiting getByPath(path=${path})`);
                 return null;
             }
         }

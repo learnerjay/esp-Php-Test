@@ -27,19 +27,23 @@
  ************************************************************************/
 
 import EmailAddressFieldView from 'views/fields/email-address';
+const logger = console;
 
 export default class extends EmailAddressFieldView {
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.on('change', () => {
             const emailAddress = this.model.get('emailAddress');
+			logger.debug(`setup(): emailAddress → ${emailAddress}`);
 
             this.model.set('name', emailAddress);
 
             if (this.model.isNew() || !this.model.get('replyToAddress')) {
                 this.model.set('replyToAddress', emailAddress);
+				logger.debug('<<< Exiting setup()');
             }
         });
     }

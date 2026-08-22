@@ -27,23 +27,31 @@
  ************************************************************************/
 
 import ListView from 'views/list';
+const logger = console;
 
 export default class extends ListView {
 
     createButton = false
 
     getHeader() {
+		logger.debug('>>> Entering getHeader()');
         const a = document.createElement('a');
         a.href = '#Admin';
+		logger.debug(`getHeader(): a → ${a}`);
+		logger.debug(`getHeader(): a.href → ${a.href}`);
         a.innerText = this.translate('Administration');
 
         const text = document.createElement('span');
+		logger.debug(`getHeader(): text → ${text}`);
         text.innerText = this.getLanguage().translate('Auth Tokens', 'labels', 'Admin');
 
+		logger.debug('<<< Exiting getHeader()');
         return this.buildHeaderHtml([a, text]);
     }
 
     updatePageTitle() {
+		logger.debug('>>> Entering updatePageTitle()');
         this.setPageTitle(this.getLanguage().translate('Auth Tokens', 'labels', 'Admin'));
+		logger.debug('<<< Exiting updatePageTitle()');
     }
 }

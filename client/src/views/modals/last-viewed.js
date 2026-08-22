@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 class LastViewedModalView extends ModalView {
 
@@ -36,6 +37,7 @@ class LastViewedModalView extends ModalView {
     backdrop = true
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.events['click .list .cell > a'] = () => {
             this.close();
         };
@@ -51,26 +53,34 @@ class LastViewedModalView extends ModalView {
         this.getCollectionFactory().create(this.scope, collection => {
             collection.maxSize = this.getConfig().get('recordsPerPage');
             collection.url = 'LastViewed';
+			logger.debug(`setup(): collection.url → ${collection.url}`);
 
             this.collection = collection;
 
+			logger.debug(`setup(): this.collection → ${this.collection}`);
             this.loadList();
 
             collection.fetch();
         });
+		const _start_setup = Date.now();
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionListView() {
+		logger.debug('>>> Entering actionListView()');
         this.getRouter().navigate('#LastViewed', {trigger: true});
 
         this.close();
+		logger.debug('<<< Exiting actionListView()');
     }
 
     loadList() {
+		logger.debug('>>> Entering loadList()');
         const viewName = 'views/record/list';
 
+		logger.debug(`loadList(): viewName → ${viewName}`);
         this.listenToOnce(this.collection, 'sync', () => {
+			logger.debug('<<< Exiting loadList()');
             this.createView('list', viewName, {
                 collection: this.collection,
                 fullSelector: this.containerSelector + ' .list-container',

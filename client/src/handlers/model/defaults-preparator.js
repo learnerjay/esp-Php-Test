@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -35,8 +36,10 @@ class DefaultsPreparator {
      * @param {import('view-helper').default} viewHelper
      */
     constructor(viewHelper) {
+		logger.debug(`>>> Entering constructor(viewHelper=${viewHelper})`);
         /** @protected */
         this.viewHelper = viewHelper;
+		logger.debug(`constructor(viewHelper=${viewHelper}): this.viewHelper → ${this.viewHelper}`);
     }
 
     // noinspection JSUnusedLocalSymbols
@@ -47,6 +50,8 @@ class DefaultsPreparator {
      * @return {Promise<Object.<string, *>>}
      */
     prepare(model) {
+		logger.debug(`>>> Entering prepare(model=${model})`);
+		logger.debug(`<<< Exiting prepare(model=${model})`);
         return Promise.resolve({});
     }
 }

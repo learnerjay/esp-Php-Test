@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 export default class extends BaseFieldView {
 
@@ -35,6 +36,7 @@ export default class extends BaseFieldView {
     getFoldersUrl = 'EmailAccount/action/getFolders'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.addActionHandler('selectFolder', () => {
@@ -49,12 +51,14 @@ export default class extends BaseFieldView {
                 userId: this.model.get('assignedUserId'),
             };
 
+			logger.debug(`setup(): data → ${data}`);
             if (this.model.has('password')) {
                 data.password = this.model.get('password');
             }
 
             if (!this.model.isNew()) {
                 data.id = this.model.id;
+				logger.debug(`setup(): data.id → ${data.id}`);
             }
 
             Espo.Ajax
@@ -75,6 +79,7 @@ export default class extends BaseFieldView {
                 })
                 .catch(xhr => {
                     Espo.Ui.error(this.translate('couldNotConnectToImap', 'messages', 'EmailAccount'));
+					logger.error('Exception in setup()');
 
                     xhr.errorIsHandled = true;
                 });
@@ -82,6 +87,8 @@ export default class extends BaseFieldView {
     }
 
     addFolder(folder) {
+		logger.debug(`>>> Entering addFolder(folder=${folder})`);
         this.$element.val(folder);
+		logger.debug(`<<< Exiting addFolder(folder=${folder})`);
     }
 }

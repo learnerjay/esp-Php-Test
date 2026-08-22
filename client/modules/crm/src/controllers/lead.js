@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import RecordController from 'controllers/record';
+const logger = console;
 
 class LeadController extends RecordController {
 
     // noinspection JSUnusedGlobalSymbols
     actionConvert(options) {
+		logger.debug(`>>> Entering actionConvert(options=${options})`);
         this.main('crm:views/lead/convert', {id: options.id});
+		logger.debug(`<<< Exiting actionConvert(options=${options})`);
     }
 }
 

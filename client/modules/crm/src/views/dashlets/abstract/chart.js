@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,6 +28,7 @@
  ************************************************************************/
 
 define('crm:views/dashlets/abstract/chart', ['views/dashlets/abstract/base','lib!flotr2'], function (Dep, Flotr) {
+logger.debug(`>>> Entering define(templateContent=${templateContent})`);
 
     return Dep.extend({
 
@@ -45,16 +47,20 @@ define('crm:views/dashlets/abstract/chart', ['views/dashlets/abstract/base','lib
         legendColumnNumber: 6,
 
         labelFormatter: function (v) {
+			logger.debug(`>>> Entering labelFormatter(v=${v})`);
+			logger.debug(`<<< Exiting labelFormatter(v=${v})`);
             return '<span style="color:'+this.textColor+'">' + v + '</span>';
         },
 
         init: function () {
+			logger.debug('>>> Entering init()');
             Dep.prototype.init.call(this);
 
             this.fontSizeFactor = this.getThemeManager().getFontSizeFactor();
 
             this.flotr = Flotr;
 
+			logger.debug(`define(templateContent=${templateContent}): this.flotr → ${this.flotr}`);
             this.successColor = this.getThemeManager().getParam('chartSuccessColor') || this.successColor;
             this.colorList = this.getThemeManager().getParam('chartColorList') || this.defaultColorList;
             this.tickColor = this.getThemeManager().getParam('chartTickColor') || this.tickColor;
@@ -73,6 +79,7 @@ define('crm:views/dashlets/abstract/chart', ['views/dashlets/abstract/base','lib
             if (this.getPreferences().has('thousandSeparator')) {
                 this.thousandSeparator = this.getPreferences().get('thousandSeparator')
             } else {
+				logger.debug(`init(): this.flotr → ${this.flotr}`);
                 if (this.getConfig().has('thousandSeparator')) {
                     this.thousandSeparator = this.getConfig().get('thousandSeparator')
                 }
@@ -111,15 +118,20 @@ define('crm:views/dashlets/abstract/chart', ['views/dashlets/abstract/base','lib
             this.once('remove', () => {
                 $(window).off('resize.chart' + this.id)
             });
+			logger.debug('<<< Exiting init()');
         },
 
         formatNumber: function (value, isCurrency, useSiMultiplier) {
+			logger.debug(`>>> Entering formatNumber(value=${value},isCurrency=${isCurrency},useSiMultiplier=${useSiMultiplier})`);
             if (value !== null) {
+				logger.debug(`<<< Exiting define(templateContent=${templateContent})`);
                 let maxDecimalPlaces = 2;
 
                 var currencyDecimalPlaces = this.getConfig().get('currencyDecimalPlaces');
+				logger.debug(`formatNumber(value=${value},isCurrency=${isCurrency},useSiMultiplier=${useSiMultiplier}): currencyDecimalPlaces → ${currencyDecimalPlaces}`);
 
                 var siSuffix = '';
+				logger.debug(`formatNumber(value=${value},isCurrency=${isCurrency},useSiMultiplier=${useSiMultiplier}): siSuffix → ${siSuffix}`);
 
                 if (useSiMultiplier) {
                     if (value >= 1000000) {
@@ -150,12 +162,15 @@ define('crm:views/dashlets/abstract/chart', ['views/dashlets/abstract/base','lib
                     value = Math.round(value * Math.pow(10, maxDecimalPlaces)) / (Math.pow(10, maxDecimalPlaces));
                 }
 
+				logger.debug(`formatNumber(value=${value},isCurrency=${isCurrency},useSiMultiplier=${useSiMultiplier}): value → ${value}`);
                 var parts = value.toString().split(".");
+				logger.debug(`formatNumber(value=${value},isCurrency=${isCurrency},useSiMultiplier=${useSiMultiplier}): parts → ${parts}`);
                 parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, this.thousandSeparator);
 
                 if (isCurrency) {
                     if (currencyDecimalPlaces === 0) {
                         delete parts[1];
+						logger.debug(`<<< Exiting formatNumber(value=${value},isCurrency=${isCurrency},useSiMultiplier=${useSiMultiplier})`);
                     }
                     else if (currencyDecimalPlaces) {
                         var decimalPartLength = 0;
@@ -183,52 +198,72 @@ define('crm:views/dashlets/abstract/chart', ['views/dashlets/abstract/base','lib
         },
 
         getLegendColumnNumber: function () {
+			logger.debug('>>> Entering getLegendColumnNumber()');
             const width = this.$el.closest('.panel-body').width();
 
+			logger.debug(`getLegendColumnNumber(): width → ${width}`);
             const legendColumnNumber = Math.floor(width / (this.legendColumnWidth * this.fontSizeFactor));
 
+			logger.debug(`getLegendColumnNumber(): legendColumnNumber → ${legendColumnNumber}`);
+			logger.debug('<<< Exiting getLegendColumnNumber()');
             return legendColumnNumber || this.legendColumnNumber;
         },
 
         getLegendHeight: function () {
+			logger.debug('>>> Entering getLegendHeight()');
             const lineNumber = Math.ceil(this.chartData.length / this.getLegendColumnNumber());
             let legendHeight = 0;
+			logger.debug(`getLegendHeight(): lineNumber → ${lineNumber}`);
 
             const lineHeight = (this.getThemeManager().getParam('dashletChartLegendRowHeight') || 19) *
                 this.fontSizeFactor;
+				logger.debug(`getLegendHeight(): lineHeight → ${lineHeight}`);
 
             const paddingTopHeight = (this.getThemeManager().getParam('dashletChartLegendPaddingTopHeight') || 7) *
                 this.fontSizeFactor;
+				logger.debug(`getLegendHeight(): paddingTopHeight → ${paddingTopHeight}`);
 
             if (lineNumber > 0) {
                 legendHeight = lineHeight * lineNumber + paddingTopHeight;
             }
 
+			logger.debug('<<< Exiting getLegendHeight()');
             return legendHeight;
         },
 
         adjustContainer: function () {
+			logger.debug('>>> Entering adjustContainer()');
             const legendHeight = this.getLegendHeight();
             const heightCss = `calc(100% - ${legendHeight.toString()}px)`;
+			logger.debug(`adjustContainer(): legendHeight → ${legendHeight}`);
+			logger.debug(`adjustContainer(): heightCss → ${heightCss}`);
 
             this.$container.css('height', heightCss);
+			logger.debug('<<< Exiting adjustContainer()');
         },
 
         adjustLegend: function () {
+			logger.debug('>>> Entering adjustLegend()');
             const number = this.getLegendColumnNumber();
 
+			logger.debug(`adjustLegend(): number → ${number}`);
             if (!number) {
                 return;
             }
 
             const dashletChartLegendBoxWidth = (this.getThemeManager().getParam('dashletChartLegendBoxWidth') || 21) *
                 this.fontSizeFactor;
+				logger.debug(`adjustLegend(): dashletChartLegendBoxWidth → ${dashletChartLegendBoxWidth}`);
 
             const containerWidth = this.$legendContainer.width();
+			logger.debug(`adjustLegend(): containerWidth → ${containerWidth}`);
             const width = Math.floor((containerWidth - dashletChartLegendBoxWidth * number) / number);
+			logger.debug(`adjustLegend(): width → ${width}`);
             const columnNumber = this.$legendContainer.find('> table tr:first-child > td').length / 2;
+			logger.debug(`adjustLegend(): columnNumber → ${columnNumber}`);
 
             const tableWidth = (width + dashletChartLegendBoxWidth) * columnNumber;
+			logger.debug(`adjustLegend(): tableWidth → ${tableWidth}`);
 
             this.$legendContainer.find('> table')
                 .css('table-layout', 'fixed')
@@ -240,9 +275,11 @@ define('crm:views/dashlets/abstract/chart', ['views/dashlets/abstract/base','lib
             this.$legendContainer.find('td.flotr-legend-label > span').each((i, span) => {
                 span.setAttribute('title', span.textContent);
             });
+			logger.debug('<<< Exiting adjustLegend()');
         },
 
         afterRender: function () {
+			logger.debug('>>> Entering afterRender()');
             this.$el.closest('.panel-body').css({
                 'overflow-y': 'visible',
                 'overflow-x': 'visible',
@@ -251,7 +288,9 @@ define('crm:views/dashlets/abstract/chart', ['views/dashlets/abstract/base','lib
             this.$legendContainer = this.$el.find('.legend-container');
             this.$container = this.$el.find('.chart-container');
 
+			logger.debug('<<< Exiting afterRender()');
             this.fetch(function (data) {
+				logger.debug('>>> Entering fetch()');
                 this.chartData = this.prepareData(data);
 
                 this.adjustContainer();
@@ -268,17 +307,22 @@ define('crm:views/dashlets/abstract/chart', ['views/dashlets/abstract/base','lib
                     }
 
                     this.draw();
+				logger.debug(`<<< Exiting fetch(callback=${callback})`);
                 }, 1);
             });
         },
 
         isNoData: function () {
+			logger.debug('>>> Entering isNoData()');
+			logger.debug('<<< Exiting isNoData()');
             return false;
         },
 
         url: function () {},
 
         prepareData: function (response) {
+			logger.debug(`>>> Entering prepareData(response=${response})`);
+			logger.debug(`<<< Exiting prepareData(response=${response})`);
             return response;
         },
 
@@ -290,10 +334,13 @@ define('crm:views/dashlets/abstract/chart', ['views/dashlets/abstract/base','lib
         },
 
         getDateFilter: function () {
+			logger.debug('>>> Entering getDateFilter()');
+			logger.debug('<<< Exiting getDateFilter()');
             return this.getOption('dateFilter') || 'currentYear';
         },
 
         showNoData: function () {
+			logger.debug('>>> Entering showNoData()');
             this.$container.empty();
 
             const $text = $('<span>').html(this.translate('No Data')).addClass('text-muted');
@@ -315,6 +362,7 @@ define('crm:views/dashlets/abstract/chart', ['views/dashlets/abstract/base','lib
             $div.append($text);
 
             this.$container.append($div);
+			logger.debug('<<< Exiting showNoData()');
         },
     });
 });

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import LayoutBaseView from 'views/admin/layouts/base';
+const logger = console;
 
 /**
  * @abstract
@@ -40,6 +41,8 @@ class LayoutRowsView extends LayoutBaseView {
     editable = false
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             scope: this.scope,
             type: this.type,
@@ -54,9 +57,11 @@ class LayoutRowsView extends LayoutBaseView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.itemsData = {};
 
         super.setup();
+		logger.debug(`setup(): this.itemsData → ${this.itemsData}`);
 
         this.events['click a[data-action="editItem"]'] = e => {
             const name = $(e.target).closest('li').data('name');
@@ -71,22 +76,30 @@ class LayoutRowsView extends LayoutBaseView {
         Espo.loader.require('res!client/css/misc/layout-manager-rows.css', styleCss => {
             this.$style = $('<style>').html(styleCss).appendTo($('body'));
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     onRemove() {
+		logger.debug('>>> Entering onRemove()');
         if (this.$style) {
             this.$style.remove();
+			logger.debug('<<< Exiting onRemove()');
         }
     }
 
     editRow(name) {
+		logger.debug(`>>> Entering editRow(name=${name})`);
         const attributes = Espo.Utils.cloneDeep(this.itemsData[name] || {});
         attributes.name = name;
+		logger.debug(`editRow(name=${name}): attributes → ${attributes}`);
+		logger.debug(`editRow(name=${name}): attributes.name → ${attributes.name}`);
 
         this.openEditDialog(attributes)
+		logger.debug(`<<< Exiting editRow(name=${name})`);
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         $('#layout ul.enabled, #layout ul.disabled').sortable({
             cursor: 'grabbing',
             connectWith: '#layout ul.connected',
@@ -99,20 +112,25 @@ class LayoutRowsView extends LayoutBaseView {
         });
 
         this.$el.find('.enabled-well').focus();
+		logger.debug('<<< Exiting afterRender()');
     }
 
     onDrop(e) {}
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const layout = [];
 
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
         $("#layout ul.enabled > li").each((i, el) => {
             const o = {};
 
             const name = $(el).data('name');
+			logger.debug(`fetch(): name → ${name}`);
 
             const attributes = this.itemsData[name] || {};
             attributes.name = name;
+			logger.debug(`fetch(): attributes.name → ${attributes.name}`);
 
             this.dataAttributeList.forEach(attribute => {
                 const defs = this.dataAttributesDefs[attribute] || {};
@@ -131,6 +149,7 @@ class LayoutRowsView extends LayoutBaseView {
             layout.push(o);
         });
 
+		logger.debug('<<< Exiting fetch()');
         return layout;
     }
 

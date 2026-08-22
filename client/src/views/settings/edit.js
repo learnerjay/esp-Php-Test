@@ -27,18 +27,21 @@
  ************************************************************************/
 
 import EditView from 'views/edit';
+const logger = console;
 
 class SettingsEditView extends EditView {
 
     scope = 'Settings'
 
     setupHeader() {
+		logger.debug('>>> Entering setupHeader()');
         this.createView('header', this.headerView, {
             model: this.model,
             fullSelector: '#main > .header',
             template: this.options.headerTemplate,
             label: this.options.label,
         });
+		logger.debug('<<< Exiting setupHeader()');
     }
 }
 

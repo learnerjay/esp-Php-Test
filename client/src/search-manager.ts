@@ -32,6 +32,7 @@
  * A where item. Sent to the backend.
  */
 import Collection, {WhereItem} from 'collection';
+const logger = console;
 
 /**
  * Search data.
@@ -100,11 +101,14 @@ class SearchManager {
      * @param [options] Options. As of 9.1.
      */
     constructor(collection: Collection, options: Options = {}) {
+		logger.debug(`>>> Entering constructor(collection=${collection},options=${options})`);
         this.scope = options.scope ?? collection.entityType ?? null;
         this.storageKey = options.storageKey ?? null;
         this.useStorage = !!this.storageKey;
+		logger.debug(`constructor(collection=${collection},options=${options}): this.scope → ${this.scope}`);
         this.emptyOnReset = options.emptyOnReset ?? false;
 
+		logger.debug(`constructor(collection=${collection},options=${options}): this.storageKey → ${this.storageKey}`);
         this.emptyData = {
             textFilter: '',
             bool: {},
@@ -112,9 +116,13 @@ class SearchManager {
             primary: null,
         };
 
+		logger.debug(`constructor(collection=${collection},options=${options}): this.useStorage → ${this.useStorage}`);
+		logger.debug(`constructor(collection=${collection},options=${options}): this.emptyOnReset → ${this.emptyOnReset}`);
+		logger.debug(`constructor(collection=${collection},options=${options}): this.emptyData → ${this.emptyData}`);
         let defaultData = options.defaultData;
 
         if (!defaultData && arguments[4]) {
+			logger.debug(`constructor(collection=${collection},options=${options}): defaultData → ${defaultData}`);
             // For bc.
             defaultData = arguments[4];
         }
@@ -122,6 +130,7 @@ class SearchManager {
         if (defaultData) {
             this.defaultData = defaultData;
 
+			logger.debug(`constructor(collection=${collection},options=${options}): this.defaultData → ${this.defaultData}`);
             for (const key in this.emptyData) {
                 if (!(key in defaultData)) {
                     (defaultData as any)[key] = Espo.Utils.clone((this.emptyData as any)[key]);
@@ -132,9 +141,11 @@ class SearchManager {
         this.data = Espo.Utils.clone(defaultData) ?? this.emptyData;
 
         this.sanitizeData();
+		logger.debug(`<<< Exiting constructor(collection=${collection},options=${options})`);
     }
 
     private sanitizeData() {
+		logger.debug('>>> Entering sanitizeData()');
         if (!('advanced' in this.data)) {
             this.data.advanced = {};
         }
@@ -145,6 +156,7 @@ class SearchManager {
 
         if (!('textFilter' in this.data)) {
             this.data.textFilter = '';
+			logger.debug('<<< Exiting sanitizeData()');
         }
     }
 
@@ -155,6 +167,7 @@ class SearchManager {
         const where = [];
 
         if (this.data.textFilter && this.data.textFilter !== '') {
+			logger.debug('>>> Entering getWhere()');
             where.push({
                 type: 'textFilter',
                 value: this.data.textFilter
@@ -198,6 +211,7 @@ class SearchManager {
                 }
 
                 const part = this.getWherePart(name, defs);
+				logger.debug(`getWhere(): part → ${part}`);
 
                 if (part === null) {
                     continue;
@@ -212,10 +226,13 @@ class SearchManager {
 
     private getWherePart(name: string, defs: WhereItem): AdvancedFilter | null {
         let attribute = name;
+		logger.debug(`getWherePart(name=${name},defs=${defs}): attribute → ${attribute}`);
 
         if (typeof defs !== 'object') {
+			logger.debug(`>>> Entering getWherePart(name=${name},defs=${defs})`);
             console.error('Bad where clause');
 
+			logger.debug(`<<< Exiting getWherePart(name=${name},defs=${defs})`);
             return null;
         }
 
@@ -230,9 +247,11 @@ class SearchManager {
             const items = [];
 
             const value = (defs.value || {}) as Record<string, WhereItem>;
+			logger.debug(`getWherePart(name=${name},defs=${defs}): value → ${value}`);
 
             for (const field in value) {
                 const part = this.getWherePart(field, value[field]);
+				logger.debug(`getWherePart(name=${name},defs=${defs}): part → ${part}`);
 
                 if (part === null) {
                     continue;
@@ -268,17 +287,21 @@ class SearchManager {
 
             if (defs.dateTime) {
                 data.dateTime = true;
+				logger.debug(`getWherePart(name=${name},defs=${defs}): data → ${data}`);
             }
 
+			logger.debug(`getWherePart(name=${name},defs=${defs}): data.dateTime → ${data.dateTime}`);
             // @todo Revise.
             // @ts-ignore
             if (defs.date) {
                 // @ts-ignore
                 data.date = true;
+				logger.debug(`getWherePart(name=${name},defs=${defs}): data.date → ${data.date}`);
             }
 
             if (timeZone) {
                 data.timeZone = timeZone;
+				logger.debug(`getWherePart(name=${name},defs=${defs}): data.timeZone → ${data.timeZone}`);
             }
 
             return data;
@@ -297,17 +320,21 @@ class SearchManager {
      * Load stored data.
      */
     loadStored(): this {
+		logger.debug('>>> Entering loadStored()');
         this.data = this.getFromStorageIfEnabled() ||
             Espo.Utils.clone(this.defaultData) ||
             Espo.Utils.clone(this.emptyData);
 
         this.sanitizeData();
 
+		logger.debug('<<< Exiting loadStored()');
         return this;
     }
 
     private getFromStorageIfEnabled(): Data | null {
         if (!this.useStorage || !this.scope) {
+			logger.debug('>>> Entering getFromStorageIfEnabled()');
+		logger.debug('<<< Exiting getFromStorageIfEnabled()');
             return null;
         }
 
@@ -318,6 +345,8 @@ class SearchManager {
      * Get data.
      */
     get(): InternalData {
+		logger.debug('>>> Entering get()');
+		logger.debug('<<< Exiting get()');
         return this.data;
     }
 
@@ -328,9 +357,11 @@ class SearchManager {
      *   Pairs of field => advancedFilter.
      */
     setAdvanced(advanced: Record<string, AdvancedFilter>) {
+		logger.debug(`>>> Entering setAdvanced(advanced=${advanced})`);
         this.data = Espo.Utils.clone(this.data);
 
         this.data.advanced = advanced;
+		logger.debug(`<<< Exiting setAdvanced(advanced=${advanced})`);
     }
 
     /**
@@ -339,8 +370,10 @@ class SearchManager {
      * @param bool Bool filters.
      */
     setBool(bool: Record<string, boolean> | string[]) {
+		logger.debug(`>>> Entering setBool(bool=${bool})`);
         if (Array.isArray(bool)) {
             const data = {} as Record<string, boolean>;
+			logger.debug(`setBool(bool=${bool}): data → ${data}`);
 
             bool.forEach(it => data[it] = true);
 
@@ -350,6 +383,7 @@ class SearchManager {
         this.data = Espo.Utils.clone(this.data);
 
         this.data.bool = bool;
+		logger.debug(`<<< Exiting setBool(bool=${bool})`);
     }
 
     /**
@@ -358,9 +392,11 @@ class SearchManager {
      * primary A filter.
      */
     setPrimary(primary: string) {
+		logger.debug(`>>> Entering setPrimary(primary=${primary})`);
         this.data = Espo.Utils.clone(this.data);
 
         this.data.primary = primary;
+		logger.debug(`<<< Exiting setPrimary(primary=${primary})`);
     }
 
     /**
@@ -369,28 +405,36 @@ class SearchManager {
      * @param data Data.
      */
     set(data: InternalData) {
+		logger.debug(`>>> Entering set(data=${data})`);
         this.data = data;
 
         if (this.useStorage && this.scope) {
             data = Espo.Utils.clone(data);
+			logger.debug(`set(data=${data}): this.data → ${this.data}`);
             delete data['textFilter'];
 
+			logger.debug(`set(data=${data}): data → ${data}`);
             this.storage.set(this.storageKey + 'Search', this.scope, data);
+			logger.debug(`<<< Exiting set(data=${data})`);
         }
     }
 
     clearPreset() {
+		logger.debug('>>> Entering clearPreset()');
         delete this.data.presetName;
+		logger.debug('<<< Exiting clearPreset()');
     }
 
     /**
      * Empty data.
      */
     empty() {
+		logger.debug('>>> Entering empty()');
         this.data = Espo.Utils.clone(this.emptyData);
 
         if (this.useStorage && this.scope) {
             this.storage.clear(this.storageKey + 'Search', this.scope);
+			logger.debug('<<< Exiting empty()');
         }
     }
 
@@ -398,6 +442,7 @@ class SearchManager {
      * Reset.
      */
     reset() {
+		logger.debug('>>> Entering reset()');
         if (this.emptyOnReset) {
             this.empty();
 
@@ -408,6 +453,7 @@ class SearchManager {
 
         if (this.useStorage && this.scope) {
             this.storage.clear(this.storageKey + 'Search', this.scope);
+			logger.debug('<<< Exiting reset()');
         }
     }
 
@@ -418,7 +464,9 @@ class SearchManager {
      * @internal Is used. Do not remove.
      */
     setTimeZone(timeZone: string | null) {
+		logger.debug(`>>> Entering setTimeZone(timeZone=${timeZone})`);
         this.timeZone = timeZone;
+		logger.debug(`<<< Exiting setTimeZone(timeZone=${timeZone})`);
     }
 }
 

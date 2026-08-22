@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -43,12 +44,14 @@ class SessionStorage {
      * @returns {*} Null if not set.
      */
     get(name) {
+		logger.debug(`>>> Entering get(name=${name})`);
         let stored;
 
         try {
             stored = this.storageObject.getItem(name);
         }
         catch (error) {
+			logger.debug(`get(name=${name}): stored → ${stored}`);
             console.error(error);
 
             return null;
@@ -56,18 +59,22 @@ class SessionStorage {
 
         if (stored) {
             let result = stored;
+			logger.debug(`get(name=${name}): result → ${result}`);
 
             if (stored.length > 9 && stored.substring(0, 9) === '__JSON__:') {
                 const jsonString = stored.slice(9);
+				logger.debug(`get(name=${name}): jsonString → ${jsonString}`);
 
                 try {
                     result = JSON.parse(jsonString);
                 }
                 catch (error) {
+					logger.error(`Exception in get(name=${name}): ${error.message}`, error);
                     result = stored;
                 }
             }
 
+		logger.debug(`<<< Exiting get(name=${name})`);
             return result;
         }
 
@@ -81,6 +88,7 @@ class SessionStorage {
      * @param {*} value A value.
      */
     set(name, value) {
+		logger.debug(`>>> Entering set(name=${name},value=${value})`);
         if (value === null) {
             this.clear(name);
 
@@ -97,12 +105,14 @@ class SessionStorage {
             value = '__JSON__:' + JSON.stringify(value);
         }
 
+		logger.debug(`set(name=${name},value=${value}): value → ${value}`);
         try {
             this.storageObject.setItem(name, value);
         }
         catch (error) {
             console.error(error);
         }
+		logger.debug(`<<< Exiting set(name=${name},value=${value})`);
     }
 
     /**
@@ -112,6 +122,8 @@ class SessionStorage {
      * @returns {boolean}
      */
     has(name) {
+		logger.debug(`>>> Entering has(name=${name})`);
+		logger.debug(`<<< Exiting has(name=${name})`);
         return this.storageObject.getItem(name) !== null;
     }
 
@@ -121,9 +133,11 @@ class SessionStorage {
      * @param {string} name A name.
      */
     clear(name) {
+		logger.debug(`>>> Entering clear(name=${name})`);
         for (const i in this.storageObject) {
             if (i === name) {
                 delete this.storageObject[i];
+				logger.debug(`<<< Exiting clear(name=${name})`);
             }
         }
     }

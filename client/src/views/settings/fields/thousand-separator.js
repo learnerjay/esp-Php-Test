@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 export default class extends VarcharFieldView {
 
@@ -34,21 +35,29 @@ export default class extends VarcharFieldView {
 
     // noinspection JSUnusedGlobalSymbols
     validateThousandSeparator() {
+		logger.debug('>>> Entering validateThousandSeparator()');
         if (this.model.get('thousandSeparator') === this.model.get('decimalMark')) {
             const msg = this.translate('thousandSeparatorEqualsDecimalMark', 'messages', 'Admin');
+			logger.debug(`validateThousandSeparator(): msg → ${msg}`);
 
             this.showValidationMessage(msg);
 
+			logger.debug('<<< Exiting validateThousandSeparator()');
             return true;
         }
     }
 
     fetch() {
+		logger.debug('>>> Entering fetch()');
         const data = {};
         const value = this.$element.val();
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
+		logger.debug(`fetch(): data → ${data}`);
+		logger.debug(`fetch(): value → ${value}`);
 
         data[this.name] = value || '';
 
+		logger.debug('<<< Exiting fetch()');
         return data;
     }
 }

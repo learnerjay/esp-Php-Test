@@ -29,6 +29,7 @@
 import BaseDashletView from 'views/dashlets/abstract/base';
 import SearchManager from 'search-manager';
 import RecordModal from 'helpers/record-modal';
+const logger = console;
 
 class RecordListDashletView extends BaseDashletView {
 
@@ -75,18 +76,23 @@ class RecordListDashletView extends BaseDashletView {
     hasCollaborators
 
     init() {
+		logger.debug('>>> Entering init()');
         this.name = this.options.name || this.name;
         this.scope = this.getMetadata().get(`dashlets.${this.name}.entityType`) || this.scope;
 
         this.additionalRowActionList = this.getMetadata().get(`dashlets.${this.name}.rowActionList`) ||
             this.additionalRowActionList;
 
+		logger.debug(`init(): this.name → ${this.name}`);
         this.hasCollaborators = !!this.getMetadata().get(`scopes.${this.scope}.collaborators`);
 
         super.init();
+		logger.debug('<<< Exiting init()');
     }
 
     checkAccess() {
+		logger.debug('>>> Entering checkAccess()');
+		logger.debug('<<< Exiting checkAccess()');
         return this.getAcl().check(this.scope, 'read');
     }
 
@@ -94,8 +100,10 @@ class RecordListDashletView extends BaseDashletView {
      * @return {module:search-manager~data}
      */
     getSearchData() {
+		logger.debug('>>> Entering getSearchData()');
         /** @type {module:search-manager~data} */
         const data = Espo.Utils.cloneDeep(this.getOption('searchData'));
+		logger.debug(`getSearchData(): data → ${data}`);
 
         if (!this.hasCollaborators) {
             return data;
@@ -104,17 +112,21 @@ class RecordListDashletView extends BaseDashletView {
         if (this.getOption('includeShared')) {
             if (!data.bool) {
                 data.bool = {};
+				logger.debug(`getSearchData(): data.bool → ${data.bool}`);
             }
 
             data.bool.shared = true;
         }
 
+		logger.debug('<<< Exiting getSearchData()');
         return data;
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.getCollectionFactory().create(this.scope, collection => {
             const searchData = this.getSearchData();
+			logger.debug(`afterRender(): searchData → ${searchData}`);
 
             this.searchManager = new SearchManager(collection, {defaultData: searchData});
 
@@ -133,14 +145,17 @@ class RecordListDashletView extends BaseDashletView {
 
             if (this.collectionUrl) {
                 collection.url = this.collectionUrl;
+				logger.debug(`afterRender(): collection.url → ${collection.url}`);
             }
 
             this.collection = collection;
 
+			logger.debug(`afterRender(): this.collection → ${this.collection}`);
             collection.orderBy = this.getOption('orderBy') || this.getOption('sortBy') || this.collection.orderBy;
 
             if (this.getOption('orderBy')) {
                 collection.order = 'asc';
+				logger.debug(`afterRender(): collection.order → ${collection.order}`);
             }
 
             if (this.hasOption('asc')) {
@@ -179,6 +194,7 @@ class RecordListDashletView extends BaseDashletView {
                 additionalRowActionList: this.additionalRowActionList,
             }, (view) => {
                 view.getSelectAttributeList(selectAttributeList => {
+					logger.debug(`afterRender(): viewName → ${viewName}`);
                     if (selectAttributeList) {
                         collection.data.select = selectAttributeList.join(',');
                     }
@@ -187,9 +203,11 @@ class RecordListDashletView extends BaseDashletView {
                 });
             });
         });
+		logger.info(`afterRender(): API call took ${Date.now() - _start_afterRender} ms`);
     }
 
     setupActionList() {
+		logger.debug('>>> Entering setupActionList()');
         if (this.scope && this.getAcl().checkScope(this.scope, 'create')) {
             this.actionList.unshift({
                 name: 'create',
@@ -197,15 +215,20 @@ class RecordListDashletView extends BaseDashletView {
                 iconClass: 'fas fa-plus',
                 url: `#${this.scope}/create`,
             });
+			logger.debug('<<< Exiting setupActionList()');
         }
     }
 
     actionRefresh() {
+		logger.debug('>>> Entering actionRefresh()');
         this.refreshInternal();
+		logger.debug('<<< Exiting actionRefresh()');
     }
 
     autoRefresh() {
+		logger.debug('>>> Entering autoRefresh()');
         this.refreshInternal({skipNotify: true});
+		logger.debug('<<< Exiting autoRefresh()');
     }
 
     /**
@@ -214,10 +237,12 @@ class RecordListDashletView extends BaseDashletView {
      * @return {Promise<void>}
      */
     async refreshInternal(options = {}) {
+		logger.debug(`>>> Entering refreshInternal(options=${options})`);
         if (!this.collection) {
             return;
         }
 
+		const _start_refreshInternal = Date.now();
         if (!options.skipNotify) {
             Espo.Ui.notifyWait();
         }
@@ -226,6 +251,7 @@ class RecordListDashletView extends BaseDashletView {
 
         await this.collection.fetch({
             previousDataList: this.collection.models.map(model => {
+				logger.info(`refreshInternal(options=${options}): API call took ${Date.now() - _start_refreshInternal} ms`);
                 return Espo.Utils.cloneDeep(model.attributes);
             }),
         });
@@ -233,12 +259,15 @@ class RecordListDashletView extends BaseDashletView {
         if (!options.skipNotify) {
             Espo.Ui.notify();
         }
+		logger.debug(`<<< Exiting refreshInternal(options=${options})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionCreate() {
+		logger.debug('>>> Entering actionCreate()');
         const attributes = this.getCreateAttributes() || {};
 
+		logger.debug(`actionCreate(): attributes → ${attributes}`);
         if (this.getOption('populateAssignedUser')) {
             if (this.getMetadata().get(['entityDefs', this.scope, 'fields', 'assignedUsers'])) {
                 attributes['assignedUsersIds'] = [this.getUser().id];
@@ -250,6 +279,7 @@ class RecordListDashletView extends BaseDashletView {
             }
         }
 
+		logger.debug('<<< Exiting actionCreate()');
         const helper = new RecordModal();
 
         helper.showCreate(this, {
@@ -262,7 +292,9 @@ class RecordListDashletView extends BaseDashletView {
     getCreateAttributes() {}
 
     getColor() {
+		logger.debug('>>> Entering getColor()');
         if (!this.scope) {
+		logger.debug('<<< Exiting getColor()');
             return null;
         }
 

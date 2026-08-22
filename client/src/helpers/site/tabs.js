@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -37,18 +38,24 @@ export default class TabsHelper {
      * @param {import('language').default} language
      */
     constructor(config, preferences, user, acl, metadata, language) {
+		logger.debug(`>>> Entering constructor(config=${config},preferences=${preferences},user=${user},acl=${acl},metadata=${metadata},language=${language})`);
         /** @private */
         this.config = config;
         /** @private */
         this.preferences = preferences;
+		logger.info(`constructor(config=${config},preferences=${preferences},user=${user},acl=${acl},metadata=${metadata},language=${language}): config → ${config}`);
         /** @private */
         this.user = user;
+		logger.debug(`constructor(config=${config},preferences=${preferences},user=${user},acl=${acl},metadata=${metadata},language=${language}): this.config → ${this.config}`);
         /** @private */
         this.acl = acl;
+		logger.debug(`constructor(config=${config},preferences=${preferences},user=${user},acl=${acl},metadata=${metadata},language=${language}): preferences → ${preferences}`);
         /** @private */
         this.metadata = metadata;
+		logger.debug(`constructor(config=${config},preferences=${preferences},user=${user},acl=${acl},metadata=${metadata},language=${language}): this.preferences → ${this.preferences}`);
         /** @private */
         this.language = language;
+		logger.debug(`constructor(config=${config},preferences=${preferences},user=${user},acl=${acl},metadata=${metadata},language=${language}): user → ${user}`);
     }
 
     /**
@@ -65,8 +72,10 @@ export default class TabsHelper {
      * @return {(TabsHelper~item|string)[]}
      */
     getTabList() {
+		logger.debug('>>> Entering getTabList()');
         let tabList = this.preferences.get('useCustomTabList') && !this.preferences.get('addCustomTabs') ?
             this.preferences.get('tabList') :
+			logger.debug(`getTabList(): tabList → ${tabList}`);
             this.config.get('tabList');
 
         if (this.preferences.get('useCustomTabList') && this.preferences.get('addCustomTabs')) {
@@ -76,6 +85,7 @@ export default class TabsHelper {
             ];
         }
 
+		logger.debug('<<< Exiting getTabList()');
         return Espo.Utils.cloneDeep(tabList) || [];
     }
 
@@ -85,6 +95,8 @@ export default class TabsHelper {
      * @param {string|{type?: string}} item
      */
     isTabDivider(item) {
+		logger.debug(`>>> Entering isTabDivider(item=${item})`);
+		logger.debug(`<<< Exiting isTabDivider(item=${item})`);
         return typeof item === 'object' && item.type === 'divider';
     }
 
@@ -94,6 +106,8 @@ export default class TabsHelper {
      * @param {string|{type?: string}} item
      */
     isTabMoreDelimiter(item) {
+		logger.debug(`>>> Entering isTabMoreDelimiter(item=${item})`);
+		logger.debug(`<<< Exiting isTabMoreDelimiter(item=${item})`);
         return item === '_delimiter_' || item === '_delimiter-ext_';
     }
 
@@ -103,6 +117,8 @@ export default class TabsHelper {
      * @param {string|{type?: string}} item
      */
     isTabUrl(item) {
+		logger.debug(`>>> Entering isTabUrl(item=${item})`);
+		logger.debug(`<<< Exiting isTabUrl(item=${item})`);
         return typeof item === 'object' && item.type === 'url';
     }
 
@@ -112,7 +128,9 @@ export default class TabsHelper {
      * @param {string|{type?: string}} item
      */
     isTabGroup(item) {
+		logger.debug(`>>> Entering isTabGroup(item=${item})`);
         if (!this.isTabDivider(item) && !this.isTabUrl(item) && typeof item === 'object') {
+		logger.debug(`<<< Exiting isTabGroup(item=${item})`);
             return true;
         }
 
@@ -125,7 +143,9 @@ export default class TabsHelper {
      * @param {string|{type?: string}} item
      */
     isTabScope(item) {
+		logger.debug(`>>> Entering isTabScope(item=${item})`);
         if (typeof item === 'object' || this.isTabMoreDelimiter(item) || item === 'Home') {
+		logger.debug(`<<< Exiting isTabScope(item=${item})`);
             return false;
         }
 
@@ -138,6 +158,7 @@ export default class TabsHelper {
      * @param {{text?: string}|string} item
      */
     getTranslatedTabLabel(item) {
+		logger.debug(`>>> Entering getTranslatedTabLabel(item=${item})`);
         const translateLabel = label => {
             if (label.indexOf('$') === 0) {
                 return this.language.translate(label.slice(1), 'navbarTabs');
@@ -159,6 +180,7 @@ export default class TabsHelper {
         }
 
         if (typeof item === 'object') {
+		logger.debug(`<<< Exiting getTranslatedTabLabel(item=${item})`);
             return '';
         }
 
@@ -172,6 +194,7 @@ export default class TabsHelper {
      * @return {boolean}
      */
     checkTabAccess(item) {
+		logger.debug(`>>> Entering checkTabAccess(item=${item})`);
         if (this.isTabUrl(item)) {
             if (item.onlyAdmin && !this.user.isAdmin()) {
                 return false;
@@ -190,6 +213,7 @@ export default class TabsHelper {
 
         /** @type {Record<string, {disabled?: boolean, acl?: boolean, tabAclPermission?: string}>} */
         const scopes = this.metadata.get('scopes') || {};
+		logger.debug(`checkTabAccess(item=${item}): scopes → ${scopes}`);
 
         if (!scopes[item]) {
             return false;
@@ -207,7 +231,9 @@ export default class TabsHelper {
 
         if (defs.tabAclPermission) {
             const level = this.acl.getPermissionLevel(defs.tabAclPermission);
+			logger.debug(`checkTabAccess(item=${item}): level → ${level}`);
 
+		logger.debug(`<<< Exiting checkTabAccess(item=${item})`);
             return level && level !== 'no';
         }
 

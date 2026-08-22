@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class CollapsedModalView extends View {
 
@@ -42,7 +43,9 @@ class CollapsedModalView extends View {
     events = {
         /** @this CollapsedModalView */
         'click [data-action="expand"]': function () {
+			logger.debug('>>> Entering function()');
             this.expand();
+			logger.debug('<<< Exiting function()');
         },
         /** @this CollapsedModalView */
         'click [data-action="close"]': function () {
@@ -71,34 +74,47 @@ class CollapsedModalView extends View {
      */
     constructor(options) {
         super(options);
+		logger.debug('>>> Entering onExpand()');
 
+		logger.debug('>>> Entering onClose()');
         this.options = options;
+		logger.debug('<<< Exiting onExpand()');
 
+		logger.debug('<<< Exiting onClose()');
         this.modalView = options.modalView;
+		logger.debug(`constructor(options=${options}): options → ${options}`);
     }
 
     data() {
+		logger.debug('>>> Entering data()');
         let title = this.title;
 
         if (this.options.duplicateNumber) {
             title = `${this.title} ${this.options.duplicateNumber}`;
         }
 
+		logger.debug('<<< Exiting data()');
         return {
             title: title,
         };
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.title = this.options.title || 'no-title';
+		logger.debug('<<< Exiting setup()');
     }
 
     expand() {
+		logger.debug('>>> Entering expand()');
         this.options.onExpand();
+		logger.debug('<<< Exiting expand()');
     }
 
     close() {
+		logger.debug('>>> Entering close()');
         this.options.onClose();
+		logger.debug('<<< Exiting close()');
     }
 }
 

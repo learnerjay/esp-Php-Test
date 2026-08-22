@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,6 +28,7 @@
  ************************************************************************/
 
 define('crm:views/mass-email/record/detail', ['views/record/detail'], function (Dep) {
+logger.debug(`>>> Entering define(duplicateAction=${duplicateAction})`);
 
     return Dep.extend({
 

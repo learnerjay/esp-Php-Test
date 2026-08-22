@@ -27,18 +27,23 @@
  ************************************************************************/
 
 import RecordController from 'controllers/record';
+const logger = console;
 
 export default class TaskController extends RecordController {
 
     actionCreate(options) {
+		logger.debug(`>>> Entering actionCreate(options=${options})`);
         const attributes = {...options.attributes};
 
         if (options.emailId) {
             attributes.emailId = options.emailId;
+			logger.debug(`actionCreate(options=${options}): attributes.emailId → ${attributes.emailId}`);
 
             options.attributes = attributes;
+			logger.debug(`actionCreate(options=${options}): options.attributes → ${options.attributes}`);
         }
 
         super.actionCreate(options);
+		logger.debug(`<<< Exiting actionCreate(options=${options})`);
     }
 }

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import NoteStreamView from 'views/stream/note';
+const logger = console;
 
 class MentionInPostNoteStreamView extends NoteStreamView {
 
@@ -34,6 +35,8 @@ class MentionInPostNoteStreamView extends NoteStreamView {
     messageName = 'mentionInPost'
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             showAttachments: !!(this.model.get('attachmentsIds') || []).length,
@@ -42,6 +45,7 @@ class MentionInPostNoteStreamView extends NoteStreamView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         if (this.model.get('post')) {
             this.createField('post', null, null, 'views/stream/fields/post');
         }
@@ -62,6 +66,7 @@ class MentionInPostNoteStreamView extends NoteStreamView {
             (!this.options.isNotification) &&
             (!this.isUserStream || this.options.userId !== this.getUser().id)
         ) {
+			logger.debug(`setup(): this.messageName → ${this.messageName}`);
             this.createMessage();
 
             return;
@@ -89,6 +94,7 @@ class MentionInPostNoteStreamView extends NoteStreamView {
 
         if (this.model.has('teamsIds') && this.model.get('teamsIds').length) {
             const teamIdList = this.model.get('teamsIds');
+			logger.debug(`setup(): teamIdList → ${teamIdList}`);
             const teamNameHash = this.model.get('teamsNames') || {};
 
             const teamHtmlList = [];
@@ -117,6 +123,7 @@ class MentionInPostNoteStreamView extends NoteStreamView {
 
         if (this.model.has('usersIds') && this.model.get('usersIds').length) {
             const userIdList = this.model.get('usersIds');
+			logger.debug(`setup(): userIdList → ${userIdList}`);
             const userNameHash = this.model.get('usersNames') || {};
 
             if (userIdList.length === 1 && userIdList[0] === this.model.get('createdById')) {
@@ -130,6 +137,7 @@ class MentionInPostNoteStreamView extends NoteStreamView {
 
             userIdList.forEach(userId => {
                 const userName = userNameHash[userId];
+				logger.debug(`setup(): userName → ${userName}`);
 
                 if (!userName) {
                     return;
@@ -155,6 +163,7 @@ class MentionInPostNoteStreamView extends NoteStreamView {
         }
 
         this.createMessage();
+		logger.debug('<<< Exiting setup()');
     }
 }
 

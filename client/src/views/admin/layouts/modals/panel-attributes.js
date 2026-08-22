@@ -28,6 +28,7 @@
 
 import ModalView from 'views/modal';
 import Model from 'model';
+const logger = console;
 
 export default class LayoutPanelAttributesView extends ModalView {
 
@@ -44,6 +45,7 @@ export default class LayoutPanelAttributesView extends ModalView {
     shortcutKeys = {
         /** @this LayoutPanelAttributesView */
         'Control+Enter': function (e) {
+			logger.debug(`>>> Entering function(e=${e})`);
             if (
                 document.activeElement instanceof HTMLInputElement ||
                 document.activeElement instanceof HTMLTextAreaElement
@@ -55,10 +57,12 @@ export default class LayoutPanelAttributesView extends ModalView {
 
             e.preventDefault();
             e.stopPropagation();
+			logger.debug(`<<< Exiting function(e=${e})`);
         },
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.buttonList = [
             {
                 name: 'save',
@@ -71,12 +75,16 @@ export default class LayoutPanelAttributesView extends ModalView {
             },
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         const model = new Model();
+		logger.debug(`setup(): model → ${model}`);
 
         model.name = 'LayoutManager';
+		logger.debug(`setup(): model.name → ${model.name}`);
         model.set(this.options.attributes || {});
 
         const attributeList = this.options.attributeList;
+		logger.debug('<<< Exiting setup()');
         const attributeDefs = this.options.attributeDefs;
 
         this.createView('edit', 'views/admin/layouts/record/edit-attributes', {
@@ -89,10 +97,14 @@ export default class LayoutPanelAttributesView extends ModalView {
     }
 
     actionSave() {
+		logger.debug('>>> Entering actionSave()');
         const editView = /** @type {import('views/record/edit').default} */
             this.getView('edit');
+			const _start_actionSave = Date.now();
+			logger.debug(`actionSave(): editView → ${editView}`);
 
         const attrs = editView.fetch();
+		logger.debug(`actionSave(): attrs → ${attrs}`);
 
         editView.model.set(attrs, {silent: true});
 
@@ -104,6 +116,8 @@ export default class LayoutPanelAttributesView extends ModalView {
 
         this.trigger('after:save', attributes);
 
+		logger.info(`actionSave(): API call took ${Date.now() - _start_actionSave} ms`);
+		logger.debug('<<< Exiting actionSave()');
         return true;
     }
 }

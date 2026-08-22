@@ -29,6 +29,7 @@
 import BaseDashletView from 'views/dashlets/abstract/base';
 import MultiCollection from 'multi-collection';
 import RecordModalHelper from 'helpers/record-modal';
+const logger = console;
 
 class ActivitiesDashletView extends BaseDashletView {
 
@@ -103,13 +104,16 @@ class ActivitiesDashletView extends BaseDashletView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.seeds = {};
 
         this.scopeList = this.getOption('enabledScopeList') || [];
+		logger.debug(`setup(): this.seeds → ${this.seeds}`);
 
         this.listLayout = {};
 
         this.scopeList.forEach((item) => {
+			logger.debug(`setup(): this.listLayout → ${this.listLayout}`);
             if (item in this.listLayoutEntityTypeMap) {
                 this.listLayout[item] = this.listLayoutEntityTypeMap[item];
 
@@ -136,6 +140,7 @@ class ActivitiesDashletView extends BaseDashletView {
 
         this.scopeList.slice(0).reverse().forEach(scope => {
             if (this.getAcl().checkScope(scope, 'create')) {
+				logger.debug('<<< Exiting setup()');
                 this.actionList.unshift({
                     name: 'createActivity',
                     text: this.translate('Create ' + scope, 'labels', scope),
@@ -150,8 +155,10 @@ class ActivitiesDashletView extends BaseDashletView {
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.collection = new MultiCollection();
         this.collection.seeds = this.seeds;
+		const _start_afterRender = Date.now();
         this.collection.url = 'Activities/upcoming';
         this.collection.maxSize = this.getOption('displayRecords') ||
             this.getConfig().get('recordsPerPageSmall') || 5;
@@ -177,14 +184,19 @@ class ActivitiesDashletView extends BaseDashletView {
         });
 
         this.collection.fetch();
+		logger.info(`afterRender(): API call took ${Date.now() - _start_afterRender} ms`);
     }
 
     actionRefresh() {
+		logger.debug('>>> Entering actionRefresh()');
         this.refreshInternal();
+		logger.debug('<<< Exiting actionRefresh()');
     }
 
     autoRefresh() {
+		logger.debug('>>> Entering autoRefresh()');
         this.refreshInternal({skipNotify: true});
+		logger.debug('<<< Exiting autoRefresh()');
     }
 
     /**
@@ -193,24 +205,29 @@ class ActivitiesDashletView extends BaseDashletView {
      * @return {Promise<void>}
      */
     async refreshInternal(options = {}) {
+		logger.debug(`>>> Entering refreshInternal(options=${options})`);
         if (!options.skipNotify) {
             Espo.Ui.notifyWait();
+			const _start_refreshInternal = Date.now();
         }
 
         await this.collection.fetch({
             previousTotal: this.collection.total,
             previousDataList: this.collection.models.map(model => {
+				logger.info(`refreshInternal(options=${options}): API call took ${Date.now() - _start_refreshInternal} ms`);
                 return Espo.Utils.cloneDeep(model.attributes);
             }),
         });
 
         if (!options.skipNotify) {
             Espo.Ui.notify();
+			logger.debug(`<<< Exiting refreshInternal(options=${options})`);
         }
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionCreateActivity(data) {
+		logger.debug(`>>> Entering actionCreateActivity(data=${data})`);
         const scope = data.scope;
         const attributes = {};
 
@@ -223,12 +240,14 @@ class ActivitiesDashletView extends BaseDashletView {
             attributes: attributes,
             afterSave: () => {
                 this.actionRefresh();
+				logger.debug(`<<< Exiting actionCreateActivity(data=${data})`);
             },
         });
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionCreateMeeting() {
+		logger.debug('>>> Entering actionCreateMeeting()');
         const attributes = {};
 
         this.populateAttributesAssignedUser('Meeting', attributes);
@@ -240,12 +259,14 @@ class ActivitiesDashletView extends BaseDashletView {
             attributes: attributes,
             afterSave: () => {
                 this.actionRefresh();
+				logger.debug('<<< Exiting actionCreateMeeting()');
             },
         });
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionCreateCall() {
+		logger.debug('>>> Entering actionCreateCall()');
         const attributes = {};
 
         this.populateAttributesAssignedUser('Call', attributes);
@@ -257,11 +278,13 @@ class ActivitiesDashletView extends BaseDashletView {
             attributes: attributes,
             afterSave: () => {
                 this.actionRefresh();
+				logger.debug('<<< Exiting actionCreateCall()');
             },
         });
     }
 
     populateAttributesAssignedUser(scope, attributes) {
+		logger.debug(`>>> Entering populateAttributesAssignedUser(scope=${scope},attributes=${attributes})`);
         if (this.getMetadata().get(['entityDefs', scope, 'fields', 'assignedUsers'])) {
             attributes['assignedUsersIds'] = [this.getUser().id];
             attributes['assignedUsersNames'] = {};
@@ -269,6 +292,7 @@ class ActivitiesDashletView extends BaseDashletView {
         } else {
             attributes['assignedUserId'] = this.getUser().id;
             attributes['assignedUserName'] = this.getUser().get('name');
+			logger.debug(`<<< Exiting populateAttributesAssignedUser(scope=${scope},attributes=${attributes})`);
         }
     }
 }

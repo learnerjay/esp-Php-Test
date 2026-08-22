@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,10 +28,12 @@
  ************************************************************************/
 
 define('crm:views/lead/fields/created-opportunity', ['views/fields/link'], function (Dep) {
+logger.debug(`>>> Entering define(getSelectFilters=${getSelectFilters})`);
 
     return Dep.extend({
 
         getSelectFilters: function () {
+			logger.debug('>>> Entering getSelectFilters()');
             if (this.model.get('createdAccountId')) {
                 return {
                     'account': {
@@ -43,6 +46,7 @@ define('crm:views/lead/fields/created-opportunity', ['views/fields/link'], funct
                         },
                     }
                 };
+				logger.debug('<<< Exiting getSelectFilters()');
             }
         },
     });

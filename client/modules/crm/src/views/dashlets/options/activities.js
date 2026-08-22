@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,14 +28,17 @@
  ************************************************************************/
 
 define('crm:views/dashlets/options/activities', ['views/dashlets/options/base'], function (Dep) {
+logger.debug(`>>> Entering define(init=${init})`);
 
     return Dep.extend({
 
         init: function () {
+			logger.debug('>>> Entering init()');
             Dep.prototype.init.call(this);
 
             var entityTypeList = [];
             var activitiesEntityList = Espo.Utils.clone(this.getConfig().get('activitiesEntityList') || []);
+			logger.debug(`init(): activitiesEntityList → ${activitiesEntityList}`);
 
             activitiesEntityList.push('Task');
 
@@ -51,6 +55,7 @@ define('crm:views/dashlets/options/activities', ['views/dashlets/options/base'],
             });
 
             this.fields.enabledScopeList.options = entityTypeList;
+			logger.debug('<<< Exiting init()');
         },
     });
 });

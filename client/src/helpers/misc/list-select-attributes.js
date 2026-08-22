@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -35,12 +36,17 @@ export default class {
      * @param {Number} [maxCount]
      */
     constructor(scope, storage, maxCount) {
+		logger.debug(`>>> Entering constructor(scope=${scope},storage=${storage},maxCount=${maxCount})`);
         this.scope = scope;
         this.storage = storage;
+		logger.debug(`constructor(scope=${scope},storage=${storage},maxCount=${maxCount}): scope → ${scope}`);
+		logger.debug(`constructor(scope=${scope},storage=${storage},maxCount=${maxCount}): this.scope → ${this.scope}`);
+		logger.debug(`constructor(scope=${scope},storage=${storage},maxCount=${maxCount}): storage → ${storage}`);
         this.key = 'textSearches';
         this.maxCount = maxCount || 100;
         /** @type {string[]|null} */
         this.list = null;
+		logger.debug(`constructor(scope=${scope},storage=${storage},maxCount=${maxCount}): this.storage → ${this.storage}`);
     }
 
     /**
@@ -60,12 +66,15 @@ export default class {
             if (item.toLowerCase().startsWith(text)) {
                 matchedList.push(item);
             }
+			logger.debug(`match(text=${text},limit=${limit}): list → ${list}`);
+			logger.debug(`match(text=${text},limit=${limit}): text → ${text}`);
 
             if (limit !== undefined && matchedList.length === limit) {
                 break;
             }
         }
 
+		logger.debug(`<<< Exiting match(text=${text},limit=${limit})`);
         return matchedList;
     }
 
@@ -76,10 +85,12 @@ export default class {
      * @return {string[]}
      */
     get() {
+		logger.debug('>>> Entering get()');
         if (this.list === null) {
             this.list = this.getFromStorage();
         }
 
+		logger.debug('<<< Exiting get()');
         return this.list;
     }
 
@@ -88,7 +99,9 @@ export default class {
      * @return {string[]}
      */
     getFromStorage() {
+		logger.debug('>>> Entering getFromStorage()');
         /** @var {string[]} */
+		logger.debug('<<< Exiting getFromStorage()');
         return this.storage.get(this.key, this.scope) || [];
     }
 
@@ -98,8 +111,10 @@ export default class {
      * @param {string} text
      */
     store(text) {
+		logger.debug(`>>> Entering store(text=${text})`);
         text = text.trim();
 
+		logger.debug(`store(text=${text}): text → ${text}`);
         let list = this.getFromStorage();
 
         const index = list.indexOf(text);
@@ -116,6 +131,7 @@ export default class {
 
         this.list = list;
         this.storage.set(this.key, this.scope, list);
+		logger.debug(`store(text=${text}): list → ${list}`);
     }
 
     /**
@@ -124,8 +140,10 @@ export default class {
      * @param {string} text
      */
     remove(text) {
+		logger.debug(`>>> Entering remove(text=${text})`);
         text = text.trim();
 
+		logger.debug(`remove(text=${text}): text → ${text}`);
         const list = this.getFromStorage();
 
         const index = list.indexOf(text);
@@ -138,5 +156,6 @@ export default class {
 
         this.list = list;
         this.storage.set(this.key, this.scope, list);
+		logger.debug(`remove(text=${text}): list → ${list}`);
     }
 }

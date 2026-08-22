@@ -27,14 +27,17 @@
  ************************************************************************/
 
 import ListView from 'views/list';
+const logger = console;
 
 export default class extends ListView {
 
     quickCreate = true
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
+		logger.debug('<<< Exiting setup()');
         this.collection.data = {
             boolFilterList: ['onlyMy'],
         };

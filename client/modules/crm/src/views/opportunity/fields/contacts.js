@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -28,6 +29,7 @@
 
 define('crm:views/opportunity/fields/contacts',
 ['views/fields/link-multiple-with-columns-with-primary'], function (Dep) {
+logger.debug(`>>> Entering function(Dep=${Dep})`);
 
     /** Left for bc. */
     return Dep.extend({});

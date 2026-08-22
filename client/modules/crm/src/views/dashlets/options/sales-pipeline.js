@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,14 +28,17 @@
  ************************************************************************/
 
 define('crm:views/dashlets/options/sales-pipeline', ['crm:views/dashlets/options/chart'], function (Dep) {
+logger.debug(`>>> Entering define(setup=${setup})`);
 
     return Dep.extend({
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
             if (this.getAcl().getLevel('Opportunity', 'read') === 'own') {
                 this.hideField('team');
+				logger.debug('<<< Exiting setup()');
             }
         },
     });

@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import MainView from 'views/main';
+const logger = console;
 
 class ConvertLeadView extends MainView {
 
     template = 'crm:lead/convert'
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             scopeList: this.scopeList,
             scope: this.scope,
@@ -40,10 +43,13 @@ class ConvertLeadView extends MainView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.scope = 'Lead';
 
         this.addHandler('change', 'input.check-scope', (e, /** HTMLInputElement */target) => {
+			logger.debug(`setup(): this.scope → ${this.scope}`);
             const scope = target.dataset.scope;
+			logger.debug(`setup(): scope → ${scope}`);
             const $div = this.$el.find(`.edit-container-${Espo.Utils.toDom(scope)}`);
 
             if (target.checked)    {
@@ -70,20 +76,26 @@ class ConvertLeadView extends MainView {
         this.id = this.options.id;
 
         Espo.Ui.notifyWait();
+		logger.debug(`setup(): this.id → ${this.id}`);
 
         this.getModelFactory().create('Lead', model => {
             this.model = model;
             model.id = this.id;
+			logger.debug(`setup(): this.model → ${this.model}`);
 
             this.listenToOnce(model, 'sync', () => this.build());
+			logger.debug(`setup(): model.id → ${model.id}`);
 
             model.fetch();
         });
+		const _start_setup = Date.now();
     }
 
     build() {
+		logger.debug('>>> Entering build()');
         const scopeList = this.scopeList = [];
 
+		logger.debug(`build(): scopeList → ${scopeList}`);
         (this.getMetadata().get('entityDefs.Lead.convertEntityList') || []).forEach(scope => {
             if (scope === 'Account' && this.getConfig().get('b2cMode')) {
                 return;
@@ -145,14 +157,17 @@ class ConvertLeadView extends MainView {
                 });
             });
         });
+		logger.debug('<<< Exiting build()');
     }
 
     convert() {
+		logger.debug('>>> Entering convert()');
         const scopeList = [];
 
         this.scopeList.forEach(scope => {
             /** @type {HTMLInputElement} */
             const el = this.$el.find(`input[data-scope="${scope}"]`).get(0);
+			logger.debug(`convert(): el → ${el}`);
 
             if (el && el.checked) {
                 scopeList.push(scope);
@@ -168,17 +183,20 @@ class ConvertLeadView extends MainView {
         this.getRouter().confirmLeaveOut = false;
 
         let notValid = false;
+		logger.debug(`convert(): notValid → ${notValid}`);
 
         scopeList.forEach(scope => {
             const editView = /** @type {import('views/record/edit').default} */this.getView(scope);
 
             editView.model.set(editView.fetch());
+			const _start_convert = Date.now();
             notValid = editView.validate() || notValid;
         });
 
         this.scopeList.forEach(scope => {
             const editView = /** @type {import('views/record/edit').default} */
                 this.getView(scope);
+				logger.debug(`convert(): editView → ${editView}`);
 
             if (!editView) {
                 return;
@@ -197,6 +215,7 @@ class ConvertLeadView extends MainView {
         });
 
         const process = (data) => {
+			logger.debug(`>>> Entering process(data=${data})`);
             this.$el.find('[data-action="convert"]').addClass('disabled');
 
             Espo.Ui.notifyWait();
@@ -211,7 +230,9 @@ class ConvertLeadView extends MainView {
             })
             .catch(xhr => {
                 Espo.Ui.notify(false);
+				logger.error('Exception in convert():', e.message, e);
 
+				logger.error(`Exception in process(data=${data}): ${e.message}`, e);
                 this.$el.find('[data-action="convert"]').removeClass('disabled');
 
                 if (xhr.status !== 409) {
@@ -233,17 +254,22 @@ class ConvertLeadView extends MainView {
                 }
 
                 xhr.errorIsHandled = true;
+				logger.debug(`convert(): xhr.errorIsHandled → ${xhr.errorIsHandled}`);
 
+				logger.debug(`process(data=${data}): xhr.errorIsHandled → ${xhr.errorIsHandled}`);
                 this.createView('duplicate', 'views/modals/duplicate', {duplicates: response}, view => {
                     view.render();
 
                     this.listenToOnce(view, 'save', () => {
                         data.skipDuplicateCheck = true;
+						logger.debug(`convert(): data.skipDuplicateCheck → ${data.skipDuplicateCheck}`);
 
+						logger.debug(`process(data=${data}): data.skipDuplicateCheck → ${data.skipDuplicateCheck}`);
                         process(data);
                     });
                 });
             });
+			logger.debug(`<<< Exiting process(data=${data})`);
         };
 
         if (notValid) {
@@ -253,11 +279,15 @@ class ConvertLeadView extends MainView {
         }
 
         process(data);
+		logger.debug('<<< Exiting convert()');
     }
 
     getHeader() {
+		logger.debug('>>> Entering getHeader()');
         const headerIconHtml = this.getHeaderIconHtml();
         const scopeLabel = this.getLanguage().translate(this.model.entityType, 'scopeNamesPlural');
+		logger.debug(`getHeader(): headerIconHtml → ${headerIconHtml}`);
+		logger.debug(`getHeader(): scopeLabel → ${scopeLabel}`);
 
         const $root =
             $('<span>')
@@ -272,6 +302,7 @@ class ConvertLeadView extends MainView {
         }
 
         const name = this.model.get('name') || this.model.id;
+		logger.debug(`getHeader(): name → ${name}`);
         const url = `#${this.model.entityType}/view/${this.model.id}`;
 
         const $name =
@@ -280,6 +311,7 @@ class ConvertLeadView extends MainView {
                 .addClass('action')
                 .append($('<span>').text(name));
 
+		logger.debug('<<< Exiting getHeader()');
         return this.buildHeaderHtml([
             $root,
             $name,

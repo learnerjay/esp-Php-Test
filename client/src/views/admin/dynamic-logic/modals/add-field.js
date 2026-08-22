@@ -28,6 +28,7 @@
 
 import ModalView from 'views/modal';
 import Model from 'model';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -35,6 +36,7 @@ export default class extends ModalView {
 
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('addField', (e, target) => {
             this.trigger('add-field', target.dataset.name);
         })
@@ -55,6 +57,8 @@ export default class extends ModalView {
             },
         }, view => {
             this.listenTo(view, 'change', () => {
+				logger.debug(`setup(): model → ${model}`);
+				logger.debug(`setup(): this.scope → ${this.scope}`);
                 const list = model.get('field') || [];
 
                 if (!list.length) {
@@ -64,5 +68,6 @@ export default class extends ModalView {
                 this.trigger('add-field', list[0]);
             });
         });
+		logger.debug('<<< Exiting setup()');
     }
 }

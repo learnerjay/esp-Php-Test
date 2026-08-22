@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -28,13 +29,16 @@
 
 define('crm:views/task/record/list-expanded',
 ['views/record/list-expanded', 'crm:views/task/record/list'], function (Dep, List) {
+logger.debug(`>>> Entering function(Dep=${Dep},List=${List})`);
 
     return Dep.extend({
 
         rowActionsView: 'crm:views/task/record/row-actions/default',
 
         actionSetCompleted: function (data) {
+			logger.debug(`>>> Entering actionSetCompleted(data=${data})`);
             List.prototype.actionSetCompleted.call(this, data);
+			logger.debug(`<<< Exiting actionSetCompleted(data=${data})`);
         },
     });
 });

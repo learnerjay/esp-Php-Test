@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,6 +28,7 @@
  ************************************************************************/
 
 define('crm:views/user/record/panels/tasks', ['crm:views/record/panels/tasks'], function (Dep) {
+logger.debug(`>>> Entering define(listLayout=${listLayout})`);
 
     return Dep.extend({
 
@@ -49,13 +51,18 @@ define('crm:views/user/record/panels/tasks', ['crm:views/record/panels/tasks'], 
         },
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             Dep.prototype.setup.call(this);
+			logger.debug(`<<< Exiting define(listLayout=${listLayout})`);
 
             if (this.getMetadata().get(['entityDefs', 'Task', 'fields', 'assignedUsers'])) {
                 var foreignLink = this.getMetadata().get(['entityDefs', 'Task', 'links', 'assignedUsers', 'foreign']);
+				logger.debug(`setup(): foreignLink → ${foreignLink}`);
 
                 if (foreignLink) {
                     this.link = foreignLink;
+					logger.debug('<<< Exiting setup()');
+					logger.debug(`define(listLayout=${listLayout}): this.link → ${this.link}`);
                 }
             }
         },

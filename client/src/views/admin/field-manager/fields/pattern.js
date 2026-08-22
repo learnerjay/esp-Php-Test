@@ -27,18 +27,23 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 export default class extends VarcharFieldView {
 
     noSpellCheck = true
 
     setupOptions() {
+		logger.debug('>>> Entering setupOptions()');
         const patterns = this.getMetadata().get(['app', 'regExpPatterns']) || {};
 
+		logger.debug(`setupOptions(): patterns → ${patterns}`);
         const patternList = Object.keys(patterns)
             .filter(item => !patterns[item].isSystem)
             .map(item => '$' + item);
 
+		logger.debug(`setupOptions(): patternList → ${patternList}`);
         this.setOptionList(patternList);
+		logger.debug('<<< Exiting setupOptions()');
     }
 }

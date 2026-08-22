@@ -28,18 +28,23 @@
 
 import Controller from 'controller';
 import GlobalStreamView from 'views/global-stream';
+const logger = console;
 
 class GlobalStreamController extends Controller {
 
     // noinspection JSUnusedGlobalSymbols
     actionIndex() {
+		logger.debug('>>> Entering actionIndex()');
         const key = 'index';
         const isReturn = this.getRouter().backProcessed;
+		logger.warn(`actionIndex(): key → ${key}`);
+		logger.debug(`actionIndex(): isReturn → ${isReturn}`);
 
         if (!isReturn) {
             this.clearStoredMainView(key);
         }
 
+		logger.debug('<<< Exiting actionIndex()');
         const view = new GlobalStreamView();
 
         this.main(view, undefined, undefined, {

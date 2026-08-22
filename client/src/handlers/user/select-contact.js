@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import SelectRelatedHandler from 'handlers/select-related';
+const logger = console;
 
 export default class extends SelectRelatedHandler {
 
@@ -34,6 +35,7 @@ export default class extends SelectRelatedHandler {
      * @param {import('model').default} model
      */
     async getFilters(model) {
+		logger.debug(`>>> Entering getFilters(model=${model})`);
         /** @type {string[]|null} */
         const accountIds = model.attributes.accountsIds;
 
@@ -50,6 +52,7 @@ export default class extends SelectRelatedHandler {
             };
         }
 
+		logger.debug(`<<< Exiting getFilters(model=${model})`);
         return {};
     }
 }

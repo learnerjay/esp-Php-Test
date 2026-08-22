@@ -29,6 +29,7 @@
 /** @module views/import/index */
 
 import View from 'view';
+const logger = console;
 
 class IndexImportView extends View {
 
@@ -38,32 +39,42 @@ class IndexImportView extends View {
     fileContents = null
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             fromAdmin: this.options.fromAdmin,
         };
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.entityType = this.options.entityType || null;
 
         this.startFromStep = 1;
+		logger.debug(`setup(): this.entityType → ${this.entityType}`);
 
         if (this.options.formData || this.options.fileContents) {
+			logger.debug(`setup(): this.startFromStep → ${this.startFromStep}`);
             this.formData = this.options.formData || {};
             this.fileContents = this.options.fileContents || null;
+			logger.debug(`setup(): this.formData → ${this.formData}`);
 
             this.entityType = this.formData.entityType || null;
+			logger.debug(`setup(): this.fileContents → ${this.fileContents}`);
 
             if (this.options.step) {
                 this.startFromStep = this.options.step;
+				logger.debug('<<< Exiting setup()');
             }
         }
     }
 
     changeStep(num, result) {
+		logger.debug(`>>> Entering changeStep(num=${num},result=${result})`);
         this.step = num;
 
         if (num > 1) {
+			logger.debug(`changeStep(num=${num},result=${result}): this.step → ${this.step}`);
             this.setConfirmLeaveOut(true);
         }
 
@@ -77,6 +88,7 @@ class IndexImportView extends View {
         });
 
         let url = '#Import';
+		logger.debug(`changeStep(num=${num},result=${result}): url → ${url}`);
 
         if (this.options.fromAdmin && this.step === 1) {
             url = '#Admin/import';
@@ -87,18 +99,25 @@ class IndexImportView extends View {
         }
 
         this.getRouter().navigate(url, {trigger: false});
+		logger.debug(`<<< Exiting changeStep(num=${num},result=${result})`);
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         this.changeStep(this.startFromStep);
+		logger.debug('<<< Exiting afterRender()');
     }
 
     updatePageTitle() {
+		logger.debug('>>> Entering updatePageTitle()');
         this.setPageTitle(this.getLanguage().translate('Import', 'labels', 'Admin'));
+		logger.debug('<<< Exiting updatePageTitle()');
     }
 
     setConfirmLeaveOut(value) {
+		logger.debug(`>>> Entering setConfirmLeaveOut(value=${value})`);
         this.getRouter().confirmLeaveOut = value;
+		logger.debug(`<<< Exiting setConfirmLeaveOut(value=${value})`);
     }
 }
 

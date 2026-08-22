@@ -28,21 +28,28 @@
 
 import ListExpandedRecordView from 'views/record/list-expanded';
 import List from 'views/email/record/list';
+const logger = console;
 
 export default class extends ListExpandedRecordView {
 
     // noinspection JSUnusedGlobalSymbols
     actionMarkAsImportant(data) {
+		logger.debug(`>>> Entering actionMarkAsImportant(data=${data})`);
         List.prototype.actionMarkAsImportant.call(this, data);
+		logger.debug(`<<< Exiting actionMarkAsImportant(data=${data})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionMarkAsNotImportant(data) {
+		logger.debug(`>>> Entering actionMarkAsNotImportant(data=${data})`);
         List.prototype.actionMarkAsNotImportant.call(this, data);
+		logger.debug(`<<< Exiting actionMarkAsNotImportant(data=${data})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionMoveToTrash(data) {
+		logger.debug(`>>> Entering actionMoveToTrash(data=${data})`);
         List.prototype.actionMoveToTrash.call(this, data);
+		logger.debug(`<<< Exiting actionMoveToTrash(data=${data})`);
     }
 }

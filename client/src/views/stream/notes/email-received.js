@@ -29,6 +29,7 @@
 import NoteStreamView from 'views/stream/note';
 import EmailBodyFieldView from 'views/email/fields/body';
 import AttachmentMultipleFieldView from 'views/fields/attachment-multiple';
+const logger = console;
 
 class EmailReceivedNoteStreamView extends NoteStreamView {
 
@@ -83,6 +84,8 @@ class EmailReceivedNoteStreamView extends NoteStreamView {
     emailNotLoaded = false
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             emailId: this.emailId,
@@ -99,6 +102,7 @@ class EmailReceivedNoteStreamView extends NoteStreamView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.addActionHandler('expandDetails', () => this.toggleDetails());
 
         const data =
@@ -123,11 +127,14 @@ class EmailReceivedNoteStreamView extends NoteStreamView {
                 this.model.attributes.parentId === this.parentModel.id
             )
         ) {
+			logger.debug(`setup(): this.emailId → ${this.emailId}`);
+			logger.debug(`setup(): this.emailName → ${this.emailName}`);
             if (this.model.attributes.post) {
                 this.createField('post', null, null, 'views/stream/fields/post');
                 this.hasPost = true;
             }
 
+			logger.debug(`setup(): this.hasPost → ${this.hasPost}`);
             if ((this.model.attributes.attachmentsIds || []).length) {
                 this.createField(
                     'attachments',
@@ -144,6 +151,7 @@ class EmailReceivedNoteStreamView extends NoteStreamView {
             }
         }
 
+		logger.debug(`setup(): this.hasAttachments → ${this.hasAttachments}`);
         this.messageData['email'] =
             $('<a>')
                 .attr('href', `#Email/view/${data.emailId}`)
@@ -158,12 +166,15 @@ class EmailReceivedNoteStreamView extends NoteStreamView {
         }
 
         this.createMessage();
+		logger.debug('<<< Exiting setup()');
     }
 
     /**
      * @return {import('views/fields/text').default}
      */
     getPostView() {
+		logger.debug('>>> Entering getPostView()');
+		logger.debug('<<< Exiting getPostView()');
         return this.getView('post');
     }
 
@@ -172,10 +183,12 @@ class EmailReceivedNoteStreamView extends NoteStreamView {
      * @param {Record} data
      */
     setupEmailMessage(data) {
+		logger.debug(`>>> Entering setupEmailMessage(data=${data})`);
         this.messageName = 'emailReceived';
 
         if (data.isInitial) {
             this.messageName += 'Initial';
+			logger.debug(`setupEmailMessage(data=${data}): this.messageName → ${this.messageName}`);
         }
 
         if (data.personEntityId) {
@@ -194,6 +207,7 @@ class EmailReceivedNoteStreamView extends NoteStreamView {
             this.model.attributes.parentId === data.personEntityId
         ) {
             this.isThis = true;
+			logger.debug(`setupEmailMessage(data=${data}): this.isThis → ${this.isThis}`);
         }
     }
 
@@ -201,15 +215,18 @@ class EmailReceivedNoteStreamView extends NoteStreamView {
      * @private
      */
     async toggleDetails() {
+		logger.debug('>>> Entering toggleDetails()');
         this.detailsIsShown = !this.detailsIsShown;
 
         if (!this.detailsIsShown && this.formModel) {
+			logger.debug(`toggleDetails(): this.detailsIsShown → ${this.detailsIsShown}`);
             this.formModel.abortLastFetch();
 
             Espo.Ui.notify();
         }
 
         const postView = this.getPostView();
+		logger.debug(`toggleDetails(): postView → ${postView}`);
 
         await this.reRender();
 
@@ -219,6 +236,7 @@ class EmailReceivedNoteStreamView extends NoteStreamView {
 
         if (postView) {
             postView.seeMoreText = false;
+			logger.debug(`toggleDetails(): postView.seeMoreText → ${postView.seeMoreText}`);
         }
 
         if (this.bodyFieldView) {
@@ -237,10 +255,14 @@ class EmailReceivedNoteStreamView extends NoteStreamView {
 
         try {
             await this.formModel.fetch();
+			const _startApi_toggleDetails = Date.now();
+			logger.info(`toggleDetails(): API call took ${Date.now() - _startApi_toggleDetails} ms`);
         } catch (e) {
             this.emailNotLoaded = true;
+			logger.error('Exception in toggleDetails():', e.message, e);
 
             await this.reRender();
+			logger.debug(`toggleDetails(): this.emailNotLoaded → ${this.emailNotLoaded}`);
 
             return;
         }
@@ -284,6 +306,7 @@ class EmailReceivedNoteStreamView extends NoteStreamView {
                 setTimeout(() => bodyContainer.style.minHeight = '', 200);
             }
         }
+		logger.debug('<<< Exiting toggleDetails()');
     }
 }
 

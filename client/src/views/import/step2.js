@@ -28,6 +28,7 @@
 
 import View from 'view';
 import Select from 'ui/select';
+const logger = console;
 
 class Step2ImportView extends View {
 
@@ -38,6 +39,8 @@ class Step2ImportView extends View {
     events = {
         /** @this Step2ImportView */
         'click button[data-action="back"]': function () {
+			logger.debug('>>> Entering function()');
+			logger.debug('<<< Exiting function()');
             this.back();
         },
         /** @this Step2ImportView */
@@ -53,6 +56,7 @@ class Step2ImportView extends View {
         /** @this Step2ImportView */
         'click a[data-action="removeField"]': function (e) {
             const field = $(e.currentTarget).data('name');
+			logger.debug(`function(e=${e}): field → ${field}`);
 
             this.$el.find('a[data-action="addField"]').parent().removeClass('hidden');
 
@@ -71,6 +75,8 @@ class Step2ImportView extends View {
     }
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             scope: this.scope,
             fieldList: this.getFieldList(),
@@ -78,13 +84,17 @@ class Step2ImportView extends View {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.formData = this.options.formData;
         this.scope = this.formData.entityType;
 
+		logger.debug(`setup(): this.formData → ${this.formData}`);
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         const mapping = [];
 
         this.additionalFields = [];
 
+		logger.debug(`setup(): this.additionalFields → ${this.additionalFields}`);
         if (this.formData.previewArray) {
             let index = 0;
 
@@ -98,6 +108,7 @@ class Step2ImportView extends View {
 
                     if (this.formData.headerRow) {
                         d.name = this.formData.previewArray[0][i];
+						logger.debug(`setup(): d.name → ${d.name}`);
                     }
 
                     mapping.push(d);
@@ -110,6 +121,7 @@ class Step2ImportView extends View {
         this.getModelFactory().create(this.scope, model => {
             this.model = model;
 
+			logger.debug(`setup(): this.model → ${this.model}`);
             if (this.formData.defaultValues) {
                 this.model.set(this.formData.defaultValues);
             }
@@ -119,17 +131,20 @@ class Step2ImportView extends View {
 
         this.mapping = mapping;
 
+		logger.debug(`setup(): this.mapping → ${this.mapping}`);
         /** @type {string[]} */
         this.fieldList = this.getFieldList();
 
         this.fieldTranslations = this.fieldList.reduce((map, item) => {
             map[item] = this.translate(item, 'fields', this.scope);
 
+		logger.debug('<<< Exiting setup()');
             return map;
         }, {});
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         const $container = $('#mapping-container');
 
         const $table = $('<table>')
@@ -198,6 +213,7 @@ class Step2ImportView extends View {
             $row.append($cell);
 
             let value = d.value || '';
+			logger.debug(`afterRender(): value → ${value}`);
 
             if (value.length > 200) {
                 value = value.substring(0, 200) + '...';
@@ -217,10 +233,12 @@ class Step2ImportView extends View {
 
                 /** @type {HTMLInputElement} */
                 const checkboxElement = $checkbox.get(0);
+				logger.debug(`afterRender(): checkboxElement → ${checkboxElement}`);
 
                 if (!this.formData.updateBy) {
                     if (d.name === 'id') {
                         checkboxElement.checked = true;
+						logger.debug(`afterRender(): checkboxElement.checked → ${checkboxElement.checked}`);
                     }
                 }
                 else if (~this.formData.updateBy.indexOf(i)) {
@@ -249,14 +267,18 @@ class Step2ImportView extends View {
         this.initQuickSearchUi();
 
         selectList.forEach(select => Select.init(select));
+		logger.debug('<<< Exiting afterRender()');
     }
 
     resetFieldFilterQuickSearch() {
+		logger.debug('>>> Entering resetFieldFilterQuickSearch()');
         this.$fieldQuickSearch?.val('');
         this.$defaultFieldList?.find('li.item')?.removeClass('hidden');
+		logger.debug('<<< Exiting resetFieldFilterQuickSearch()');
     }
 
     initQuickSearchUi() {
+		logger.debug('>>> Entering initQuickSearchUi()');
         this.$addFieldButton.parent().on('show.bs.dropdown', () => {
             setTimeout(() => {
                 this.$fieldQuickSearch.focus();
@@ -272,6 +294,7 @@ class Step2ImportView extends View {
 
             this.$fieldQuickSearch.css('minWidth', '');
         });
+		logger.debug('<<< Exiting initQuickSearchUi()');
     }
 
     /**
@@ -279,9 +302,11 @@ class Step2ImportView extends View {
      * @param {string} text
      */
     processFieldFilterQuickSearch(text) {
+		logger.debug(`>>> Entering processFieldFilterQuickSearch(text=${text})`);
         text = text.trim();
         text = text.toLowerCase();
 
+		logger.debug(`processFieldFilterQuickSearch(text=${text}): text → ${text}`);
         /** @type {JQuery} */
         const $li = this.$defaultFieldList.find('li.item');
 
@@ -296,10 +321,13 @@ class Step2ImportView extends View {
         this.fieldList.forEach(field => {
             let label = this.fieldTranslations[field] || field;
             label = label.toLowerCase();
+			logger.debug(`processFieldFilterQuickSearch(text=${text}): label → ${label}`);
 
             const wordList = label.split(' ');
+			logger.debug(`processFieldFilterQuickSearch(text=${text}): wordList → ${wordList}`);
 
             let matched = label.indexOf(text) === 0;
+			logger.debug(`processFieldFilterQuickSearch(text=${text}): matched → ${matched}`);
 
             if (!matched) {
                 matched = wordList
@@ -311,12 +339,14 @@ class Step2ImportView extends View {
                 $li.filter(`[data-name="${field}"]`).removeClass('hidden');
             }
         });
+		logger.debug(`<<< Exiting processFieldFilterQuickSearch(text=${text})`);
     }
 
     /**
      * @return {string[]}
      */
     getDefaultFieldList() {
+		logger.debug('>>> Entering getDefaultFieldList()');
         if (this.formData.defaultFieldList) {
             return this.formData.defaultFieldList;
         }
@@ -326,9 +356,11 @@ class Step2ImportView extends View {
         }
 
         const defaultAttributes = Object.keys(this.formData.defaultValues);
+		logger.debug(`getDefaultFieldList(): defaultAttributes → ${defaultAttributes}`);
 
         return this.getFieldManager().getEntityTypeFieldList(this.scope)
             .filter(field => {
+				logger.debug('<<< Exiting getDefaultFieldList()');
                 const attributeList = this.getFieldManager()
                     .getEntityTypeFieldActualAttributeList(this.scope, field);
 
@@ -341,8 +373,11 @@ class Step2ImportView extends View {
      * @return {string[]}
      */
     getFieldList() {
+		logger.debug('>>> Entering getFieldList()');
         const defs = this.getMetadata().get(`entityDefs.${this.scope}.fields`);
         const forbiddenFieldList = this.getAcl().getScopeForbiddenFieldList(this.scope, 'edit');
+		logger.debug(`getFieldList(): defs → ${defs}`);
+		logger.debug(`getFieldList(): forbiddenFieldList → ${forbiddenFieldList}`);
 
         let fieldList = [];
 
@@ -374,6 +409,7 @@ class Step2ImportView extends View {
                 .localeCompare(this.translate(v2, 'fields', this.scope));
         });
 
+		logger.debug('<<< Exiting getFieldList()');
         return fieldList;
     }
 
@@ -382,8 +418,11 @@ class Step2ImportView extends View {
      * @returns {string[]}
      */
     getAttributeList() {
+		logger.debug('>>> Entering getAttributeList()');
         const fields = this.getMetadata().get(['entityDefs', this.scope, 'fields']) || {};
         const forbiddenFieldList = this.getAcl().getScopeForbiddenFieldList(this.scope, 'edit');
+		logger.debug(`getAttributeList(): fields → ${fields}`);
+		logger.debug(`getAttributeList(): forbiddenFieldList → ${forbiddenFieldList}`);
 
         let attributeList = [];
 
@@ -459,13 +498,17 @@ class Step2ImportView extends View {
                 .localeCompare(this.translate(v2, 'fields', this.scope));
         });
 
+		logger.debug('<<< Exiting getAttributeList()');
         return attributeList;
     }
 
     getFieldDropdown(num, name) {
+		logger.debug(`>>> Entering getFieldDropdown(num=${num},name=${name})`);
         name = name || false;
 
+		logger.debug(`getFieldDropdown(num=${num},name=${name}): name → ${name}`);
         const fieldList = this.getAttributeList();
+		logger.debug(`getFieldDropdown(num=${num},name=${name}): fieldList → ${fieldList}`);
 
         const $select = $('<select>')
             .addClass('form-control')
@@ -515,10 +558,12 @@ class Step2ImportView extends View {
                 }
                 else if (field.indexOf('phoneNumber') === 0) {
                     const phoneNumberType = field.substr(11);
+					logger.debug(`getFieldDropdown(num=${num},name=${name}): phoneNumberType → ${phoneNumberType}`);
 
                     const phoneNumberTypeLabel = this.getLanguage()
                         .translateOption(phoneNumberType, 'phoneNumber', scope);
 
+					logger.debug(`getFieldDropdown(num=${num},name=${name}): phoneNumberTypeLabel → ${phoneNumberTypeLabel}`);
                     label = this.translate('phoneNumber', 'fields', scope) +
                         ' (' + phoneNumberTypeLabel + ')';
                 }
@@ -532,6 +577,7 @@ class Step2ImportView extends View {
                 }
                 else if (field.indexOf('Ids') === field.length - 3) {
                     const baseField = field.substr(0, field.length - 3);
+					logger.debug(`getFieldDropdown(num=${num},name=${name}): baseField → ${baseField}`);
 
                     if (this.getMetadata().get(['entityDefs', scope, 'fields', baseField])) {
                         label = this.translate(baseField, 'fields', scope) +
@@ -562,6 +608,7 @@ class Step2ImportView extends View {
             $select.append($option);
         });
 
+		logger.debug(`<<< Exiting getFieldDropdown(num=${num},name=${name})`);
         return $select;
     }
 
@@ -569,6 +616,7 @@ class Step2ImportView extends View {
      * @param {string} name
      */
     addField(name) {
+		logger.debug(`>>> Entering addField(name=${name})`);
         this.$el.find('[data-action="addField"][data-name="' + name + '"]')
             .parent()
             .addClass('hidden');
@@ -579,6 +627,7 @@ class Step2ImportView extends View {
 
         let label = this.translate(name, 'fields', this.scope);
         label = this.getHelper().escapeString(label);
+		logger.debug(`addField(name=${name}): label → ${label}`);
 
         const removeLink =
             '<a role="button" class="pull-right" data-action="removeField" data-name="' + name + '">' +
@@ -591,6 +640,7 @@ class Step2ImportView extends View {
         $('#default-values-container').append(html);
 
         const type = Espo.Utils.upperCaseFirst(this.model.getFieldParam(name, 'type'));
+		logger.debug(`addField(name=${name}): type → ${type}`);
 
         const viewName =
             this.getMetadata().get(['entityDefs', this.scope, 'fields', name, 'view']) ||
@@ -612,16 +662,21 @@ class Step2ImportView extends View {
         });
 
         this.resetFieldFilterQuickSearch();
+		logger.debug(`<<< Exiting addField(name=${name})`);
     }
 
     disableButtons() {
+		logger.debug('>>> Entering disableButtons()');
         this.$el.find('button[data-action="next"]').addClass('disabled').attr('disabled', 'disabled');
         this.$el.find('button[data-action="back"]').addClass('disabled').attr('disabled', 'disabled');
+		logger.debug('<<< Exiting disableButtons()');
     }
 
     enableButtons() {
+		logger.debug('>>> Entering enableButtons()');
         this.$el.find('button[data-action="next"]').removeClass('disabled').removeAttr('disabled');
         this.$el.find('button[data-action="back"]').removeClass('disabled').removeAttr('disabled');
+		logger.debug('<<< Exiting enableButtons()');
     }
 
     /**
@@ -629,12 +684,16 @@ class Step2ImportView extends View {
      * @return {module:views/fields/base}
      */
     getFieldView(field) {
+		logger.debug(`>>> Entering getFieldView(field=${field})`);
+		logger.debug(`<<< Exiting getFieldView(field=${field})`);
         return this.getView(field);
     }
 
     fetch(skipValidation) {
+		logger.debug(`>>> Entering fetch(skipValidation=${skipValidation})`);
         const attributes = {};
 
+		logger.info(`fetch(skipValidation=${skipValidation}): API call took ${Date.now() - _start_fetch} ms`);
         this.additionalFields.forEach(field => {
             const view = this.getFieldView(field);
 
@@ -644,9 +703,11 @@ class Step2ImportView extends View {
         this.model.set(attributes);
 
         let notValid = false;
+		logger.debug(`fetch(skipValidation=${skipValidation}): notValid → ${notValid}`);
 
         this.additionalFields.forEach(field => {
             const view = this.getFieldView(field);
+			logger.debug(`fetch(skipValidation=${skipValidation}): view → ${view}`);
 
             notValid = view.validate() || notValid;
         });
@@ -684,6 +745,7 @@ class Step2ImportView extends View {
         this.getParentIndexView().formData = this.formData;
         this.getParentIndexView().trigger('change');
 
+		logger.debug(`<<< Exiting fetch(skipValidation=${skipValidation})`);
         return true;
     }
 
@@ -691,21 +753,27 @@ class Step2ImportView extends View {
      * @return {import('./index').default}
      */
     getParentIndexView() {
+		logger.debug('>>> Entering getParentIndexView()');
         // noinspection JSValidateTypes
         return this.getParentView();
     }
 
     back() {
+		logger.debug('>>> Entering back()');
         this.fetch(true);
 
+		const _start_back = Date.now();
+		logger.info(`back(): API call took ${Date.now() - _start_back} ms`);
         this.getParentIndexView().changeStep(1);
     }
 
     next() {
+		logger.debug('>>> Entering next()');
         if (!this.fetch()) {
             return;
         }
 
+		const _start_next = Date.now();
         this.disableButtons();
 
         Espo.Ui.notifyWait();
@@ -718,14 +786,17 @@ class Step2ImportView extends View {
             if (!result.attachmentId) {
                 Espo.Ui.error(this.translate('Bad response'));
 
+				logger.info(`next(): API call took ${Date.now() - _start_next} ms`);
                 return;
             }
 
             this.runImport(result.attachmentId);
         });
+		logger.debug('<<< Exiting next()');
     }
 
     runImport(attachmentId) {
+		logger.debug(`>>> Entering runImport(attachmentId=${attachmentId})`);
         this.formData.attachmentId = attachmentId;
 
         this.getRouter().confirmLeaveOut = false;
@@ -735,6 +806,7 @@ class Step2ImportView extends View {
         Espo.Ajax.postRequest('Import', this.formData, {timeout: 0})
             .then(result => {
                 const id = result.id;
+				logger.debug(`runImport(attachmentId=${attachmentId}): id → ${id}`);
 
                 this.getParentIndexView().trigger('done');
 
@@ -778,6 +850,7 @@ class Step2ImportView extends View {
                 Espo.Ui.notify(false);
             })
             .catch(() => this.enableButtons());
+			logger.debug(`<<< Exiting runImport(attachmentId=${attachmentId})`);
     }
 }
 

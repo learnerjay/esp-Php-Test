@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import IntegrationsEditView from 'views/admin/integrations/edit';
+const logger = console;
 
 /**
  * @deprecated As of v9.2.
@@ -37,8 +38,10 @@ export default class IntegrationsOauth2EditView extends IntegrationsEditView {
     template = 'admin/integrations/oauth2'
 
     data() {
+		logger.debug('>>> Entering data()');
         const redirectUri = this.redirectUri || (this.getConfig().get('siteUrl') + '?entryPoint=oauthCallback');
 
+		logger.debug('<<< Exiting data()');
         return {
             ...super.data(),
             redirectUri: redirectUri,

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -41,6 +42,7 @@ export default class extends ModalView {
     `
 
     setup() {
+		logger.debug('>>> Entering setup()');
         this.$header = $('<span>')
             .append(
                 $('<span>').text(this.model.get('name')),
@@ -51,5 +53,6 @@ export default class extends ModalView {
             );
 
         this.url = `?entryPoint=loginAs&anotherUser=${this.options.anotherUser}&username=${this.options.username}`;
+		logger.debug(`setup(): this.url → ${this.url}`);
     }
 }

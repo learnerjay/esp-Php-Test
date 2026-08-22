@@ -27,21 +27,28 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class MessageStreamView extends View {
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return this.dataForTemplate;
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         let template = this.options.messageTemplate;
         const data = Espo.Utils.clone(this.options.messageData || {});
+		logger.debug(`setup(): template → ${template}`);
 
         this.dataForTemplate = {};
 
         for (let key in data) {
+			logger.debug(`setup(): this.dataForTemplate → ${this.dataForTemplate}`);
             const value = data[key] || '';
+			logger.debug(`setup(): value → ${value}`);
 
             if (key.indexOf('html:') === 0) {
                 key = key.substring(5);
@@ -71,6 +78,7 @@ class MessageStreamView extends View {
 
             if (value.indexOf('field:') === 0) {
                 const field = value.substring(6);
+				logger.debug(`setup(): field → ${field}`);
                 this.createField(key, field);
 
                 const keyEscaped = this.getHelper().escapeString(key);
@@ -80,6 +88,7 @@ class MessageStreamView extends View {
                     `<span data-key="${keyEscaped}">\{\{\{${key}\}\}\}</span>`
                 );
 
+				logger.debug(`setup(): keyEscaped → ${keyEscaped}`);
                 continue;
             }
 
@@ -88,9 +97,11 @@ class MessageStreamView extends View {
         }
 
         this.templateContent = template;
+		logger.debug(`setup(): this.templateContent → ${this.templateContent}`);
     }
 
     createField(key, name, type, params) {
+		logger.debug(`>>> Entering createField(key=${key},name=${name},type=${type},params=${params})`);
         type = type || this.model.getFieldType(name) || 'base';
 
         this.createView(key, this.getFieldManager().getViewName(type), {
@@ -103,6 +114,7 @@ class MessageStreamView extends View {
             readOnly: true,
             selector: `[data-key="${key}"]`,
         });
+		logger.debug(`<<< Exiting createField(key=${key},name=${name},type=${type},params=${params})`);
     }
 }
 

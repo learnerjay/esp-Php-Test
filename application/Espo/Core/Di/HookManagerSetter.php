@@ -43,6 +43,8 @@ trait HookManagerSetter
 
     public function setHookManager(HookManager $hookManager): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->hookManager = $hookManager;
+		error_log(sprintf('>>> Entering setHookManager($hookManager=%s)', is_scalar($hookManager) ? $hookManager : gettype($hookManager)));
     }
 }

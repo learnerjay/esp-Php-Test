@@ -29,6 +29,7 @@
 /** @module web-socket-manager */
 
 import Base64 from 'js-base64';
+const logger = console;
 
 /**
  * A web-socket manager.
@@ -86,23 +87,29 @@ class WebSocketManager {
      * @param {import('models/settings').default} config A config.
      */
     constructor(config) {
+		logger.debug(`>>> Entering constructor(config=${config})`);
         /**
          * @private
          * @type {import('models/settings').default}
          */
         this.config = config;
 
+		logger.debug(`constructor(config=${config}): config → ${config}`);
         /**
          * @private
          * @type {Function[]}
          */
         this.subscribeToReconnectQueue = [];
+		logger.info(`constructor(config=${config}): config → ${config}`);
+		logger.debug(`constructor(config=${config}): this.config → ${this.config}`);
 
         /**
          * @private
          * @type {{category: string, callback: Function}[]}
          */
         this.subscribeQueue = [];
+		logger.debug(`constructor(config=${config}): this.subscribeToReconnectQueue → ${this.subscribeToReconnectQueue}`);
+		logger.debug(`constructor(config=${config}): this.subscribeQueue → ${this.subscribeQueue}`);
 
         /**
          * @private
@@ -110,17 +117,20 @@ class WebSocketManager {
          */
         this.subscriptions = [];
 
+		logger.debug(`constructor(config=${config}): this.subscriptions → ${this.subscriptions}`);
         /**
          * @private
          * @type {boolean}
          */
         this.isConnected = false;
 
+		logger.debug(`constructor(config=${config}): this.isConnected → ${this.isConnected}`);
         /**
          * @private
          */
         this.connection = null;
 
+		logger.debug(`constructor(config=${config}): this.connection → ${this.connection}`);
         /**
          * @private
          * @type {string}
@@ -132,8 +142,12 @@ class WebSocketManager {
          * @type {string}
          */
         this.protocolPart = '';
+		logger.debug(`constructor(config=${config}): this.url → ${this.url}`);
 
         const url = this.config.get('webSocketUrl');
+		logger.info(`constructor(config=${config}): url → ${url}`);
+		logger.debug(`constructor(config=${config}): url → ${url}`);
+		logger.debug(`constructor(config=${config}): this.protocolPart → ${this.protocolPart}`);
 
         if (url) {
             if (url.indexOf('wss://') === 0) {
@@ -145,6 +159,7 @@ class WebSocketManager {
             }
         } else {
             const siteUrl = this.config.get('siteUrl') || '';
+			logger.debug(`constructor(config=${config}): siteUrl → ${siteUrl}`);
 
             if (siteUrl.indexOf('https://') === 0) {
                 this.url = siteUrl.substring(8);
@@ -159,8 +174,10 @@ class WebSocketManager {
             }
 
             const port = this.protocolPart === 'wss://' ? 443 : 8080;
+			logger.debug(`constructor(config=${config}): port → ${port}`);
 
             const si = this.url.indexOf('/');
+			logger.debug(`constructor(config=${config}): si → ${si}`);
 
             if (~si) {
                 this.url = this.url.substring(0, si) + ':' + port;
@@ -175,11 +192,13 @@ class WebSocketManager {
 
         {
             let lastTime = Date.now();
+			logger.debug(`constructor(config=${config}): lastTime → ${lastTime}`);
             const interval = this.checkWakeInterval * 1000;
             const thresholdInterval = this.checkWakeThresholdInterval * 1000;
 
             setInterval(() => {
                 const timeDiff = Date.now() - lastTime;
+				logger.debug(`constructor(config=${config}): timeDiff → ${timeDiff}`);
                 lastTime = Date.now();
 
                 if (timeDiff <= interval + thresholdInterval) {
@@ -198,6 +217,7 @@ class WebSocketManager {
 
                 this.schedulePing()
             }, interval);
+			logger.debug(`<<< Exiting constructor(config=${config})`);
         }
     }
 
@@ -208,8 +228,10 @@ class WebSocketManager {
      * @param {string} userId A user ID.
      */
     connect(auth, userId) {
+		logger.debug(`>>> Entering connect(auth=${auth},userId=${userId})`);
         const authArray = Base64.decode(auth).split(':');
         const authToken = authArray[1];
+		logger.debug(`connect(auth=${auth},userId=${userId}): authArray → ${authArray}`);
 
         const url = `${this.protocolPart + this.url}?authToken=${authToken}&userId=${userId}`;
 
@@ -219,6 +241,7 @@ class WebSocketManager {
             console.error(e.message);
 
             this.connection = null;
+			logger.debug(`connect(auth=${auth},userId=${userId}): this.connection → ${this.connection}`);
         }
     }
 
@@ -229,20 +252,24 @@ class WebSocketManager {
      * @param {string} url
      */
     connectInternal(auth, userId, url) {
+		logger.debug(`>>> Entering connectInternal(auth=${auth},userId=${userId},url=${url})`);
         this.isConnecting = true;
 
         this.connection = new ab.Session(
             url,
             () => {
                 this.isConnecting = false;
+				logger.debug(`connectInternal(auth=${auth},userId=${userId},url=${url}): this.isConnecting → ${this.isConnecting}`);
                 this.isConnected = true;
 
                 this.subscribeQueue.forEach(item => {
+					logger.debug(`connectInternal(auth=${auth},userId=${userId},url=${url}): this.isConnected → ${this.isConnected}`);
                     this.subscribe(item.category, item.callback);
                 });
 
                 this.subscribeQueue = [];
 
+				logger.debug(`connectInternal(auth=${auth},userId=${userId},url=${url}): this.subscribeQueue → ${this.subscribeQueue}`);
                 if (this.wasConnected) {
                     this.subscribeToReconnectQueue.forEach(callback => callback());
                 }
@@ -258,11 +285,13 @@ class WebSocketManager {
                     code === ab.CONNECTION_LOST ||
                     code === ab.CONNECTION_UNREACHABLE
                 ) {
+					logger.debug(`connectInternal(auth=${auth},userId=${userId},url=${url}): this.wasConnected → ${this.wasConnected}`);
                     if (this.isConnected) {
                         this.subscribeQueue = this.subscriptions;
                         this.subscriptions = [];
                     }
 
+					logger.debug(`connectInternal(auth=${auth},userId=${userId},url=${url}): this.subscriptions → ${this.subscriptions}`);
                     setTimeout(() => this.connect(auth, userId), this.reconnectInterval * 1000);
                 } else if (code === ab.CONNECTION_CLOSED) {
                     this.subscribeQueue = [];
@@ -272,6 +301,7 @@ class WebSocketManager {
             },
             {skipSubprotocolCheck: true}
         );
+		logger.debug(`<<< Exiting connectInternal(auth=${auth},userId=${userId},url=${url})`);
     }
 
     /**
@@ -281,7 +311,9 @@ class WebSocketManager {
      * @since 9.1.1
      */
     subscribeToReconnect(callback) {
+		logger.debug(`>>> Entering subscribeToReconnect(callback=${callback})`);
         this.subscribeToReconnectQueue.push(callback);
+		logger.debug(`<<< Exiting subscribeToReconnect(callback=${callback})`);
     }
 
     /**
@@ -291,7 +323,9 @@ class WebSocketManager {
      * @since 9.1.1
      */
     unsubscribeFromReconnect(callback) {
+		logger.debug(`>>> Entering unsubscribeFromReconnect(callback=${callback})`);
         this.subscribeToReconnectQueue = this.subscribeToReconnectQueue.filter(it => it !== callback);
+		logger.debug(`<<< Exiting unsubscribeFromReconnect(callback=${callback})`);
     }
 
     /**
@@ -301,6 +335,7 @@ class WebSocketManager {
      * @param {function(string, *): void} callback A callback.
      */
     subscribe(category, callback) {
+		logger.debug(`>>> Entering subscribe(category=${category},callback=${callback})`);
         if (!this.connection) {
             return;
         }
@@ -337,6 +372,7 @@ class WebSocketManager {
      * @param {Function} [callback] A callback.
      */
     unsubscribe(category, callback) {
+		logger.debug(`>>> Entering unsubscribe(category=${category},callback=${callback})`);
         if (!this.connection) {
             return;
         }
@@ -372,6 +408,7 @@ class WebSocketManager {
      * Close a connection.
      */
     close() {
+		logger.debug('>>> Entering close()');
         this.stopPing();
 
         if (!this.connection) {
@@ -380,8 +417,10 @@ class WebSocketManager {
 
         this.subscribeQueue = [];
         this.subscriptions = [];
+		logger.debug(`close(): this.subscribeQueue → ${this.subscribeQueue}`);
 
         try {
+			logger.debug(`close(): this.subscriptions → ${this.subscriptions}`);
             this.connection.close();
         } catch (e) {
             console.error(e.message);
@@ -389,19 +428,23 @@ class WebSocketManager {
 
         this.isConnected = false;
         this.wasConnected = true;
+		logger.debug(`close(): this.isConnected → ${this.isConnected}`);
     }
 
     /**
      * @private
      */
     stopPing() {
+		logger.debug('>>> Entering stopPing()');
         this.pingTimeout = undefined;
+		logger.debug(`stopPing(): this.pingTimeout → ${this.pingTimeout}`);
     }
 
     /**
      * @private
      */
     schedulePing() {
+		logger.debug('>>> Entering schedulePing()');
         //ab._debugws = true;
 
         if (!this.connection) {
@@ -421,6 +464,7 @@ class WebSocketManager {
 
             this.schedulePing();
         }, this.pingInterval * 1000);
+		logger.debug('<<< Exiting schedulePing()');
     }
 
     /**
@@ -428,7 +472,9 @@ class WebSocketManager {
      * @since 9.2.0
      */
     setEnabled() {
+		logger.debug('>>> Entering setEnabled()');
         this.enabled = true;
+		logger.debug(`setEnabled(): this.enabled → ${this.enabled}`);
     }
 
     /**
@@ -438,6 +484,8 @@ class WebSocketManager {
      * @since 9.2.0
      */
     isEnabled() {
+		logger.debug('>>> Entering isEnabled()');
+		logger.debug('<<< Exiting isEnabled()');
         return this.enabled;
     }
 }

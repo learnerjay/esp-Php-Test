@@ -27,11 +27,13 @@
  ************************************************************************/
 
 import Controller from 'controller';
+const logger = console;
 
 class UnsubscribeController extends Controller {
 
     // noinspection JSUnusedGlobalSymbols
     actionUnsubscribe(data) {
+		logger.debug(`>>> Entering actionUnsubscribe(data=${data})`);
         const viewName = data.view || 'crm:views/campaign/unsubscribe';
 
         this.entire(viewName, {
@@ -40,6 +42,7 @@ class UnsubscribeController extends Controller {
         }, view => {
             view.render();
         });
+		logger.debug(`actionUnsubscribe(data=${data}): viewName → ${viewName}`);
     }
 }
 

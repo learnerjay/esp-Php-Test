@@ -27,10 +27,13 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     getAttributeList() {
+		logger.debug('>>> Entering getAttributeList()');
+		logger.debug('<<< Exiting getAttributeList()');
         return [
             ...super.getAttributeList(),
             'entityType',
@@ -38,6 +41,7 @@ export default class extends EnumFieldView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.model.onChange({
@@ -45,9 +49,11 @@ export default class extends EnumFieldView {
             attributes: ['entityType'],
             callback: () => this.setupTranslation(),
         });
+		logger.debug('<<< Exiting setup()');
     }
 
     setupTranslation() {
+		logger.debug('>>> Entering setupTranslation()');
         const entityType = this.model.attributes.entityType;
 
         if (!entityType) {
@@ -57,6 +63,7 @@ export default class extends EnumFieldView {
         }
 
         const field = this.getMetadata().get(`scopes.${entityType}.statusField`);
+		logger.debug(`setupTranslation(): field → ${field}`);
 
         if (!field) {
             this.setTranslatedOptions({});
@@ -67,5 +74,6 @@ export default class extends EnumFieldView {
         this.setTranslatedOptions({
             [field]: this.translate(field, 'fields', entityType),
         });
+		logger.debug('<<< Exiting setupTranslation()');
     }
 }

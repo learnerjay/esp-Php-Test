@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseDashletView from 'views/dashlets/abstract/base';
+const logger = console;
 
 class IframeDashletView extends BaseDashletView {
 
@@ -49,32 +50,40 @@ class IframeDashletView extends BaseDashletView {
     `
 
     setup() {
+		logger.debug('>>> Entering setup()');
         const url = this.getOption('url');
 
+		logger.debug(`setup(): url → ${url}`);
         /** @type {string[]} */
         const excludeDomains = this.getConfig().get('iframeSandboxExcludeDomainList') || [];
+		logger.debug(`setup(): excludeDomains → ${excludeDomains}`);
 
         if (url) {
             for (const domain of excludeDomains) {
                 try {
                     const urlObject = new URL(url);
+					logger.debug(`setup(): urlObject → ${urlObject}`);
 
                     if (urlObject.hostname === domain) {
                         this.sandboxDisabled = true;
 
+						logger.debug(`setup(): this.sandboxDisabled → ${this.sandboxDisabled}`);
                         break;
                     }
                 } catch (e) {
                     console.warn(`Invalid URL ${url}.`);
+					logger.debug('<<< Exiting setup()');
                 }
             }
         }
     }
 
     afterRender() {
+		logger.debug('>>> Entering afterRender()');
         const $iframe = this.$el.find('iframe');
 
         const url = this.getOption('url');
+		logger.debug(`afterRender(): url → ${url}`);
 
         if (url) {
             $iframe.attr('src', url);
@@ -84,13 +93,17 @@ class IframeDashletView extends BaseDashletView {
         this.$el.css('overflow', 'hidden');
 
         const height = this.$el.height();
+		logger.debug(`afterRender(): height → ${height}`);
 
         $iframe.css('height', height);
         $iframe.css('width', '100%');
+		logger.debug('<<< Exiting afterRender()');
     }
 
     afterAdding() {
+		logger.debug('>>> Entering afterAdding()');
         this.getContainerView().actionOptions();
+		logger.debug('<<< Exiting afterAdding()');
     }
 }
 

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import DetailRecordView from 'views/record/detail';
+const logger = console;
 
 class UserDetailRecordView extends DetailRecordView {
 
@@ -42,6 +43,7 @@ class UserDetailRecordView extends DetailRecordView {
      */
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.setupNonAdminFieldsAccess();
@@ -66,6 +68,7 @@ class UserDetailRecordView extends DetailRecordView {
                 isPortalUser && this.getConfig().get('auth2FAInPortal')
             )
         ) {
+			logger.debug(`setup(): isPortalUser → ${isPortalUser}`);
             this.addButton({
                 name: 'viewSecurity',
                 label: 'Security',
@@ -143,12 +146,15 @@ class UserDetailRecordView extends DetailRecordView {
         }
 
         this.setupFieldAppearance();
+		logger.debug('<<< Exiting setup()');
     }
 
     setupActionItems() {
+		logger.debug('>>> Entering setupActionItems()');
         super.setupActionItems();
 
         if (this.model.isApi() && this.getUser().isAdmin()) {
+			logger.debug('<<< Exiting setupActionItems()');
             this.addDropdownItem({
                 'label': 'Generate New API Key',
                 'name': 'generateNewApiKey'
@@ -157,6 +163,7 @@ class UserDetailRecordView extends DetailRecordView {
     }
 
     setupNonAdminFieldsAccess() {
+		logger.debug('>>> Entering setupNonAdminFieldsAccess()');
         if (this.getUser().isAdmin()) {
             return;
         }
@@ -204,17 +211,21 @@ class UserDetailRecordView extends DetailRecordView {
         }
 
         this.hideField('layoutSet', true);
+		logger.debug('<<< Exiting setupNonAdminFieldsAccess()');
     }
 
     setupFieldAppearance() {
+		logger.debug('>>> Entering setupFieldAppearance()');
         this.controlFieldAppearance();
 
         this.listenTo(this.model, 'change', () => {
             this.controlFieldAppearance();
         });
+		logger.debug('<<< Exiting setupFieldAppearance()');
     }
 
     controlFieldAppearance() {
+		logger.debug('>>> Entering controlFieldAppearance()');
         if (this.model.get('type') === 'portal') {
             this.hideField('roles');
             this.hideField('teams');
@@ -270,11 +281,13 @@ class UserDetailRecordView extends DetailRecordView {
             !(this.model.isRegular() || this.model.isAdmin())
         ) {
             this.hideField('auth2FA');
+			logger.debug('<<< Exiting controlFieldAppearance()');
         }
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionChangePassword() {
+		logger.debug('>>> Entering actionChangePassword()');
         Espo.Ui.notifyWait();
 
         this.createView('changePassword', 'views/modals/change-password', {userId: this.model.id}, view => {
@@ -291,21 +304,28 @@ class UserDetailRecordView extends DetailRecordView {
 
     // noinspection JSUnusedGlobalSymbols
     actionPreferences() {
+		logger.debug('>>> Entering actionPreferences()');
         this.getRouter().navigate('#Preferences/edit/' + this.model.id, {trigger: true});
+		logger.debug('<<< Exiting actionPreferences()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionEmailAccounts() {
+		logger.debug('>>> Entering actionEmailAccounts()');
         this.getRouter().navigate('#EmailAccount/list/userId=' + this.model.id, {trigger: true});
+		logger.debug('<<< Exiting actionEmailAccounts()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionExternalAccounts() {
+		logger.debug('>>> Entering actionExternalAccounts()');
         this.getRouter().navigate('#ExternalAccount', {trigger: true});
+		logger.debug('<<< Exiting actionExternalAccounts()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionAccess() {
+		logger.debug('>>> Entering actionAccess()');
         Espo.Ui.notifyWait();
 
         Espo.Ajax.getRequest(`User/${this.model.id}/acl`).then(aclData => {
@@ -321,12 +341,15 @@ class UserDetailRecordView extends DetailRecordView {
     }
 
     getGridLayout(callback) {
+		logger.debug(`>>> Entering getGridLayout(callback=${callback})`);
         const layoutName = this.options.layoutName || this.layoutName;
 
         this.getHelper().layoutManager.get(this.model.entityType, layoutName, simpleLayout => {
             const layout = Espo.Utils.cloneDeep(simpleLayout);
+			logger.debug(`getGridLayout(callback=${callback}): layout → ${layout}`);
 
             const hasTab = layout.find(it => it.tabBreak) !== undefined;
+			logger.debug(`getGridLayout(callback=${callback}): hasTab → ${hasTab}`);
 
             if (!this.getUser().isPortal()) {
                 layout.push({
@@ -385,6 +408,7 @@ class UserDetailRecordView extends DetailRecordView {
 
             this.detailLayout = layout;
 
+			logger.debug(`getGridLayout(callback=${callback}): this.detailLayout → ${this.detailLayout}`);
             const gridLayout = {
                 type: 'record',
                 layout: this.convertDetailLayout(layout),
@@ -392,10 +416,12 @@ class UserDetailRecordView extends DetailRecordView {
 
             callback(gridLayout);
         });
+		logger.debug(`<<< Exiting getGridLayout(callback=${callback})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionGenerateNewApiKey() {
+		logger.debug('>>> Entering actionGenerateNewApiKey()');
         this.confirm(this.translate('confirmation', 'messages'), () => {
             Espo.Ajax
                 .postRequest('UserSecurity/apiKey/generate', {id: this.model.id})
@@ -407,15 +433,18 @@ class UserDetailRecordView extends DetailRecordView {
 
     // noinspection JSUnusedGlobalSymbols
     actionViewSecurity() {
+		logger.debug('>>> Entering actionViewSecurity()');
         this.createView('dialog', 'views/user/modals/security', {
             userModel: this.model,
         }, view => {
             view.render();
         });
+		logger.debug('<<< Exiting actionViewSecurity()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionSendPasswordChangeLink() {
+		logger.debug('>>> Entering actionSendPasswordChangeLink()');
         this.confirm({
             message: this.translate('sendPasswordChangeLinkConfirmation', 'messages', 'User'),
             confirmText: this.translate('Send', 'labels', 'Email'),
@@ -433,6 +462,7 @@ class UserDetailRecordView extends DetailRecordView {
 
     // noinspection JSUnusedGlobalSymbols
     actionGenerateNewPassword() {
+		logger.debug('>>> Entering actionGenerateNewPassword()');
         this.confirm(
             this.translate('generateAndSendNewPassword', 'messages', 'User')
         ).then(() => {
@@ -448,6 +478,7 @@ class UserDetailRecordView extends DetailRecordView {
 
     // noinspection JSUnusedGlobalSymbols
     actionLogin() {
+		logger.debug('>>> Entering actionLogin()');
         const anotherUser = this.model.get('userName');
         const username = this.getUser().get('userName');
 
@@ -457,6 +488,7 @@ class UserDetailRecordView extends DetailRecordView {
                 username: username,
             })
             .then(view => view.render());
+			logger.debug('<<< Exiting actionLogin()');
     }
 }
 

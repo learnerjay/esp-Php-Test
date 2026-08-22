@@ -43,6 +43,8 @@ trait DataManagerSetter
 
     public function setDataManager(DataManager $dataManager): void
     {
+		$level = Logger::toMonologLevel($levelCode);
         $this->dataManager = $dataManager;
+		error_log(sprintf('>>> Entering setDataManager($dataManager=%s)', is_scalar($dataManager) ? $dataManager : gettype($dataManager)));
     }
 }

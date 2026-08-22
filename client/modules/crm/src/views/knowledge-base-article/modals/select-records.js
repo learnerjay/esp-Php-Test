@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -28,6 +29,7 @@
 
 define('crm:views/knowledge-base-article/modals/select-records',
 ['views/modals/select-records-with-categories'], function (Dep) {
+logger.debug(`>>> Entering function(Dep=${Dep})`);
 
     return Dep.extend({
 

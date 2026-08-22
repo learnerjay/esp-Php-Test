@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -37,9 +38,11 @@ Espo.Exceptions = Espo.Exceptions || {};
  * @class
  */
 Espo.Exceptions.AccessDenied = function (message) {
+	logger.debug(`>>> Entering function(message=${message})`);
     this.message = message;
 
     Error.apply(this, arguments);
+	logger.debug(`function(message=${message}): this.message → ${this.message}`);
 };
 
 Espo.Exceptions.AccessDenied.prototype = new Error();
@@ -54,6 +57,7 @@ Espo.Exceptions.AccessDenied.prototype.name = 'AccessDenied';
 Espo.Exceptions.NotFound = function (message) {
     this.message = message;
 
+	logger.debug(`function(message=${message}): message → ${message}`);
     Error.apply(this, arguments);
 };
 

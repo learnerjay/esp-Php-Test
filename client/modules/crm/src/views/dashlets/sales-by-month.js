@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,6 +28,7 @@
  ************************************************************************/
 
 define('crm:views/dashlets/sales-by-month', ['crm:views/dashlets/abstract/chart'], function (Dep) {
+logger.debug(`>>> Entering define(name=${name})`);
 
     return Dep.extend({
 
@@ -35,32 +37,43 @@ define('crm:views/dashlets/sales-by-month', ['crm:views/dashlets/abstract/chart'
         columnWidth: 50,
 
         setupDefaultOptions: function () {
+			logger.debug('>>> Entering setupDefaultOptions()');
             this.defaultOptions['dateFrom'] = this.defaultOptions['dateFrom'] || moment().format('YYYY') + '-01-01';
             this.defaultOptions['dateTo'] = this.defaultOptions['dateTo'] || moment().format('YYYY') + '-12-31';
+			logger.debug('<<< Exiting setupDefaultOptions()');
         },
 
         url: function () {
+			logger.debug('>>> Entering url()');
             var url = 'Opportunity/action/reportSalesByMonth?dateFilter='+ this.getDateFilter();
 
             if (this.getDateFilter() === 'between') {
                 url += '&dateFrom=' + this.getOption('dateFrom') + '&dateTo=' + this.getOption('dateTo');
             }
 
+			logger.debug('<<< Exiting url()');
             return url;
         },
 
         getLegendHeight: function () {
+			logger.debug('>>> Entering getLegendHeight()');
+			logger.debug('<<< Exiting getLegendHeight()');
             return 0;
         },
 
         isNoData: function () {
+			logger.debug('>>> Entering isNoData()');
+			logger.debug('<<< Exiting isNoData()');
             return this.isEmpty;
         },
 
         prepareData: function (response) {
+			logger.debug(`>>> Entering prepareData(response=${response})`);
             var monthList = this.monthList = response.keyList;
 
+			logger.debug(`prepareData(response=${response}): monthList → ${monthList}`);
             var dataMap = response.dataMap || {};
+			logger.debug(`prepareData(response=${response}): dataMap → ${dataMap}`);
             var values = [];
 
             monthList.forEach(month => {
@@ -69,15 +82,21 @@ define('crm:views/dashlets/sales-by-month', ['crm:views/dashlets/abstract/chart'
 
             this.chartData = [];
 
+			logger.debug(`define(name=${name}): this.chartData → ${this.chartData}`);
             this.isEmpty = true;
 
+			logger.debug(`define(name=${name}): this.isEmpty → ${this.isEmpty}`);
             var mid = 0;
+			logger.debug(`prepareData(response=${response}): mid → ${mid}`);
 
             if (values.length) {
+				logger.debug(`prepareData(response=${response}): this.chartData → ${this.chartData}`);
                 mid = values.reduce((a, b) => a + b) / values.length;
             }
 
+			logger.debug(`prepareData(response=${response}): this.isEmpty → ${this.isEmpty}`);
             var data = [];
+			logger.debug(`prepareData(response=${response}): data → ${data}`);
             var max = 0;
 
             values.forEach((value, i) => {
@@ -97,24 +116,33 @@ define('crm:views/dashlets/sales-by-month', ['crm:views/dashlets/abstract/chart'
 
             this.max = max;
 
+			logger.info(`prepareData(response=${response}): max → ${max}`);
+			logger.debug(`<<< Exiting prepareData(response=${response})`);
             return data;
         },
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             this.currency = this.getConfig().get('defaultCurrency');
             this.currencySymbol = this.getMetadata().get(['app', 'currency', 'symbolMap', this.currency]) || '';
 
             this.colorBad = this.successColor;
+			logger.debug('<<< Exiting setup()');
         },
 
         getTickNumber: function () {
+			logger.debug('>>> Entering getTickNumber()');
             var containerWidth = this.$container.width();
 
+			logger.debug(`getTickNumber(): containerWidth → ${containerWidth}`);
+			logger.debug('<<< Exiting getTickNumber()');
             return Math.floor(containerWidth / this.columnWidth * this.fontSizeFactor);
         },
 
         draw: function () {
+			logger.debug('>>> Entering draw()');
             var tickNumber = this.getTickNumber();
+			logger.debug(`<<< Exiting define(name=${name})`);
 
             this.flotr.draw(this.$container.get(0), this.chartData, {
                 shadowSize: false,
@@ -141,6 +169,7 @@ define('crm:views/dashlets/sales-by-month', ['crm:views/dashlets/abstract/chart'
                     tickFormatter: (value) => {
                         value =  parseFloat(value);
 
+						logger.debug(`define(name=${name}): this.colorBad → ${this.colorBad}`);
                         if (!value) {
                             return '';
                         }
@@ -193,6 +222,7 @@ define('crm:views/dashlets/sales-by-month', ['crm:views/dashlets/abstract/chart'
                     }
                 },
             })
+			logger.debug('<<< Exiting draw()');
         },
     });
 });

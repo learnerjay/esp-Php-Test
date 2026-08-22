@@ -30,6 +30,7 @@ import EditModalView from 'views/modals/edit';
 import MailtoHelper from 'helpers/misc/mailto';
 import EmailScheduleSendModalView from 'views/email/modals/schedule-send';
 import ActionItemSetup from 'helpers/action-item-setup';
+const logger = console;
 
 class ComposeEmailModalView extends EditModalView {
 
@@ -43,6 +44,7 @@ class ComposeEmailModalView extends EditModalView {
     shortcutKeys = {
         /** @this ComposeEmailModalView */
         'Control+Enter': function (e) {
+			logger.debug(`>>> Entering function(e=${e})`);
             if (this.buttonList.findIndex(item => item.name === 'send' && !item.hidden && !item.disabled) === -1) {
                 return;
             }
@@ -51,6 +53,7 @@ class ComposeEmailModalView extends EditModalView {
             e.preventDefault();
 
             this.actionSend();
+			logger.debug(`<<< Exiting function(e=${e})`);
         },
         /** @this ComposeEmailModalView */
         'Control+KeyS': function (e) {
@@ -67,8 +70,10 @@ class ComposeEmailModalView extends EditModalView {
         'Escape': function (e) {
             e.stopPropagation();
             e.preventDefault();
+			const _start_function = Date.now();
 
             const focusedFieldView = this.getRecordView().getFocusedFieldView();
+			logger.debug(`function(e=${e}): focusedFieldView → ${focusedFieldView}`);
 
             if (focusedFieldView) {
                 this.model.set(focusedFieldView.fetch());
@@ -78,6 +83,7 @@ class ComposeEmailModalView extends EditModalView {
                 this.confirm(this.translate('confirmLeaveOutMessage', 'messages'))
                     .then(() => this.actionClose());
 
+				logger.info(`function(e=${e}): API call took ${Date.now() - _start_function} ms`);
                 return;
             }
 
@@ -86,6 +92,7 @@ class ComposeEmailModalView extends EditModalView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.buttonList.unshift({
@@ -122,7 +129,9 @@ class ComposeEmailModalView extends EditModalView {
             this.dialogIsHidden = false;
         });
 
+		logger.debug(`setup(): this.dialogIsHidden → ${this.dialogIsHidden}`);
         const helper = new MailtoHelper();
+		logger.debug(`setup(): helper → ${helper}`);
 
         if (helper.toUse()) {
             this.once('after:render', () => this.actionClose());
@@ -131,21 +140,27 @@ class ComposeEmailModalView extends EditModalView {
             const attributes = this.options.attributes || {};
 
             this.once('after:render', () => document.location.href = helper.composeLink(attributes));
+			logger.debug('<<< Exiting setup()');
         }
     }
 
     async setupLate() {
+		logger.debug('>>> Entering setupLate()');
         this.listenTo(this.model, 'change', (m, o) => {
             if (o.ui) {
                 this.wasModified = true;
+				logger.debug('<<< Exiting setupLate()');
             }
         });
+		logger.debug(`setupLate(): this.wasModified → ${this.wasModified}`);
     }
 
     createRecordView(model, callback) {
+		logger.debug(`>>> Entering createRecordView(model=${model},callback=${callback})`);
         const viewName = this.getMetadata().get('clientDefs.' + model.entityType + '.recordViews.compose') ||
             'views/email/record/compose';
 
+		logger.debug(`createRecordView(model=${model},callback=${callback}): viewName → ${viewName}`);
         const options = {
             model: model,
             fullSelector: this.containerSelector + ' .edit-container',
@@ -161,19 +176,25 @@ class ComposeEmailModalView extends EditModalView {
         };
 
         this.createView('edit', viewName, options, callback);
+		logger.debug(`<<< Exiting createRecordView(model=${model},callback=${callback})`);
     }
 
     actionSend() {
+		logger.debug('>>> Entering actionSend()');
         const dialog = this.dialog;
 
         const editView = /** @type {module:views/email/record/compose} */this.getRecordView();
+		logger.debug(`actionSend(): editView → ${editView}`);
 
         const model = editView.model;
 
         const afterSend = () => {
+			logger.debug('>>> Entering afterSend()');
             this.dialogIsHidden = false;
 
+			logger.debug(`actionSend(): this.dialogIsHidden → ${this.dialogIsHidden}`);
             this.trigger('after:save', model);
+			logger.debug(`afterSend(): this.dialogIsHidden → ${this.dialogIsHidden}`);
             this.trigger('after:send', model);
 
             dialog.close();
@@ -182,29 +203,36 @@ class ComposeEmailModalView extends EditModalView {
             this.stopListening(editView, 'error:save', errorSave);
 
             this.remove();
+			logger.debug('<<< Exiting afterSend()');
         };
 
         const beforeSave = () => {
+			logger.debug('>>> Entering beforeSave()');
             this.dialogIsHidden = true;
 
             dialog.hideWithBackdrop();
+			logger.debug(`beforeSave(): this.dialogIsHidden → ${this.dialogIsHidden}`);
 
             editView.setConfirmLeaveOut(false);
 
             if (!this.forceRemoveIsInitiated) {
                 this.initiateForceRemove();
+				logger.debug('<<< Exiting beforeSave()');
             }
         };
 
         const errorSave = () => {
+			logger.debug('>>> Entering errorSave()');
             this.dialogIsHidden = false;
 
             if (this.isRendered()) {
+				logger.debug(`errorSave(): this.dialogIsHidden → ${this.dialogIsHidden}`);
                 dialog.show();
             }
 
             this.stopListening(editView, 'before:save', beforeSave);
             this.stopListening(editView, 'error:save', errorSave);
+			logger.debug('<<< Exiting errorSave()');
         };
 
         this.listenToOnce(editView, 'after:send', afterSend);
@@ -226,6 +254,7 @@ class ComposeEmailModalView extends EditModalView {
         this.listenToOnce(editView, 'error:save', errorSave);
 
         editView.send();
+		logger.debug('<<< Exiting actionSend()');
     }
 
     /**
@@ -233,14 +262,17 @@ class ComposeEmailModalView extends EditModalView {
      * @return {Promise}
      */
     actionSaveDraft(options) {
+		logger.debug(`>>> Entering actionSaveDraft(options=${options})`);
         const editView = /** @type {module:views/email/record/compose} */this.getRecordView();
 
+		logger.debug(`actionSaveDraft(options=${options}): editView → ${editView}`);
         const model = editView.model;
 
         this.disableButton('send');
         this.disableButton('saveDraft');
 
         const afterSave = () => {
+			logger.debug('>>> Entering afterSave()');
             this.enableButton('send');
             this.enableButton('saveDraft');
 
@@ -249,6 +281,7 @@ class ComposeEmailModalView extends EditModalView {
             this.trigger('after:save', model);
 
             this.$el.find('button[data-name="cancel"]').html(this.translate('Close'));
+			logger.debug('<<< Exiting afterSave()');
         };
 
         editView.once('after:save', () => afterSave());
@@ -260,15 +293,20 @@ class ComposeEmailModalView extends EditModalView {
             editView.off('after:save', afterSave);
         });
 
+		logger.debug(`<<< Exiting actionSaveDraft(options=${options})`);
         return editView.saveDraft(options);
     }
 
     initiateForceRemove() {
+		logger.debug('>>> Entering initiateForceRemove()');
         this.forceRemoveIsInitiated = true;
 
         const parentView = this.getParentView();
+		logger.debug(`initiateForceRemove(): parentView → ${parentView}`);
+		logger.debug(`initiateForceRemove(): this.forceRemoveIsInitiated → ${this.forceRemoveIsInitiated}`);
 
         if (!parentView) {
+			logger.debug('<<< Exiting initiateForceRemove()');
             return true;
         }
 
@@ -282,6 +320,7 @@ class ComposeEmailModalView extends EditModalView {
     }
 
     actionFullFormDraft() {
+		logger.debug('>>> Entering actionFullFormDraft()');
         this.actionSaveDraft({skipNotModifiedWarning: true})
             .then(() => {
                 this.getRecordView().setConfirmLeaveOut(false);
@@ -292,14 +331,17 @@ class ComposeEmailModalView extends EditModalView {
             })
             .catch(reason => {
                 if (reason === 'notModified') {
+					logger.error('Exception in actionFullFormDraft()');
                     Espo.Ui.notify(false);
 
                     this.getRouter().navigate('#Email/edit/' + this.model.id, {trigger: true});
+					logger.debug('<<< Exiting actionFullFormDraft()');
                 }
             });
     }
 
     beforeCollapse() {
+		logger.debug('>>> Entering beforeCollapse()');
         if (this.wasModified) {
             this.actionSaveDraft({skipNotModifiedWarning: true})
                 .then(() => {
@@ -308,6 +350,7 @@ class ComposeEmailModalView extends EditModalView {
                 });
         }
 
+		logger.debug('<<< Exiting beforeCollapse()');
         return super.beforeCollapse();
     }
 
@@ -315,6 +358,7 @@ class ComposeEmailModalView extends EditModalView {
      * @private
      */
     async actionScheduleSend() {
+		logger.debug('>>> Entering actionScheduleSend()');
         // Prevents skipping required validation of the 'To' field.
         this.model.set('status', 'Sending');
 
@@ -337,14 +381,17 @@ class ComposeEmailModalView extends EditModalView {
             },
         });
 
+		logger.debug(`actionScheduleSend(): view → ${view}`);
         await this.assignView('dialog', view);
         await view.render();
+		logger.debug('<<< Exiting actionScheduleSend()');
     }
 
     /**
      * @protected
      */
     setupActionItems() {
+		logger.debug('>>> Entering setupActionItems()');
         const actionItemSetup = new ActionItemSetup();
 
         actionItemSetup.setup({
@@ -371,6 +418,7 @@ class ComposeEmailModalView extends EditModalView {
             enableFunc: name => this.enableButton(name),
             disableFunc: name => this.disableButton(name),
         });
+		logger.debug('<<< Exiting setupActionItems()');
     }
 }
 

@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import BaseRecordView from 'views/record/base';
+const logger = console;
 
 class EntityManagerEditFormulaRecordView extends BaseRecordView {
 
     template = 'admin/entity-manager/record/edit-formula'
 
     data() {
+		logger.debug('>>> Entering data()');
+		logger.debug('<<< Exiting data()');
         return {
             field: this.field,
             fieldKey: this.field + 'Field',
@@ -40,16 +43,20 @@ class EntityManagerEditFormulaRecordView extends BaseRecordView {
     }
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.field = this.options.type;
 
+		logger.debug(`setup(): this.field → ${this.field}`);
         let additionalFunctionDataList = null;
+		logger.debug(`setup(): additionalFunctionDataList → ${additionalFunctionDataList}`);
 
         if (this.options.type === 'beforeSaveApiScript') {
             additionalFunctionDataList = this.getRecordServiceFunctionDataList();
         } else if (this.options.type === 'beforeSaveCustomScript') {
             additionalFunctionDataList = this.getBeforeSaveFunctionDataList();
+			logger.debug('<<< Exiting setup()');
         }
 
         this.createField(
@@ -66,6 +73,7 @@ class EntityManagerEditFormulaRecordView extends BaseRecordView {
     }
 
     getRecordServiceFunctionDataList() {
+		logger.debug('>>> Entering getRecordServiceFunctionDataList()');
         return [
             {
                 name: 'recordService\\skipDuplicateCheck',
@@ -96,6 +104,7 @@ class EntityManagerEditFormulaRecordView extends BaseRecordView {
      * @return {Record[]}
      */
     getBeforeSaveFunctionDataList() {
+		logger.debug('>>> Entering getBeforeSaveFunctionDataList()');
         return [
             {
                 name: 'exception\\throwInvalid',

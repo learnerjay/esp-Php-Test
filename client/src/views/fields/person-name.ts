@@ -30,6 +30,7 @@
 
 import VarcharFieldView, {VarcharOptions, VarcharParams} from 'views/fields/varchar';
 import Select from 'ui/select';
+const logger = console;
 import {BaseViewSchema, FieldValidator} from 'views/fields/base';
 import {AddressOptions, AddressParams} from 'views/fields/address';
 
@@ -98,11 +99,15 @@ class PersonNameFieldView<
         data.lastValue = this.model.get(this.lastField);
         data.middleValue = this.model.get(this.middleField);
         data.salutationOptions = this.salutationOptions;
+		logger.debug(`data(): data.salutationOptions → ${data.salutationOptions}`);
         data.salutationField = this.salutationField;
+		logger.debug(`data(): data.salutationField → ${data.salutationField}`);
 
         if (this.isEditMode()) {
+			logger.debug('>>> Entering data()');
             data.firstMaxLength = this.model.getFieldParam(this.firstField, 'maxLength');
             data.lastMaxLength = this.model.getFieldParam(this.lastField, 'maxLength');
+			logger.debug('<<< Exiting data()');
             data.middleMaxLength = this.model.getFieldParam(this.middleField, 'maxLength');
         }
 
@@ -127,12 +132,14 @@ class PersonNameFieldView<
     }
 
     protected setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.searchTypeList =
             this.searchTypeList.filter(it => !['anyOf', 'noneOf'].includes(it));
 
         const ucName = Espo.Utils.upperCaseFirst(this.name);
+		logger.debug(`setup(): ucName → ${ucName}`);
 
         this.salutationField = 'salutation' + ucName;
         this.firstField = 'first' + ucName;
@@ -140,9 +147,11 @@ class PersonNameFieldView<
         this.middleField = 'middle' + ucName;
 
         this.salutationOptions = this.model.getFieldParam(this.salutationField, 'options');
+		logger.debug(`setup(): this.salutationField → ${this.salutationField}`);
     }
 
     protected afterRender() {
+		logger.debug('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.isEditMode()) {
@@ -167,16 +176,22 @@ class PersonNameFieldView<
             });
 
             Select.init(this.$salutation);
+			logger.debug('<<< Exiting afterRender()');
         }
     }
 
     protected getFormattedValue(): string | null {
         let salutation = this.model.get(this.salutationField);
+		logger.debug(`getFormattedValue(): salutation → ${salutation}`);
         const first = this.model.get(this.firstField);
+		logger.debug(`getFormattedValue(): first → ${first}`);
         const last = this.model.get(this.lastField);
+		logger.debug(`getFormattedValue(): last → ${last}`);
         const middle = this.model.get(this.middleField);
+		logger.debug(`getFormattedValue(): middle → ${middle}`);
 
         if (salutation) {
+			logger.debug('>>> Entering getFormattedValue()');
             salutation = this.getLanguage()
                 .translateOption(salutation, 'salutationName', this.model.entityType);
         }
@@ -194,10 +209,13 @@ class PersonNameFieldView<
      */
     protected _getTemplateName(): string | null {
         if (this.isEditMode()) {
+			logger.debug('>>> Entering _getTemplateName()');
             const prop = 'editTemplate' + Espo.Utils.upperCaseFirst(this.getFormat().toString());
 
+			logger.debug(`_getTemplateName(): prop → ${prop}`);
             if (prop in this) {
                 // @ts-ignore
+			logger.debug('<<< Exiting _getTemplateName()');
                 return this[prop];
             }
         }
@@ -206,21 +224,28 @@ class PersonNameFieldView<
     }
 
     protected getFormat(): string {
+		logger.debug('>>> Entering getFormat()');
         this.format = this.format || this.getConfig().get('personNameFormat') || 'firstLast';
 
+		logger.debug('<<< Exiting getFormat()');
         return this.format;
     }
 
     protected formatHasMiddle(): boolean {
+		logger.debug('>>> Entering formatHasMiddle()');
         const format = this.getFormat();
+		logger.debug(`formatHasMiddle(): format → ${format}`);
 
+		logger.debug('<<< Exiting formatHasMiddle()');
         return format === 'firstMiddleLast' || format === 'lastFirstMiddle';
     }
 
     validateRequired(): boolean {
         const isRequired = this.isRequired();
+		logger.debug(`validateRequired(): isRequired → ${isRequired}`);
 
         const validate = (name: string) => {
+			logger.debug('>>> Entering validateRequired()');
             if (this.model.isRequired(name)) {
                 if (!this.model.get(name)) {
                     const msg = this.translate('fieldIsRequired', 'messages')
@@ -229,6 +254,7 @@ class PersonNameFieldView<
 
                     return true;
                 }
+			logger.debug('<<< Exiting validateRequired()');
             }
         };
 
@@ -237,6 +263,7 @@ class PersonNameFieldView<
                 const msg = this.translate('fieldIsRequired', 'messages')
                     .replace('{field}', this.getLabelText());
 
+				logger.debug(`validateRequired(): msg → ${msg}`);
                 this.showValidationMessage(msg, '[data-name="'+this.lastField+'"]');
 
                 return true;
@@ -250,21 +277,27 @@ class PersonNameFieldView<
         result = validate(this.lastField) || result;
         result = validate(this.middleField) || result;
 
+		logger.debug(`validateRequired(): result → ${result}`);
         return result;
     }
 
     protected validatePattern(): boolean {
+		logger.debug('>>> Entering validatePattern()');
         let result = false;
 
         result = this.fieldValidatePattern(this.firstField) || result;
         result = this.fieldValidatePattern(this.lastField) || result;
         result = this.fieldValidatePattern(this.middleField) || result;
+		logger.debug(`validatePattern(): result → ${result}`);
 
+		logger.debug('<<< Exiting validatePattern()');
         return result;
     }
 
     protected hasRequiredMarker(): boolean {
         if (this.isRequired()) {
+			logger.debug('>>> Entering hasRequiredMarker()');
+		logger.debug('<<< Exiting hasRequiredMarker()');
             return true;
         }
 
@@ -277,11 +310,14 @@ class PersonNameFieldView<
     fetch(): Record<string, unknown> {
         const data = {} as any;
 
+		logger.info(`fetch(): API call took ${Date.now() - _start_fetch} ms`);
         data[this.salutationField] = (this.$salutation.val()) || null;
         data[this.firstField] = (this.$first.val() as string).trim() || null;
         data[this.lastField] = (this.$last.val() as string).trim() || null;
 
         if (this.formatHasMiddle()) {
+			logger.debug('>>> Entering fetch()');
+			logger.debug('<<< Exiting fetch()');
             data[this.middleField] = (this.$middle.val() as string).trim() || null;
         }
 
@@ -296,6 +332,7 @@ class PersonNameFieldView<
 
     fetchSearch(): Record<string, any> | null {
         if (this.fetchSearchType() === 'isNotEmpty') {
+			logger.debug('>>> Entering fetchSearch()');
             return {
                 type: 'isNotNull',
                 attribute: this.name,
@@ -354,13 +391,16 @@ class PersonNameFieldView<
     }
 
     protected focusOnInlineEdit() {
+		logger.debug('>>> Entering focusOnInlineEdit()');
         const input = this.element.querySelector<HTMLInputElement>('input.form-control[type="text"]');
 
+		logger.debug(`focusOnInlineEdit(): input → ${input}`);
         if (!input) {
             return;
         }
 
         input.focus({preventScroll: true});
+		logger.debug('<<< Exiting focusOnInlineEdit()');
     }
 }
 

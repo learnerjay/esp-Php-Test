@@ -28,6 +28,7 @@
 
 import ModalView from 'views/modal';
 import Model from 'model';
+const logger = console;
 
 class EditTabDividerSettingsModalView extends ModalView {
 
@@ -36,6 +37,7 @@ class EditTabDividerSettingsModalView extends ModalView {
     templateContent = '<div class="record no-side-margin">{{{record}}}</div>'
 
     setup() {
+		logger.debug('>>> Entering setup()');
         super.setup();
 
         this.headerText = this.translate('Divider', 'labels', 'Settings');
@@ -55,6 +57,7 @@ class EditTabDividerSettingsModalView extends ModalView {
             'Control+Enter': () => this.actionApply(),
         };
 
+		logger.debug(`setup(): this.shortcutKeys → ${this.shortcutKeys}`);
         let detailLayout = [
             {
                 rows: [
@@ -73,7 +76,9 @@ class EditTabDividerSettingsModalView extends ModalView {
 
         let model = this.model = new Model({}, {entityType: 'Dummy'});
 
+		logger.debug(`setup(): model → ${model}`);
         model.set(this.options.itemData);
+		logger.debug('<<< Exiting setup()');
         model.setDefs({
             fields: {
                 text: {
@@ -91,15 +96,21 @@ class EditTabDividerSettingsModalView extends ModalView {
 
     // noinspection JSUnusedGlobalSymbols
     actionApply() {
+		logger.debug('>>> Entering actionApply()');
         let recordView = /** @type {module:views/record/edit}*/ this.getView('record');
 
+		const _start_actionApply = Date.now();
+		logger.info(`actionApply(): API call took ${Date.now() - _start_actionApply} ms`);
         if (recordView.validate()) {
+		logger.debug(`actionApply(): recordView → ${recordView}`);
             return;
         }
 
         let data = recordView.fetch();
+		logger.debug(`actionApply(): data → ${data}`);
 
         this.trigger('apply', data);
+		logger.debug('<<< Exiting actionApply()');
     }
 }
 

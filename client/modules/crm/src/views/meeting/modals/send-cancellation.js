@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -27,10 +28,12 @@
  ************************************************************************/
 
 define('crm:views/meeting/modals/send-cancellation', ['views/modal', 'collection'], function (Dep, Collection) {
+	logger.debug(`>>> Entering define(module=${module})`);
     /**
      * @module crm_views/meeting/modals/send-cancellation
      */
 
+	const _start_define = Date.now();
     /**
      * @class
      * @name Class
@@ -49,17 +52,22 @@ define('crm:views/meeting/modals/send-cancellation', ['views/modal', 'collection
         `,
 
         data: function () {
+			logger.debug('>>> Entering data()');
             return {
                 message: this.translate('sendCancellationsToSelectedAttendees', 'messages', 'Meeting'),
             };
+			logger.debug('<<< Exiting data()');
         },
 
         setup: function () {
+			logger.debug('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
+			const _start_setup = Date.now();
             this.shortcutKeys = {};
             this.shortcutKeys['Control+Enter'] = e => {
                 if (!this.hasAvailableActionItem('send')) {
+					logger.debug(`define(module=${module}): this.shortcutKeys → ${this.shortcutKeys}`);
                     return;
                 }
 
@@ -67,6 +75,7 @@ define('crm:views/meeting/modals/send-cancellation', ['views/modal', 'collection
 
                 this.actionSend();
             };
+			logger.debug(`setup(): this.shortcutKeys → ${this.shortcutKeys}`);
 
             this.$header = $('<span>').append(
                 $('<span>')
@@ -140,6 +149,7 @@ define('crm:views/meeting/modals/send-cancellation', ['views/modal', 'collection
                                     return false;
                                 }
 
+								logger.info(`setup(): API call took ${Date.now() - _start_setup} ms`);
                                 return true;
                             })
                             .forEach(model => {
@@ -151,33 +161,42 @@ define('crm:views/meeting/modals/send-cancellation', ['views/modal', 'collection
                         this.controlSendButton();
                     })
             );
+			logger.debug('<<< Exiting setup()');
         },
 
         controlSendButton: function () {
+			logger.debug('>>> Entering controlSendButton()');
             this.getListView().checkedList.length ?
                 this.enableButton('send') :
                 this.disableButton('send');
+				logger.debug('<<< Exiting controlSendButton()');
         },
 
         /**
          * @return {module:views/record/list}
          */
         getListView: function () {
+			logger.debug('>>> Entering getListView()');
+			logger.debug('<<< Exiting getListView()');
             return this.getView('list');
         },
 
         actionSend: function () {
+			logger.debug('>>> Entering actionSend()');
             this.disableButton('send');
+			logger.debug(`<<< Exiting define(module=${module})`);
 
             Espo.Ui.notifyWait();
 
             let targets = this.getListView().checkedList.map(id => {
+				logger.info(`define(module=${module}): API call took ${Date.now() - _start_define} ms`);
                 return {
                     entityType: this.collection.get(id).entityType,
                     id: id,
                 };
             });
 
+			logger.debug(`actionSend(): targets → ${targets}`);
             Espo.Ajax
                 .postRequest(this.model.entityType + '/action/sendCancellation', {
                     id: this.model.id,
@@ -195,6 +214,7 @@ define('crm:views/meeting/modals/send-cancellation', ['views/modal', 'collection
                 .catch(() => {
                     this.enableButton('send');
                 });
+				logger.debug('<<< Exiting actionSend()');
         },
     });
 });
