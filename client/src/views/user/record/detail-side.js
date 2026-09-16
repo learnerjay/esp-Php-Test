@@ -27,13 +27,16 @@
  ************************************************************************/
 
 import DetailSideRecordView from 'views/record/detail-side';
+const logger = console;
 
 export default class UserDetailSideRecordView extends DetailSideRecordView {
 
     setupPanels() {
+		logger.info('>>> Entering setupPanels()');
         super.setupPanels();
 
         const userModel = /** @type {import('modules/user').default} */this.model;
+		logger.debug(`setupPanels(): userModel → ${userModel}`);
 
         if (userModel.isApi() || userModel.isSystem()) {
             this.hidePanel('activities', true);
@@ -45,6 +48,7 @@ export default class UserDetailSideRecordView extends DetailSideRecordView {
         }
 
         const showActivities = this.getAcl().checkPermission('userCalendar', userModel);
+		logger.debug(`setupPanels(): showActivities → ${showActivities}`);
 
         if (
             !showActivities &&
@@ -76,5 +80,6 @@ export default class UserDetailSideRecordView extends DetailSideRecordView {
         if (userModel) {
             this.hidePanel('tasks', true);
         }
+		logger.info('<<< Exiting setupPanels()');
     }
 }

@@ -28,6 +28,7 @@
 
 
 import BaseNotificationItemView from 'views/notification/items/base';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class GroupNoteNotificationItemView extends BaseNotificationItemView {
@@ -51,22 +52,27 @@ export default class GroupNoteNotificationItemView extends BaseNotificationItemV
     `
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             ...super.data(),
         };
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         const newCount = this.model.attributes.groupedUnreadCount ?? 0;
 
         this.messageData['number'] = newCount.toString();
 
         this.messageName = 'groupEmailsReceivedNew';
 
+		logger.debug(`setup(): this.messageName → ${this.messageName}`);
         if (newCount === 0) {
             this.messageName = 'groupEmailsReceived';
         }
 
         this.createMessage();
+		logger.info('<<< Exiting setup()');
     }
 }

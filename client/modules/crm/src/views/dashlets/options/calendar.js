@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -31,20 +32,25 @@ define('crm:views/dashlets/options/calendar', ['views/dashlets/options/base'], f
     return Dep.extend({
 
         setup: function () {
+			logger.info('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
             this.manageFields();
             this.listenTo(this.model, 'change:mode', this.manageFields, this);
+			logger.info('<<< Exiting setup()');
         },
 
 
         init: function () {
+			logger.info('>>> Entering init()');
             Dep.prototype.init.call(this);
 
             this.fields.enabledScopeList.options = this.getConfig().get('calendarEntityList') || [];
+			logger.info('<<< Exiting init()');
         },
 
         manageFields: function (model, value, o) {
+			logger.info(`>>> Entering manageFields(model=${model},value=${value},o=${o})`);
             if (this.model.get('mode') === 'timeline') {
                 this.showField('users');
             } else {
@@ -63,6 +69,7 @@ define('crm:views/dashlets/options/calendar', ['views/dashlets/options/base'], f
                 }
 
                 this.hideField('teams');
+				logger.info(`<<< Exiting manageFields(model=${model},value=${value},o=${o})`);
             }
         },
     });

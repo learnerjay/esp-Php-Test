@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 /**
  * A navbar item.
@@ -41,6 +42,8 @@ class SiteNavbarItemView extends View {
      * @return {boolean}
      */
     isAvailable() {
+		logger.info('>>> Entering isAvailable()');
+		logger.info('<<< Exiting isAvailable()');
         return true;
     }
 }

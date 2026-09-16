@@ -29,6 +29,7 @@
 import type {SelectRelatedFilters, SelectRelatedHandler as SelectRelatedHandlerInterface} from 'contracts/relation';
 import type ViewHelper from 'view-helper';
 import type Model from 'model';
+const logger = console;
 
 /**
  * Prepares filters for selecting records to relate.
@@ -45,6 +46,7 @@ abstract class SelectRelatedHandler<M extends Model = Model> implements SelectRe
      * @internal
      */
     constructor(viewHelper: ViewHelper) {
+		logger.info(`>>> Entering constructor(viewHelper=${viewHelper})`);
         this.viewHelper = viewHelper;
     }
 
@@ -55,9 +57,11 @@ abstract class SelectRelatedHandler<M extends Model = Model> implements SelectRe
      * @return {Promise<SelectRelatedFilters>} Filters.
      */
     async getFilters(model: M): Promise<SelectRelatedFilters> {
+		logger.info(`>>> Entering getFilters(model=${model})`);
         // noinspection BadExpressionStatementJS
         model;
 
+		logger.info(`<<< Exiting getFilters(model=${model})`);
         return {};
     }
 }

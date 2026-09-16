@@ -31,6 +31,7 @@
 import ListRecordView from 'views/record/list';
 import MassActionHelper from 'helpers/mass-action';
 import Ui from 'ui';
+const logger = console;
 
 class EmailListRecordView extends ListRecordView {
 
@@ -54,6 +55,7 @@ class EmailListRecordView extends ListRecordView {
     ]
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         if (this.collection.url === this.entityType) {
@@ -124,6 +126,7 @@ class EmailListRecordView extends ListRecordView {
 
         this.listenTo(this.collection, 'moving-to-archive', (id, keep) => {
             const model = this.collection.get(id);
+			logger.debug(`setup(): model → ${model}`);
 
             if (model) {
                 model.attributes.groupFolderId ?
@@ -147,17 +150,21 @@ class EmailListRecordView extends ListRecordView {
         });
 
         this.toRemoveIdList = [];
+		logger.debug(`setup(): this.toRemoveIdList → ${this.toRemoveIdList}`);
     }
 
     /**
      * @internal
      */
     removeQueuedRecord() {
+		logger.info('>>> Entering removeQueuedRecord()');
         this.toRemoveIdList.forEach(id => this.removeRecordFromList(id));
+		logger.info('<<< Exiting removeQueuedRecord()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     massActionMarkAsRead() {
+		logger.info('>>> Entering massActionMarkAsRead()');
         const ids = [];
 
         for (const i in this.checkedList) {
@@ -168,15 +175,18 @@ class EmailListRecordView extends ListRecordView {
 
         ids.forEach(id => {
             const model = this.collection.get(id);
+			logger.debug(`massActionMarkAsRead(): model → ${model}`);
 
             if (model) {
                 model.set('isRead', true);
+				logger.info('<<< Exiting massActionMarkAsRead()');
             }
         });
     }
 
     // noinspection JSUnusedGlobalSymbols
     massActionMarkAsNotRead() {
+		logger.info('>>> Entering massActionMarkAsNotRead()');
         const ids = [];
 
         for (const i in this.checkedList) {
@@ -187,14 +197,17 @@ class EmailListRecordView extends ListRecordView {
 
         ids.forEach(id => {
             const model = this.collection.get(id);
+			logger.debug(`massActionMarkAsNotRead(): model → ${model}`);
 
             if (model) {
                 model.set('isRead', false);
+				logger.info('<<< Exiting massActionMarkAsNotRead()');
             }
         });
     }
 
     massActionMarkAsImportant() {
+		logger.info('>>> Entering massActionMarkAsImportant()');
         const ids = [];
 
         for (const i in this.checkedList) {
@@ -205,14 +218,17 @@ class EmailListRecordView extends ListRecordView {
 
         ids.forEach(id => {
             const model = this.collection.get(id);
+			logger.debug(`massActionMarkAsImportant(): model → ${model}`);
 
             if (model) {
                 model.set('isImportant', true);
+				logger.info('<<< Exiting massActionMarkAsImportant()');
             }
         });
     }
 
     massActionMarkAsNotImportant() {
+		logger.info('>>> Entering massActionMarkAsNotImportant()');
         const ids = [];
 
         for (const i in this.checkedList) {
@@ -223,15 +239,18 @@ class EmailListRecordView extends ListRecordView {
 
         ids.forEach(id => {
             const model = this.collection.get(id);
+			logger.debug(`massActionMarkAsNotImportant(): model → ${model}`);
 
             if (model) {
                 model.set('isImportant', false);
+				logger.info('<<< Exiting massActionMarkAsNotImportant()');
             }
         });
     }
 
     // noinspection JSUnusedGlobalSymbols
     massActionMoveToTrash() {
+		logger.info('>>> Entering massActionMoveToTrash()');
         const ids = [];
 
         for (const i in this.checkedList) {
@@ -253,10 +272,12 @@ class EmailListRecordView extends ListRecordView {
 
             this.uncheckRecord(id, true);
         });
+		logger.info('<<< Exiting massActionMoveToTrash()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     massActionRetrieveFromTrash() {
+		logger.info('>>> Entering massActionRetrieveFromTrash()');
         const ids = [];
 
         for (const i in this.checkedList) {
@@ -278,16 +299,21 @@ class EmailListRecordView extends ListRecordView {
 
             this.uncheckRecord(id, true);
         });
+		logger.info('<<< Exiting massActionRetrieveFromTrash()');
     }
 
     /**
      * @param {string} folderId
      */
     async massMoveToFolder(folderId) {
+		logger.info(`>>> Entering massMoveToFolder(folderId=${folderId})`);
         const params = this.getMassActionSelectionPostData();
         const helper = new MassActionHelper(this);
+		const _start_massMoveToFolder_286 = Date.now();
+		logger.debug(`massMoveToFolder(folderId=${folderId}): helper → ${helper}`);
         const idle = !!params.searchParams && helper.checkIsIdle();
 
+		logger.debug(`massMoveToFolder(folderId=${folderId}): idle → ${idle}`);
         Espo.Ui.notify(this.translate('pleaseWait', 'messages'));
 
         /** @type {{id?: string, count?: number}} */
@@ -299,11 +325,13 @@ class EmailListRecordView extends ListRecordView {
             data: {folderId: folderId},
         });
 
+		logger.debug(`massMoveToFolder(folderId=${folderId}): result → ${result}`);
         Espo.Ui.notify();
 
         if (result.id) {
             const view = await helper.process(result.id, 'moveToFolder')
 
+			logger.debug(`massMoveToFolder(folderId=${folderId}): view → ${view}`);
             this.listenToOnce(view, 'close:success', async () => {
                 await this.collection.fetch();
 
@@ -328,12 +356,14 @@ class EmailListRecordView extends ListRecordView {
 
             Espo.Ui.info(this.translate('Moved to Archive', 'labels', 'Email'));
 
+			logger.debug(`massMoveToFolder(folderId=${folderId}): API call took ${Date.now() - _start_massMoveToFolder_286} ms`);
             return;
         }
 
         await this.collection.fetch()
 
         Espo.Ui.success(this.translate('Done'));
+		logger.info(`<<< Exiting massMoveToFolder(folderId=${folderId})`);
     }
 
     /**
@@ -341,11 +371,14 @@ class EmailListRecordView extends ListRecordView {
      * @return {string|null|undefined}
      */
     getSelectedFolderId() {
+		logger.info('>>> Entering getSelectedFolderId()');
+		logger.info('<<< Exiting getSelectedFolderId()');
         return this.rootData.selectedFolderId;
     }
 
     // noinspection JSUnusedGlobalSymbols
     massActionMoveToFolder() {
+		logger.info('>>> Entering massActionMoveToFolder()');
         const selectedFolderId = this.getSelectedFolderId();
 
         this.createView('dialog', 'views/email-folder/modals/select-folder', {
@@ -355,6 +388,7 @@ class EmailListRecordView extends ListRecordView {
             currentFolderId: this.rootData.selectedFolderId,
         }, view => {
             view.render();
+			logger.debug(`massActionMoveToFolder(): selectedFolderId → ${selectedFolderId}`);
 
             this.listenToOnce(view, 'select', async folderId => {
                 this.clearView('dialog');
@@ -370,55 +404,73 @@ class EmailListRecordView extends ListRecordView {
 
     // noinspection JSUnusedGlobalSymbols
     massActionMoveToArchive() {
+		logger.info('>>> Entering massActionMoveToArchive()');
         this.massMoveToFolder('archive');
+		logger.info('<<< Exiting massActionMoveToArchive()');
     }
 
     actionMarkAsImportant(data) {
+		logger.info(`>>> Entering actionMarkAsImportant(data=${data})`);
         data = data || {};
 
+		logger.debug(`actionMarkAsImportant(data=${data}): data → ${data}`);
         const id = data.id;
+		logger.debug(`actionMarkAsImportant(data=${data}): id → ${id}`);
 
         Espo.Ajax.postRequest('Email/inbox/important', {id: id});
 
         const model = this.collection.get(id);
+		logger.debug(`actionMarkAsImportant(data=${data}): model → ${model}`);
 
         if (model) {
             model.set('isImportant', true);
+			logger.info(`<<< Exiting actionMarkAsImportant(data=${data})`);
         }
     }
 
     actionMarkAsNotImportant(data) {
+		logger.info(`>>> Entering actionMarkAsNotImportant(data=${data})`);
         data = data || {};
 
+		logger.debug(`actionMarkAsNotImportant(data=${data}): data → ${data}`);
         const id = data.id;
+		logger.debug(`actionMarkAsNotImportant(data=${data}): id → ${id}`);
 
         Espo.Ajax.deleteRequest('Email/inbox/important', {id: id});
 
         const model = this.collection.get(id);
+		logger.debug(`actionMarkAsNotImportant(data=${data}): model → ${model}`);
 
         if (model) {
             model.set('isImportant', false);
+			logger.info(`<<< Exiting actionMarkAsNotImportant(data=${data})`);
         }
     }
 
     async actionMarkAllAsRead() {
+		logger.info('>>> Entering actionMarkAllAsRead()');
         this.collection.trigger('all-marked-read');
 
         const ids = this.collection.models.map(m => m.id);
+		logger.debug(`actionMarkAllAsRead(): ids → ${ids}`);
 
         await Espo.Ajax.postRequest('Email/inbox/read', {all: true});
 
         const models = this.collection.models.filter(m => ids.includes(m.id));
+		logger.debug(`actionMarkAllAsRead(): models → ${models}`);
 
         models.forEach(model => {
             model.set('isRead', true, {sync: true});
         });
+		logger.info('<<< Exiting actionMarkAllAsRead()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionMoveToArchive(data) {
+		logger.info(`>>> Entering actionMoveToArchive(data=${data})`);
         const id = data.id;
 
+		logger.debug(`actionMoveToArchive(data=${data}): id → ${id}`);
         Espo.Ui.notifyWait();
 
         Espo.Ajax
@@ -428,11 +480,14 @@ class EmailListRecordView extends ListRecordView {
 
                 this.collection.trigger('moving-to-archive', id);
             });
+			logger.info(`<<< Exiting actionMoveToArchive(data=${data})`);
     }
 
     actionMoveToTrash(data) {
+		logger.info(`>>> Entering actionMoveToTrash(data=${data})`);
         const id = data.id;
 
+		logger.debug(`actionMoveToTrash(data=${data}): id → ${id}`);
         Espo.Ui.notifyWait();
 
         Espo.Ajax
@@ -442,12 +497,15 @@ class EmailListRecordView extends ListRecordView {
 
                 this.collection.trigger('moving-to-trash', id);
             });
+			logger.info(`<<< Exiting actionMoveToTrash(data=${data})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionRetrieveFromTrash(data) {
+		logger.info(`>>> Entering actionRetrieveFromTrash(data=${data})`);
         const id = data.id;
 
+		logger.debug(`actionRetrieveFromTrash(data=${data}): id → ${id}`);
         Espo.Ui.notifyWait();
 
         this.retrieveFromTrash(id)
@@ -456,6 +514,7 @@ class EmailListRecordView extends ListRecordView {
 
                 this.collection.trigger('retrieving-from-trash', id);
             });
+			logger.info(`<<< Exiting actionRetrieveFromTrash(data=${data})`);
     }
 
     /**
@@ -463,10 +522,13 @@ class EmailListRecordView extends ListRecordView {
      * @return {Promise}
      */
     retrieveFromTrash(id) {
+		logger.info(`>>> Entering retrieveFromTrash(id=${id})`);
+		logger.info(`<<< Exiting retrieveFromTrash(id=${id})`);
         return Espo.Ajax.deleteRequest('Email/inbox/inTrash', {id: id});
     }
 
     massRetrieveFromTrashMoveToFolder(folderId) {
+		logger.info(`>>> Entering massRetrieveFromTrashMoveToFolder(folderId=${folderId})`);
         const ids = [];
 
         for (const i in this.checkedList) {
@@ -493,8 +555,10 @@ class EmailListRecordView extends ListRecordView {
      * @todo Use one API request.
      */
     actionRetrieveFromTrashMoveToFolder(data) {
+		logger.info(`>>> Entering actionRetrieveFromTrashMoveToFolder(data=${data})`);
         const id = data.id;
         const folderId = data.folderId;
+		logger.debug(`actionRetrieveFromTrashMoveToFolder(data=${data}): id → ${id}`);
 
         Espo.Ui.notifyWait();
 
@@ -504,6 +568,7 @@ class EmailListRecordView extends ListRecordView {
             })
             .then(() => {
                 this.collection.fetch().then(() => {
+					const _start_actionRetrieveFromTrashMoveToFolder_495 = Date.now();
                     Espo.Ui.success(this.translate('Done'));
                 });
             });
@@ -515,12 +580,16 @@ class EmailListRecordView extends ListRecordView {
      * @return {Promise}
      */
     moveToFolder(id, folderId) {
+		logger.info(`>>> Entering moveToFolder(id=${id},folderId=${folderId})`);
+		logger.info(`<<< Exiting moveToFolder(id=${id},folderId=${folderId})`);
         return Espo.Ajax.postRequest(`Email/inbox/folders/${folderId}`, {id: id});
     }
 
     actionMoveToFolder(data) {
+		logger.info(`>>> Entering actionMoveToFolder(data=${data})`);
         const id = data.id;
         const folderId = data.folderId;
+		logger.debug(`actionMoveToFolder(data=${data}): id → ${id}`);
 
         if (folderId) {
             Espo.Ui.notifyWait();
@@ -539,10 +608,13 @@ class EmailListRecordView extends ListRecordView {
                         .then(() => Espo.Ui.success(this.translate('Done')));
                 });
 
+			const _start_actionMoveToFolder_521 = Date.now();
             return;
         }
 
+		logger.debug(`actionMoveToFolder(data=${data}): API call took ${Date.now() - _start_actionMoveToFolder_521} ms`);
         const model = this.collection.get(id);
+		logger.debug(`actionMoveToFolder(data=${data}): model → ${model}`);
 
         if (!model) {
             return;
@@ -579,19 +651,24 @@ class EmailListRecordView extends ListRecordView {
      * @param {{id: string}} data
      */
     actionMarkAsRead(data) {
+		logger.info(`>>> Entering actionMarkAsRead(data=${data})`);
         const id = data.id;
 
+		logger.debug(`actionMarkAsRead(data=${data}): id → ${id}`);
         const model = this.collection.get(id);
+		logger.debug(`actionMarkAsRead(data=${data}): model → ${model}`);
 
         Espo.Ajax.postRequest('Email/inbox/read', {ids: [id]});
 
         if (model) {
             model.set('isRead', true);
+			logger.info(`<<< Exiting actionMarkAsRead(data=${data})`);
         }
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionSend(data) {
+		logger.info(`>>> Entering actionSend(data=${data})`);
         const id = data.id;
 
         this.confirm({
@@ -599,6 +676,8 @@ class EmailListRecordView extends ListRecordView {
             confirmText: this.translate('Send', 'labels', 'Email'),
         }).then(() => {
             const model = this.collection.get(id);
+			logger.debug(`actionSend(data=${data}): id → ${id}`);
+			logger.debug(`actionSend(data=${data}): model → ${model}`);
 
             if (!model) {
                 return;
@@ -621,10 +700,12 @@ class EmailListRecordView extends ListRecordView {
                 }
             );
         });
+		logger.info(`<<< Exiting actionSend(data=${data})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     toggleMassMarkAsImportant() {
+		logger.info('>>> Entering toggleMassMarkAsImportant()');
         const allImportant = !this.checkedList
             .map(id => this.collection.get(id))
             .find(m => !m.get('isImportant'));
@@ -636,12 +717,14 @@ class EmailListRecordView extends ListRecordView {
         }
 
         this.massActionMarkAsImportant();
+		logger.info('<<< Exiting toggleMassMarkAsImportant()');
     }
 
     /**
      * @private
      */
     controlEmailMassActionsVisibility() {
+		logger.info('>>> Entering controlEmailMassActionsVisibility()');
         const moveToArchive =
             this.rootData.selectedFolderId !== 'trash' &&
             this.rootData.selectedFolderId !== 'archive' &&
@@ -678,6 +761,7 @@ class EmailListRecordView extends ListRecordView {
             this.showMassAction('retrieveFromTrash');
         } else {
             this.hideMassAction('retrieveFromTrash');
+			logger.info('<<< Exiting controlEmailMassActionsVisibility()');
         }
     }
 }

@@ -46,6 +46,7 @@ import Ajax from 'ajax';
 import type MassUpdateModalView from 'views/modals/mass-update';
 
 import type {Button, DropdownItem, MassActionItem} from 'views/record/list';
+const logger = console;
 
 /**
  * List view options.
@@ -247,6 +248,8 @@ abstract class ListBaseRecordView<
 
     constructor(options: S['options'] & {collection: S['collection']}) {
         super(options);
+		logger.info(`>>> Entering constructor(options=${options})`);
+		logger.info(`<<< Exiting constructor(options=${options})`);
     }
 
     protected template: string = 'record/list'
@@ -608,29 +611,37 @@ abstract class ListBaseRecordView<
     protected _rowActionHandlers: Record<string, any>
 
     focusOnList() {
+		logger.info('>>> Entering focusOnList()');
         const element = this.element.querySelector<HTMLElement>('.list');
 
+		logger.debug(`focusOnList(): element → ${element}`);
         if (!element) {
             return;
         }
 
         element.focus({preventScroll: true});
+		logger.info('<<< Exiting focusOnList()');
     }
 
     private goToPage(page: 'first' | 'last' | 'next' | 'previous' | 'current') {
+		logger.info(`>>> Entering goToPage(page=${page})`);
         Ui.notifyWait();
 
+		const _start_goToPage_620 = Date.now();
         const onSync = () => {
+			logger.info('>>> Entering onSync()');
             Ui.notify();
 
             this.trigger('after:paginate');
             this.focusOnList();
+			logger.info('<<< Exiting onSync()');
         };
 
         if (page === 'current') {
             this.collection.fetch().then(() => onSync());
             this.deactivate();
 
+			logger.debug(`goToPage(page=${page}): API call took ${Date.now() - _start_goToPage_620} ms`);
             return;
         }
 
@@ -646,11 +657,14 @@ abstract class ListBaseRecordView<
 
         this.trigger('paginate');
         this.deactivate();
+		logger.info(`<<< Exiting goToPage(page=${page})`);
     }
 
     private checkboxClick(element: HTMLInputElement, checked: boolean) {
+		logger.info(`>>> Entering checkboxClick(element=${element},checked=${checked})`);
         const id = element.dataset.id as string;
 
+		logger.debug(`checkboxClick(element=${element},checked=${checked}): id → ${id}`);
         if (checked) {
             this._checkRecord(id as string, element);
 
@@ -658,33 +672,42 @@ abstract class ListBaseRecordView<
         }
 
         this._uncheckRecord(id as string, element);
+		logger.info(`<<< Exiting checkboxClick(element=${element},checked=${checked})`);
     }
 
     protected async resetCustomOrder() {
+		logger.info('>>> Entering resetCustomOrder()');
         this.collection.offset = 0;
         this.collection.resetOrderToDefault();
+		const _start_resetCustomOrder_663 = Date.now();
         this.collection.trigger('order-changed');
 
+		logger.info('<<< Exiting resetCustomOrder()');
         await this.collection.fetch();
 
         this.trigger('sort', {
             orderBy: this.collection.orderBy,
             order: this.collection.order,
         });
+		logger.debug(`resetCustomOrder(): API call took ${Date.now() - _start_resetCustomOrder_663} ms`);
     }
 
     protected toggleSort(orderBy: string) {
+		logger.info(`>>> Entering toggleSort(orderBy=${orderBy})`);
         let asc = true;
 
+		logger.debug(`toggleSort(orderBy=${orderBy}): asc → ${asc}`);
         if (orderBy === this.collection.orderBy && this.collection.order === 'asc') {
             asc = false;
         }
 
         const order = asc ? 'asc' : 'desc';
+		logger.debug(`toggleSort(orderBy=${orderBy}): order → ${order}`);
 
         Ui.notifyWait();
 
         const maxSizeLimit = this.getConfig().get('recordListMaxSizeLimit') || 200;
+		logger.debug(`toggleSort(orderBy=${orderBy}): maxSizeLimit → ${maxSizeLimit}`);
 
         while (this.collection.length > maxSizeLimit) {
             this.collection.pop();
@@ -703,22 +726,28 @@ abstract class ListBaseRecordView<
         this.collection.trigger('order-changed');
 
         this.deactivate();
+		logger.info(`<<< Exiting toggleSort(orderBy=${orderBy})`);
     }
 
     /**
      * @internal
      */
     toShowStickyBar(): boolean {
+		logger.info('>>> Entering toShowStickyBar()');
+		logger.info('<<< Exiting toShowStickyBar()');
         return this.getCheckedIds().length > 0 || this.isAllResultChecked() || this.pagination;
     }
 
     private initStickyBar() {
+		logger.info('>>> Entering initStickyBar()');
         this._stickyBarHelper = new StickyBarHelper(this, {
             force: this.forceStickyBar,
         });
+		logger.info('<<< Exiting initStickyBar()');
     }
 
     protected showActions() {
+		logger.info('>>> Entering showActions()');
         this.$el.find('.actions-button').removeClass('hidden');
 
         if (
@@ -728,22 +757,27 @@ abstract class ListBaseRecordView<
         ) {
             if (!this._stickyBarHelper) {
                 this.initStickyBar();
+				logger.info('<<< Exiting showActions()');
             }
         }
     }
 
     protected hideActions() {
+		logger.info('>>> Entering hideActions()');
         this.$el.find('.actions-button').addClass('hidden');
 
         if (this._stickyBarHelper && (!this.pagination || this.forceStickyBar)) {
             this._stickyBarHelper.hide();
+			logger.info('<<< Exiting hideActions()');
         }
     }
 
     protected selectAllHandler(isChecked: boolean = false) {
+		logger.info(`>>> Entering selectAllHandler(isChecked=${isChecked})`);
         this.checkedList = [];
 
         if (isChecked) {
+			logger.debug(`selectAllHandler(isChecked=${isChecked}): this.checkedList → ${this.checkedList}`);
             this.$el.find('input.record-checkbox').prop('checked', true);
 
             this.showActions();
@@ -766,11 +800,14 @@ abstract class ListBaseRecordView<
         }
 
         this.trigger('check');
+		logger.info(`<<< Exiting selectAllHandler(isChecked=${isChecked})`);
     }
 
     protected data(): Record<string, any> {
+		logger.info('>>> Entering data()');
         const moreCount = this.collection.total - this.collection.length - this.collection.offset;
         let checkAllResultDisabled = this.checkAllResultDisabled;
+		logger.debug(`data(): checkAllResultDisabled → ${checkAllResultDisabled}`);
 
         if (!this.massActionsDisabled) {
             if (!this.checkAllResultMassActionList.length) {
@@ -791,6 +828,7 @@ abstract class ListBaseRecordView<
 
         if (!topBar && this.pagination && !this.collection.length && this.collection.offset > 0) {
             topBar = true;
+			logger.debug(`data(): topBar → ${topBar}`);
         }
 
         if (this.forceStickyBar) {
@@ -816,6 +854,7 @@ abstract class ListBaseRecordView<
 
         const checkboxColumnWidth = (this.checkboxColumnWidth * this._fontSizeFactor).toString() + 'px';
 
+		logger.info('<<< Exiting data()');
         return {
             scope: this.scope,
             collectionLength: this.collection.models.length,
@@ -851,29 +890,39 @@ abstract class ListBaseRecordView<
      * @since 10.0.4
      */
     protected isRecordStared(id: string): boolean {
+		logger.info(`>>> Entering isRecordStared(id=${id})`);
+		logger.info(`<<< Exiting isRecordStared(id=${id})`);
         return this.hasStars && this.collection.get(id) ?
             this.collection.get(id)?.attributes[this.starredAttribute] :
             false;
     }
 
     protected init() {
+		logger.info('>>> Entering init()');
         this.type = this.options.type || this.type;
 
         this.listLayout = this.options.listLayout || this.listLayout || null;
+		logger.debug(`init(): this.type → ${this.type}`);
         this.multiListLayout = this.options.multiListLayout || this.multiListLayout || null;
 
+		logger.debug(`init(): this.listLayout → ${this.listLayout}`);
         this.layoutName = this.options.layoutName || this.layoutName || this.type;
         this.layoutScope = this.options.layoutScope || this.layoutScope;
+		logger.debug(`init(): this.multiListLayout → ${this.multiListLayout}`);
         this.layoutAclDisabled = this.options.layoutAclDisabled || this.layoutAclDisabled;
         this.headerDisabled = this.options.headerDisabled || this.headerDisabled;
+		logger.debug(`init(): this.layoutName → ${this.layoutName}`);
         this.noDataDisabled = this.options.noDataDisabled || this.noDataDisabled;
 
+		logger.debug(`init(): this.layoutScope → ${this.layoutScope}`);
         if (!this.collectionEventSyncList) {
             this.collectionEventSyncList = [];
         } else {
             this.collectionEventSyncList = [...this.collectionEventSyncList];
+			logger.debug(`init(): this.headerDisabled → ${this.headerDisabled}`);
         }
 
+		logger.debug(`init(): this.noDataDisabled → ${this.noDataDisabled}`);
         if (!this.headerDisabled) {
             this.header = _.isUndefined(this.options.header) ? this.header : this.options.header;
         } else {
@@ -881,15 +930,18 @@ abstract class ListBaseRecordView<
         }
 
         this.pagination = this.options.pagination == null ? this.pagination : this.options.pagination;
+		logger.debug(`init(): this.header → ${this.header}`);
 
         if (this.paginationDisabled) {
             this.pagination = false;
         }
 
+		logger.debug(`init(): this.pagination → ${this.pagination}`);
         if (this.options.columnResize !== undefined) {
             this.columnResize = this.options.columnResize;
         }
 
+		logger.debug(`init(): this.columnResize → ${this.columnResize}`);
         this.checkboxes = _.isUndefined(this.options.checkboxes) ? this.checkboxes :
             this.options.checkboxes;
         this.selectable = _.isUndefined(this.options.selectable) ? this.selectable :
@@ -905,27 +957,35 @@ abstract class ListBaseRecordView<
 
         this.massActionsDisabled = this.options.massActionsDisabled || this.massActionsDisabled;
         this.portalLayoutDisabled = this.options.portalLayoutDisabled || this.portalLayoutDisabled;
+		logger.debug(`init(): this.massActionsDisabled → ${this.massActionsDisabled}`);
 
         if (this.massActionsDisabled && !this.selectable) {
+			logger.debug(`init(): this.portalLayoutDisabled → ${this.portalLayoutDisabled}`);
             this.checkboxes = false;
         }
 
+		logger.debug(`init(): this.checkboxes → ${this.checkboxes}`);
         this.rowActionsDisabled = this.options.rowActionsDisabled || this.rowActionsDisabled;
 
         this.dropdownItemList = Utils.cloneDeep(
             this.options.dropdownItemList || this.dropdownItemList);
 
+		logger.debug(`init(): this.rowActionsDisabled → ${this.rowActionsDisabled}`);
         if ('buttonsDisabled' in this.options) {
             this.buttonsDisabled = this.options.buttonsDisabled as boolean;
         }
 
+		logger.debug(`init(): this.buttonsDisabled → ${this.buttonsDisabled}`);
         if ('checkAllResultDisabled' in this.options) {
             this.checkAllResultDisabled = this.options.checkAllResultDisabled as boolean;
         }
 
+		logger.debug(`init(): this.checkAllResultDisabled → ${this.checkAllResultDisabled}`);
         this.rootData = this.options.rootData || {};
 
+		logger.debug(`init(): this.rootData → ${this.rootData}`);
         this._fontSizeFactor = this.getThemeManager().getFontSizeFactor();
+		logger.info('<<< Exiting init()');
     }
 
     /**
@@ -934,9 +994,11 @@ abstract class ListBaseRecordView<
      * @param {string} id A record ID.
      */
     getModelScope(id: string): string | null {
+		logger.info(`>>> Entering getModelScope(id=${id})`);
         // noinspection BadExpressionStatementJS
         id;
 
+		logger.info(`<<< Exiting getModelScope(id=${id})`);
         return this.scope;
     }
 
@@ -944,9 +1006,11 @@ abstract class ListBaseRecordView<
      * Select all results.
      */
     selectAllResult() {
+		logger.info('>>> Entering selectAllResult()');
         this.allResultIsChecked = true;
 
         this.hideActions();
+		logger.debug(`selectAllResult(): this.allResultIsChecked → ${this.allResultIsChecked}`);
 
         this.$el.find('input.record-checkbox').prop('checked', true).attr('disabled', 'disabled');
         this.$selectAllCheckbox.prop('checked', true);
@@ -967,15 +1031,18 @@ abstract class ListBaseRecordView<
         this.$el.find('.list > table tbody tr').removeClass('active');
 
         this.trigger('select-all-results');
+		logger.info('<<< Exiting selectAllResult()');
     }
 
     /**
      * Unselect all results.
      */
     unselectAllResult() {
+		logger.info('>>> Entering unselectAllResult()');
         this.allResultIsChecked = false;
 
         this.$el.find('input.record-checkbox').prop('checked', false).removeAttr('disabled');
+		logger.debug(`unselectAllResult(): this.allResultIsChecked → ${this.allResultIsChecked}`);
         this.$selectAllCheckbox.prop('checked', false);
 
         this.massActionList.forEach(item => {
@@ -983,6 +1050,7 @@ abstract class ListBaseRecordView<
                 !this.checkAllResultMassActionList.includes(item) &&
                 !(this.massActionDefs[item] || {}).hidden
             ) {
+				logger.info('<<< Exiting unselectAllResult()');
                 this.$el
                     .find(`div.list-buttons-container .actions-menu li a.mass-action[data-action="${item}"]`)
                     .parent()
@@ -992,6 +1060,7 @@ abstract class ListBaseRecordView<
     }
 
     protected deactivate() {
+		logger.info('>>> Entering deactivate()');
         this.element?.querySelectorAll('.pagination a').forEach(element => {
             element.classList.add('disabled');
         });
@@ -999,6 +1068,7 @@ abstract class ListBaseRecordView<
         this.element?.querySelectorAll('a.sort').forEach(element => {
             element.classList.add('disabled');
         });
+		logger.info('<<< Exiting deactivate()');
     }
 
     /**
@@ -1009,6 +1079,7 @@ abstract class ListBaseRecordView<
      * @param [fieldList] A field list.
      */
     async export(data?: Record<string, unknown>, url?: string, fieldList?: string[]) {
+		logger.info(`>>> Entering export(data=${data},url=${url},fieldList=${fieldList})`);
         if (!data) {
             data = {
                 entityType: this.entityType,
@@ -1025,6 +1096,7 @@ abstract class ListBaseRecordView<
 
         url = url || 'Export';
 
+		logger.debug(`export(data=${data},url=${url},fieldList=${fieldList}): url → ${url}`);
         const o = {
             scope: this.entityType,
         } as any;
@@ -1046,10 +1118,14 @@ abstract class ListBaseRecordView<
         }
 
         const helper = new ExportHelper(this);
+		logger.debug(`export(data=${data},url=${url},fieldList=${fieldList}): helper → ${helper}`);
         const idle = this.allResultIsChecked && helper.checkIsIdle(this.collection.total);
+		logger.debug(`export(data=${data},url=${url},fieldList=${fieldList}): idle → ${idle}`);
 
         const proceedDownload = (attachmentId: string) => {
+			logger.info(`>>> Entering proceedDownload(attachmentId=${attachmentId})`);
             window.location.href = `${this.getBasePath()}?entryPoint=download&id=${attachmentId}`;
+			logger.info(`<<< Exiting proceedDownload(attachmentId=${attachmentId})`);
         };
 
         const view = await this.createView('dialogExport', 'views/export/modals/export', o);
@@ -1067,12 +1143,14 @@ abstract class ListBaseRecordView<
             Ui.notify(this.translate('pleaseWait', 'messages'));
 
             const response = await Ajax.postRequest(url, data, {timeout: 0}) as {id?: string, exportId?: string};
+			logger.debug(`export(data=${data},url=${url},fieldList=${fieldList}): response → ${response}`);
 
             Ui.notify();
 
             if (response.exportId) {
                 const view = await helper.process(response.exportId)
 
+				logger.debug(`export(data=${data},url=${url},fieldList=${fieldList}): view → ${view}`);
                 this.listenToOnce(view, 'download', id => proceedDownload(id));
 
                 return;
@@ -1086,6 +1164,7 @@ abstract class ListBaseRecordView<
         });
 
         await view.render();
+		logger.info(`<<< Exiting export(data=${data},url=${url},fieldList=${fieldList})`);
     }
 
     /**
@@ -1094,12 +1173,14 @@ abstract class ListBaseRecordView<
      * @param {string} name An action.
      */
     private massAction(name: string) {
+		logger.info(`>>> Entering massAction(name=${name})`);
         const defs = this.massActionDefs[name] || {};
 
         const handler = defs.handler;
 
         if (handler) {
             const method = defs.actionFunction || 'action' + Utils.upperCaseFirst(name);
+			logger.debug(`massAction(name=${name}): method → ${method}`);
 
             const data = {
                 entityType: this.entityType,
@@ -1109,6 +1190,7 @@ abstract class ListBaseRecordView<
 
             Espo.loader.require(handler, Handler => {
                 const handler = new Handler(this);
+				logger.debug(`massAction(name=${name}): handler → ${handler}`);
 
                 handler[method].call(handler, data);
             });
@@ -1118,12 +1200,15 @@ abstract class ListBaseRecordView<
 
         const bypassConfirmation = defs.bypassConfirmation || false;
         const confirmationMsg = defs.confirmationMessage || 'confirmation';
+		logger.debug(`massAction(name=${name}): confirmationMsg → ${confirmationMsg}`);
         const acl = defs.acl;
         const aclScope = defs.aclScope;
 
         const proceed = async () => {
+			logger.info('>>> Entering proceed()');
             if (acl || aclScope) {
                 if (!this.getAcl().check(aclScope || this.scope, acl)) {
+					const _start_proceed_1124 = Date.now();
                     Ui.error(this.translate('Access denied'));
 
                     return;
@@ -1150,6 +1235,7 @@ abstract class ListBaseRecordView<
             data.entityType = this.entityType;
 
             const waitMessage = defs.waitMessage || 'pleaseWait';
+			logger.debug(`proceed(): waitMessage → ${waitMessage}`);
 
             Ui.notify(this.translate(waitMessage, 'messages', this.scope));
 
@@ -1162,13 +1248,18 @@ abstract class ListBaseRecordView<
             const result: any = await Ajax.postRequest(url, data);
 
             const successMessage = result.successMessage || defs.successMessage || 'done';
+			logger.debug(`proceed(): successMessage → ${successMessage}`);
 
             await this.collection.fetch();
+			const _start_massAction_1096 = Date.now();
+			logger.debug(`massAction(name=${name}): API call took ${Date.now() - _start_massAction_1096} ms`);
 
             let message = this.translate(successMessage, 'messages', this.scope);
+			logger.debug(`proceed(): message → ${message}`);
 
             if ('count' in result) {
                 message = message.replace('{count}', result.count);
+				logger.debug(`proceed(): API call took ${Date.now() - _start_proceed_1124} ms`);
             }
 
             Ui.success(message);
@@ -1182,6 +1273,7 @@ abstract class ListBaseRecordView<
         }
 
         proceed();
+		logger.info(`<<< Exiting massAction(name=${name})`);
     }
 
     /**
@@ -1190,16 +1282,20 @@ abstract class ListBaseRecordView<
      * @since 9.2.0
      */
     getWhereForAllResult(): WhereItem[] {
+		logger.info('>>> Entering getWhereForAllResult()');
         const where = [...this.collection.getWhere()];
 
+		logger.debug(`getWhereForAllResult(): where → ${where}`);
         if (this.options.allResultWhereItem) {
             where.push(this.options.allResultWhereItem);
         }
 
+		logger.info('<<< Exiting getWhereForAllResult()');
         return where;
     }
 
     private getMassActionSelectionPostData(): Record<string, any> {
+		logger.info('>>> Entering getMassActionSelectionPostData()');
         const data = {} as any;
 
         if (this.allResultIsChecked) {
@@ -1215,11 +1311,13 @@ abstract class ListBaseRecordView<
             }
         }
 
+		logger.info('<<< Exiting getMassActionSelectionPostData()');
         return data;
     }
 
     // noinspection JSUnusedGlobalSymbols
     protected async massActionRecalculateFormula() {
+		logger.info('>>> Entering massActionRecalculateFormula()');
         let ids : string[] | null = null;
 
         const allResultIsChecked = this.allResultIsChecked;
@@ -1237,6 +1335,7 @@ abstract class ListBaseRecordView<
 
         const params = this.getMassActionSelectionPostData();
         const helper = new MassActionHelper(this);
+		logger.debug(`massActionRecalculateFormula(): helper → ${helper}`);
         const idle = !!params.searchParams && helper.checkIsIdle(this.collection.total);
 
         let result = await Ajax.postRequest('MassAction', {
@@ -1246,38 +1345,51 @@ abstract class ListBaseRecordView<
             idle: idle,
         });
 
+		logger.debug(`massActionRecalculateFormula(): idle → ${idle}`);
         result = result || {};
+		logger.debug(`massActionRecalculateFormula(): result → ${result}`);
 
         const final = async () => {
+			logger.info('>>> Entering final()');
             await this.collection.fetch();
 
+			const _start_final_1251 = Date.now();
             Ui.success(this.translate('Done'));
+			const _start_massActionRecalculateFormula_1222 = Date.now();
+			logger.debug(`massActionRecalculateFormula(): API call took ${Date.now() - _start_massActionRecalculateFormula_1222} ms`);
 
             if (allResultIsChecked) {
                 this.selectAllResult();
 
+				logger.debug(`final(): API call took ${Date.now() - _start_final_1251} ms`);
                 return;
             }
 
             ids?.forEach(id => this.checkRecord(id));
+			logger.info(`>>> Entering final(count=${count})`);
+			logger.info('<<< Exiting final()');
         };
 
         if (result.id) {
             const view = await helper.process(result.id, 'recalculateFormula')
 
+			logger.debug(`massActionRecalculateFormula(): view → ${view}`);
             this.listenToOnce(view, 'close:success', () => final());
 
             return;
         }
 
         await final();
+		logger.info('<<< Exiting massActionRecalculateFormula()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     protected async massActionRemove() {
+		logger.info('>>> Entering massActionRemove()');
         if (!this.getAcl().check(this.entityType, 'delete')) {
             Ui.error(this.translate('Access denied'));
 
+			logger.info('<<< Exiting massActionRemove()');
             return false;
         }
 
@@ -1289,6 +1401,7 @@ abstract class ListBaseRecordView<
         Ui.notifyWait();
 
         const helper = new MassActionHelper(this);
+		logger.debug(`massActionRemove(): helper → ${helper}`);
         const params = this.getMassActionSelectionPostData();
         const idle = !!params.searchParams && helper.checkIsIdle(this.collection.total);
 
@@ -1299,11 +1412,15 @@ abstract class ListBaseRecordView<
             idle: idle,
         });
 
+		logger.debug(`massActionRemove(): idle → ${idle}`);
         result = result || {};
+		logger.debug(`massActionRemove(): result → ${result}`);
 
         const afterAllResult = (count: number) => {
+			logger.info(`>>> Entering afterAllResult(count=${count})`);
             if (!count) {
                 Ui.warning(this.translate('noRecordsRemoved', 'messages'));
+				const _start_afterAllResult_1304 = Date.now();
 
                 return;
             }
@@ -1313,25 +1430,31 @@ abstract class ListBaseRecordView<
             this.collection.fetch()
                 .then(() => {
                     const msg = count === 1 ? 'massRemoveResultSingle' : 'massRemoveResult';
+					const _start_massActionRemove_1277 = Date.now();
 
+					logger.debug(`afterAllResult(count=${count}): API call took ${Date.now() - _start_afterAllResult_1304} ms`);
                     Ui.success(this.translate(msg, 'messages')
                         .replace('{count}', count.toString()));
                 });
 
+			logger.debug(`massActionRemove(): API call took ${Date.now() - _start_massActionRemove_1277} ms`);
             this.collection.trigger('after:mass-remove');
 
             Ui.notify(false);
+			logger.info(`<<< Exiting afterAllResult(count=${count})`);
         };
 
         if (result.id) {
             const view = await helper.process(result.id, 'delete')
 
+			logger.debug(`massActionRemove(): view → ${view}`);
             this.listenToOnce(view, 'close:success', result => afterAllResult(result.count));
 
             return;
         }
 
         const count = result.count;
+		logger.debug(`massActionRemove(): count → ${count}`);
 
         if (this.allResultIsChecked) {
             afterAllResult(count);
@@ -1366,10 +1489,14 @@ abstract class ListBaseRecordView<
         this.collection.trigger('after:mass-remove');
 
         const showSuccess = () => {
+			logger.info('>>> Entering showSuccess()');
             const msgKey = count === 1 ? 'massRemoveResultSingle' : 'massRemoveResult';
             const msg = this.translate(msgKey, 'messages').replace('{count}', count);
+			logger.debug(`showSuccess(): msgKey → ${msgKey}`);
+			logger.debug(`showSuccess(): msg → ${msg}`);
 
             Ui.success(msg);
+			logger.info('<<< Exiting showSuccess()');
         }
 
         showSuccess();
@@ -1377,13 +1504,16 @@ abstract class ListBaseRecordView<
 
     // noinspection JSUnusedGlobalSymbols
     protected async massActionPrintPdf() {
+		logger.info('>>> Entering massActionPrintPdf()');
         const maxCount = this.getConfig().get('massPrintPdfMaxCount');
 
+		logger.debug(`massActionPrintPdf(): maxCount → ${maxCount}`);
         if (maxCount) {
             if (this.checkedList.length > maxCount) {
                 const msg = this.translate('massPrintPdfMaxCountError', 'messages')
                     .replace('{maxCount}', maxCount.toString());
 
+				logger.debug(`massActionPrintPdf(): msg → ${msg}`);
                 Ui.error(msg);
 
                 return;
@@ -1417,12 +1547,15 @@ abstract class ListBaseRecordView<
         });
 
         await view.render();
+		logger.info('<<< Exiting massActionPrintPdf()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     protected async massActionFollow() {
+		logger.info('>>> Entering massActionFollow()');
         const count = this.checkedList.length;
 
+		logger.debug(`massActionFollow(): count → ${count}`);
         const confirmMsg = this.translate('confirmMassFollow', 'messages')
             .replace('{count}', count.toString());
 
@@ -1431,6 +1564,7 @@ abstract class ListBaseRecordView<
             confirmText: this.translate('Follow'),
         });
 
+		logger.debug(`massActionFollow(): confirmMsg → ${confirmMsg}`);
         Ui.notify(this.translate('pleaseWait', 'messages'));
 
         const result = await Ajax.postRequest('MassAction', {
@@ -1439,9 +1573,12 @@ abstract class ListBaseRecordView<
             params: this.getMassActionSelectionPostData(),
         });
 
+		logger.debug(`massActionFollow(): result → ${result}`);
         const resultCount = result.count || 0;
+		logger.debug(`massActionFollow(): resultCount → ${resultCount}`);
 
         let msg = 'massFollowResult';
+		logger.debug(`massActionFollow(): msg → ${msg}`);
 
         if (resultCount) {
             if (resultCount === 1) {
@@ -1457,12 +1594,15 @@ abstract class ListBaseRecordView<
         }
 
         Ui.warning(this.translate('massFollowZeroResult', 'messages'));
+		logger.info('<<< Exiting massActionFollow()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     protected async massActionUnfollow() {
+		logger.info('>>> Entering massActionUnfollow()');
         const count = this.checkedList.length;
 
+		logger.debug(`massActionUnfollow(): count → ${count}`);
         const confirmMsg = this.translate('confirmMassUnfollow', 'messages')
             .replace('{count}', count.toString());
 
@@ -1471,10 +1611,12 @@ abstract class ListBaseRecordView<
             confirmText: this.translate('Yes'),
         });
 
+		logger.debug(`massActionUnfollow(): confirmMsg → ${confirmMsg}`);
         Ui.notify(this.translate('pleaseWait', 'messages'));
 
         const params = this.getMassActionSelectionPostData();
         const helper = new MassActionHelper(this);
+		logger.debug(`massActionUnfollow(): helper → ${helper}`);
         const idle = !!params.searchParams && helper.checkIsIdle(this.collection.total);
 
         const result = await Ajax.postRequest('MassAction', {
@@ -1484,9 +1626,11 @@ abstract class ListBaseRecordView<
             idle: idle,
         });
 
+		logger.debug(`massActionUnfollow(): idle → ${idle}`);
         const final = (count: number) => {
             let msg = 'massUnfollowResult';
 
+			logger.debug(`final(count=${count}): msg → ${msg}`);
             if (!count) {
                 Ui.warning(
                     this.translate('massUnfollowZeroResult', 'messages')
@@ -1505,20 +1649,25 @@ abstract class ListBaseRecordView<
 
         if (result.id) {
             const view = await helper.process(result.id, 'unfollow');
+			logger.debug(`massActionUnfollow(): view → ${view}`);
 
             this.listenToOnce(view, 'close:success', result => final(result.count));
+			logger.debug(`massActionUnfollow(): result → ${result}`);
 
             return;
         }
 
         final(result.count || 0);
+		logger.info('<<< Exiting massActionUnfollow()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     protected massActionMerge() {
+		logger.info('>>> Entering massActionMerge()');
         if (!this.getAcl().check(this.entityType, 'edit')) {
             Ui.error(this.translate('Access denied'));
 
+			logger.info('<<< Exiting massActionMerge()');
             return false;
         }
 
@@ -1532,6 +1681,7 @@ abstract class ListBaseRecordView<
             const msg = this.translate('selectNotMoreThanNumberRecords', 'messages')
                 .replace('{number}', '4');
 
+			logger.debug(`massActionMerge(): msg → ${msg}`);
             Ui.error(msg);
 
             return;
@@ -1540,6 +1690,7 @@ abstract class ListBaseRecordView<
         this.checkedList.sort();
 
         const url = '#' + this.entityType + '/merge/ids=' + this.checkedList.join(',');
+		logger.debug(`massActionMerge(): url → ${url}`);
 
         this.getRouter().navigate(url, {trigger: false});
 
@@ -1551,9 +1702,11 @@ abstract class ListBaseRecordView<
 
     // noinspection JSUnusedGlobalSymbols
     async massActionMassUpdate() {
+		logger.info('>>> Entering massActionMassUpdate()');
         if (!this.getAcl().check(this.entityType, 'edit')) {
             Ui.error(this.translate('Access denied'));
 
+			logger.info('<<< Exiting massActionMassUpdate()');
             return false;
         }
 
@@ -1585,6 +1738,8 @@ abstract class ListBaseRecordView<
             if (o.idle) {
                 this.listenToOnce(view, 'close', async () => {
                     await this.collection.fetch();
+					const _start_massActionMassUpdate_1553 = Date.now();
+					logger.debug(`massActionMassUpdate(): API call took ${Date.now() - _start_massActionMassUpdate_1553} ms`);
 
                     if (allResultIsChecked) {
                         this.selectAllResult();
@@ -1601,12 +1756,15 @@ abstract class ListBaseRecordView<
             view.close();
 
             const count = o.count;
+			logger.debug(`massActionMassUpdate(): count → ${count}`);
 
             await this.collection.fetch();
 
             if (count) {
                 const msgKey = count === 1 ? 'massUpdateResultSingle' : 'massUpdateResult';
+				logger.debug(`massActionMassUpdate(): msgKey → ${msgKey}`);
                 const message = this.translate(msgKey, 'messages').replace('{count}', count);
+				logger.debug(`massActionMassUpdate(): message → ${message}`);
 
                 Ui.success(message);
             } else {
@@ -1629,16 +1787,20 @@ abstract class ListBaseRecordView<
 
     // noinspection JSUnusedGlobalSymbols
     protected massActionExport() {
+		logger.info('>>> Entering massActionExport()');
         if (this.getConfig().get('exportDisabled') && !this.getUser().isAdmin()) {
             return;
         }
 
         this.export();
+		logger.info('<<< Exiting massActionExport()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     protected async massActionUnlink() {
+		logger.info('>>> Entering massActionUnlink()');
         if (!this.collection.url) {
+			const _start_massActionUnlink_1640 = Date.now();
             throw new Error('No collection URL.');
         }
 
@@ -1655,10 +1817,12 @@ abstract class ListBaseRecordView<
 
         this.collection.fetch();
         (this.model ?? this.collection.parentModel)?.trigger('after:unrelate');
+		logger.debug(`massActionUnlink(): API call took ${Date.now() - _start_massActionUnlink_1640} ms`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     protected async massActionConvertCurrency() {
+		logger.info('>>> Entering massActionConvertCurrency()');
         let ids: string[] | null = null;
 
         const allResultIsChecked = this.allResultIsChecked;
@@ -1681,6 +1845,8 @@ abstract class ListBaseRecordView<
                 this.listenToOnce(view, 'close', async () => {
                     await this.collection.fetch()
 
+					const _start_massActionConvertCurrency_1661 = Date.now();
+					logger.debug(`massActionConvertCurrency(): API call took ${Date.now() - _start_massActionConvertCurrency_1661} ms`);
                     if (allResultIsChecked) {
                         this.selectAllResult();
 
@@ -1694,11 +1860,13 @@ abstract class ListBaseRecordView<
             }
 
             const count = o.count;
+			logger.debug(`massActionConvertCurrency(): count → ${count}`);
 
             await this.collection.fetch();
 
             if (count) {
                 let msg = 'massUpdateResult';
+				logger.debug(`massActionConvertCurrency(): msg → ${msg}`);
 
                 if (count === 1) {
                     msg = 'massUpdateResultSingle';
@@ -1719,6 +1887,7 @@ abstract class ListBaseRecordView<
         });
 
         await view.render();
+		logger.info('<<< Exiting massActionConvertCurrency()');
     }
 
     /**
@@ -1768,6 +1937,7 @@ abstract class ListBaseRecordView<
      * @param item An action.
      */
     removeMassAction(item: string) {
+		logger.info(`>>> Entering removeMassAction(item=${item})`);
         let index = this.massActionList.indexOf(item);
 
         if (~index) {
@@ -1778,6 +1948,7 @@ abstract class ListBaseRecordView<
 
         if (~index) {
             this.checkAllResultMassActionList.splice(index, 1);
+			logger.info(`<<< Exiting removeMassAction(item=${item})`);
         }
     }
 
@@ -1787,28 +1958,35 @@ abstract class ListBaseRecordView<
      * @param  item An action.
      */
     removeAllResultMassAction(item: string) {
+		logger.info(`>>> Entering removeAllResultMassAction(item=${item})`);
         const index = this.checkAllResultMassActionList.indexOf(item);
 
         if (~index) {
             this.checkAllResultMassActionList.splice(index, 1);
+			logger.info(`<<< Exiting removeAllResultMassAction(item=${item})`);
         }
     }
 
     protected setup() {
+		logger.info('>>> Entering setup()');
         this.setupEventHandlers();
 
         this.checkedList = [];
 
+		logger.debug(`setup(): this.checkedList → ${this.checkedList}`);
         if (typeof this.collection === 'undefined') {
             throw new Error('Collection has not been injected into views/record/list view.');
         }
 
         this.layoutLoadCallbackList = [];
 
+		logger.debug(`setup(): this.layoutLoadCallbackList → ${this.layoutLoadCallbackList}`);
         this.entityType = this.collection.entityType || null;
         this.scope = this.options.scope || this.entityType;
+		logger.debug(`setup(): this.entityType → ${this.entityType}`);
 
         this.massActionList = Utils.clone(this.massActionList);
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.checkAllResultMassActionList = Utils.clone(this.checkAllResultMassActionList);
         this.buttonList = Utils.clone(this.buttonList);
 
@@ -1820,9 +1998,12 @@ abstract class ListBaseRecordView<
 
         this.editDisabled = this.options.editDisabled || this.editDisabled ||
             this.getMetadata().get(['clientDefs', this.scope ?? '', 'editDisabled']);
+			logger.debug(`setup(): this.forceStickyBar → ${this.forceStickyBar}`);
 
         this.removeDisabled = this.options.removeDisabled || this.removeDisabled ||
             this.getMetadata().get(['clientDefs', this.scope ?? '', 'removeDisabled']);
+			logger.debug(`setup(): this.editDisabled → ${this.editDisabled}`);
+			logger.debug(`setup(): this.removeDisabled → ${this.removeDisabled}`);
 
         this.setupMassActions();
 
@@ -1831,6 +2012,7 @@ abstract class ListBaseRecordView<
                 e.preventDefault();
 
                 const id = target.dataset.id;
+				logger.debug(`setup(): id → ${id}`);
 
                 if (id) {
                     this.selectModel(id);
@@ -1844,22 +2026,27 @@ abstract class ListBaseRecordView<
             this.showCount = this.options.showCount as boolean;
         }
 
+		logger.debug(`setup(): this.showCount → ${this.showCount}`);
         this.displayTotalCount = this.showCount && this.getConfig().get('displayListViewRecordCount');
 
         if ('displayTotalCount' in this.options) {
             this.displayTotalCount = this.options.displayTotalCount as boolean;
         }
 
+		logger.debug(`setup(): this.displayTotalCount → ${this.displayTotalCount}`);
         this.forceDisplayTopBar = this.options.forceDisplayTopBar || this.forceDisplayTopBar;
 
+		logger.debug(`setup(): this.forceDisplayTopBar → ${this.forceDisplayTopBar}`);
         if (!this.massActionList.length && !this.selectable) {
             this.checkboxes = false;
         }
 
+		logger.debug(`setup(): this.checkboxes → ${this.checkboxes}`);
         if (this.options.forceSettings) {
             this.forceSettings = true;
         }
 
+		logger.debug(`setup(): this.forceSettings → ${this.forceSettings}`);
         this.hasStars = this.hasStars ?? this.getMetadata().get(`scopes.${this.entityType}.stars`) ?? false;
 
         if (
@@ -1881,6 +2068,7 @@ abstract class ListBaseRecordView<
         this.listenTo(this.collection, 'sync', (_c, _r, options) => {
             this._renderEmpty = false;
 
+			logger.debug(`setup(): this._renderEmpty → ${this._renderEmpty}`);
             options = options || {};
 
             if (options.previousDataList) {
@@ -1899,6 +2087,7 @@ abstract class ListBaseRecordView<
             if (this.noRebuild) {
                 this.noRebuild = null;
 
+				logger.debug(`setup(): this.noRebuild → ${this.noRebuild}`);
                 return;
             }
 
@@ -1959,6 +2148,7 @@ abstract class ListBaseRecordView<
         if (this.hasStars) {
             this.listenTo(this.collection, 'change:' + this.starredAttribute, (model) => {
                 const rowView = this.getRowView(model.id);
+				logger.debug(`setup(): rowView → ${rowView}`);
 
                 const element = rowView?.element;
 
@@ -1970,22 +2160,26 @@ abstract class ListBaseRecordView<
                     element.classList.add('starred') :
                     element.classList.remove('starred');
             });
+			logger.info('<<< Exiting setup()');
         }
     }
 
     protected setupEventHandlers() {
+		logger.info('>>> Entering setupEventHandlers()');
         this.addHandler('auxclick', 'a.link', (e, target) => {
             if (!(e instanceof MouseEvent)) {
                 throw new Error();
             }
 
             const isCombination = e.button === 1 && (e.ctrlKey || e.metaKey);
+			logger.debug(`setupEventHandlers(): isCombination → ${isCombination}`);
 
             if (!isCombination) {
                 return;
             }
 
             const id = target.dataset.id;
+			logger.debug(`setupEventHandlers(): id → ${id}`);
 
             if (!id) {
                 return;
@@ -1998,7 +2192,9 @@ abstract class ListBaseRecordView<
             const menu = target.parentElement?.closest(`[data-id="${id}"]`)
                 ?.querySelector(`ul.list-row-dropdown-menu[data-id="${id}"]`);
 
+			logger.debug(`setupEventHandlers(): menu → ${menu}`);
             const quickView = menu?.querySelector(`a[data-action="quickView"]`);
+			logger.debug(`setupEventHandlers(): quickView → ${quickView}`);
 
             if (menu && !quickView) {
                 return;
@@ -2033,6 +2229,7 @@ abstract class ListBaseRecordView<
                 activeElement.classList.contains('record-checkbox')
             ) {
                 this._focusedCheckbox = activeElement;
+				logger.debug(`setupEventHandlers(): this._focusedCheckbox → ${this._focusedCheckbox}`);
             }
         });
 
@@ -2057,9 +2254,11 @@ abstract class ListBaseRecordView<
             }
 
             const checkboxes = Array.from(this.element.querySelectorAll<HTMLInputElement>('input.record-checkbox'));
+			logger.debug(`setupEventHandlers(): checkboxes → ${checkboxes}`);
 
             const start = checkboxes.indexOf(target);
             const end = checkboxes.indexOf(from);
+			logger.debug(`setupEventHandlers(): end → ${end}`);
             const checked = from.checked;
 
             checkboxes
@@ -2101,13 +2300,16 @@ abstract class ListBaseRecordView<
         this.addHandler('click', '.actions-menu a.mass-action', (e, target) => {
             const action = target.dataset.action as string;
             const method = 'massAction' + Utils.upperCaseFirst(action);
+			logger.debug(`setupEventHandlers(): method → ${method}`);
 
             e.preventDefault();
             e.stopPropagation();
 
             const parent = target.closest('.dropdown-menu')?.parentElement;
+			logger.debug(`setupEventHandlers(): parent → ${parent}`);
 
             const toggle = parent?.querySelector('.actions-button[data-toggle="dropdown"]');
+			logger.debug(`setupEventHandlers(): toggle → ${toggle}`);
 
             if (toggle) {
                 // @ts-ignore
@@ -2155,14 +2357,17 @@ abstract class ListBaseRecordView<
             this.showMoreRecords();
             this.focusOnList();
         })
+		logger.info('<<< Exiting setupEventHandlers()');
     }
 
     /**
      * @since 9.1.0
      */
     protected buildRowsAndRender() {
+		logger.info('>>> Entering buildRowsAndRender()');
         let modalView: View | null;
         const modalKey = 'modal';
+		logger.debug(`buildRowsAndRender(): modalKey → ${modalKey}`);
 
         if (this.hasView(modalKey) && this.getView(modalKey)?.isRendered()) {
             modalView = this.getView(modalKey);
@@ -2175,14 +2380,18 @@ abstract class ListBaseRecordView<
 
             if (modalView) {
                 this.setView(modalKey, modalView);
+				logger.info('<<< Exiting buildRowsAndRender()');
             }
         });
     }
 
     private processLinkClick(id: string) {
+		logger.info(`>>> Entering processLinkClick(id=${id})`);
         const scope = this.getModelScope(id);
 
+		logger.debug(`processLinkClick(id=${id}): scope → ${scope}`);
         const collection = this.collection.clone({withModels: true});
+		logger.debug(`processLinkClick(id=${id}): collection → ${collection}`);
 
         const options = {
             id: id,
@@ -2191,6 +2400,7 @@ abstract class ListBaseRecordView<
 
         if (this.collectionEventSyncList) {
             this.listenTo(collection, 'all', (event, ...parameters) => {
+				logger.debug(`processLinkClick(id=${id}): options.rootData → ${options.rootData}`);
                 if (this.collectionEventSyncList.includes(event)) {
                     this.collection.trigger(event, ...parameters);
                 }
@@ -2203,6 +2413,7 @@ abstract class ListBaseRecordView<
             }
 
             const model = this.collection.get(m.id);
+			logger.debug(`processLinkClick(id=${id}): model → ${model}`);
 
             if (!model) {
                 return;
@@ -2219,6 +2430,7 @@ abstract class ListBaseRecordView<
             }
 
             const moreModels = collection.models.slice(this.collection.length);
+			logger.debug(`processLinkClick(id=${id}): moreModels → ${moreModels}`);
 
             this.collection.add(moreModels);
             this.collection.total = collection.total;
@@ -2235,11 +2447,14 @@ abstract class ListBaseRecordView<
 
         this.getRouter().navigate(`#${scope}/view/${id}`, {trigger: false});
         this.getRouter().dispatch(scope, 'view', options);
+		logger.info(`<<< Exiting processLinkClick(id=${id})`);
     }
 
     private selectModel(id: string) {
+		logger.info(`>>> Entering selectModel(id=${id})`);
         const model = this.collection.get(id);
 
+		logger.debug(`selectModel(id=${id}): model → ${model}`);
         if (!model) {
             return;
         }
@@ -2255,19 +2470,24 @@ abstract class ListBaseRecordView<
         if (this.options.onSelect) {
             this.options.onSelect([model]);
         }
+		logger.info(`<<< Exiting selectModel(id=${id})`);
     }
 
     protected onRemove() {
+		logger.info('>>> Entering onRemove()');
         this.destroyStickyBar();
+		logger.info('<<< Exiting onRemove()');
     }
 
     protected afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.destroyStickyBar();
 
         this.$selectAllCheckbox = this.$el.find('input.select-all');
 
         if (this.allResultIsChecked) {
             this.selectAllResult();
+			logger.info('<<< Exiting afterRender()');
         }
         else if (this.checkedList.length) {
             this.checkedList.forEach(id => {
@@ -2285,19 +2505,25 @@ abstract class ListBaseRecordView<
     }
 
     private destroyStickyBar() {
+		logger.info('>>> Entering destroyStickyBar()');
         if (this._stickyBarHelper) {
             this._stickyBarHelper.destroy();
         }
 
         this._stickyBarHelper = null;
+		logger.debug(`destroyStickyBar(): this._stickyBarHelper → ${this._stickyBarHelper}`);
     }
 
     private setupMassActions() {
+		logger.info('>>> Entering setupMassActions()');
         if (this.massActionsDisabled || !this.checkboxes) {
             this.massActionList = [];
             this.checkAllResultMassActionList = [];
+			logger.debug(`setupMassActions(): this.massActionList → ${this.massActionList}`);
             this.massActionDefs = {};
 
+			logger.debug(`setupMassActions(): this.checkAllResultMassActionList → ${this.checkAllResultMassActionList}`);
+		logger.debug(`setupMassActions(): this.massActionDefs → ${this.massActionDefs}`);
             return;
         }
 
@@ -2343,11 +2569,13 @@ abstract class ListBaseRecordView<
             ...this.getMetadata().get(['clientDefs', this.scope ?? '_', 'massActionList']) || [],
         ].filter((it, i, self) => self.indexOf(it) === i);
 
+		logger.debug(`setupMassActions(): metadataMassActionList → ${metadataMassActionList}`);
         const metadataCheckAllMassActionList = [
             ...this.getMetadata().get(['clientDefs', 'Global', 'checkAllResultMassActionList']) || [],
             ...this.getMetadata().get(['clientDefs', this.scope ?? '_', 'checkAllResultMassActionList']) || [],
         ].filter((it, i, self) => self.indexOf(it) === i);
 
+		logger.debug(`setupMassActions(): metadataCheckAllMassActionList → ${metadataCheckAllMassActionList}`);
         metadataMassActionList.forEach(item => {
             const defs = this.massActionDefs[item] || {};
 
@@ -2468,6 +2696,7 @@ abstract class ListBaseRecordView<
                 acl: 'edit',
             });
 
+			logger.debug(`setupMassActions(): currencyFieldList → ${currencyFieldList}`);
             if (currencyFieldList.length) {
                 this.addMassAction('convertCurrency', true);
             }
@@ -2505,9 +2734,11 @@ abstract class ListBaseRecordView<
                 this[propName] ||
                 this.options[propName]
             ) {
+				logger.debug(`setupMassActions(): propName → ${propName}`);
                 this.removeMassAction(item);
             }
         });
+		logger.info('<<< Exiting setupMassActions()');
     }
 
     protected setupMassActionItems() {}
@@ -2516,6 +2747,7 @@ abstract class ListBaseRecordView<
      * @internal
      */
     private filterListLayout(listLayout: TLayout): TLayout {
+		logger.info(`>>> Entering filterListLayout(listLayout=${listLayout})`);
         if (this._cachedFilteredListLayout) {
             return this._cachedFilteredListLayout;
         }
@@ -2537,6 +2769,7 @@ abstract class ListBaseRecordView<
         }
 
         const filteredListLayout = Utils.cloneDeep(listLayout);
+		logger.debug(`filterListLayout(listLayout=${listLayout}): filteredListLayout → ${filteredListLayout}`);
 
         const deleteIndexes = [];
 
@@ -2568,6 +2801,8 @@ abstract class ListBaseRecordView<
 
         this._cachedFilteredListLayout = filteredListLayout;
 
+		logger.debug(`filterListLayout(listLayout=${listLayout}): this._cachedFilteredListLayout → ${this._cachedFilteredListLayout}`);
+		logger.info(`<<< Exiting filterListLayout(listLayout=${listLayout})`);
         return this._cachedFilteredListLayout;
     }
 
@@ -2583,11 +2818,13 @@ abstract class ListBaseRecordView<
 
         this.layoutIsBeingLoaded = true;
 
+		logger.debug(`_loadListLayout(callback=${callback}): this.layoutIsBeingLoaded → ${this.layoutIsBeingLoaded}`);
         const layoutName = this.layoutName;
         const layoutScope = this.layoutScope || this.collection.entityType;
 
         this.getHelper().layoutManager.get(layoutScope, layoutName, (listLayout: any) => {
             const filteredListLayout = this.filterListLayout(listLayout);
+			logger.debug(`_loadListLayout(callback=${callback}): filteredListLayout → ${filteredListLayout}`);
 
             this.layoutLoadCallbackList.forEach(callbackItem => {
                 callbackItem(filteredListLayout);
@@ -2604,6 +2841,7 @@ abstract class ListBaseRecordView<
      * @param [callback] A callback. For bc.
      */
     async getSelectAttributeList(callback?: any): Promise<string[] | null> {
+		logger.info(`>>> Entering getSelectAttributeList(callback=${callback})`);
         callback ??= () => {};
 
         if (this.scope === null) {
@@ -2617,12 +2855,14 @@ abstract class ListBaseRecordView<
                 this._loadListLayout(listLayout => {
                     this.listLayout = listLayout;
 
+					logger.debug(`getSelectAttributeList(callback=${callback}): this.listLayout → ${this.listLayout}`);
                     resolve(undefined);
                 });
             });
         }
 
         const attributeList = this.fetchAttributeListFromLayout();
+		logger.debug(`getSelectAttributeList(callback=${callback}): attributeList → ${attributeList}`);
 
         if (this.mandatorySelectAttributeList) {
             attributeList.push(...this.mandatorySelectAttributeList);
@@ -2630,27 +2870,36 @@ abstract class ListBaseRecordView<
 
         callback(attributeList);
 
+		logger.info(`<<< Exiting getSelectAttributeList(callback=${callback})`);
         return attributeList;
     }
 
     protected fetchAttributeListFromLayout(): string[] {
+		logger.info('>>> Entering fetchAttributeListFromLayout()');
         if (!this.entityType) {
             return [];
         }
 
         const selectProvider = new SelectProvider();
+		logger.debug(`fetchAttributeListFromLayout(): selectProvider → ${selectProvider}`);
 
+		logger.info('<<< Exiting fetchAttributeListFromLayout()');
         return selectProvider.getFromLayout(this.entityType, this.listLayout, this._listSettingsHelper);
     }
 
     private _hasColumnResize(): boolean {
+		logger.info('>>> Entering _hasColumnResize()');
+		logger.info('<<< Exiting _hasColumnResize()');
         return this._listSettingsHelper ? this._listSettingsHelper.getColumnResize() : false;
     }
 
     private _getHeaderDefs(): any[] {
+		logger.info('>>> Entering _getHeaderDefs()');
         const resize = this._hasColumnResize();
 
+		logger.debug(`_getHeaderDefs(): resize → ${resize}`);
         const widthMap = this._listSettingsHelper ? this._listSettingsHelper.getColumnWidthMap() : {};
+		logger.debug(`_getHeaderDefs(): widthMap → ${widthMap}`);
 
         // noinspection JSIncompatibleTypesComparison
         if (!this.listLayout || !Array.isArray(this.listLayout)) {
@@ -2658,6 +2907,7 @@ abstract class ListBaseRecordView<
         }
 
         let emptyWidthMet = false;
+		logger.debug(`_getHeaderDefs(): emptyWidthMet → ${emptyWidthMet}`);
 
         const visibleColumns = this.listLayout
             .filter((it: any) => {
@@ -2686,7 +2936,9 @@ abstract class ListBaseRecordView<
         for (const col of visibleColumns) {
             let width: string | false = false;
             let widthPercent = null;
+			logger.debug(`_getHeaderDefs(): widthPercent → ${widthPercent}`);
             let isResized = false;
+			logger.debug(`_getHeaderDefs(): isResized → ${isResized}`);
 
             const itemName = col.name;
 
@@ -2770,6 +3022,7 @@ abstract class ListBaseRecordView<
             if (emptyWidthMet && sum > 100) {
                 const space = 5;
                 const factor = (100 - countEmpty * emptyWidth - space - sumResized) / (sum);
+				logger.debug(`_getHeaderDefs(): factor → ${factor}`);
 
                 for (const item of defs) {
                     if (item.widthPercent === null || item.isResized) {
@@ -2789,17 +3042,23 @@ abstract class ListBaseRecordView<
 
         if (this.rowActionsView && !this.rowActionsDisabled || isCustomSorted) {
             let html = null;
+			logger.debug(`_getHeaderDefs(): html → ${html}`);
 
             if (isCustomSorted) {
                 const a = document.createElement('a');
+				logger.debug(`_getHeaderDefs(): a → ${a}`);
+				logger.debug(`_getHeaderDefs(): a.tabIndex → ${a.tabIndex}`);
                 a.role = 'button';
+				logger.debug(`_getHeaderDefs(): a.role → ${a.role}`);
                 a.tabIndex = 0;
                 a.classList.add('reset-custom-order');
                 a.title = this.translate('Reset');
                 a.append(
                     (() => {
                         const span = document.createElement('span');
+						logger.debug(`_getHeaderDefs(): span → ${span}`);
                         span.className = 'fas fa-times fa-sm';
+						logger.debug(`_getHeaderDefs(): span.className → ${span.className}`);
 
                         return span;
                     })()
@@ -2817,6 +3076,7 @@ abstract class ListBaseRecordView<
             });
         }
 
+		logger.info('<<< Exiting _getHeaderDefs()');
         return defs;
     }
 
@@ -2832,10 +3092,13 @@ abstract class ListBaseRecordView<
      * @param [isSilent] Do not trigger the `check` event.
      */
     checkRecord(id: string, isSilent: boolean = false) {
+		logger.info(`>>> Entering checkRecord(id=${id},isSilent=${isSilent})`);
         this._checkRecord(id, undefined, isSilent);
+		logger.info(`<<< Exiting checkRecord(id=${id},isSilent=${isSilent})`);
     }
 
     private _checkRecord(id: string, target: HTMLInputElement | null = null, isSilent: boolean = false) {
+		logger.info(`>>> Entering _checkRecord(id=${id},target=${target},isSilent=${isSilent})`);
         if (this._disabledCheckboxes) {
             return;
         }
@@ -2848,6 +3111,7 @@ abstract class ListBaseRecordView<
 
         if (target) {
             target.checked = true;
+			logger.debug(`_checkRecord(id=${id},target=${target},isSilent=${isSilent}): target.checked → ${target.checked}`);
             target.closest<HTMLElement>('tr')?.classList.add('active');
         }
 
@@ -2858,6 +3122,7 @@ abstract class ListBaseRecordView<
         }
 
         this.handleAfterCheck(isSilent);
+		logger.info(`<<< Exiting _checkRecord(id=${id},target=${target},isSilent=${isSilent})`);
     }
 
     /**
@@ -2867,14 +3132,18 @@ abstract class ListBaseRecordView<
      * @param [isSilent] Do not trigger the `check` event.
      */
     uncheckRecord(id: string, isSilent: boolean = false) {
+		logger.info(`>>> Entering uncheckRecord(id=${id},isSilent=${isSilent})`);
         this._uncheckRecord(id, null, isSilent)
+		logger.info(`<<< Exiting uncheckRecord(id=${id},isSilent=${isSilent})`);
     }
 
     private _uncheckRecord(id: string, target: HTMLInputElement | null = null, isSilent: boolean = false) {
+		logger.info(`>>> Entering _uncheckRecord(id=${id},target=${target},isSilent=${isSilent})`);
         target ??= this.element?.querySelector<HTMLInputElement>(`.record-checkbox[data-id="${id}"]`);
 
         if (target) {
             target.checked = false;
+			logger.debug(`_uncheckRecord(id=${id},target=${target},isSilent=${isSilent}): target.checked → ${target.checked}`);
             target.closest<HTMLElement>('tr')?.classList.remove('active');
         }
 
@@ -2885,9 +3154,11 @@ abstract class ListBaseRecordView<
         }
 
         this.handleAfterCheck(isSilent);
+		logger.info(`<<< Exiting _uncheckRecord(id=${id},target=${target},isSilent=${isSilent})`);
     }
 
     protected handleAfterCheck(isSilent: boolean = false) {
+		logger.info(`>>> Entering handleAfterCheck(isSilent=${isSilent})`);
         if (this.checkedList.length) {
             this.showActions();
         } else {
@@ -2904,6 +3175,7 @@ abstract class ListBaseRecordView<
 
         if (!isSilent) {
             this.trigger('check');
+			logger.info(`<<< Exiting handleAfterCheck(isSilent=${isSilent})`);
         }
     }
 
@@ -2911,6 +3183,7 @@ abstract class ListBaseRecordView<
      * Get row-actions defs.
      */
     protected getRowActionsDefs(): Record<string, unknown> {
+		logger.info('>>> Entering getRowActionsDefs()');
         const options = {
             defs: {
                 params: {},
@@ -2925,6 +3198,7 @@ abstract class ListBaseRecordView<
             }
         }
 
+		logger.info('<<< Exiting getRowActionsDefs()');
         return {
             columnName: 'buttons',
             name: 'buttonsField',
@@ -2937,6 +3211,8 @@ abstract class ListBaseRecordView<
      * Is all-result is checked.
      */
     isAllResultChecked(): boolean {
+		logger.info('>>> Entering isAllResultChecked()');
+		logger.info('<<< Exiting isAllResultChecked()');
         return this.allResultIsChecked;
     }
 
@@ -2944,6 +3220,8 @@ abstract class ListBaseRecordView<
      * Get checked record IDs.
      */
     getCheckedIds(): string[] {
+		logger.info('>>> Entering getCheckedIds()');
+		logger.info('<<< Exiting getCheckedIds()');
         return Utils.clone(this.checkedList);
     }
 
@@ -2951,18 +3229,22 @@ abstract class ListBaseRecordView<
      * Get selected models.
      */
     getSelected(): Model[] {
+		logger.info('>>> Entering getSelected()');
         const list: Model[] = [];
 
         this.element.querySelectorAll<HTMLElement>('input.record-checkbox:checked').forEach(element => {
             const id = element.dataset.id as string;
+			logger.debug(`getSelected(): id → ${id}`);
 
             const model = this.collection.get(id);
+			logger.debug(`getSelected(): model → ${model}`);
 
             if (model) {
                 list.push(model);
             }
         });
 
+		logger.info('<<< Exiting getSelected()');
         return list;
     }
 
@@ -2973,6 +3255,7 @@ abstract class ListBaseRecordView<
             this._internalLayout = {};
         }
 
+		logger.debug(`getInternalLayoutForModel(callback=${callback},model=${model}): this._internalLayout → ${this._internalLayout}`);
         if (!(scope in this._internalLayout)) {
             const layout = this.multiListLayout?.[scope];
 
@@ -3031,6 +3314,8 @@ abstract class ListBaseRecordView<
         model: Model,
         item: Record<string, any> & {columnName: string},
     ): string {
+		logger.info(`>>> Entering getCellSelector(model=${model},item=${item})`);
+		logger.info(`<<< Exiting getCellSelector(model=${model},item=${item})`);
         return `${this.getSelector()} ${this.getRowSelector(model.id!)} .cell[data-name="${item.columnName}"]`;
     }
 
@@ -3038,6 +3323,7 @@ abstract class ListBaseRecordView<
      * @internal
      */
     protected prepareInternalLayout(internalLayout: any, model: Model) {
+		logger.info(`>>> Entering prepareInternalLayout(internalLayout=${internalLayout},model=${model})`);
         (internalLayout as any[]).forEach(item => {
             // @todo Revise whether has any effect.
             //     Has to be in options instead? item.options.fullSelector;
@@ -3046,6 +3332,7 @@ abstract class ListBaseRecordView<
             if (this.header && item.options && item.options.defs) {
                 item.options.defs.width = undefined;
                 item.options.defs.widthPx = undefined;
+				logger.info(`<<< Exiting prepareInternalLayout(internalLayout=${internalLayout},model=${model})`);
             }
         });
     }
@@ -3056,6 +3343,8 @@ abstract class ListBaseRecordView<
      * @since 10.0.0
      */
     protected getRowView(id: string): View | null {
+		logger.info(`>>> Entering getRowView(id=${id})`);
+		logger.info(`<<< Exiting getRowView(id=${id})`);
         return this.getView<View>(id);
     }
 
@@ -3068,6 +3357,7 @@ abstract class ListBaseRecordView<
      */
     protected buildRow(i: number, model: Model, callback?: (view: View) => void) {
         const key = model.id ?? i.toString();
+		logger.warn(`buildRow(i=${i},model=${model},callback=${callback}): key → ${key}`);
 
         this.rowList.push(key);
 
@@ -3104,8 +3394,10 @@ abstract class ListBaseRecordView<
     buildRows(callback?: () => void) {
         this.checkedList = [];
 
+		logger.debug(`buildRows(callback=${callback}): this.checkedList → ${this.checkedList}`);
         this.rowList = [];
 
+		logger.debug(`buildRows(callback=${callback}): this.rowList → ${this.rowList}`);
         if (this.collection.length <= 0) {
             if (typeof callback === 'function') {
                 callback();
@@ -3213,6 +3505,7 @@ abstract class ListBaseRecordView<
         const initialCount = collection.length;
 
         const success = () => {
+			logger.info('>>> Entering success()');
             if (!options.skipNotify) {
                 Ui.notify(false);
             }
@@ -3229,8 +3522,10 @@ abstract class ListBaseRecordView<
 
             for (let i = initialCount; i < collection.length; i++) {
                 const model = collection.at(i)!;
+				logger.debug(`success(): model → ${model}`);
 
                 const existingRow = this.getDomRowItem(model.id!);
+				logger.debug(`success(): existingRow → ${existingRow}`);
 
                 if (existingRow) {
                     existingRow.remove();
@@ -3250,28 +3545,35 @@ abstract class ListBaseRecordView<
             }
 
             this.noRebuild = true;
+			logger.info('<<< Exiting success()');
         };
 
+		logger.debug(`showMoreRecords(options=${options},collection=${collection},$list=${$list},$showMore=${$showMore},callback=${callback}): this.noRebuild → ${this.noRebuild}`);
         const onUpdate = (_c: any, o: any) => {
             if (o.changes.merged.length) {
                 collection.lengthCorrection += o.changes.merged.length;
             }
+			logger.info(`<<< Exiting onUpdate(_c=${_c},o=${o})`);
         };
 
         this.listenToOnce(collection, 'update', onUpdate);
 
+		logger.info(`<<< Exiting showMoreRecords(options=${options},collection=${collection},$list=${$list},$showMore=${$showMore},callback=${callback})`);
         // If using promise callback, then need to pass `noRebuild: true`.
         collection.fetch({
             success: success,
             remove: false,
             more: true,
         }).catch(() => this.stopListening(collection, 'update', onUpdate));
+		const _startApi_showMoreRecords_3153 = Date.now();
     }
 
     protected getDomRowItem(id: string): HTMLElement | null {
+		logger.info(`>>> Entering getDomRowItem(id=${id})`);
         // noinspection BadExpressionStatementJS
         id;
 
+		logger.info(`<<< Exiting getDomRowItem(id=${id})`);
         return null;
     }
 
@@ -3282,21 +3584,26 @@ abstract class ListBaseRecordView<
      * @return {string} HTML.
      */
     protected getRowContainerHtml(id: string): string {
+		logger.info(`>>> Entering getRowContainerHtml(id=${id})`);
         const tr = document.createElement('tr');
         tr.dataset.id = id;
+		logger.debug(`getRowContainerHtml(id=${id}): tr → ${tr}`);
         tr.classList.add('list-row');
 
         if (this.isRecordStared(id)) {
             tr.classList.add('starred');
         }
 
+		logger.info(`<<< Exiting getRowContainerHtml(id=${id})`);
         return tr.outerHTML;
     }
 
     protected async actionQuickView(data: {id?: string, scope?: string}) {
+		logger.info(`>>> Entering actionQuickView(data=${data})`);
         data = data || {};
 
         const id = data.id;
+		logger.debug(`actionQuickView(data=${data}): id → ${id}`);
 
         if (!id) {
             console.error("No id.");
@@ -3305,6 +3612,7 @@ abstract class ListBaseRecordView<
         }
 
         let model = null;
+		logger.debug(`actionQuickView(data=${data}): model → ${model}`);
 
         if (this.collection) {
             model = this.collection.get(id);
@@ -3333,6 +3641,7 @@ abstract class ListBaseRecordView<
         }
 
         const rootUrl = this.options.keepCurrentRootUrl ? this.getRouter().getCurrentUrl() : undefined;
+		logger.debug(`actionQuickView(data=${data}): rootUrl → ${rootUrl}`);
 
         const helper = new RecordModal();
 
@@ -3344,6 +3653,7 @@ abstract class ListBaseRecordView<
             editDisabled: this.quickEditDisabled,
             beforeSave: m => {
                 if (!model) {
+					logger.debug(`actionQuickView(data=${data}): helper → ${helper}`);
                     // @todo Revise.
                     return;
                 }
@@ -3365,13 +3675,16 @@ abstract class ListBaseRecordView<
                 this.removeRecordFromList(m.id!);
             },
         });
+		logger.info(`<<< Exiting actionQuickView(data=${data})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     protected async actionQuickEdit(data?: Record<string, any>) {
+		logger.info(`>>> Entering actionQuickEdit(data=${data})`);
         data = data || {};
 
         const id = data.id;
+		logger.debug(`actionQuickEdit(data=${data}): id → ${id}`);
 
         if (!id) {
             console.error("No id.");
@@ -3386,6 +3699,7 @@ abstract class ListBaseRecordView<
         }
 
         let scope = data.scope;
+		logger.debug(`actionQuickEdit(data=${data}): scope → ${scope}`);
 
         if (!scope && model) {
             scope = model.entityType;
@@ -3403,6 +3717,7 @@ abstract class ListBaseRecordView<
 
         if (!this.quickEditDisabled) {
             const helper = new RecordModal();
+			logger.debug(`actionQuickEdit(data=${data}): helper → ${helper}`);
 
             const rootUrl = this.options.keepCurrentRootUrl ? this.getRouter().getCurrentUrl() : undefined;
 
@@ -3414,9 +3729,11 @@ abstract class ListBaseRecordView<
                 rootUrl: rootUrl,
                 beforeSave: m => {
                     this.trigger('before:save', m);
+					logger.debug(`actionQuickEdit(data=${data}): rootUrl → ${rootUrl}`);
                 },
                 afterSave: m => {
                     const model = this.collection.get(m.id!);
+					logger.debug(`actionQuickEdit(data=${data}): model → ${model}`);
 
                     if (model) {
                         model.setMultiple(m.getClonedAttributes(), {sync: true});
@@ -3455,26 +3772,32 @@ abstract class ListBaseRecordView<
 
         this.getRouter().navigate(`#${scope}/edit/${id}`, {trigger: false});
         this.getRouter().dispatch(scope, 'edit', options);
+		logger.info(`<<< Exiting actionQuickEdit(data=${data})`);
     }
 
     /**
      * Compose a row selector.
      */
     protected getRowSelector(id: string): string {
+		logger.info(`>>> Entering getRowSelector(id=${id})`);
+		logger.info(`<<< Exiting getRowSelector(id=${id})`);
         return `tr.list-row[data-id="${id}"]`;
     }
 
     // noinspection JSUnusedGlobalSymbols
     protected async actionQuickRemove(data?: {id?: string}): Promise<void> {
+		logger.info(`>>> Entering actionQuickRemove(data=${data})`);
         data = data || {};
 
         const id = data.id;
+		logger.debug(`actionQuickRemove(data=${data}): id → ${id}`);
 
         if (!id) {
             return;
         }
 
         const model = this.collection.get(id);
+		logger.debug(`actionQuickRemove(data=${data}): model → ${model}`);
 
         if (!model) {
             throw new Error("No model.");
@@ -3503,6 +3826,7 @@ abstract class ListBaseRecordView<
         try {
             await model.destroy({wait: true, fromList: true});
         } catch (e) {
+			logger.error(`Exception in actionQuickRemove(data=${data}): ${(e as Error).message}`, e);
             if (!this.collection.models.includes(model)) {
                 this.collection.add(model, {at: index});
             }
@@ -3514,12 +3838,14 @@ abstract class ListBaseRecordView<
 
         this.trigger('after:delete', model);
         this.removeRecordFromList(id);
+		logger.info(`<<< Exiting actionQuickRemove(data=${data})`);
     }
 
     /**
      * @param id An ID.
      */
     protected removeRecordFromList(id: string) {
+		logger.info(`>>> Entering removeRecordFromList(id=${id})`);
         if (this.collection.total > 0) {
             this.collection.total--;
 
@@ -3537,6 +3863,7 @@ abstract class ListBaseRecordView<
         }
 
         const key = id;
+		logger.warn(`removeRecordFromList(id=${id}): key → ${key}`);
 
         this.clearView(key);
 
@@ -3547,12 +3874,14 @@ abstract class ListBaseRecordView<
         }
 
         this.removeRowHtml(id);
+		logger.info(`<<< Exiting removeRecordFromList(id=${id})`);
     }
 
     /**
      * @param {string} id An ID.
      */
     protected removeRowHtml(id: string) {
+		logger.info(`>>> Entering removeRowHtml(id=${id})`);
         this.$el.find(this.getRowSelector(id)).remove();
 
         if (
@@ -3560,6 +3889,7 @@ abstract class ListBaseRecordView<
             (this.collection.total === 0 || this.collection.total === -2)
         ) {
             this.reRender();
+			logger.info(`<<< Exiting removeRowHtml(id=${id})`);
         }
     }
 
@@ -3567,13 +3897,17 @@ abstract class ListBaseRecordView<
      * @param id An ID.
      */
     isIdChecked(id: string): boolean {
+		logger.info(`>>> Entering isIdChecked(id=${id})`);
+		logger.info(`<<< Exiting isIdChecked(id=${id})`);
         return this.checkedList.indexOf(id) !== -1;
     }
 
     protected setupRowActionDefs() {
+		logger.info('>>> Entering setupRowActionDefs()');
         this._rowActionHandlers = {};
 
         const list = this.options.additionalRowActionList;
+		logger.debug(`setupRowActionDefs(): this._rowActionHandlers → ${this._rowActionHandlers}`);
 
         if (!list) {
             return;
@@ -3581,7 +3915,9 @@ abstract class ListBaseRecordView<
 
         this._additionalRowActionList = list;
 
+		logger.debug(`setupRowActionDefs(): this._additionalRowActionList → ${this._additionalRowActionList}`);
         const defs = this.getMetadata().get(`clientDefs.${this.scope}.rowActionDefs`) || {};
+		logger.debug(`setupRowActionDefs(): defs → ${defs}`);
 
         const promiseList = list.map(async action => {
             const itemDefs = defs[action] || {};
@@ -3598,12 +3934,15 @@ abstract class ListBaseRecordView<
         });
 
         this.wait(Promise.all(promiseList));
+		logger.info('<<< Exiting setupRowActionDefs()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     protected actionRowAction(data: {actualAction: string, id: string}) {
+		logger.info(`>>> Entering actionRowAction(data=${data})`);
         const action = data.actualAction;
         const id = data.id;
+		logger.debug(`actionRowAction(data=${data}): id → ${id}`);
 
         if (!action) {
             return;
@@ -3618,18 +3957,21 @@ abstract class ListBaseRecordView<
         }
 
         const model = this.collection.get(id);
+		logger.debug(`actionRowAction(data=${data}): model → ${model}`);
 
         if (!model) {
             return;
         }
 
         handler.process(model, action);
+		logger.info(`<<< Exiting actionRowAction(data=${data})`);
     }
 
     /**
      * @todo Move to `views/record/list`.
      */
     protected setupSettings() {
+		logger.info('>>> Entering setupSettings()');
         if (!this.options.settingsEnabled || !this.collection.entityType || !this.layoutName || !this.entityType) {
             return;
         }
@@ -3665,7 +4007,9 @@ abstract class ListBaseRecordView<
             onChange: (options) => this.afterSettingsChange(options),
         });
 
+		logger.debug(`setupSettings(): view → ${view}`);
         this.assignView('settings', view, '.settings-container');
+		logger.info('<<< Exiting setupSettings()');
     }
 
     /**
@@ -3674,6 +4018,8 @@ abstract class ListBaseRecordView<
     protected async afterSettingsChange(
         options: import('views/record/list/settings').RecordListSettingsViewOnChangeOptions,
     ) {
+		logger.info(`>>> Entering afterSettingsChange(options=${options})`);
+		const _start_afterSettingsChange_3674 = Date.now();
         if (options.action === 'toggleColumnResize') {
             await this.reRender();
 
@@ -3682,6 +4028,7 @@ abstract class ListBaseRecordView<
 
         if (options.action === 'toggleColumn' || options.action === 'resetToDefault') {
             const selectAttributes = await this.getSelectAttributeList();
+			logger.debug(`afterSettingsChange(options=${options}): selectAttributes → ${selectAttributes}`);
 
             if (selectAttributes) {
                 this.collection.data.select = selectAttributes.join(',');
@@ -3699,16 +4046,20 @@ abstract class ListBaseRecordView<
                 layoutProvider: () => this.listLayout as any,
             });
 
+			logger.debug(`afterSettingsChange(options=${options}): helper → ${helper}`);
             helper.adjust();
         }
 
         this._internalLayout = null;
 
+		logger.debug(`afterSettingsChange(options=${options}): this._internalLayout → ${this._internalLayout}`);
         Ui.notifyWait();
 
         await this.collection.fetch();
 
+		logger.debug(`afterSettingsChange(options=${options}): API call took ${Date.now() - _start_afterSettingsChange_3674} ms`);
         Ui.notify();
+		logger.info(`<<< Exiting afterSettingsChange(options=${options})`);
     }
 
     /**
@@ -3717,6 +4068,8 @@ abstract class ListBaseRecordView<
      * @return {boolean}
      */
     hasPagination(): boolean {
+		logger.info('>>> Entering hasPagination()');
+		logger.info('<<< Exiting hasPagination()');
         return this.pagination;
     }
 
@@ -3727,11 +4080,13 @@ abstract class ListBaseRecordView<
      * @since 8.4.0
      */
     protected hideMassAction(name: string) {
+		logger.info(`>>> Entering hideMassAction(name=${name})`);
         if (!this.massActionDefs[name]) {
             this.massActionDefs[name] = {};
         }
 
         this.massActionDefs[name].hidden = true;
+		logger.info(`<<< Exiting hideMassAction(name=${name})`);
     }
 
     /**
@@ -3741,14 +4096,17 @@ abstract class ListBaseRecordView<
      * @since 8.4.0
      */
     protected showMassAction(name: string) {
+		logger.info(`>>> Entering showMassAction(name=${name})`);
         if (!this.massActionDefs[name]) {
             this.massActionDefs[name] = {};
         }
 
         this.massActionDefs[name].hidden = false;
+		logger.info(`<<< Exiting showMassAction(name=${name})`);
     }
 
     private getMassActionDataList(): ({name: string, hidden: boolean} | false)[] {
+		logger.info('>>> Entering getMassActionDataList()');
         const groups: string[][] = [];
 
         this.massActionList.forEach(action => {
@@ -3790,6 +4148,7 @@ abstract class ListBaseRecordView<
                 iconClass: defs.iconClass,
             };
         }) as any[];
+		logger.info('<<< Exiting getMassActionDataList()');
     }
 
     /**
@@ -3798,11 +4157,13 @@ abstract class ListBaseRecordView<
      * @since 8.4.0
      */
     uncheckAll() {
+		logger.info('>>> Entering uncheckAll()');
         if (this.allResultIsChecked) {
             this.unselectAllResult();
         }
 
         this.checkedList.forEach(id => this.uncheckRecord(id));
+		logger.info('<<< Exiting uncheckAll()');
     }
 
     /**
@@ -3811,12 +4172,14 @@ abstract class ListBaseRecordView<
      * @since 8.4.0
      */
     disableCheckboxes() {
+		logger.info('>>> Entering disableCheckboxes()');
         if (!this.checkboxes) {
             return;
         }
 
         this._disabledCheckboxes = true;
 
+		logger.debug(`disableCheckboxes(): this._disabledCheckboxes → ${this._disabledCheckboxes}`);
         this.uncheckAll();
 
         this.$el.find('input.record-checkbox').attr('disabled', 'disabled');
@@ -3824,6 +4187,7 @@ abstract class ListBaseRecordView<
         if (this.$selectAllCheckbox) {
             this.$selectAllCheckbox.attr('disabled', 'disabled');
         }
+		logger.info('<<< Exiting disableCheckboxes()');
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -3833,17 +4197,20 @@ abstract class ListBaseRecordView<
      * @since 8.4.0
      */
     enableCheckboxes() {
+		logger.info('>>> Entering enableCheckboxes()');
         if (!this.checkboxes) {
             return;
         }
 
         this._disabledCheckboxes = false;
 
+		logger.debug(`enableCheckboxes(): this._disabledCheckboxes → ${this._disabledCheckboxes}`);
         this.$el.find('input.record-checkbox').removeAttr('disabled');
 
         if (this.$selectAllCheckbox) {
             this.$selectAllCheckbox.removeAttr('disabled');
         }
+		logger.info('<<< Exiting enableCheckboxes()');
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -3853,6 +4220,8 @@ abstract class ListBaseRecordView<
      * @since 9.0.1
      */
     checkboxesAreDisabled(): boolean {
+		logger.info('>>> Entering checkboxesAreDisabled()');
+		logger.info('<<< Exiting checkboxesAreDisabled()');
         return this._disabledCheckboxes || !this.checkboxes;
     }
 
@@ -3862,11 +4231,13 @@ abstract class ListBaseRecordView<
      * @since 8.4.0
      */
     rebuild(): Promise<void> {
+		logger.info('>>> Entering rebuild()');
         return new Promise(resolve => {
             this._internalLayout = null;
 
             this.buildRows(() => resolve(undefined));
         })
+		logger.debug(`rebuild(): this._internalLayout → ${this._internalLayout}`);
     }
 }
 

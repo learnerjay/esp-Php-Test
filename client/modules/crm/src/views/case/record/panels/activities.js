@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -31,8 +32,10 @@ define('crm:views/case/record/panels/activities', ['crm:views/record/panels/acti
     return Dep.extend({
 
         getComposeEmailAttributes: function (scope, data, callback) {
+			logger.info(`>>> Entering getComposeEmailAttributes(scope=${scope},data=${data},callback=${callback})`);
             data = data || {};
 
+			logger.debug(`getComposeEmailAttributes(scope=${scope},data=${data},callback=${callback}): data → ${data}`);
             Espo.Ui.notifyWait();
 
             Dep.prototype.getComposeEmailAttributes.call(this, scope, data, attributes => {

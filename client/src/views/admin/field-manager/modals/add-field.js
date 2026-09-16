@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -35,12 +36,15 @@ export default class extends ModalView {
     template = 'admin/field-manager/modals/add-field'
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             typeList: this.typeList,
         };
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.addActionHandler('addField', (e, target) => this.addField(target.dataset.type));
 
         this.addHandler('keyup', 'input[data-name="quick-search"]', (e, /** HTMLInputElement */target) => {
@@ -51,8 +55,10 @@ export default class extends ModalView {
 
         this.typeList = [];
 
+		logger.debug(`setup(): this.typeList → ${this.typeList}`);
         /** @type {Record<string, Record>} */
         const fieldDefs = this.getMetadata().get('fields');
+		logger.debug(`setup(): fieldDefs → ${fieldDefs}`);
 
         Object.keys(this.getMetadata().get('fields')).forEach(type => {
             if (type in fieldDefs && !fieldDefs[type].notCreatable) {
@@ -68,21 +74,26 @@ export default class extends ModalView {
         });
 
         this.typeList.sort((v1, v2) => {
+			logger.info('<<< Exiting setup()');
             return this.translate(v1, 'fieldTypes', 'Admin')
                 .localeCompare(this.translate(v2, 'fieldTypes', 'Admin'));
         });
     }
 
     addField(type) {
+		logger.info(`>>> Entering addField(type=${type})`);
         this.trigger('add-field', type);
         this.remove();
+		logger.info(`<<< Exiting addField(type=${type})`);
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.$noData = this.$el.find('.no-data');
 
         this.typeList.forEach(type => {
             let text = this.translate(type, 'fieldInfo', 'FieldManager');
+			logger.debug(`afterRender(): text → ${text}`);
 
             const $el = this.$el.find('a.info[data-name="' + type + '"]');
 
@@ -101,11 +112,14 @@ export default class extends ModalView {
         });
 
         setTimeout(() => this.$el.find('input[data-name="quick-search"]').focus(), 50);
+		logger.info('<<< Exiting afterRender()');
     }
 
     processQuickSearch(text) {
+		logger.info(`>>> Entering processQuickSearch(text=${text})`);
         text = text.trim();
 
+		logger.debug(`processQuickSearch(text=${text}): text → ${text}`);
         const $noData = this.$noData;
 
         $noData.addClass('hidden');
@@ -119,6 +133,7 @@ export default class extends ModalView {
         const matchedList = [];
 
         const lowerCaseText = text.toLowerCase();
+		logger.debug(`processQuickSearch(text=${text}): lowerCaseText → ${lowerCaseText}`);
 
         this.typeDataList.forEach(item => {
             const matched =
@@ -149,5 +164,6 @@ export default class extends ModalView {
 
             $row.removeClass('hidden');
         });
+		logger.info(`<<< Exiting processQuickSearch(text=${text})`);
     }
 }

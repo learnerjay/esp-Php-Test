@@ -27,11 +27,13 @@
  ************************************************************************/
 
 import EntityTypeListFieldView from 'views/fields/entity-type-list';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends EntityTypeListFieldView {
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         super.setupOptions();
 
         this.params.options = this.params.options.filter(scope => {

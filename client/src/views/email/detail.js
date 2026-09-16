@@ -32,13 +32,16 @@ import RecordModal from 'helpers/record-modal';
 import SelectOneAttachmentModalView from 'views/attachment/modals/select-one';
 import Utils from 'utils';
 import Ui from 'ui';
+const logger = console;
 
 class EmailDetailView extends DetailView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         const status = this.model.get('status');
+		logger.debug(`setup(): status → ${status}`);
 
         if (status === 'Draft') {
             this.menu = {
@@ -122,11 +125,13 @@ class EmailDetailView extends DetailView {
         }
 
         this.listenTo(this.model, 'change:isImportant change:inTrash change:inArchive change:groupStatusFolder', () => {
+			logger.debug(`setup(): this.menu → ${this.menu}`);
             if (!this.isRendered()) {
                 return;
             }
 
             const headerView = this.getHeaderView();
+			logger.debug(`setup(): headerView → ${headerView}`);
 
             if (headerView) {
                 headerView.reRender();
@@ -141,6 +146,7 @@ class EmailDetailView extends DetailView {
             const recordView = /** @type {module:views/email/record/detail} */ this.getRecordView();
 
             if (!this.model.get('isUsers') || this.model.get('inArchive')) {
+				logger.debug(`setup(): recordView → ${recordView}`);
                 return;
             }
 
@@ -206,11 +212,17 @@ class EmailDetailView extends DetailView {
 
     // noinspection JSUnusedGlobalSymbols
     async actionCreateLead() {
+		logger.info('>>> Entering actionCreateLead()');
         const attributes = {};
 
+		logger.debug(`actionCreateLead(): attributes.firstName → ${attributes.firstName}`);
+		logger.debug(`actionCreateLead(): attributes.lastName → ${attributes.lastName}`);
+		logger.debug(`actionCreateLead(): attributes.originalEmailId → ${attributes.originalEmailId}`);
         const emailHelper = new EmailHelper();
+		logger.debug(`actionCreateLead(): emailHelper → ${emailHelper}`);
 
         const fromString = this.model.get('fromString') || this.model.get('fromName');
+		logger.debug(`actionCreateLead(): fromString → ${fromString}`);
 
         if (fromString) {
             const fromName = emailHelper.parseNameFromStringAddress(fromString);
@@ -226,15 +238,20 @@ class EmailDetailView extends DetailView {
 
         if (this.model.get('replyToString')) {
             const str = this.model.get('replyToString');
+			logger.debug(`actionCreateLead(): str → ${str}`);
             const p = (str.split(';'))[0];
+			logger.debug(`actionCreateLead(): p → ${p}`);
 
             attributes.emailAddress = emailHelper.parseAddressFromStringAddress(p);
 
             const fromName = emailHelper.parseNameFromStringAddress(p);
+			logger.debug(`actionCreateLead(): fromName → ${fromName}`);
 
             if (fromName) {
                 const firstName = fromName.split(' ').slice(0, -1).join(' ');
+				logger.debug(`actionCreateLead(): firstName → ${firstName}`);
                 const lastName = fromName.split(' ').slice(-1).join(' ');
+				logger.debug(`actionCreateLead(): lastName → ${lastName}`);
 
                 attributes.firstName = firstName;
                 attributes.lastName = lastName;
@@ -254,6 +271,9 @@ class EmailDetailView extends DetailView {
             attributes: attributes,
             afterSave: () => {
                 this.model.fetch();
+				const _start_actionCreateLead_208 = Date.now();
+				logger.debug(`actionCreateLead(): API call took ${Date.now() - _start_actionCreateLead_208} ms`);
+				logger.debug(`actionCreateLead(): helper → ${helper}`);
 
                 this.removeMenuItem('createContact');
                 this.removeMenuItem('createLead');
@@ -263,20 +283,38 @@ class EmailDetailView extends DetailView {
         this.listenTo(modalView, 'before:save', () => {
             if (this.getRecordView().blockUpdateWebSocket) {
                 this.getRecordView().blockUpdateWebSocket(true);
+				logger.info('<<< Exiting actionCreateLead()');
             }
         });
     }
 
     // noinspection JSUnusedGlobalSymbols
     async actionCreateCase() {
+		logger.info('>>> Entering actionCreateCase()');
         const attributes = {};
 
+		logger.debug(`actionCreateCase(): attributes.accountId → ${attributes.accountId}`);
+		logger.debug(`actionCreateCase(): attributes.accountName → ${attributes.accountName}`);
+		logger.debug(`actionCreateCase(): attributes.contactId → ${attributes.contactId}`);
+		logger.debug(`actionCreateCase(): attributes.contactName → ${attributes.contactName}`);
+		logger.debug(`actionCreateCase(): attributes.contactsIds → ${attributes.contactsIds}`);
+		logger.debug(`actionCreateCase(): attributes.contactsNames → ${attributes.contactsNames}`);
+		logger.debug(`actionCreateCase(): attributes.leadId → ${attributes.leadId}`);
+		logger.debug(`actionCreateCase(): attributes.leadName → ${attributes.leadName}`);
+		logger.debug(`actionCreateCase(): attributes.originalEmailId → ${attributes.originalEmailId}`);
+		logger.debug(`actionCreateCase(): attributes.attachmentsIds → ${attributes.attachmentsIds}`);
+		logger.debug(`actionCreateCase(): attributes.attachmentsNames → ${attributes.attachmentsNames}`);
         const parentId = this.model.get('parentId');
+		logger.debug(`actionCreateCase(): parentId → ${parentId}`);
         const parentType = this.model.get('parentType');
+		logger.debug(`actionCreateCase(): parentType → ${parentType}`);
         const parentName = this.model.get('parentName');
+		logger.debug(`actionCreateCase(): parentName → ${parentName}`);
 
         const accountId = this.model.get('accountId');
+		logger.debug(`actionCreateCase(): accountId → ${accountId}`);
         const accountName = this.model.get('accountName');
+		logger.debug(`actionCreateCase(): accountName → ${accountName}`);
 
         if (parentId) {
             if (parentType === 'Account') {
@@ -305,6 +343,7 @@ class EmailDetailView extends DetailView {
         attributes.description = this.model.get('bodyPlain') || '';
 
         const attachmentIds = this.model.get('attachmentsIds') || [];
+		logger.debug(`actionCreateCase(): attachmentIds → ${attachmentIds}`);
 
         Espo.Ui.notifyWait();
 
@@ -315,6 +354,7 @@ class EmailDetailView extends DetailView {
                 field: 'attachments',
             });
 
+			logger.debug(`actionCreateCase(): data → ${data}`);
             attributes.attachmentsIds = data.ids;
             attributes.attachmentsNames = data.names;
         }
@@ -326,18 +366,24 @@ class EmailDetailView extends DetailView {
             attributes: attributes,
             afterSave: () => {
                 this.model.fetch();
+				const _start_actionCreateCase_271 = Date.now();
+				logger.debug(`actionCreateCase(): API call took ${Date.now() - _start_actionCreateCase_271} ms`);
+				logger.debug(`actionCreateCase(): helper → ${helper}`);
 
                 this.removeMenuItem('createCase');
             },
         });
 
         this.listenTo(modalView, 'before:save', () => this.getRecordView().blockUpdateWebSocket(true));
+		logger.info('<<< Exiting actionCreateCase()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionCreateTask() {
+		logger.info('>>> Entering actionCreateTask()');
         const attributes = {};
 
+		logger.debug(`actionCreateTask(): attributes.originalEmailId → ${attributes.originalEmailId}`);
         attributes.parentId = this.model.get('parentId');
         attributes.parentName = this.model.get('parentName');
         attributes.parentType = this.model.get('parentType');
@@ -358,9 +404,13 @@ class EmailDetailView extends DetailView {
             fullFormUrl: fullFormUrl,
             afterSave: () => {
                 this.model.fetch();
+				const _start_actionCreateTask_338 = Date.now();
             },
             beforeRender: view => {
                 const nameFieldView = view.getRecordView().getFieldView('name');
+				logger.debug(`actionCreateTask(): API call took ${Date.now() - _start_actionCreateTask_338} ms`);
+				logger.debug(`actionCreateTask(): helper → ${helper}`);
+				logger.debug(`actionCreateTask(): nameFieldView → ${nameFieldView}`);
 
                 const nameOptionList = [];
 
@@ -371,17 +421,24 @@ class EmailDetailView extends DetailView {
                 nameOptionList.push(this.translate('replyToEmail', 'nameOptions', 'Task'));
 
                 view.getRecordView().setFieldOptionList('name', nameOptionList);
+				logger.info('<<< Exiting actionCreateTask()');
             },
         });
     }
 
     // noinspection JSUnusedGlobalSymbols
     async actionCreateContact() {
+		logger.info('>>> Entering actionCreateContact()');
         const attributes = {};
 
+		logger.debug(`actionCreateContact(): attributes.firstName → ${attributes.firstName}`);
+		logger.debug(`actionCreateContact(): attributes.lastName → ${attributes.lastName}`);
+		logger.debug(`actionCreateContact(): attributes.originalEmailId → ${attributes.originalEmailId}`);
         const emailHelper = new EmailHelper();
+		logger.debug(`actionCreateContact(): emailHelper → ${emailHelper}`);
 
         const fromString = this.model.get('fromString') || this.model.get('fromName');
+		logger.debug(`actionCreateContact(): fromString → ${fromString}`);
 
         if (fromString) {
             const fromName = emailHelper.parseNameFromStringAddress(fromString);
@@ -397,15 +454,20 @@ class EmailDetailView extends DetailView {
 
         if (this.model.get('replyToString')) {
             const str = this.model.get('replyToString');
+			logger.debug(`actionCreateContact(): str → ${str}`);
             const p = (str.split(';'))[0];
+			logger.debug(`actionCreateContact(): p → ${p}`);
 
             attributes.emailAddress = emailHelper.parseAddressFromStringAddress(p);
 
             const fromName = emailHelper.parseNameFromStringAddress(p);
+			logger.debug(`actionCreateContact(): fromName → ${fromName}`);
 
             if (fromName) {
                 const firstName = fromName.split(' ').slice(0, -1).join(' ');
+				logger.debug(`actionCreateContact(): firstName → ${firstName}`);
                 const lastName = fromName.split(' ').slice(-1).join(' ');
+				logger.debug(`actionCreateContact(): lastName → ${lastName}`);
 
                 attributes.firstName = firstName;
                 attributes.lastName = lastName;
@@ -425,6 +487,9 @@ class EmailDetailView extends DetailView {
             attributes: attributes,
             afterSave: () => {
                 this.model.fetch();
+				const _start_actionCreateContact_379 = Date.now();
+				logger.debug(`actionCreateContact(): API call took ${Date.now() - _start_actionCreateContact_379} ms`);
+				logger.debug(`actionCreateContact(): helper → ${helper}`);
 
                 this.removeMenuItem('createContact');
                 this.removeMenuItem('createLead');
@@ -434,6 +499,7 @@ class EmailDetailView extends DetailView {
         this.listenTo(modalView, 'before:save', () => {
             this.getRecordView().blockUpdateWebSocket(true);
         });
+		logger.info('<<< Exiting actionCreateContact()');
     }
 
     /**
@@ -441,9 +507,12 @@ class EmailDetailView extends DetailView {
      * @param {boolean} cc
      */
     async actionInternalReply(cc = false) {
+		logger.info(`>>> Entering actionInternalReply(cc=${cc})`);
         const emailHelper = new EmailHelper();
 
+		logger.debug(`actionInternalReply(cc=${cc}): emailHelper → ${emailHelper}`);
         const attributes = emailHelper.getReplyAttributes(this.model, cc);
+		logger.debug(`actionInternalReply(cc=${cc}): attributes → ${attributes}`);
 
         Ui.notifyWait();
 
@@ -455,29 +524,38 @@ class EmailDetailView extends DetailView {
             focusForCreate: true,
         });
 
+		logger.debug(`actionInternalReply(cc=${cc}): viewName → ${viewName}`);
         this.listenTo(view, 'after:save', () => {
             this.model.fetch();
         });
 
+		logger.debug(`actionInternalReply(cc=${cc}): API call took ${Date.now() - _start_actionInternalReply_443} ms`);
         await view.render();
 
         Ui.notify();
+		logger.info(`<<< Exiting actionInternalReply(cc=${cc})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionReply() {
+		logger.info('>>> Entering actionReply()');
         this.actionInternalReply();
+		logger.info('<<< Exiting actionReply()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionReplyToAll() {
+		logger.info('>>> Entering actionReplyToAll()');
         this.actionInternalReply(true);
+		logger.info('<<< Exiting actionReplyToAll()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionForward() {
+		logger.info('>>> Entering actionForward()');
         const emailHelper = new EmailHelper();
 
+		logger.debug(`actionForward(): emailHelper → ${emailHelper}`);
         Espo.Ui.notifyWait();
 
         Espo.Ajax
@@ -486,12 +564,16 @@ class EmailDetailView extends DetailView {
             })
             .then(duplicateAttributes => {
                 const model = this.model.clone();
+				logger.debug(`actionForward(): model → ${model}`);
 
                 model.set('body', duplicateAttributes.body);
 
                 const attributes = emailHelper.getForwardAttributes(model);
+				logger.debug(`actionForward(): attributes → ${attributes}`);
+				logger.debug(`actionForward(): attributes.attachmentsNames → ${attributes.attachmentsNames}`);
 
                 attributes.attachmentsIds = duplicateAttributes.attachmentsIds;
+				logger.debug(`actionForward(): attributes.attachmentsIds → ${attributes.attachmentsIds}`);
                 attributes.attachmentsNames = duplicateAttributes.attachmentsNames;
 
                 Espo.Ui.notifyWait();
@@ -503,6 +585,7 @@ class EmailDetailView extends DetailView {
                     attributes: attributes,
                 }, view => {
                     view.render();
+					logger.debug(`actionForward(): viewName → ${viewName}`);
 
                     view.notify(false);
                 });
@@ -510,8 +593,10 @@ class EmailDetailView extends DetailView {
     }
 
     getHeader() {
+		logger.info('>>> Entering getHeader()');
         const name = this.model.attributes.name;
 
+		logger.debug(`getHeader(): name → ${name}`);
         const isImportant = this.model.attributes.isImportant;
 
         const inTrash = this.model.attributes.groupFolderId ?
@@ -523,14 +608,20 @@ class EmailDetailView extends DetailView {
             this.model.attributes.inArchive;
 
         const scopeLabel = this.getLanguage().translate(this.scope, 'scopeNamesPlural');
+		logger.debug(`getHeader(): scopeLabel → ${scopeLabel}`);
 
         let root = document.createElement('span');
+		logger.warn(`getHeader(): root → ${root}`);
         root.text = scopeLabel;
+		logger.debug(`getHeader(): root.text → ${root.text}`);
         root.style.userSelect = 'none';
 
         if (!this.rootLinkDisabled) {
             const a = document.createElement('a');
+			logger.debug(`getHeader(): a → ${a}`);
+			logger.debug(`getHeader(): a.text → ${a.text}`);
             a.href = this.rootUrl;
+			logger.debug(`getHeader(): a.href → ${a.href}`);
             a.classList.add('action');
             a.dataset.action = 'navigateToRoot';
             a.text = scopeLabel;
@@ -541,12 +632,14 @@ class EmailDetailView extends DetailView {
         }
 
         const iconHtml = this.getHeaderIconHtml();
+		logger.debug(`getHeader(): iconHtml → ${iconHtml}`);
 
         if (iconHtml) {
             root.insertAdjacentHTML('afterbegin', iconHtml);
         }
 
         let styleClass = null;
+		logger.debug(`getHeader(): styleClass → ${styleClass}`);
 
         if (isImportant) {
             styleClass = 'text-warning'
@@ -557,6 +650,8 @@ class EmailDetailView extends DetailView {
         }
 
         const title = document.createElement('span');
+		logger.debug(`getHeader(): title → ${title}`);
+		logger.debug(`getHeader(): title.textContent → ${title.textContent}`);
         title.classList.add('font-size-flexible', 'title')
         title.textContent = name;
 
@@ -570,6 +665,7 @@ class EmailDetailView extends DetailView {
             title.style.cursor = 'pointer';
         }
 
+		logger.info('<<< Exiting getHeader()');
         return this.buildHeaderHtml([
             root,
             title,
@@ -577,10 +673,12 @@ class EmailDetailView extends DetailView {
     }
 
     actionNavigateToRoot(data, event) {
+		logger.info(`>>> Entering actionNavigateToRoot(data=${data},event=${event})`);
         event.stopPropagation();
 
         this.getRouter().checkConfirmLeaveOut(() => {
             const rootUrl = this.options.rootUrl || this.options.params.rootUrl || '#' + this.scope;
+			logger.debug(`actionNavigateToRoot(data=${data},event=${event}): rootUrl → ${rootUrl}`);
 
             const options = {
                 isReturn: true,
@@ -590,23 +688,32 @@ class EmailDetailView extends DetailView {
             this.getRouter().navigate(rootUrl, {trigger: false});
             this.getRouter().dispatch(this.scope, null, options);
         });
+		logger.info(`<<< Exiting actionNavigateToRoot(data=${data},event=${event})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionCreateDocument() {
+		logger.info('>>> Entering actionCreateDocument()');
         const attachmentIdList = this.model.getLinkMultipleIdList('attachments');
 
+		logger.debug(`actionCreateDocument(): attachmentIdList → ${attachmentIdList}`);
         if (!attachmentIdList.length) {
             return;
         }
 
         const names = this.model.get('attachmentsNames') || {};
+		logger.debug(`actionCreateDocument(): names → ${names}`);
         const types = this.model.get('attachmentsTypes') || {};
+		logger.debug(`actionCreateDocument(): types → ${types}`);
 
         const proceed = async id => {
             const attributes = {};
 
             if (this.model.get('accountId')) {
+				logger.debug(`actionCreateDocument(): attributes.fileName → ${attributes.fileName}`);
+				logger.debug(`actionCreateDocument(): attributes.fileId → ${attributes.fileId}`);
+				logger.debug(`actionCreateDocument(): attributes.accountsNames → ${attributes.accountsNames}`);
+				logger.debug(`actionCreateDocument(): attributes.name → ${attributes.name}`);
                 attributes.accountsIds = [this.model.get('accountId')];
                 attributes.accountsNames = {};
                 attributes.accountsNames[this.model.get('accountId')] = this.model.get('accountName');
@@ -638,6 +745,7 @@ class EmailDetailView extends DetailView {
         }
 
         const dataList = [];
+		logger.debug(`actionCreateDocument(): dataList → ${dataList}`);
 
         attachmentIdList.forEach((id) => {
             dataList.push({
@@ -653,9 +761,11 @@ class EmailDetailView extends DetailView {
             onSelect: id => proceed(id),
         });
 
+		logger.debug(`actionCreateDocument(): modalView → ${modalView}`);
         this.assignView('selectModal', modalView);
 
         modalView.render();
+		logger.info('<<< Exiting actionCreateDocument()');
     }
 }
 

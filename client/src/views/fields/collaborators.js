@@ -27,44 +27,57 @@
  ************************************************************************/
 
 import LinkMultipleFieldView from 'views/fields/link-multiple';
+const logger = console;
 
 export default class CollaboratorsFieldView extends LinkMultipleFieldView {
 
     init() {
+		logger.info('>>> Entering init()');
         this.assignmentPermission = this.getAcl().getPermissionLevel('assignmentPermission');
 
         if (this.assignmentPermission === 'no') {
             this.readOnly = true;
         }
 
+		logger.debug(`init(): this.readOnly → ${this.readOnly}`);
         super.init();
+		logger.info('<<< Exiting init()');
     }
 
     getSelectBoolFilterList() {
+		logger.info('>>> Entering getSelectBoolFilterList()');
         if (this.assignmentPermission === 'team') {
+			logger.info('<<< Exiting getSelectBoolFilterList()');
             return ['onlyMyTeam'];
         }
     }
 
     getSelectPrimaryFilterName() {
+		logger.info('>>> Entering getSelectPrimaryFilterName()');
+		logger.info('<<< Exiting getSelectPrimaryFilterName()');
         return 'active';
     }
 
     getDetailLinkHtml(id, name) {
+		logger.info(`>>> Entering getDetailLinkHtml(id=${id},name=${name})`);
         const html = super.getDetailLinkHtml(id);
 
+		logger.debug(`getDetailLinkHtml(id=${id},name=${name}): html → ${html}`);
         const avatarHtml = this.isDetailMode() ?
             this.getHelper().getAvatarHtml(id, 'small', 18, 'avatar-link') : '';
+			logger.debug(`getDetailLinkHtml(id=${id},name=${name}): avatarHtml → ${avatarHtml}`);
 
         if (!avatarHtml) {
             return html;
         }
 
+		logger.info(`<<< Exiting getDetailLinkHtml(id=${id},name=${name})`);
         return `${avatarHtml}${html}`;
     }
 
     /** @inheritDoc */
     getOnEmptyAutocomplete() {
+		logger.info('>>> Entering getOnEmptyAutocomplete()');
         if (this.params.autocompleteOnEmpty) {
             return undefined;
         }
@@ -73,6 +86,7 @@ export default class CollaboratorsFieldView extends LinkMultipleFieldView {
             return Promise.resolve([]);
         }
 
+		logger.info('<<< Exiting getOnEmptyAutocomplete()');
         return Promise.resolve([
             {
                 id: this.getUser().id,
@@ -85,18 +99,24 @@ export default class CollaboratorsFieldView extends LinkMultipleFieldView {
      * @inheritDoc
      */
     prepareEditItemElement(id, name) {
+		logger.info(`>>> Entering prepareEditItemElement(id=${id},name=${name})`);
         const itemElement = super.prepareEditItemElement(id, name);
 
+		logger.debug(`prepareEditItemElement(id=${id},name=${name}): itemElement → ${itemElement}`);
         const avatarHtml = this.getHelper().getAvatarHtml(id, 'small', 18, 'avatar-link');
+		logger.debug(`prepareEditItemElement(id=${id},name=${name}): avatarHtml → ${avatarHtml}`);
 
         if (avatarHtml) {
             const img = new DOMParser().parseFromString(avatarHtml, 'text/html').body.childNodes[0];
+			logger.debug(`prepareEditItemElement(id=${id},name=${name}): img → ${img}`);
 
             const textElement = itemElement.querySelector('.text');
+			logger.debug(`prepareEditItemElement(id=${id},name=${name}): textElement → ${textElement}`);
 
             textElement?.prepend(img);
         }
 
+		logger.info(`<<< Exiting prepareEditItemElement(id=${id},name=${name})`);
         return itemElement;
     }
 }

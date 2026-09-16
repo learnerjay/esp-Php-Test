@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 class UserGeneratePasswordFieldView extends BaseFieldView {
 
@@ -45,6 +46,7 @@ class UserGeneratePasswordFieldView extends BaseFieldView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.listenTo(this.model, 'change:password', (model, value, o) => {
@@ -63,33 +65,44 @@ class UserGeneratePasswordFieldView extends BaseFieldView {
 
         this.strengthParams = this.options.strengthParams || {};
 
+		logger.debug(`setup(): this.strengthParams → ${this.strengthParams}`);
         this.passwordStrengthLength = this.strengthParams.passwordStrengthLength ??
             this.getConfig().get('passwordStrengthLength') ?? null;
+			logger.debug(`setup(): this.passwordStrengthLength → ${this.passwordStrengthLength}`);
 
         this.passwordStrengthLetterCount = this.strengthParams.passwordStrengthLetterCount ??
             this.getConfig().get('passwordStrengthLetterCount') ?? null;
+			logger.debug(`setup(): this.passwordStrengthLetterCount → ${this.passwordStrengthLetterCount}`);
 
         this.passwordStrengthNumberCount = this.strengthParams.passwordStrengthNumberCount ??
             this.getConfig().get('passwordStrengthNumberCount') ?? null;
+			logger.debug(`setup(): this.passwordStrengthNumberCount → ${this.passwordStrengthNumberCount}`);
 
         this.passwordStrengthSpecialCharacterCount = this.strengthParams.passwordStrengthSpecialCharacterCount ??
             this.getConfig().get('passwordStrengthSpecialCharacterCount') ?? null;
+			logger.debug(`setup(): this.passwordStrengthSpecialCharacterCount → ${this.passwordStrengthSpecialCharacterCount}`);
 
         this.passwordGenerateLength = this.strengthParams.passwordGenerateLength ??
             this.getConfig().get('passwordGenerateLength') ?? null;
+			logger.debug(`setup(): this.passwordGenerateLength → ${this.passwordGenerateLength}`);
 
         this.passwordGenerateLetterCount = this.strengthParams.passwordGenerateLetterCount ??
             this.getConfig().get('passwordGenerateLetterCount') ?? null;
+			logger.debug(`setup(): this.passwordGenerateLetterCount → ${this.passwordGenerateLetterCount}`);
 
         this.passwordGenerateNumberCount = this.strengthParams.passwordGenerateNumberCount ??
             this.getConfig().get('passwordGenerateNumberCount') ?? null;
+			logger.debug(`setup(): this.passwordGenerateNumberCount → ${this.passwordGenerateNumberCount}`);
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_88 = Date.now();
         return {};
     }
 
     actionGeneratePassword() {
+		logger.info('>>> Entering actionGeneratePassword()');
         let length = this.passwordStrengthLength;
         let letterCount = this.passwordStrengthLetterCount;
         let numberCount = this.passwordStrengthNumberCount;
@@ -115,6 +128,7 @@ class UserGeneratePasswordFieldView extends BaseFieldView {
             numberCount = generateNumberCount;
         }
 
+		logger.info('<<< Exiting actionGeneratePassword()');
         const password = this.generatePassword(length, letterCount, numberCount, true, specialCharacterCount);
 
         this.model.set({
@@ -134,6 +148,7 @@ class UserGeneratePasswordFieldView extends BaseFieldView {
      * @return {string}
      */
     generatePassword(length, letters, numbers, bothCases, specialCharacters) {
+		logger.info(`>>> Entering generatePassword(length=${length},letters=${letters},numbers=${numbers},bothCases=${bothCases},specialCharacters=${specialCharacters})`);
         const chars = [
             'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
             '0123456789',

@@ -28,6 +28,7 @@
 
 import RangeIntFieldView from 'views/fields/range-int';
 import FloatFieldView from 'views/fields/float';
+const logger = console;
 
 class RangeFloatFieldView extends RangeIntFieldView {
 
@@ -37,6 +38,7 @@ class RangeFloatFieldView extends RangeIntFieldView {
     decimalPlacesRawValue = 10
 
     setupAutoNumericOptions() {
+		logger.info('>>> Entering setupAutoNumericOptions()');
         this.autoNumericOptions = {
             digitGroupSeparator: this.thousandSeparator || '',
             decimalCharacter: this.decimalMark,
@@ -48,10 +50,12 @@ class RangeFloatFieldView extends RangeIntFieldView {
             showWarnings: false,
             formulaMode: true,
         };
+		logger.debug(`setupAutoNumericOptions(): this.autoNumericOptions → ${this.autoNumericOptions}`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     validateFloat() {
+		logger.info('>>> Entering validateFloat()');
         const validate = (name) => {
             if (isNaN(this.model.get(name))) {
                 const msg = this.translate('fieldShouldBeFloat', 'messages')
@@ -67,15 +71,21 @@ class RangeFloatFieldView extends RangeIntFieldView {
 
         result = validate(this.fromField) || result;
         result = validate(this.toField) || result;
+		logger.debug(`validateFloat(): result → ${result}`);
 
+		logger.info('<<< Exiting validateFloat()');
         return result;
     }
 
     parse(value) {
+		logger.info(`>>> Entering parse(value=${value})`);
+		logger.info(`<<< Exiting parse(value=${value})`);
         return FloatFieldView.prototype.parse.call(this, value);
     }
 
     formatNumber(value) {
+		logger.info(`>>> Entering formatNumber(value=${value})`);
+		logger.info(`<<< Exiting formatNumber(value=${value})`);
         return FloatFieldView.prototype.formatNumberDetail.call(this, value);
     }
 }

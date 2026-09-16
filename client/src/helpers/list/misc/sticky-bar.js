@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import $ from 'jquery';
+const logger = console;
 import {Events} from 'bullbone';
 
 /**
@@ -52,6 +53,7 @@ class StickyBarHelper {
      * @param {{force?: boolean}} options
      */
     constructor(view, options = {}) {
+		logger.info(`>>> Entering constructor(view=${view},options=${options})`);
         this.view = view;
 
         /**
@@ -59,6 +61,7 @@ class StickyBarHelper {
          * @type {import('theme-manager').default}
          */
 
+		logger.debug(`constructor(view=${view},options=${options}): this.view → ${this.view}`);
         this.themeManager = this.view.getThemeManager();
 
         this.$el = view.$el;
@@ -66,10 +69,13 @@ class StickyBarHelper {
         /** @private */
         this.force = options.force || false;
 
+		logger.debug(`constructor(view=${view},options=${options}): this.force → ${this.force}`);
         this.init();
+		logger.info(`<<< Exiting constructor(view=${view},options=${options})`);
     }
 
     init() {
+		logger.info('>>> Entering init()');
         this.$bar = this.$el.find('.sticked-bar');
         this.$middle = this.$el.find('> .list');
 
@@ -107,25 +113,30 @@ class StickyBarHelper {
         });
 
         this._isReady = true;
+		logger.debug(`init(): this._isReady → ${this._isReady}`);
     }
 
     _getMiddleTop() {
+		logger.info('>>> Entering _getMiddleTop()');
         if (this._middleTop !== undefined && this._middleTop >= 0) {
             return this._middleTop;
         }
 
         this._middleTop = this._getOffsetTop(this.$middle.get(0));
 
+		logger.info('<<< Exiting _getMiddleTop()');
         return this._middleTop;
     }
 
     _getButtonsTop() {
+		logger.info('>>> Entering _getButtonsTop()');
         if (this._buttonsTop !== undefined && this._buttonsTop >= 0) {
             return this._buttonsTop;
         }
 
         this._buttonsTop = this._getOffsetTop(this.$el.find('.list-buttons-container').get(0));
 
+		logger.info('<<< Exiting _getButtonsTop()');
         return this._buttonsTop;
     }
 
@@ -133,6 +144,7 @@ class StickyBarHelper {
      * @private
      */
     _controlSticking() {
+		logger.info('>>> Entering _controlSticking()');
         if (!this.view.toShowStickyBar()) {
             return;
         }
@@ -142,17 +154,24 @@ class StickyBarHelper {
         }
 
         const scrollTop = this.$scrollable.scrollTop();
+		logger.debug(`_controlSticking(): scrollTop → ${scrollTop}`);
         const stickTop = !this.force ? this._getButtonsTop() : 0;
+		logger.debug(`_controlSticking(): stickTop → ${stickTop}`);
         const edge = this._getMiddleTop() + this.$middle.outerHeight(true);
+		logger.debug(`_controlSticking(): edge → ${edge}`);
 
         const hide = () => {
+			logger.info('>>> Entering hide()');
             this.$bar.addClass('hidden');
             this.$navbarRight.removeClass('has-sticked-bar');
+			logger.info('<<< Exiting hide()');
         };
 
         const show = () => {
+			logger.info('>>> Entering show()');
             this.$bar.removeClass('hidden');
             this.$navbarRight.addClass('has-sticked-bar');
+			logger.info('<<< Exiting show()');
         };
 
         if (scrollTop >= edge) {
@@ -168,6 +187,7 @@ class StickyBarHelper {
         }
 
         hide();
+		logger.info('<<< Exiting _controlSticking()');
     }
 
     /**
@@ -175,11 +195,13 @@ class StickyBarHelper {
      * @param {HTMLElement} element
      */
     _getOffsetTop(element) {
+		logger.info(`>>> Entering _getOffsetTop(element=${element})`);
         if (!element) {
             return 0;
         }
 
         const navbarHeight = this.themeManager.getParam('navbarHeight') * this.themeManager.getFontSizeFactor();
+		logger.debug(`_getOffsetTop(element=${element}): navbarHeight → ${navbarHeight}`);
         const withHeader = !this.isSmallWindow && !this.isModal;
 
         let offsetTop = 0;
@@ -205,6 +227,7 @@ class StickyBarHelper {
             offsetTop -= 5;
         }
 
+		logger.info(`<<< Exiting _getOffsetTop(element=${element})`);
         return offsetTop;
     }
 
@@ -213,6 +236,7 @@ class StickyBarHelper {
     }
 
     destroy() {
+		logger.info('>>> Entering destroy()');
         this.stopListening(this.view, 'check');
 
         if (!this._isReady) {
@@ -221,6 +245,7 @@ class StickyBarHelper {
 
         this.$window.off(`resize.list-${this.view.cid}`);
         this.$scrollable.off(`scroll.list-${this.view.cid}`);
+		logger.info('<<< Exiting destroy()');
     }
 }
 

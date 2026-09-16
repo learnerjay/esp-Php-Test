@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -33,10 +34,12 @@ define('crm:views/lead/fields/acceptance-status', ['views/fields/enum-column'], 
         searchTypeList: ['anyOf', 'noneOf'],
 
         setup: function () {
+			logger.info('>>> Entering setup()');
             this.params.options = this.getMetadata().get('entityDefs.Meeting.fields.acceptanceStatus.options');
             this.params.translation = 'Meeting.options.acceptanceStatus';
 
             Dep.prototype.setup.call(this);
+			logger.info('<<< Exiting setup()');
         },
     });
 });

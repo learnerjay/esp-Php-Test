@@ -27,44 +27,57 @@
  ************************************************************************/
 
 import ActionHandler from 'action-handler';
+const logger = console;
 
 class CaseDetailActionHandler extends ActionHandler {
 
     close() {
+		logger.info('>>> Entering close()');
         const model = this.view.model;
 
         model.save({status: 'Closed'}, {patch: true})
             .then(() => {
                 Espo.Ui.success(this.view.translate('Closed', 'labels', 'Case'));
             });
+			logger.info('<<< Exiting close()');
     }
 
     reject() {
+		logger.info('>>> Entering reject()');
         const model = this.view.model;
 
         model.save({status: 'Rejected'}, {patch: true})
             .then(() => {
                 Espo.Ui.success(this.view.translate('Rejected', 'labels', 'Case'));
             });
+			logger.info('<<< Exiting reject()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     isCloseAvailable() {
+		logger.info('>>> Entering isCloseAvailable()');
+		logger.info('<<< Exiting isCloseAvailable()');
         return this.isStatusAvailable('Closed');
     }
 
     // noinspection JSUnusedGlobalSymbols
     isRejectAvailable() {
+		logger.info('>>> Entering isRejectAvailable()');
+		logger.info('<<< Exiting isRejectAvailable()');
         return this.isStatusAvailable('Rejected');
     }
 
     isStatusAvailable(status) {
+		logger.info(`>>> Entering isStatusAvailable(status=${status})`);
         const model = this.view.model;
         const acl = this.view.getAcl();
+		logger.debug(`isStatusAvailable(status=${status}): acl → ${acl}`);
         const metadata = this.view.getMetadata();
+		logger.debug(`isStatusAvailable(status=${status}): metadata → ${metadata}`);
 
         /** @type {string[]} */
         const notActualStatuses = metadata.get('entityDefs.Case.fields.status.notActualOptions') || [];
+		logger.debug(`isStatusAvailable(status=${status}): notActualStatuses → ${notActualStatuses}`);
 
         if (notActualStatuses.includes(model.get('status'))) {
             return false;
@@ -79,11 +92,13 @@ class CaseDetailActionHandler extends ActionHandler {
         }
 
         const statusList = metadata.get(['entityDefs', 'Case', 'fields', 'status', 'options']) || [];
+		logger.debug(`isStatusAvailable(status=${status}): statusList → ${statusList}`);
 
         if (!statusList.includes(status)) {
             return false;
         }
 
+		logger.info(`<<< Exiting isStatusAvailable(status=${status})`);
         return true;
     }
 }

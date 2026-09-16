@@ -30,6 +30,7 @@ import ModalView from 'views/modal';
 import Model from 'model';
 import EditForModalRecordView from 'views/record/edit-for-modal';
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 class EntityManagerExportModalView extends ModalView {
 
@@ -39,6 +40,7 @@ class EntityManagerExportModalView extends ModalView {
     `
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.headerText = this.translate('Export');
 
         this.buttonList = [
@@ -54,6 +56,7 @@ class EntityManagerExportModalView extends ModalView {
             },
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         /** @type {Record} */
         const manifest = this.getConfig().get('customExportManifest') || {};
 
@@ -132,12 +135,17 @@ class EntityManagerExportModalView extends ModalView {
         });
 
         this.assignView('record', this.recordView);
+		logger.info('<<< Exiting setup()');
     }
 
     export() {
+		logger.info('>>> Entering export()');
         const data = this.recordView.fetch();
 
+		const _start_export_137 = Date.now();
+		logger.debug(`export(): API call took ${Date.now() - _start_export_137} ms`);
         if (this.recordView.validate()) {
+		logger.debug(`export(): data → ${data}`);
             return;
         }
 
@@ -157,6 +165,7 @@ class EntityManagerExportModalView extends ModalView {
                 window.location = this.getBasePath() + '?entryPoint=download&id=' + response.id;
             })
             .catch(() => this.enableButton('create'));
+			logger.info('<<< Exiting export()');
     }
 }
 

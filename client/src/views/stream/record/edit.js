@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseRecordView from 'views/record/base';
+const logger = console;
 
 class EditStreamView extends BaseRecordView {
 
@@ -106,17 +107,21 @@ class EditStreamView extends BaseRecordView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.seed = this.model.clone();
 
         const optionList = ['self'];
+		logger.debug(`setup(): optionList → ${optionList}`);
 
         this.model.set('type', 'Post');
         this.model.set('targetType', 'self');
 
         const messagePermission = this.getAcl().getPermissionLevel('message');
+		logger.debug(`setup(): messagePermission → ${messagePermission}`);
         const portalPermission = this.getAcl().getPermissionLevel('portal');
+		logger.debug(`setup(): portalPermission → ${portalPermission}`);
 
         if (messagePermission === 'team' || messagePermission === 'all') {
             optionList.push('users');
@@ -153,23 +158,28 @@ class EditStreamView extends BaseRecordView {
         this.listenTo(this.model, 'change', () => {
             if (this.postingMode) {
                 this.setConfirmLeaveOut(true);
+				logger.info('<<< Exiting setup()');
             }
         });
     }
 
     disablePostingMode() {
+		logger.info('>>> Entering disablePostingMode()');
         this.postingMode = false;
 
         this.$el.find('.post-control').addClass('hidden');
+		logger.debug(`disablePostingMode(): this.postingMode → ${this.postingMode}`);
 
         this.setConfirmLeaveOut(false);
 
         $('body').off('click.stream-create-post');
 
         this.getFieldView('post').$element.prop('rows', 1);
+		logger.info('<<< Exiting disablePostingMode()');
     }
 
     enablePostingMode() {
+		logger.info('>>> Entering enablePostingMode()');
         this.$el.find('.post-control').removeClass('hidden');
 
         if (!this.postingMode) {
@@ -193,12 +203,15 @@ class EditStreamView extends BaseRecordView {
         }
 
         this.postingMode = true;
+		logger.debug(`enablePostingMode(): this.postingMode → ${this.postingMode}`);
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.$postButton = this.$el.find('button.post');
 
         const postView = this.getFieldView('post');
+		logger.debug(`afterRender(): postView → ${postView}`);
 
         if (postView) {
             this.stopListening(postView, 'add-files');
@@ -215,6 +228,7 @@ class EditStreamView extends BaseRecordView {
 
                 attachmentsView.uploadFiles(files);
             });
+			logger.info('<<< Exiting afterRender()');
         }
     }
 
@@ -231,35 +245,49 @@ class EditStreamView extends BaseRecordView {
     }
 
     post() {
+		logger.info('>>> Entering post()');
         this.save();
+		logger.info('<<< Exiting post()');
     }
 
     beforeBeforeSave() {
+		logger.info('>>> Entering beforeBeforeSave()');
         this.disablePostButton();
+		logger.info('<<< Exiting beforeBeforeSave()');
     }
 
     beforeSave() {
+		logger.info('>>> Entering beforeSave()');
         Espo.Ui.notifyWait();
+		logger.info('<<< Exiting beforeSave()');
     }
 
     afterSave() {
+		logger.info('>>> Entering afterSave()');
         Espo.Ui.success(this.translate('Posted'));
+		logger.info('<<< Exiting afterSave()');
     }
 
     afterNotValid() {
+		logger.info('>>> Entering afterNotValid()');
         this.enablePostButton();
+		logger.info('<<< Exiting afterNotValid()');
     }
 
     disablePostButton() {
+		logger.info('>>> Entering disablePostButton()');
         this.trigger('disable-post-button');
 
         this.$postButton.addClass('disable').attr('disabled', 'disabled');
+		logger.info('<<< Exiting disablePostButton()');
     }
 
     enablePostButton() {
+		logger.info('>>> Entering enablePostButton()');
         this.trigger('enable-post-button');
 
         this.$postButton.removeClass('disable').removeAttr('disabled');
+		logger.info('<<< Exiting enablePostButton()');
     }
 }
 

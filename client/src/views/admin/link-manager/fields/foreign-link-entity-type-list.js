@@ -27,28 +27,38 @@
  ************************************************************************/
 
 import ChecklistFieldView from 'views/fields/checklist';
+const logger = console;
 
 export default class extends ChecklistFieldView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.params.translation = 'Global.scopeNames';
 
         super.setup();
+		logger.info('<<< Exiting setup()');
     }
 
     afterRender () {
+		logger.info('>>> Entering afterRender()');
         super.afterRender();
 
         this.controlOptionsAvailability();
+		logger.info('<<< Exiting afterRender()');
     }
 
     controlOptionsAvailability() {
+		logger.info('>>> Entering controlOptionsAvailability()');
         this.params.options.forEach(item => {
             const link = this.model.get('link');
+			logger.debug(`controlOptionsAvailability(): link → ${link}`);
             const linkForeign = this.model.get('linkForeign');
+			logger.debug(`controlOptionsAvailability(): linkForeign → ${linkForeign}`);
             const entityType = this.model.get('entity');
+			logger.debug(`controlOptionsAvailability(): entityType → ${entityType}`);
 
             const linkDefs = this.getMetadata().get(['entityDefs', item, 'links']) || {};
+			logger.debug(`controlOptionsAvailability(): linkDefs → ${linkDefs}`);
 
             let isFound = false;
 
@@ -65,6 +75,7 @@ export default class extends ChecklistFieldView {
             }
 
             if (isFound) {
+				logger.info('<<< Exiting controlOptionsAvailability()');
                 this.$el.find(`input[data-name="checklistItem-foreignLinkEntityTypeList-${item}"]`)
                     .attr('disabled', 'disabled');
             }

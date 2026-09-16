@@ -27,12 +27,14 @@
  ************************************************************************/
 
 import Controller from 'controller';
+const logger = console;
 
 class ExternalAccountController extends Controller {
 
     defaultAction = 'list'
 
     actionList() {
+		logger.info('>>> Entering actionList()');
         this.collectionFactory.create('ExternalAccount', collection => {
             collection.once('sync', () => {
                 this.main('ExternalAccount.Index', {
@@ -42,6 +44,7 @@ class ExternalAccountController extends Controller {
 
             collection.fetch();
         });
+		const _start_actionList_35 = Date.now();
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -49,8 +52,10 @@ class ExternalAccountController extends Controller {
      * @param {{id: string}} options
      */
     actionEdit(options) {
+		logger.info(`>>> Entering actionEdit(options=${options})`);
         const id = options.id;
 
+		logger.debug(`actionEdit(options=${options}): id → ${id}`);
         this.collectionFactory.create('ExternalAccount', collection => {
             collection.once('sync', () => {
                 this.main('ExternalAccount.Index', {
@@ -61,6 +66,7 @@ class ExternalAccountController extends Controller {
 
             collection.fetch();
         });
+		logger.info(`<<< Exiting actionEdit(options=${options})`);
     }
 }
 

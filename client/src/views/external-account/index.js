@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class ExternalAccountIndex extends View {
 
     template = 'external-account/index'
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             externalAccountList: this.externalAccountList,
             id: this.id,
@@ -41,9 +44,11 @@ class ExternalAccountIndex extends View {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.addHandler('click', '#external-account-menu a.external-account-link', (e, target) => {
             const id = `${target.dataset.id}__${this.userId}`;
 
+			logger.debug(`setup(): id → ${id}`);
             this.openExternalAccount(id);
         });
 
@@ -52,6 +57,7 @@ class ExternalAccountIndex extends View {
         this.userId = this.getUser().id;
         this.id = this.options.id || null;
 
+		logger.debug(`setup(): this.id → ${this.id}`);
         if (this.id) {
             this.userId = this.id.split('__')[1];
         }
@@ -63,20 +69,26 @@ class ExternalAccountIndex extends View {
                 this.renderDefaultPage();
             } else {
                 this.openExternalAccount(this.id);
+				logger.info('<<< Exiting setup()');
             }
         });
     }
 
     openExternalAccount(id) {
+		logger.info(`>>> Entering openExternalAccount(id=${id})`);
         this.id = id;
 
+		logger.debug(`openExternalAccount(id=${id}): id → ${id}`);
         const integration = this.integration = id.split('__')[0];
 
+		logger.debug(`openExternalAccount(id=${id}): this.id → ${this.id}`);
+		logger.debug(`openExternalAccount(id=${id}): integration → ${integration}`);
         this.userId = id.split('__')[1];
 
         this.getRouter().navigate(`#ExternalAccount/edit/${id}`, {trigger: false});
 
         const authMethod = this.getMetadata().get(['integrations', integration, 'authMethod']);
+		logger.debug(`openExternalAccount(id=${id}): authMethod → ${authMethod}`);
 
         const viewName =
             this.getMetadata().get(['integrations', integration, 'userView']) ||
@@ -97,28 +109,36 @@ class ExternalAccountIndex extends View {
 
             this.controlCurrentLink(id);
         });
+		logger.info(`<<< Exiting openExternalAccount(id=${id})`);
     }
 
     controlCurrentLink() {
+		logger.info('>>> Entering controlCurrentLink()');
         const id = this.integration;
 
+		logger.debug(`controlCurrentLink(): id → ${id}`);
         this.element.querySelectorAll('.external-account-link').forEach(element => {
             element.classList.remove('disabled', 'text-muted');
         });
 
         const currentLink = this.element.querySelector(`.external-account-link[data-id="${id}"]`);
+		logger.debug(`controlCurrentLink(): currentLink → ${currentLink}`);
 
         if (currentLink) {
             currentLink.classList.add('disabled', 'text-muted');
+			logger.info('<<< Exiting controlCurrentLink()');
         }
     }
 
     renderDefaultPage() {
+		logger.info('>>> Entering renderDefaultPage()');
         $('#external-account-header').html('').hide();
         $('#external-account-content').html('');
+		logger.info('<<< Exiting renderDefaultPage()');
     }
 
     renderHeader() {
+		logger.info('>>> Entering renderHeader()');
         const $header = $('#external-account-header');
 
         if (!this.id) {
@@ -128,10 +148,13 @@ class ExternalAccountIndex extends View {
         }
 
         $header.show().text(this.integration);
+		logger.info('<<< Exiting renderHeader()');
     }
 
     updatePageTitle() {
+		logger.info('>>> Entering updatePageTitle()');
         this.setPageTitle(this.translate('ExternalAccount', 'scopeNamesPlural'));
+		logger.info('<<< Exiting updatePageTitle()');
     }
 }
 

@@ -36,6 +36,7 @@ import {AjaxPromise} from 'util/ajax';
 import Ajax from 'ajax';
 
 import type BaseFieldView from 'views/fields/base';
+const logger = console;
 
 /**
  * When attributes have changed.
@@ -170,15 +171,19 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
         this.attributes = {};
 
         if (options.collection) {
+			logger.debug(`constructor(attributes=${attributes},options=${options}): this.attributes → ${this.attributes}`);
             this.collection = options.collection;
         }
 
+		logger.debug(`constructor(attributes=${attributes},options=${options}): this.collection → ${this.collection}`);
         attributes = (attributes ?? {}) as Partial<T>;
 
         this.setMultiple(attributes);
+		logger.debug(`constructor(attributes=${attributes},options=${options}): attributes → ${attributes}`);
 
         this.defs = options.defs || {};
 
+		logger.debug(`constructor(attributes=${attributes},options=${options}): this.defs → ${this.defs}`);
         if (!this.defs.fields) {
             this.defs.fields = {};
         }
@@ -186,14 +191,18 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
         if (options.entityType) {
             this.entityType = options.entityType;
             this.name = options.entityType;
+			logger.debug(`constructor(attributes=${attributes},options=${options}): this.entityType → ${this.entityType}`);
             this.urlRoot = options.entityType;
         }
 
+		logger.debug(`constructor(attributes=${attributes},options=${options}): this.name → ${this.name}`);
         this.urlRoot = options.urlRoot || this.urlRoot;
+		logger.debug(`constructor(attributes=${attributes},options=${options}): this.urlRoot → ${this.urlRoot}`);
         this.url = options.url || this.url;
 
         this.changed = {};
         this._previousAttributes = null;
+		logger.debug(`constructor(attributes=${attributes},options=${options}): this._previousAttributes → ${this._previousAttributes}`);
     }
 
     /**
@@ -215,6 +224,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
             [s: string]: any,
         },
     ): AjaxPromise {
+	const _start_sync_204 = Date.now();
 
         const methodMap = {
             'create': 'POST',
@@ -265,6 +275,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
 
         model.trigger('request', url, httpMethod, data, ajaxPromise, options);
 
+		logger.info(`<<< Exiting sync(method=${method},model=${model},options=${options})`);
         return ajaxPromise as AjaxPromise;
     }
 
@@ -283,6 +294,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
         value: any,
         options?: {silent?: boolean} & Record<string, any>,
     ): this {
+	logger.info(`>>> Entering set(attribute=${String(attribute)},value=${value},options=${options})`);
 
         if (attribute == null) {
             return this;
@@ -382,6 +394,8 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
             options.unset ?
                 delete current[attribute] :
                 current[attribute] = value;
+				logger.info(`>>> Entering previous(attribute=${String(attribute)})`);
+				logger.info(`<<< Exiting previous(attribute=${String(attribute)})`);
         }
 
         if (!options.silent) {
@@ -419,6 +433,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
         this._pending = false;
         this._changing = false;
 
+		logger.info(`<<< Exiting _setMultipleInternal(attributes=${attributes},options=${options})`);
         return this;
     }
 
@@ -448,10 +463,12 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * @param attribute An attribute name.
      */
     get<K extends keyof T>(attribute: K): T[K] | undefined {
+		logger.info(`>>> Entering get(attribute=${attribute})`);
         if (attribute === this.idAttribute && this.id) {
             return this.id as T[K];
         }
 
+		logger.info(`<<< Exiting get(attribute=${attribute})`);
         return this.attributes[attribute];
     }
 
@@ -462,8 +479,11 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * @returns {boolean}
      */
     has(attribute: keyof T): boolean {
+		logger.info(`>>> Entering has(attribute=${String(attribute)})`);
         const value = this.get(attribute);
 
+		logger.debug(`has(attribute=${String(attribute)}): value → ${value}`);
+		logger.info(`<<< Exiting has(attribute=${String(attribute)})`);
         return typeof value !== 'undefined';
     }
 
@@ -492,6 +512,8 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * Whether is new.
      */
     isNew(): boolean {
+		logger.info('>>> Entering isNew()');
+		logger.info('<<< Exiting isNew()');
         return !this.id;
     }
 
@@ -501,10 +523,12 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * @param [attribute]
      */
     hasChanged(attribute?: keyof T): boolean {
+		logger.info(`>>> Entering hasChanged(attribute=${String(attribute)})`);
         if (!attribute) {
             return !_.isEmpty(this.changed);
         }
 
+		logger.info(`<<< Exiting hasChanged(attribute=${String(attribute)})`);
         return _.has(this.changed, attribute as string);
     }
 
@@ -512,6 +536,8 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * Get changed attribute values. To be called only within a 'change' event handler.
      */
     changedAttributes(): Partial<T> {
+		logger.info('>>> Entering changedAttributes()');
+		logger.info('<<< Exiting changedAttributes()');
         return this.hasChanged() ? _.clone(this.changed as Partial<T>) : {};
     }
 
@@ -519,6 +545,8 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * Get previous attributes. To be called only within a 'change' event handler.
      */
     previousAttributes(): Partial<T> {
+		logger.info('>>> Entering previousAttributes()');
+		logger.info('<<< Exiting previousAttributes()');
         return _.clone(this._previousAttributes ?? {});
     }
 
@@ -529,10 +557,12 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * @return {*}
      */
     previous(attribute: keyof T): any {
+		logger.info(`>>> Entering previous(attribute=${String(attribute)})`);
         if (!this._previousAttributes) {
             return null;
         }
 
+		logger.info(`<<< Exiting previous(attribute=${String(attribute)})`);
         return this._previousAttributes[attribute];
     }
 
@@ -544,6 +574,10 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * @fires Model#sync
      */
     fetch(options?: Record<string, any>): AjaxPromise {
+		logger.info(`>>> Entering fetch(options=${options})`);
+		const _start_fetch_546 = Date.now();
+		logger.debug(`fetch(options=${options}): API call took ${Date.now() - _start_fetch_546} ms`);
+		logger.debug(`fetch(options=${options}): options.action → ${options.action}`);
         options = {...options};
 
         options.action = 'fetch';
@@ -553,6 +587,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
 
         options.success = (response: any) => {
             const serverAttributes = this.prepareAttributes(response, options);
+			logger.debug(`fetch(options=${options}): serverAttributes → ${serverAttributes}`);
 
             this.setMultiple(serverAttributes, options);
 
@@ -569,6 +604,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
 
         this.lastSyncPromise = this.sync('read', this, options);
 
+		logger.info(`<<< Exiting fetch(options=${options})`);
         return this.lastSyncPromise;
     }
 
@@ -604,13 +640,16 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
         options.success = (response: any) => {
             this.attributes = setAttributes;
 
+			logger.debug(`save(attributes=${attributes},options=${options}): this.attributes → ${this.attributes}`);
             let responseAttributes = this.prepareAttributes(response, options);
+			logger.debug(`save(attributes=${attributes},options=${options}): responseAttributes → ${responseAttributes}`);
 
             if (options.wait) {
                 responseAttributes = {...setAttributes, ...responseAttributes};
             }
 
             options.action = 'save';
+			logger.debug(`save(attributes=${attributes},options=${options}): options.action → ${options.action}`);
 
             if (responseAttributes) {
                 this.setMultiple(responseAttributes, options);
@@ -648,6 +687,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
 
         if (method === 'patch') {
             options.attributes = attributes;
+			logger.debug(`save(attributes=${attributes},options=${options}): options.attributes → ${options.attributes}`);
         }
 
         const result = this.sync(method, this, options);
@@ -669,6 +709,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
     destroy(
         options: {wait?: boolean} & Record<string, any> = {},
     ): AjaxPromise | Promise<void> {
+	logger.info(`>>> Entering destroy(options=${options})`);
 
         options = {...options}
 
@@ -679,6 +720,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
         const destroy = () => {
             this.stopListening();
             this.trigger('destroy', this, collection, options);
+			logger.info('<<< Exiting destroy()');
         };
 
         options.success = (response: any) => {
@@ -694,6 +736,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
                 const syncOptions = {...options};
 
                 syncOptions.action = 'destroy';
+				logger.debug(`destroy(options=${options}): syncOptions.action → ${syncOptions.action}`);
 
                 this.trigger('sync', this, response, syncOptions);
 
@@ -724,6 +767,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
         };
 
         const result = this.sync('delete', this, options);
+		logger.debug(`destroy(options=${options}): result → ${result}`);
 
         if (!options.wait) {
             destroy();
@@ -736,6 +780,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * Compose a URL for syncing.
      */
     protected composeSyncUrl(): string {
+		logger.info('>>> Entering composeSyncUrl()');
         if (this.url) {
             return this.url;
         }
@@ -756,6 +801,8 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
 
         const id = this.get(this.idAttribute) as string;
 
+		logger.debug(`composeSyncUrl(): id → ${id}`);
+		logger.info('<<< Exiting composeSyncUrl()');
         return urlRoot.replace(/[^\/]$/, '$&/') + encodeURIComponent(id);
     }
 
@@ -769,9 +816,11 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * @internal
      */
     prepareAttributes(response: any, options: Record<string, any>): any {
+		logger.info(`>>> Entering prepareAttributes(response=${response},options=${options})`);
         // noinspection BadExpressionStatementJS
         options;
 
+		logger.info(`<<< Exiting prepareAttributes(response=${response},options=${options})`);
         return response;
     }
 
@@ -781,9 +830,11 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * @return {Model}
      */
     clone(): this {
+	logger.info('>>> Entering clone()');
 
         // @todo Revise.
         // @ts-ignore
+		logger.info('<<< Exiting clone()');
         return new this.constructor(
             Espo.Utils.cloneDeep(this.attributes),
             {
@@ -801,10 +852,13 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * @param defs Definitions.
      */
     setDefs(defs: ModelDefs): void {
+		logger.info(`>>> Entering setDefs(defs=${defs})`);
         this.defs = defs || {};
 
+		logger.debug(`setDefs(defs=${defs}): this.defs → ${this.defs}`);
         if (!this.defs.fields) {
             this.defs.fields = {};
+			logger.info(`<<< Exiting setDefs(defs=${defs})`);
         }
     }
 
@@ -812,6 +866,8 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * Get cloned attribute values.
      */
     getClonedAttributes(): {[s: string]: any} {
+		logger.info('>>> Entering getClonedAttributes()');
+		logger.info('<<< Exiting getClonedAttributes()');
         return Espo.Utils.cloneDeep(this.attributes);
     }
 
@@ -819,6 +875,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * Populate default values.
      */
     populateDefaults() {
+		logger.info('>>> Entering populateDefaults()');
         let defaultHash = {} as Record<string, unknown>;
 
         const fieldDefs = this.defs.fields;
@@ -833,6 +890,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
             }
 
             const defaultAttributes = this.getFieldParam(field, 'defaultAttributes');
+			logger.debug(`populateDefaults(): defaultAttributes → ${defaultAttributes}`);
 
             if (defaultAttributes) {
                 for (const attribute in defaultAttributes) {
@@ -850,6 +908,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
         }
 
         this.setMultiple(defaultHash as Partial<T>, {silent: true});
+		logger.info('<<< Exiting populateDefaults()');
     }
 
     /**
@@ -858,17 +917,21 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * @returns {*}
      */
     parseDefaultValue(defaultValue: any): any {
+		logger.info(`>>> Entering parseDefaultValue(defaultValue=${defaultValue})`);
         if (
             typeof defaultValue === 'string' &&
             defaultValue.indexOf('javascript:') === 0
         ) {
             const code = defaultValue.substring(11).trim();
+			logger.debug(`parseDefaultValue(defaultValue=${defaultValue}): code → ${code}`);
 
             const provider = new DefaultValueProvider();
+			logger.debug(`parseDefaultValue(defaultValue=${defaultValue}): provider → ${provider}`);
 
             defaultValue = provider.get(code);
         }
 
+		logger.info(`<<< Exiting parseDefaultValue(defaultValue=${defaultValue})`);
         return defaultValue;
     }
 
@@ -881,6 +944,8 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * @returns {*}
      */
     getLinkMultipleColumn(field: string, column: string, id: string): any {
+		logger.info(`>>> Entering getLinkMultipleColumn(field=${field},column=${column},id=${id})`);
+		logger.info(`<<< Exiting getLinkMultipleColumn(field=${field},column=${column},id=${id})`);
         return ((this.get(field + 'Columns') || {})[id] || {})[column];
     }
 
@@ -888,6 +953,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * Set relate data (when creating a related record).
      */
     setRelate(data: SetRelateItem | SetRelateItem[]): void {
+	logger.info(`>>> Entering setRelate(data=${data})`);
 
         const setRelate = (options: SetRelateItem): void => {
             const link = options.link;
@@ -930,6 +996,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
 
                     break;
             }
+			logger.info(`<<< Exiting setRelate(data=${data})`);
         };
 
         if (Array.isArray(data)) {
@@ -945,10 +1012,12 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * Get a field list.
      */
     getFieldList(): string[] {
+		logger.info('>>> Entering getFieldList()');
         if (!this.defs || !this.defs.fields) {
             return [];
         }
 
+		logger.info('<<< Exiting getFieldList()');
         return Object.keys(this.defs.fields);
     }
 
@@ -959,6 +1028,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * @returns {string|null}
      */
     getFieldType(field: string): string | null {
+		logger.info(`>>> Entering getFieldType(field=${field})`);
         if (!this.defs || !this.defs.fields) {
             return null;
         }
@@ -967,6 +1037,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
             return this.defs.fields[field].type || null;
         }
 
+		logger.info(`<<< Exiting getFieldType(field=${field})`);
         return null;
     }
 
@@ -978,6 +1049,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * @returns {*}
      */
     getFieldParam(field: string, param: string): any {
+		logger.info(`>>> Entering getFieldParam(field=${field},param=${param})`);
         if (!this.defs || !this.defs.fields) {
             return null;
         }
@@ -988,10 +1060,12 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
             }
         }
 
+		logger.info(`<<< Exiting getFieldParam(field=${field},param=${param})`);
         return null;
     }
 
     hasFieldParam(field: string, param: string): boolean {
+		logger.info(`>>> Entering hasFieldParam(field=${field},param=${param})`);
         if (!this.defs || !this.defs.fields) {
             return false;
         }
@@ -1002,6 +1076,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
             }
         }
 
+		logger.info(`<<< Exiting hasFieldParam(field=${field},param=${param})`);
         return false;
     }
 
@@ -1011,6 +1086,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * @param link A link name.
      */
     getLinkType(link: string): string | null {
+		logger.info(`>>> Entering getLinkType(link=${link})`);
         if (!this.defs || !this.defs.links) {
             return null;
         }
@@ -1019,6 +1095,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
             return this.defs.links[link].type || null;
         }
 
+		logger.info(`<<< Exiting getLinkType(link=${link})`);
         return null;
     }
 
@@ -1029,6 +1106,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * @param param A parameter.
      */
     getLinkParam(link: string, param: string): any {
+		logger.info(`>>> Entering getLinkParam(link=${link},param=${param})`);
         if (!this.defs || !this.defs.links) {
             return null;
         }
@@ -1039,6 +1117,7 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
             }
         }
 
+		logger.info(`<<< Exiting getLinkParam(link=${link},param=${param})`);
         return null;
     }
 
@@ -1048,6 +1127,8 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * @param field A field name.
      */
     isFieldReadOnly(field: string): boolean {
+		logger.info(`>>> Entering isFieldReadOnly(field=${field})`);
+		logger.info(`<<< Exiting isFieldReadOnly(field=${field})`);
         return this.getFieldParam(field, 'readOnly') || false;
     }
 
@@ -1057,6 +1138,8 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * @param field A field name.
      */
     isRequired(field: string): boolean {
+		logger.info(`>>> Entering isRequired(field=${field})`);
+		logger.info(`<<< Exiting isRequired(field=${field})`);
         return this.getFieldParam(field, 'required') || false;
     }
 
@@ -1066,6 +1149,8 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * @param field A link-multiple field name.
      */
     getLinkMultipleIdList(field: string): string[] {
+		logger.info(`>>> Entering getLinkMultipleIdList(field=${field})`);
+		logger.info(`<<< Exiting getLinkMultipleIdList(field=${field})`);
         return (this.get(field + 'Ids') ?? []) as string[]
     }
 
@@ -1073,6 +1158,8 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * Get team IDs.
      */
     getTeamIdList(): string[] {
+		logger.info('>>> Entering getTeamIdList()');
+		logger.info('<<< Exiting getTeamIdList()');
         return (this.get('teamsIds') ?? []) as string[];
     }
 
@@ -1082,6 +1169,8 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * @param {string} field A field name.
      */
     hasField(field: string): boolean {
+		logger.info(`>>> Entering hasField(field=${field})`);
+		logger.info(`<<< Exiting hasField(field=${field})`);
         return ('fields' in this.defs) && (field in (this.defs as any).fields);
     }
 
@@ -1091,6 +1180,8 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * @param {string} link A link name.
      */
     hasLink(link: string): boolean {
+		logger.info(`>>> Entering hasLink(link=${link})`);
+		logger.info(`<<< Exiting hasLink(link=${link})`);
         return ('links' in this.defs) && (link in (this.defs as any).links);
     }
 
@@ -1098,6 +1189,8 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * Is editable.
      */
     isEditable(): boolean {
+		logger.info('>>> Entering isEditable()');
+		logger.info('<<< Exiting isEditable()');
         return true;
     }
 
@@ -1105,6 +1198,8 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * Is removable.
      */
     isRemovable(): boolean {
+		logger.info('>>> Entering isRemovable()');
+		logger.info('<<< Exiting isRemovable()');
         return true;
     }
 
@@ -1112,6 +1207,8 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * Get an entity type.
      */
     getEntityType(): string | null {
+		logger.info('>>> Entering getEntityType()');
+		logger.info('<<< Exiting getEntityType()');
         return this.entityType;
     }
 
@@ -1119,8 +1216,10 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * Abort the last fetch.
      */
     abortLastFetch(): void {
+		logger.info('>>> Entering abortLastFetch()');
         if (this.lastSyncPromise && this.lastSyncPromise.getReadyState() < 4) {
             this.lastSyncPromise.abort();
+			logger.info('<<< Exiting abortLastFetch()');
         }
     }
 
@@ -1276,8 +1375,11 @@ export default class Model<T extends Record<string, any> = Record<string, any>> 
      * @param {...*} parameters Arguments.
      */
     trigger(name: string, ...parameters: any[]): this {
+		logger.info(`>>> Entering trigger(name=${name},parameters=${parameters})`);
         Events.trigger.call(this, name, ...parameters);
 
+		logger.info(`<<< Exiting trigger(name=${name},parameters=${parameters})`);
+	logger.info(`<<< Exiting set(attribute=${String(attribute)},value=${value},options=${options})`);
         return this;
     }
 }

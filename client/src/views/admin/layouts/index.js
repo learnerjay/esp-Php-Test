@@ -29,6 +29,7 @@
 import View from 'view';
 import LayoutDefaultPageView from 'views/admin/layouts/default-page';
 import LayoutCreateModalView from 'views/admin/layouts/modals/create';
+const logger = console;
 
 class LayoutIndexView extends View {
 
@@ -60,6 +61,7 @@ class LayoutIndexView extends View {
     type = null
 
     data() {
+		logger.info('>>> Entering data()');
         return {
             scopeList: this.scopeList,
             typeList: this.typeList,
@@ -71,6 +73,7 @@ class LayoutIndexView extends View {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.addHandler('click', '#layouts-menu a.layout-link', 'onLayoutLinkClick');
         this.addHandler('click', 'a.accordion-toggle', 'onItemHeaderClick');
         this.addHandler('keydown.shortcuts', '', 'onKeyDown');
@@ -79,15 +82,20 @@ class LayoutIndexView extends View {
 
         this.em = this.options.em || false;
         this.scope = this.options.scope || null;
+		logger.debug(`setup(): this.em → ${this.em}`);
         this.type = this.options.type || null;
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.scopeList = [];
 
+		logger.debug(`setup(): this.type → ${this.type}`);
         const scopeFullList = this.getMetadata().getScopeList().sort((v1, v2) => {
             return this.translate(v1, 'scopeNamesPlural')
                 .localeCompare(this.translate(v2, 'scopeNamesPlural'));
         });
 
+		logger.debug(`setup(): scopeFullList → ${scopeFullList}`);
+		logger.debug(`setup(): this.scopeList → ${this.scopeList}`);
         scopeFullList.forEach(scope => {
             if (
                 this.getMetadata().get('scopes.' + scope + '.entity') &&
@@ -122,11 +130,13 @@ class LayoutIndexView extends View {
                 this.checkLayout();
 
                 this.openLayout(this.options.scope, this.options.type);
+				logger.info('<<< Exiting setup()');
             }
         });
     }
 
     checkLayout() {
+		logger.info('>>> Entering checkLayout()');
         const scope = this.options.scope;
         const type = this.options.type;
 
@@ -135,24 +145,29 @@ class LayoutIndexView extends View {
         }
 
         const item = this.getLayoutScopeDataList().find(item => item.scope === scope);
+		logger.debug(`checkLayout(): item → ${item}`);
 
         if (!item) {
             throw new Espo.Exceptions.NotFound("Layouts not available for entity type.");
         }
 
         if (type && !item.typeList.includes(type)) {
+			logger.info('<<< Exiting checkLayout()');
             throw new Espo.Exceptions.NotFound("The layout type is not available for the entity type.");
         }
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         // To ensure notify about added field is closed. When followed to here from the field manager.
         Espo.Ui.notify();
 
         this.controlActiveButton();
+		logger.info('<<< Exiting afterRender()');
     }
 
     controlActiveButton() {
+		logger.info('>>> Entering controlActiveButton()');
         if (!this.scope) {
             return;
         }
@@ -171,16 +186,19 @@ class LayoutIndexView extends View {
 
         this.$el.find(`a.layout-link[data-scope="${this.scope}"][data-type="${this.type}"]`)
             .addClass('disabled');
+			logger.info('<<< Exiting controlActiveButton()');
     }
 
     /**
      * @param {MouseEvent} e
      */
     onLayoutLinkClick(e) {
+		logger.info(`>>> Entering onLayoutLinkClick(e=${e})`);
         e.preventDefault();
 
         const scope = $(e.target).data('scope');
         const type = $(e.target).data('type');
+		logger.debug(`onLayoutLinkClick(e=${e}): type → ${type}`);
 
         if (this.getContentView()) {
             if (this.scope === scope && this.type === type) {
@@ -193,22 +211,27 @@ class LayoutIndexView extends View {
 
             this.controlActiveButton();
         });
+		logger.info(`<<< Exiting onLayoutLinkClick(e=${e})`);
     }
 
     openDefaultPage() {
+		logger.info('>>> Entering openDefaultPage()');
         this.clearView('content');
         this.type = null;
 
+		logger.debug(`openDefaultPage(): this.type → ${this.type}`);
         this.renderDefaultPage();
         this.controlActiveButton();
 
         this.navigate(this.scope);
+		logger.info('<<< Exiting openDefaultPage()');
     }
 
     /**
      * @param {MouseEvent} e
      */
     onItemHeaderClick(e) {
+		logger.info(`>>> Entering onItemHeaderClick(e=${e})`);
         e.preventDefault();
 
         if (this.em) {
@@ -225,11 +248,13 @@ class LayoutIndexView extends View {
 
         const $target = $(e.target);
         const scope = $target.data('scope');
+		logger.debug(`onItemHeaderClick(e=${e}): scope → ${scope}`);
         const $collapse = $('.collapse[data-scope="' + scope + '"]');
 
         $collapse.hasClass('in') ?
             $collapse.collapse('hide') :
             $collapse.collapse('show');
+			logger.info(`<<< Exiting onItemHeaderClick(e=${e})`);
     }
 
     /**
@@ -251,19 +276,28 @@ class LayoutIndexView extends View {
     }
 
     undisableLinks() {
+		logger.info('>>> Entering undisableLinks()');
         $("#layouts-menu a.layout-link").removeClass('disabled');
+		logger.info('<<< Exiting undisableLinks()');
     }
 
     /**
      * @return {module:views/admin/layouts/base}
      */
     getContentView() {
+		logger.info('>>> Entering getContentView()');
+		logger.info('<<< Exiting getContentView()');
         return this.getView('content')
     }
 
     openLayout(scope, type) {
+		logger.info(`>>> Entering openLayout(scope=${scope},type=${type})`);
         this.scope = scope;
         this.type = type;
+		logger.debug(`openLayout(scope=${scope},type=${type}): scope → ${scope}`);
+		logger.debug(`openLayout(scope=${scope},type=${type}): this.scope → ${this.scope}`);
+		logger.debug(`openLayout(scope=${scope},type=${type}): type → ${type}`);
+		logger.debug(`openLayout(scope=${scope},type=${type}): this.type → ${this.type}`);
 
         this.navigate(scope, type);
 
@@ -281,6 +315,7 @@ class LayoutIndexView extends View {
             em: this.em,
         }, view => {
             this.renderLayoutHeader();
+			logger.debug(`openLayout(scope=${scope},type=${type}): typeReal → ${typeReal}`);
             view.render();
             Espo.Ui.notify(false);
 
@@ -306,8 +341,10 @@ class LayoutIndexView extends View {
     }
 
     navigate(scope, type) {
+		logger.info(`>>> Entering navigate(scope=${scope},type=${type})`);
         let url = '#Admin/layouts/scope=' + scope;
 
+		logger.debug(`navigate(scope=${scope},type=${type}): url → ${url}`);
         if (type) {
             url += '&type=' + type;
         }
@@ -317,9 +354,11 @@ class LayoutIndexView extends View {
         }
 
         this.getRouter().navigate(url, {trigger: false});
+		logger.info(`<<< Exiting navigate(scope=${scope},type=${type})`);
     }
 
     renderDefaultPage() {
+		logger.info('>>> Entering renderDefaultPage()');
         $('#layout-header').html('').hide();
 
         if (this.em) {
@@ -334,9 +373,11 @@ class LayoutIndexView extends View {
         this.clearView('default');
 
         $('#layout-content').html(this.translate('selectLayout', 'messages', 'Admin'));
+		logger.info('<<< Exiting renderDefaultPage()');
     }
 
     renderLayoutHeader() {
+		logger.info('>>> Entering renderLayoutHeader()');
         const $header = $('#layout-header');
 
         if (!this.scope) {
@@ -360,15 +401,20 @@ class LayoutIndexView extends View {
         );
 
         const html = list.map($item => $item.get(0).outerHTML).join(' ' + separatorHtml + ' ');
+		logger.debug(`renderLayoutHeader(): html → ${html}`);
 
         $header.show().html(html);
+		logger.info('<<< Exiting renderLayoutHeader()');
     }
 
     updatePageTitle() {
+		logger.info('>>> Entering updatePageTitle()');
         this.setPageTitle(this.getLanguage().translate('Layout Manager', 'labels', 'Admin'));
+		logger.info('<<< Exiting updatePageTitle()');
     }
 
     getHeaderHtml() {
+		logger.info('>>> Entering getHeaderHtml()');
         const separatorHtml = '<span class="breadcrumb-separator"><span></span></span>';
 
         const list = [];
@@ -403,24 +449,34 @@ class LayoutIndexView extends View {
             );
         }
 
+		logger.info('<<< Exiting getHeaderHtml()');
         return list.map($item => $item.get(0).outerHTML).join(' ' + separatorHtml + ' ');
     }
 
     translateLayoutName(type, scope) {
+		logger.info(`>>> Entering translateLayoutName(type=${type},scope=${scope})`);
         if (this.getLanguage().get(scope, 'layouts', type)) {
             return this.getLanguage().translate(type, 'layouts', scope);
         }
 
+		logger.info(`<<< Exiting translateLayoutName(type=${type},scope=${scope})`);
         return this.getLanguage().translate(type, 'layouts', 'Admin');
     }
 
     getLayoutScopeDataList() {
+		logger.info('>>> Entering getLayoutScopeDataList()');
         const dataList = [];
 
+		logger.debug(`getLayoutScopeDataList(): dataList → ${dataList}`);
         this.scopeList.forEach(scope => {
             const item = {};
+			logger.debug(`getLayoutScopeDataList(): item.scope → ${item.scope}`);
+			logger.debug(`getLayoutScopeDataList(): item.url → ${item.url}`);
+			logger.debug(`getLayoutScopeDataList(): item.typeList → ${item.typeList}`);
+			logger.debug(`getLayoutScopeDataList(): item.typeDataList → ${item.typeDataList}`);
 
             let typeList = Espo.Utils.clone(this.typeList);
+			logger.debug(`getLayoutScopeDataList(): typeList → ${typeList}`);
 
             item.scope = scope;
             item.url = this.baseUrl + '/scope=' + scope;
@@ -447,6 +503,7 @@ class LayoutIndexView extends View {
             }
 
             const additionalLayouts = this.getMetadata().get(['clientDefs', scope, 'additionalLayouts']) || {};
+			logger.debug(`getLayoutScopeDataList(): additionalLayouts → ${additionalLayouts}`);
 
             for (const aItem in additionalLayouts) {
                 typeList.push(aItem);
@@ -479,12 +536,15 @@ class LayoutIndexView extends View {
             dataList.push(item);
         });
 
+		logger.info('<<< Exiting getLayoutScopeDataList()');
         return dataList;
     }
 
     actionCreateLayout() {
+		logger.info('>>> Entering actionCreateLayout()');
         const view = new LayoutCreateModalView({scope: this.scope});
 
+		logger.debug(`actionCreateLayout(): view → ${view}`);
         this.assignView('dialog', view).then(/** LayoutCreateModalView */view => {
             view.render();
 

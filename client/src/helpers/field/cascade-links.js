@@ -28,6 +28,7 @@
 
 import {inject} from 'di';
 import Metadata from 'metadata';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class CascadeLinksHelper {
@@ -51,9 +52,12 @@ export default class CascadeLinksHelper {
      * }} options
      */
     constructor(options) {
+		logger.info(`>>> Entering constructor(options=${options})`);
         this.options = options;
 
+		logger.debug(`constructor(options=${options}): options → ${options}`);
         this.model = options.model;
+		logger.debug(`constructor(options=${options}): this.model → ${this.model}`);
     }
 
     /**
@@ -69,6 +73,7 @@ export default class CascadeLinksHelper {
      * @return {{id: string, entityType: string, name: string}[]|null}
      */
     prepareItemEntries(item, targetEntityType) {
+		logger.info(`>>> Entering prepareItemEntries(item=${item},targetEntityType=${targetEntityType})`);
         const field = item.localField;
         const foreignField = item.foreignField;
 
@@ -79,7 +84,9 @@ export default class CascadeLinksHelper {
         }
 
         const type = this.model.getFieldType(field);
+		logger.debug(`prepareItemEntries(item=${item},targetEntityType=${targetEntityType}): type → ${type}`);
         let entityType = this.model.getLinkParam(field, 'entity');
+		logger.debug(`prepareItemEntries(item=${item},targetEntityType=${targetEntityType}): entityType → ${entityType}`);
 
         /** @type {{id: string, entityType: string, name: string}[]} */
         const entries = [];
@@ -98,7 +105,9 @@ export default class CascadeLinksHelper {
 
         if (type === 'link' || type === 'linkParent' || type === 'linkOne') {
             const id = this.model.get(field + 'Id');
+			logger.debug(`prepareItemEntries(item=${item},targetEntityType=${targetEntityType}): id → ${id}`);
             const name = this.model.get(field + 'Name');
+			logger.debug(`prepareItemEntries(item=${item},targetEntityType=${targetEntityType}): name → ${name}`);
 
             if (!id) {
                 return null;
@@ -108,12 +117,15 @@ export default class CascadeLinksHelper {
         } else if (type === 'linkMultiple') {
             /** @type {string[]} */
             const ids = this.model.get(field + 'Ids') ?? [];
+			logger.debug(`prepareItemEntries(item=${item},targetEntityType=${targetEntityType}): ids → ${ids}`);
             const names = this.model.get(field + 'Names') ?? {};
 
             entries.push(
                 ...ids.map(id => ({id, entityType, name: names[id]}))
             );
         } else {
+			logger.debug(`prepareItemEntries(item=${item},targetEntityType=${targetEntityType}): names → ${names}`);
+		logger.info(`<<< Exiting prepareItemEntries(item=${item},targetEntityType=${targetEntityType})`);
             return null;
         }
 
@@ -124,11 +136,13 @@ export default class CascadeLinksHelper {
      * @return {Object.<string, import('search-manager').AdvancedFilter>}
      */
     prepareFilters() {
+		logger.info('>>> Entering prepareFilters()');
         /**
          * @param {{localField: string, foreignField: string, matchRequired: boolean}} item
          * @return {Object.<string, import('search-manager').AdvancedFilter>|null}
          */
         const prepareItem = (item) => {
+			logger.info(`>>> Entering prepareItem(item=${item})`);
             const field = item.localField;
             const foreignField = item.foreignField;
 
@@ -139,9 +153,12 @@ export default class CascadeLinksHelper {
             }
 
             const linkEntityType = this.getLinkEntityType(foreignField);
+			logger.debug(`prepareItem(item=${item}): linkEntityType → ${linkEntityType}`);
             const foreignType = this.getForeignType(foreignField);
+			logger.debug(`prepareItem(item=${item}): foreignType → ${foreignType}`);
 
             const entries = this.prepareItemEntries(item, linkEntityType);
+			logger.debug(`prepareItem(item=${item}): entries → ${entries}`);
 
             if (entries === null || !entries.length) {
                 return null;
@@ -233,6 +250,7 @@ export default class CascadeLinksHelper {
                 };
             }
 
+			logger.info(`<<< Exiting prepareItem(item=${item})`);
             return null;
         };
 
@@ -240,6 +258,7 @@ export default class CascadeLinksHelper {
 
         for (const item of this.options.items) {
             const itemOutput = prepareItem(item);
+			logger.debug(`prepareFilters(): itemOutput → ${itemOutput}`);
 
             if (itemOutput === null && item.matchRequired) {
                 return {
@@ -256,6 +275,7 @@ export default class CascadeLinksHelper {
             Object.assign(output, itemOutput);
         }
 
+		logger.info('<<< Exiting prepareFilters()');
         return output;
     }
 
@@ -263,6 +283,7 @@ export default class CascadeLinksHelper {
      * @return {Object.<string, unknown>}
      */
     prepareCreateAttributes() {
+		logger.info('>>> Entering prepareCreateAttributes()');
         const attributes = {};
 
         /**
@@ -318,6 +339,7 @@ export default class CascadeLinksHelper {
 
         for (const item of this.options.items) {
             const itemOutput = prepareItem(item);
+			logger.debug(`prepareCreateAttributes(): itemOutput → ${itemOutput}`);
 
             if (itemOutput === null && item.matchRequired) {
                 continue;
@@ -326,6 +348,7 @@ export default class CascadeLinksHelper {
             Object.assign(attributes, itemOutput);
         }
 
+		logger.info('<<< Exiting prepareCreateAttributes()');
         return attributes;
     }
 
@@ -335,6 +358,8 @@ export default class CascadeLinksHelper {
      * @return {string|null}
      */
     getLinkEntityType(foreignField) {
+		logger.info(`>>> Entering getLinkEntityType(foreignField=${foreignField})`);
+		logger.info(`<<< Exiting getLinkEntityType(foreignField=${foreignField})`);
         return this.metadata.get(`entityDefs.${this.options.foreignEntityType}.links.${foreignField}.entity`);
     }
 
@@ -344,6 +369,8 @@ export default class CascadeLinksHelper {
      * @return {string|null}
      */
     getForeignType(foreignField) {
+		logger.info(`>>> Entering getForeignType(foreignField=${foreignField})`);
+		logger.info(`<<< Exiting getForeignType(foreignField=${foreignField})`);
         return this.metadata.get(`entityDefs.${this.options.foreignEntityType}.fields.${foreignField}.type`);
     }
 }

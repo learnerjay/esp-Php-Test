@@ -29,6 +29,7 @@
 /** @module views/fields/float */
 
 import IntFieldView from 'views/fields/int';
+const logger = console;
 import {BaseOptions, BaseParams, BaseViewSchema, FieldValidator} from 'views/fields/base';
 
 /**
@@ -81,6 +82,7 @@ class FloatFieldView<
     protected validations: (FieldValidator | string)[] = ['required', 'float', 'range']
 
     protected setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         if (this.getPreferences().has('decimalMark')) {
@@ -94,12 +96,15 @@ class FloatFieldView<
             this.decimalMark = '.';
         }
 
+		logger.debug(`setup(): this.decimalMark → ${this.decimalMark}`);
         if (this.decimalMark === this.thousandSeparator) {
             this.thousandSeparator = '';
+			logger.debug(`setup(): this.thousandSeparator → ${this.thousandSeparator}`);
         }
     }
 
     protected setupAutoNumericOptions() {
+		logger.info('>>> Entering setupAutoNumericOptions()');
         this.autoNumericOptions = {
             digitGroupSeparator: this.thousandSeparator || '',
             decimalCharacter: this.decimalMark,
@@ -112,15 +117,20 @@ class FloatFieldView<
             // @ts-ignore
             formulaMode: true,
         };
+		logger.debug(`setupAutoNumericOptions(): this.autoNumericOptions → ${this.autoNumericOptions}`);
     }
 
     protected getValueForDisplay(): string | null  {
+		logger.info('>>> Entering getValueForDisplay()');
         const value = isNaN(this.model.get(this.name)) ? null : this.model.get(this.name);
 
+		logger.debug(`getValueForDisplay(): value → ${value}`);
+		logger.info('<<< Exiting getValueForDisplay()');
         return this.formatNumber(value);
     }
 
     protected formatNumberDetail(value: number | null): string {
+		logger.info(`>>> Entering formatNumberDetail(value=${value})`);
         if (value === null) {
             return '';
         }
@@ -133,7 +143,9 @@ class FloatFieldView<
             value = Math.round(value * Math.pow(10, decimalPlaces)) / (Math.pow(10, decimalPlaces));
         }
 
+		logger.debug(`formatNumberDetail(value=${value}): value → ${value}`);
         const parts = value.toString().split(".");
+		logger.debug(`formatNumberDetail(value=${value}): parts → ${parts}`);
 
         parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, this.thousandSeparator);
 
@@ -143,6 +155,7 @@ class FloatFieldView<
 
         if (decimalPlaces) {
             let decimalPartLength = 0;
+			logger.debug(`formatNumberDetail(value=${value}): decimalPartLength → ${decimalPartLength}`);
 
             if (parts.length > 1) {
                 decimalPartLength = parts[1].length;
@@ -159,27 +172,34 @@ class FloatFieldView<
             }
         }
 
+		logger.info(`<<< Exiting formatNumberDetail(value=${value})`);
         return parts.join(this.decimalMark);
     }
 
     validateFloat() {
+		logger.info('>>> Entering validateFloat()');
         const value = this.model.get(this.name);
 
+		logger.debug(`validateFloat(): value → ${value}`);
         if (isNaN(value)) {
             const msg = this.translate('fieldShouldBeFloat', 'messages')
                 .replace('{field}', this.getLabelText());
 
+			logger.debug(`validateFloat(): msg → ${msg}`);
             this.showValidationMessage(msg);
 
             return true;
         }
 
+		logger.info('<<< Exiting validateFloat()');
         return false;
     }
 
     protected parse(input: string): number | string | null {
+		logger.info(`>>> Entering parse(input=${input})`);
         let value = (input !== '') ? input : null;
 
+		logger.debug(`parse(input=${input}): value → ${value}`);
         if (value === null) {
             return null;
         }
@@ -190,14 +210,21 @@ class FloatFieldView<
             .split(this.decimalMark)
             .join('.');
 
+		logger.info(`<<< Exiting parse(input=${input})`);
         return parseFloat(value);
     }
 
     fetch(): Record<string, unknown> {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_196 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_196} ms`);
         const valueString = (this.$element?.val() ?? '') as string;
 
         const value = this.parse(valueString);
+		logger.debug(`fetch(): valueString → ${valueString}`);
+		logger.debug(`fetch(): value → ${value}`);
 
+		logger.info('<<< Exiting fetch()');
         return {[this.name]: value};
     }
 }

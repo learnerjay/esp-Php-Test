@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseDashletOptionsModalView from 'views/dashlets/options/base';
+const logger = console;
 
 export default class RecordListDashletOptionsModalView extends BaseDashletOptionsModalView {
 
@@ -37,14 +38,17 @@ export default class RecordListDashletOptionsModalView extends BaseDashletOption
     hasCollaborators
 
     setup() {
+		logger.info('>>> Entering setup()');
         const entityType = this.getMetadata().get(`dashlets.${this.name}.entityType`);
 
+		logger.debug(`setup(): entityType → ${entityType}`);
         this.hasCollaborators = entityType && !!this.getMetadata().get(`scopes.${entityType}.collaborators`);
 
         super.setup();
 
         if (!this.hasCollaborators) {
             this.getRecordView().hideField('includeShared');
+			logger.info('<<< Exiting setup()');
         }
     }
 }

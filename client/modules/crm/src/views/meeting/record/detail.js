@@ -27,12 +27,14 @@
  ************************************************************************/
 
 import DetailRecordView from 'views/record/detail';
+const logger = console;
 
 class MeetingDetailRecordView extends DetailRecordView {
 
     duplicateAction = true
 
     setupActionItems() {
+		logger.info('>>> Entering setupActionItems()');
         super.setupActionItems();
 
         if (!this.getAcl().checkScope(this.model.entityType)) {
@@ -52,6 +54,7 @@ class MeetingDetailRecordView extends DetailRecordView {
             !historyStatusList.includes('Held') ||
             !historyStatusList.includes('Not Held')
         ) {
+			logger.debug(`setupActionItems(): historyStatusList → ${historyStatusList}`);
             return;
         }
 
@@ -69,6 +72,7 @@ class MeetingDetailRecordView extends DetailRecordView {
         });
 
         const control = () => {
+			logger.info('>>> Entering control()');
             if (
                 historyStatusList.includes(this.model.attributes.status) ||
                 !this.getAcl().checkModel(this.model, 'edit')
@@ -78,6 +82,7 @@ class MeetingDetailRecordView extends DetailRecordView {
             } else {
                 this.showActionItem('setHeld');
                 this.showActionItem('setNotHeld');
+				logger.info('<<< Exiting control()');
             }
         };
 
@@ -87,20 +92,25 @@ class MeetingDetailRecordView extends DetailRecordView {
             owner: this,
             callback: () => control(),
         });
+		logger.info('<<< Exiting setupActionItems()');
     }
 
     actionSetHeld() {
+		logger.info('>>> Entering actionSetHeld()');
         this.model.save({status: 'Held'}, {patch: true})
             .then(() => {
                 Espo.Ui.success(this.translate('Saved'));
             });
+			logger.info('<<< Exiting actionSetHeld()');
     }
 
     actionSetNotHeld() {
+		logger.info('>>> Entering actionSetNotHeld()');
         this.model.save({status: 'Not Held'}, {patch: true})
             .then(() => {
                 Espo.Ui.success(this.translate('Saved'));
             });
+			logger.info('<<< Exiting actionSetNotHeld()');
     }
 }
 

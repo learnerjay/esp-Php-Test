@@ -28,6 +28,7 @@
 
 import LayoutBaseView from 'views/admin/layouts/base';
 import View from 'view';
+const logger = console;
 
 /**
  * @abstract
@@ -44,6 +45,8 @@ class LayoutGridView extends LayoutBaseView {
     panelDynamicLogicDefs = null
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             scope: this.scope,
             type: this.type,
@@ -242,10 +245,13 @@ class LayoutGridView extends LayoutBaseView {
     }
 
     normalizeDisabledItemList() {
+		logger.info('>>> Entering normalizeDisabledItemList()');
         //$('#layout ul.cells.disabled > li').each((i, el) => {});
+		logger.info('<<< Exiting normalizeDisabledItemList()');
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.events = {
@@ -253,21 +259,27 @@ class LayoutGridView extends LayoutBaseView {
             ...this.events,
         };
 
+		logger.debug(`setup(): this.events → ${this.events}`);
         this.panelsData = {};
 
+		logger.debug(`setup(): this.panelsData → ${this.panelsData}`);
         Espo.loader.require('res!client/css/misc/layout-manager-grid.css', styleCss => {
             this.$style = $('<style>').html(styleCss).appendTo($('body'));
         });
+		logger.info('<<< Exiting setup()');
     }
 
     onRemove() {
+		logger.info('>>> Entering onRemove()');
         if (this.$style) this.$style.remove();
+		logger.info('<<< Exiting onRemove()');
     }
 
     /**
      * @private
      */
     async addPanel() {
+		logger.info('>>> Entering addPanel()');
         this.lastPanelNumber ++;
 
         const number = this.lastPanelNumber;
@@ -300,6 +312,7 @@ class LayoutGridView extends LayoutBaseView {
 
         return new Promise(resolve => {
             this.createPanelView(data, true, view => {
+				logger.info('<<< Exiting addPanel()');
                 view.render();
 
                 resolve();
@@ -308,12 +321,16 @@ class LayoutGridView extends LayoutBaseView {
     }
 
     getPanelDataList() {
+		logger.info('>>> Entering getPanelDataList()');
         const panelDataList = [];
 
         this.panels.forEach(item => {
             const o = {};
+			logger.debug(`getPanelDataList(): o.number → ${o.number}`);
+			logger.debug(`getPanelDataList(): o.tabBreak → ${o.tabBreak}`);
 
             o.viewKey = 'panel-' + item.number;
+			logger.debug(`getPanelDataList(): o.viewKey → ${o.viewKey}`);
             o.number = item.number;
 
             o.tabBreak = !!item.tabBreak;
@@ -321,14 +338,17 @@ class LayoutGridView extends LayoutBaseView {
             panelDataList.push(o);
         });
 
+		logger.info('<<< Exiting getPanelDataList()');
         return panelDataList;
     }
 
     prepareLayout() {
+		logger.info('>>> Entering prepareLayout()');
         return new Promise(resolve => {
             let countLoaded = 0;
 
             this.setupPanels(() => {
+				logger.info('<<< Exiting prepareLayout()');
                 countLoaded ++;
 
                 if (countLoaded === this.panels.length) {
@@ -339,9 +359,11 @@ class LayoutGridView extends LayoutBaseView {
     }
 
     setupPanels(callback) {
+		logger.info(`>>> Entering setupPanels(callback=${callback})`);
         this.lastPanelNumber = -1;
 
         this.panels = Espo.Utils.cloneDeep(this.panels);
+		logger.debug(`setupPanels(callback=${callback}): this.lastPanelNumber → ${this.lastPanelNumber}`);
 
         this.panels.forEach((panel, i) => {
             panel.number = i;
@@ -349,6 +371,7 @@ class LayoutGridView extends LayoutBaseView {
             this.createPanelView(panel, false, callback);
             this.panelsData[i.toString()] = panel;
         });
+		logger.info(`<<< Exiting setupPanels(callback=${callback})`);
     }
 
     /**
@@ -358,6 +381,7 @@ class LayoutGridView extends LayoutBaseView {
      * @param {(View) => void} [callback]
      */
     async createPanelView(data, empty, callback) {
+		logger.info(`>>> Entering createPanelView(data=${data},empty=${empty},callback=${callback})`);
         data.label = data.label || '';
 
         data.isCustomLabel = false;
@@ -396,6 +420,7 @@ class LayoutGridView extends LayoutBaseView {
             panelDataAttributeList: this.panelDataAttributeList,
         });
 
+		logger.debug(`createPanelView(data=${data},empty=${empty},callback=${callback}): view → ${view}`);
         await this.assignView(`panel-${data.number}`, view, `li.panel-layout[data-number="${data.number}"]`);
 
         if (!callback) {
@@ -403,11 +428,14 @@ class LayoutGridView extends LayoutBaseView {
         }
 
         callback(view);
+		logger.info(`<<< Exiting createPanelView(data=${data},empty=${empty},callback=${callback})`);
     }
 
     makeDraggable() {
+		logger.info('>>> Entering makeDraggable()');
         const self = this;
 
+		logger.debug(`makeDraggable(): self → ${self}`);
         const $panels = $('#layout ul.panels');
         const $rows = $('#layout ul.rows');
 
@@ -445,6 +473,7 @@ class LayoutGridView extends LayoutBaseView {
         })
             .css('cursor', '');
 
+		logger.info('<<< Exiting makeDraggable()');
         $li.droppable().droppable('destroy');
 
         $('#layout ul.cells:not(.disabled) > li').droppable({
@@ -452,8 +481,10 @@ class LayoutGridView extends LayoutBaseView {
             zIndex: 10,
             hoverClass: 'ui-state-hover',
             drop: function (e, ui) {
+				logger.info(`>>> Entering drop(e=${e},ui=${ui})`);
                 const index = ui.draggable.index();
                 const parent = ui.draggable.parent();
+				logger.debug(`drop(e=${e},ui=${ui}): parent → ${parent}`);
 
                 if (parent.get(0) === $(this).parent().get(0)) {
                     if ($(this).index() < ui.draggable.index()) {
@@ -483,30 +514,40 @@ class LayoutGridView extends LayoutBaseView {
                 self.makeDraggable();
 
                 self.setIsChanged();
+				logger.info(`<<< Exiting drop(e=${e},ui=${ui})`);
             }
         });
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.makeDraggable();
 
         const wellElement = /** @type {HTMLElement} */this.$el.find('.enabled-well').get(0);
+		logger.debug(`afterRender(): wellElement → ${wellElement}`);
 
         wellElement.focus({preventScroll: true});
+		logger.info('<<< Exiting afterRender()');
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_498 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_498} ms`);
         const layout = [];
 
         $("#layout ul.panels > li").each((i, el) => {
             const $label = $(el).find('header label');
 
             const id = $(el).data('number').toString();
+			logger.debug(`fetch(): id → ${id}`);
 
             const o = {
                 rows: []
             };
 
+			logger.debug(`fetch(): o.style → ${o.style}`);
+			logger.debug(`fetch(): o.name → ${o.name}`);
             this.panelDataAttributeList.forEach((item) => {
                 if (item === 'panelName') {
                     return;
@@ -518,6 +559,7 @@ class LayoutGridView extends LayoutBaseView {
             o.style = o.style || 'default';
 
             const name = $(el).find('header').data('name');
+			logger.debug(`fetch(): name → ${name}`);
 
             if (name) {
                 o.name = name;
@@ -570,6 +612,7 @@ class LayoutGridView extends LayoutBaseView {
             layout.push(o);
         });
 
+		logger.info('<<< Exiting fetch()');
         return layout;
     }
 

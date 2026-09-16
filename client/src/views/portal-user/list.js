@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ListView from 'views/list';
+const logger = console;
 
 class PortalUserListView extends ListView {
 
@@ -34,6 +35,7 @@ class PortalUserListView extends ListView {
     defaultOrder = 'desc'
 
     async actionCreate(data) {
+		logger.info(`>>> Entering actionCreate(data=${data})`);
         /**
          * @type {
          *     module:views/modals/select-records~Options &
@@ -59,8 +61,14 @@ class PortalUserListView extends ListView {
                 const model = models[0];
 
                 const attributes = {};
+				logger.debug(`actionCreate(data=${data}): attributes.contactName → ${attributes.contactName}`);
+				logger.debug(`actionCreate(data=${data}): attributes.accountsIds → ${attributes.accountsIds}`);
+				logger.debug(`actionCreate(data=${data}): attributes.accountsNames → ${attributes.accountsNames}`);
+				logger.debug(`actionCreate(data=${data}): attributes.userName → ${attributes.userName}`);
+				logger.debug(`actionCreate(data=${data}): attributes.type → ${attributes.type}`);
 
                 attributes.contactId = model.id;
+				logger.debug(`actionCreate(data=${data}): attributes.contactId → ${attributes.contactId}`);
                 attributes.contactName = model.attributes.name;
 
                 if (model.attributes.accountId) {
@@ -103,6 +111,7 @@ class PortalUserListView extends ListView {
 
                 this.getRouter().dispatch(this.scope, 'create', {attributes: attributes});
                 this.getRouter().navigate(url, {trigger: false});
+				logger.info(`<<< Exiting actionCreate(data=${data})`);
             },
         };
 
@@ -112,6 +121,7 @@ class PortalUserListView extends ListView {
             await Espo.loader.requirePromise('modules/crm/views/contact/modals/select-for-portal-user');
 
         const view = new SelectForPortalUserModalView(options);
+		logger.debug(`actionCreate(data=${data}): view → ${view}`);
 
         await this.assignView('modal', view);
 

@@ -34,6 +34,7 @@ import type Collection from 'collection';
 import type {AccessDefs} from 'utils';
 import Utils from 'utils';
 import type HeaderView from 'views/header';
+const logger = console;
 
 /**
  * A top-right menu item (button or dropdown action).
@@ -226,6 +227,7 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
     readonly menuDisabled: boolean = false
 
     protected init() {
+		logger.info('>>> Entering init()');
         this.scope = this.options.scope ?? this.scope;
         let menu: {
             buttons?: MenuItem[];
@@ -237,6 +239,7 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
 
         if (this.name && this.scope) {
             const key = `clientDefs.${this.scope}.menu.${Utils.lowerCaseFirst(this.name)}`;
+			logger.debug(`init(): this.scope → ${this.scope}`);
 
             menu = this.getMetadata().get(key) ?? {};
         }
@@ -244,20 +247,26 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
         menu = Utils.cloneDeep(menu);
 
         let globalMenu = {} as any;
+		logger.debug(`init(): globalMenu → ${globalMenu}`);
 
         if (this.name) {
             const key = `clientDefs.Global.menu.${Utils.lowerCaseFirst(this.name)}`;
+			logger.warn(`init(): key → ${key}`);
 
             globalMenu = Utils.cloneDeep(this.getMetadata().get(key) ?? {});
         }
 
         this._reRenderHeaderOnSync = false;
         this._menuHandlers = {};
+		logger.debug(`init(): this._reRenderHeaderOnSync → ${this._reRenderHeaderOnSync}`);
 
         this.menu = menu as any;
+		logger.debug(`init(): this._menuHandlers → ${this._menuHandlers}`);
 
         this.headerActionItemTypeList.forEach(type => {
+			logger.debug(`init(): this.menu → ${this.menu}`);
             let itemList = (menu[type] ?? []).concat(globalMenu[type] ?? []) as Record<string, any>[];
+			logger.debug(`init(): itemList → ${itemList}`);
 
             if (type === 'buttons') {
                 itemList = itemList.sort((a, b) => {
@@ -328,7 +337,9 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
             this.shortcutKeys = {};
         }
 
+		logger.debug(`init(): this.shortcutKeys → ${this.shortcutKeys}`);
         this.addHandler('click', '.action', (event, target) => {
+			logger.info('<<< Exiting init()');
             Utils.handleAction(this, event as MouseEvent, target, {
                 actionItems: [...this.menu.buttons, ...this.menu.dropdown],
                 className: 'main-header-manu-action',
@@ -337,10 +348,13 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
     }
 
     private reRenderHeader() {
+		logger.info('>>> Entering reRenderHeader()');
         this.getHeaderView()?.reRender({buffer: true, force: true});
+		logger.info('<<< Exiting reRenderHeader()');
     }
 
     private initShortcuts() {
+		logger.info('>>> Entering initShortcuts()');
         if (!this.shortcutKeys) {
             return;
         }
@@ -350,17 +364,22 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
         this.once('remove', () => {
             this.shortcutManager.remove(this);
         });
+		logger.info('<<< Exiting initShortcuts()');
     }
 
     protected setupFinal() {
+		logger.info('>>> Entering setupFinal()');
         this.initShortcuts();
+		logger.info('<<< Exiting setupFinal()');
     }
 
     /**
      * Update a last history URL.
      */
     updateLastUrl() {
+		logger.info('>>> Entering updateLastUrl()');
         this.lastUrl = this.getRouter().getCurrentUrl();
+		logger.info('<<< Exiting updateLastUrl()');
     }
 
     /**
@@ -427,6 +446,8 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
      * @returns HTML.
      */
     getHeader(): string {
+		logger.info('>>> Entering getHeader()');
+		logger.info('<<< Exiting getHeader()');
         return '';
     }
 
@@ -476,6 +497,8 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
      * @returns HTML
      */
     protected getHeaderIconHtml(): string {
+		logger.info('>>> Entering getHeaderIconHtml()');
+		logger.info('<<< Exiting getHeaderIconHtml()');
         return this.getHelper().getScopeColorIconHtml(this.scope);
     }
 
@@ -486,6 +509,7 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
      * @internal
      */
     async actionShowModal(data: Record<string, any>) {
+		logger.info(`>>> Entering actionShowModal(data=${data})`);
         const viewName = data.view;
 
         if (!viewName) {
@@ -500,14 +524,17 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
         this.listenTo(view, 'after:save', () => {
             if (this.model) {
                 this.model.fetch();
+				const _start_actionShowModal_488 = Date.now();
             }
 
+			logger.debug(`actionShowModal(data=${data}): API call took ${Date.now() - _start_actionShowModal_488} ms`);
             if (this.collection) {
                 this.collection.fetch();
             }
         });
 
         await view.render();
+		logger.info(`<<< Exiting actionShowModal(data=${data})`);
     }
 
     /**
@@ -519,8 +546,10 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
      * @since 8.2.0
      */
     updateMenuItem(name: string, item: Partial<MenuItem>) {
+		logger.info(`>>> Entering updateMenuItem(name=${name},item=${item})`);
         const actionItem = this._getHeaderActionItem(name);
 
+		logger.debug(`updateMenuItem(name=${name},item=${item}): actionItem → ${actionItem}`);
         if (!actionItem) {
             return;
         }
@@ -530,6 +559,7 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
         }
 
         this.getHeaderView()?.reRenderButtons();
+		logger.info(`<<< Exiting updateMenuItem(name=${name},item=${item})`);
     }
 
     /**
@@ -544,11 +574,13 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
         item: MenuItem | false,
         toBeginning: boolean = false,
     ) {
+		logger.info(`>>> Entering addMenuItem(type=${type},item=${item},toBeginning=${toBeginning})`);
         const list = this.menu[type];
 
         if (item) {
             item.name = item.name ?? item.action ?? Utils.generateId();
             const name = item.name;
+			logger.debug(`addMenuItem(type=${type},item=${item},toBeginning=${toBeginning}): name → ${name}`);
 
             const index = list.findIndex(it => (it || {}).name === name);
 
@@ -592,6 +624,7 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
                 list.push(item);
         }
 
+		logger.info(`<<< Exiting addMenuItem(type=${type},item=${item},toBeginning=${toBeginning})`);
         this.getHeaderView()?.reRenderButtons();
     }
 
@@ -601,6 +634,7 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
      * @param name An item name.
      */
     removeMenuItem(name: string) {
+		logger.info(`>>> Entering removeMenuItem(name=${name})`);
         let index = -1;
         let type: 'buttons' | 'dropdown' | 'actions' | false = false;
 
@@ -622,6 +656,7 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
         }
 
         this.getHeaderView()?.reRenderButtons();
+		logger.info(`<<< Exiting removeMenuItem(name=${name})`);
     }
 
     /**
@@ -630,13 +665,17 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
      * @param name A name.
      */
     disableMenuItem(name: string) {
+		logger.info(`>>> Entering disableMenuItem(name=${name})`);
         const item = this._getHeaderActionItem(name);
 
+		logger.debug(`disableMenuItem(name=${name}): item → ${item}`);
+		logger.debug(`disableMenuItem(name=${name}): item.disabled → ${item.disabled}`);
         if (item) {
             item.disabled = true;
         }
 
         this.getHeaderView()?.reRenderButtons();
+		logger.info(`<<< Exiting disableMenuItem(name=${name})`);
     }
 
     /**
@@ -645,13 +684,17 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
      * @param name A name.
      */
     enableMenuItem(name: string) {
+		logger.info(`>>> Entering enableMenuItem(name=${name})`);
         const item = this._getHeaderActionItem(name);
 
+		logger.debug(`enableMenuItem(name=${name}): item → ${item}`);
+		logger.debug(`enableMenuItem(name=${name}): item.disabled → ${item.disabled}`);
         if (item) {
             item.disabled = false;
         }
 
         this.getHeaderView()?.reRenderButtons();
+		logger.info(`<<< Exiting enableMenuItem(name=${name})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -662,6 +705,7 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
      * @param event
      */
     actionNavigateToRoot(data: Record<string, unknown>, event: MouseEvent) {
+		logger.info(`>>> Entering actionNavigateToRoot(data=${data},event=${event})`);
         // noinspection BadExpressionStatementJS
         data;
 
@@ -675,9 +719,11 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
 
             this.getRouter().navigate(rootUrl, {trigger: true, isReturn: true});
         });
+		logger.info(`<<< Exiting actionNavigateToRoot(data=${data},event=${event})`);
     }
 
     private _getHeaderActionItem(name: string): MenuItem | undefined {
+		logger.info(`>>> Entering _getHeaderActionItem(name=${name})`);
         for (const type of this.headerActionItemTypeList) {
             if (!this.menu[type]) {
                 continue;
@@ -690,6 +736,7 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
             }
         }
 
+		logger.info(`<<< Exiting _getHeaderActionItem(name=${name})`);
         return undefined;
     }
 
@@ -699,13 +746,17 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
      * @param name A name.
      */
     hideHeaderActionItem(name: string) {
+		logger.info(`>>> Entering hideHeaderActionItem(name=${name})`);
         const item = this._getHeaderActionItem(name);
 
+		logger.debug(`hideHeaderActionItem(name=${name}): item → ${item}`);
+		logger.debug(`hideHeaderActionItem(name=${name}): item.hidden → ${item.hidden}`);
         if (item) {
             item.hidden = true;
         }
 
         this.getHeaderView()?.reRenderButtons();
+		logger.info(`<<< Exiting hideHeaderActionItem(name=${name})`);
     }
 
     /**
@@ -714,8 +765,11 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
      * @param name A name.
      */
     async showHeaderActionItem(name: string) {
+		logger.info(`>>> Entering showHeaderActionItem(name=${name})`);
         const item = this._getHeaderActionItem(name);
 
+		logger.debug(`showHeaderActionItem(name=${name}): item → ${item}`);
+		logger.debug(`showHeaderActionItem(name=${name}): item.hidden → ${item.hidden}`);
         if (item) {
             item.hidden = false;
         }
@@ -723,10 +777,13 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
         await this.getHeaderView()?.reRenderButtons();
 
         this.getHeaderView()?.trigger('action-item-update');
+		logger.info(`<<< Exiting showHeaderActionItem(name=${name})`);
     }
 
 
     protected getHeaderView(): HeaderView | null {
+		logger.info('>>> Entering getHeaderView()');
+		logger.info('<<< Exiting getHeaderView()');
         return this.getView('header') as HeaderView | null;
     }
     /**
@@ -735,10 +792,12 @@ class MainView<S extends MainViewSchema = MainViewSchema> extends View<S> {
      * @param params Routing params.
      */
     setupReuse(params: Record<string, unknown>) {
+		logger.info(`>>> Entering setupReuse(params=${params})`);
         // noinspection BadExpressionStatementJS
         params;
 
         this.initShortcuts();
+		logger.info(`<<< Exiting setupReuse(params=${params})`);
     }
 
     updatePageTitle() {}

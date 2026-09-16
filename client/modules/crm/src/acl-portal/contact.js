@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import AclPortal from 'acl-portal';
+const logger = console;
 
 class ContactAclPortal extends AclPortal {
 
     checkIsOwnContact(model) {
+		logger.info(`>>> Entering checkIsOwnContact(model=${model})`);
         const contactId = this.getUser().get('contactId');
 
+		logger.debug(`checkIsOwnContact(model=${model}): contactId → ${contactId}`);
         if (!contactId) {
             return false;
         }
@@ -41,6 +44,7 @@ class ContactAclPortal extends AclPortal {
             return true;
         }
 
+		logger.info(`<<< Exiting checkIsOwnContact(model=${model})`);
         return false;
     }
 }

@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -37,14 +38,18 @@ class Cache {
      * @param {Number} [cacheTimestamp] A cache timestamp.
      */
     constructor(cacheTimestamp) {
+		logger.info(`>>> Entering constructor(cacheTimestamp=${cacheTimestamp})`);
         this.basePrefix = this.prefix;
 
         if (cacheTimestamp) {
+			logger.debug(`constructor(cacheTimestamp=${cacheTimestamp}): this.basePrefix → ${this.basePrefix}`);
             this.prefix =  this.basePrefix + '-' + cacheTimestamp;
         }
 
+		logger.debug(`constructor(cacheTimestamp=${cacheTimestamp}): this.prefix → ${this.prefix}`);
         if (!this.get('app', 'timestamp')) {
             this.storeTimestamp();
+			logger.info(`<<< Exiting constructor(cacheTimestamp=${cacheTimestamp})`);
         }
     }
 
@@ -57,8 +62,10 @@ class Cache {
      * @param {Number} cacheTimestamp A cache timestamp.
      */
     handleActuality(cacheTimestamp) {
+		logger.info(`>>> Entering handleActuality(cacheTimestamp=${cacheTimestamp})`);
         const storedTimestamp = this.getCacheTimestamp();
 
+		logger.debug(`handleActuality(cacheTimestamp=${cacheTimestamp}): storedTimestamp → ${storedTimestamp}`);
         if (storedTimestamp) {
             if (storedTimestamp !== cacheTimestamp) {
                 this.clear();
@@ -72,6 +79,7 @@ class Cache {
         this.clear();
         this.set('app', 'cacheTimestamp', cacheTimestamp);
         this.storeTimestamp();
+		logger.info(`<<< Exiting handleActuality(cacheTimestamp=${cacheTimestamp})`);
     }
 
     /**
@@ -80,6 +88,8 @@ class Cache {
      * @returns {number}
      */
     getCacheTimestamp() {
+		logger.info('>>> Entering getCacheTimestamp()');
+		logger.info('<<< Exiting getCacheTimestamp()');
         return parseInt(this.get('app', 'cacheTimestamp') || 0);
     }
 
@@ -87,9 +97,12 @@ class Cache {
      * @todo Revise whether is needed.
      */
     storeTimestamp() {
+		logger.info('>>> Entering storeTimestamp()');
         const frontendCacheTimestamp = Date.now();
 
+		logger.debug(`storeTimestamp(): frontendCacheTimestamp → ${frontendCacheTimestamp}`);
         this.set('app', 'timestamp', frontendCacheTimestamp);
+		logger.info('<<< Exiting storeTimestamp()');
     }
 
     /**
@@ -98,6 +111,8 @@ class Cache {
      * @returns {string}
      */
     composeFullPrefix(type) {
+		logger.info(`>>> Entering composeFullPrefix(type=${type})`);
+		logger.info(`<<< Exiting composeFullPrefix(type=${type})`);
         return this.prefix + '-' + type;
     }
 
@@ -108,6 +123,8 @@ class Cache {
      * @returns {string}
      */
     composeKey(type, name) {
+		logger.info(`>>> Entering composeKey(type=${type},name=${name})`);
+		logger.info(`<<< Exiting composeKey(type=${type},name=${name})`);
         return this.composeFullPrefix(type) + '-' + name;
     }
 
@@ -116,7 +133,9 @@ class Cache {
      * @param {string} type
      */
     checkType(type) {
+		logger.info(`>>> Entering checkType(type=${type})`);
         if (typeof type === 'undefined' && toString.call(type) !== '[object String]') {
+			logger.info(`<<< Exiting checkType(type=${type})`);
             throw new TypeError("Bad type \"" + type + "\" passed to Cache().");
         }
     }
@@ -129,9 +148,11 @@ class Cache {
      * @returns {string|null} Null if no stored value.
      */
     get(type, name) {
+		logger.info(`>>> Entering get(type=${type},name=${name})`);
         this.checkType(type);
 
         const key = this.composeKey(type, name);
+		logger.warn(`get(type=${type},name=${name}): key → ${key}`);
 
         let stored;
 
@@ -140,20 +161,24 @@ class Cache {
         }
         catch (error) {
             console.error(error);
+			logger.debug(`get(type=${type},name=${name}): stored → ${stored}`);
 
             return null;
         }
 
         if (stored) {
             let result = stored;
+			logger.debug(`get(type=${type},name=${name}): result → ${result}`);
 
             if (stored.length > 9 && stored.substring(0, 9) === '__JSON__:') {
                 const jsonString = stored.slice(9);
+				logger.debug(`get(type=${type},name=${name}): jsonString → ${jsonString}`);
 
                 try {
                     result = JSON.parse(jsonString);
                 }
                 catch (error) {
+					logger.error(`Exception in get(type=${type},name=${name}): ${error.message}`, error);
                     result = stored;
                 }
             }
@@ -161,6 +186,7 @@ class Cache {
             return result;
         }
 
+		logger.info(`<<< Exiting get(type=${type},name=${name})`);
         return null;
     }
 
@@ -172,19 +198,23 @@ class Cache {
      * @param {any} value A value.
      */
     set(type, name, value) {
+		logger.info(`>>> Entering set(type=${type},name=${name},value=${value})`);
         this.checkType(type);
 
         const key = this.composeKey(type, name);
+		logger.warn(`set(type=${type},name=${name},value=${value}): key → ${key}`);
 
         if (value instanceof Object || Array.isArray(value)) {
             value = '__JSON__:' + JSON.stringify(value);
         }
 
+		logger.debug(`set(type=${type},name=${name},value=${value}): value → ${value}`);
         try {
             localStorage.setItem(key, value);
         }
         catch (error) {
             console.log('Local storage limit exceeded.');
+			logger.info(`<<< Exiting set(type=${type},name=${name},value=${value})`);
         }
     }
 
@@ -195,6 +225,7 @@ class Cache {
      * @param {string} [name] A name.
      */
     clear(type, name) {
+		logger.info(`>>> Entering clear(type=${type},name=${name})`);
         let reText;
 
         if (typeof type !== 'undefined') {
@@ -210,10 +241,13 @@ class Cache {
         }
 
         const re = new RegExp(reText);
+		logger.debug(`clear(type=${type},name=${name}): re → ${re}`);
+		logger.debug(`clear(type=${type},name=${name}): reText → ${reText}`);
 
         for (const i in localStorage) {
             if (re.test(i)) {
                 delete localStorage[i];
+				logger.info(`<<< Exiting clear(type=${type},name=${name})`);
             }
         }
     }

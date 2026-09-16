@@ -27,15 +27,18 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends EnumFieldView {
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         this.params.options = Object.keys(this.getMetadata().get(['app', 'pdfEngines']));
 
         if (this.params.options.length === 0) {
             this.params.options = [''];
+			logger.info('<<< Exiting setupOptions()');
         }
     }
 }

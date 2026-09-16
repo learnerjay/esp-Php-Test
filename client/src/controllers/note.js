@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import Controller from 'controller';
+const logger = console;
 
 class NoteController extends Controller {
 
@@ -35,8 +36,10 @@ class NoteController extends Controller {
      * @param {Record} options
      */
     actionView(options) {
+		logger.info(`>>> Entering actionView(options=${options})`);
         const id = options.id;
 
+		logger.debug(`actionView(options=${options}): id → ${id}`);
         if (!id) {
             throw new Espo.Exceptions.NotFound;
         }
@@ -44,6 +47,7 @@ class NoteController extends Controller {
         const viewName = this.getMetadata().get(['clientDefs', this.name, 'views', 'detail']) ||
             'views/note/detail';
 
+		logger.debug(`actionView(options=${options}): viewName → ${viewName}`);
         let model;
 
         this.showLoadingNotification();
@@ -52,14 +56,18 @@ class NoteController extends Controller {
             .then(m => {
                 model = m;
                 model.id = id;
+				logger.debug(`actionView(options=${options}): model → ${model}`);
+				logger.debug(`actionView(options=${options}): model.id → ${model.id}`);
 
                 return model.fetch({main: true});
             })
             .then(() => {
                 this.hideLoadingNotification();
+				logger.debug(`actionView(options=${options}): API call took ${Date.now() - _start_actionView_37} ms`);
 
                 this.main(viewName, {model: model});
             });
+			logger.info(`<<< Exiting actionView(options=${options})`);
     }
 }
 

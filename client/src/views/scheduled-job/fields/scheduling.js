@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 export default class extends VarcharFieldView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         if (this.isEditMode() || this.isDetailMode()) {
@@ -39,13 +41,16 @@ export default class extends VarcharFieldView {
                     .then(Cronstrue => {
                         this.Cronstrue = Cronstrue;
 
+						logger.debug(`setup(): this.Cronstrue → ${this.Cronstrue}`);
                         this.listenTo(this.model, 'change:' + this.name, () => this.showText());
                     })
             );
+			logger.info('<<< Exiting setup()');
         }
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.isEditMode() || this.isDetailMode()) {
@@ -53,6 +58,7 @@ export default class extends VarcharFieldView {
 
             this.$el.append($text);
             this.showText();
+			logger.info('<<< Exiting afterRender()');
         }
     }
 
@@ -60,6 +66,7 @@ export default class extends VarcharFieldView {
      * @private
      */
     showText() {
+		logger.info('>>> Entering showText()');
         let text;
         if (!this.$text || !this.$text.length) {
             return;
@@ -70,6 +77,7 @@ export default class extends VarcharFieldView {
         }
 
         const exp = this.model.get(this.name);
+		logger.debug(`showText(): exp → ${exp}`);
 
         if (!exp) {
             this.$text.text('');
@@ -84,8 +92,11 @@ export default class extends VarcharFieldView {
         }
 
         let locale = 'en';
+		logger.debug(`showText(): locale → ${locale}`);
         const localeList = Object.keys(this.Cronstrue.default.locales);
+		logger.debug(`showText(): localeList → ${localeList}`);
         const language = this.getLanguage().name;
+		logger.debug(`showText(): language → ${language}`);
 
         if (~localeList.indexOf(language)) {
             locale = language;
@@ -99,9 +110,12 @@ export default class extends VarcharFieldView {
                 locale: locale,
             });
         } catch (e) {
+			logger.error('Exception in showText():', e.message, e);
             text = this.translate('Not valid');
         }
 
+		logger.debug(`showText(): text → ${text}`);
         this.$text.text(text);
+		logger.info('<<< Exiting showText()');
     }
 }

@@ -27,18 +27,23 @@
  ************************************************************************/
 
 import RelationshipRowActionsView from 'views/record/row-actions/relationship';
+const logger = console;
 
 export default class ActivitiesRowActionsView extends RelationshipRowActionsView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.options.unlinkDisabled = true;
+		logger.info('<<< Exiting setup()');
     }
 
     getActionList() {
+		logger.info('>>> Entering getActionList()');
         const list = super.getActionList();
 
+		logger.debug(`getActionList(): list → ${list}`);
         if (this.model.entityType === 'Email' && this.getAcl().checkScope('Email', 'create')) {
             list.push({
                 action: 'reply',
@@ -51,6 +56,7 @@ export default class ActivitiesRowActionsView extends RelationshipRowActionsView
             });
         }
 
+		logger.info('<<< Exiting getActionList()');
         return list;
     }
 }

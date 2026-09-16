@@ -29,12 +29,15 @@
 /** @module views/search/filter */
 
 import View from 'view';
+const logger = console;
 
 class FilterView extends View {
 
     template = 'search/filter'
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             name: this.name,
             scope: this.model.entityType,
@@ -53,17 +56,22 @@ class FilterView extends View {
      */
     constructor(options) {
         super(options);
+		logger.info(`>>> Entering constructor(options=${options})`);
 
         this.options = options;
+		logger.debug(`constructor(options=${options}): this.options → ${this.options}`);
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         const name = this.name = this.options.name;
 
         let viewName = this.options.viewName;
+		logger.debug(`setup(): name → ${name}`);
 
         if (!viewName) {
             let type = this.model.getFieldType(name);
+			logger.debug(`setup(): type → ${type}`);
 
             if (!type && name === 'id') {
                 type = 'id';
@@ -89,18 +97,23 @@ class FilterView extends View {
             this.listenTo(view, 'change', () => this.trigger('change'));
             this.listenTo(view, 'search', () => this.trigger('search'));
         });
+		logger.info('<<< Exiting setup()');
     }
 
     /**
      * @return {import('views/fields/base').default|null}
      */
     getFieldView() {
+		logger.info('>>> Entering getFieldView()');
+		logger.info('<<< Exiting getFieldView()');
         return this.getView('field');
     }
 
     populateDefaults() {
+		logger.info('>>> Entering populateDefaults()');
         const view = this.getFieldView();
 
+		logger.debug(`populateDefaults(): view → ${view}`);
         if (!view) {
             return;
         }
@@ -110,6 +123,7 @@ class FilterView extends View {
         }
 
         view.populateSearchDefaults();
+		logger.info('<<< Exiting populateDefaults()');
     }
 }
 

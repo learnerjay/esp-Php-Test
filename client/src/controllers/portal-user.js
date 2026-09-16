@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import RecordController from 'controllers/record';
+const logger = console;
 
 class PortalUserController extends RecordController {
 
     entityType = 'User'
 
     getCollection(usePreviouslyFetched) {
+		logger.info(`>>> Entering getCollection(usePreviouslyFetched=${usePreviouslyFetched})`);
+		logger.info(`<<< Exiting getCollection(usePreviouslyFetched=${usePreviouslyFetched})`);
         return super.getCollection()
             .then(collection => {
                 collection.data.userType = 'portal';
@@ -48,6 +51,7 @@ class PortalUserController extends RecordController {
      * @param {string} view
      */
     createViewView(options, model, view) {
+		logger.info(`>>> Entering createViewView(options=${options},model=${model},view=${view})`);
         if (!model.isPortal()) {
             if (model.isApi()) {
                 this.getRouter().dispatch('ApiUser', 'view', {id: model.id, model: model});
@@ -61,21 +65,27 @@ class PortalUserController extends RecordController {
         }
 
         super.createViewView(options, model, view);
+		logger.info(`<<< Exiting createViewView(options=${options},model=${model},view=${view})`);
     }
 
     actionCreate(options) {
+		logger.info(`>>> Entering actionCreate(options=${options})`);
         options = options || {};
         options.attributes = options.attributes  || {};
+		logger.debug(`actionCreate(options=${options}): options.attributes → ${options.attributes}`);
         options.attributes.type = 'portal';
 
         super.actionCreate(options);
+		logger.info(`<<< Exiting actionCreate(options=${options})`);
     }
 
     checkAccess(action) {
+		logger.info(`>>> Entering checkAccess(action=${action})`);
         if (this.getAcl().getPermissionLevel('portalPermission') === 'yes') {
             return true;
         }
 
+		logger.info(`<<< Exiting checkAccess(action=${action})`);
         return false;
     }
 }

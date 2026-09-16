@@ -27,24 +27,29 @@
  ************************************************************************/
 
 import DetailView from 'views/detail';
+const logger = console;
 
 export default class extends DetailView {
 
     // noinspection JSUnusedGlobalSymbols
     actionDeployToUsers() {
+		logger.info('>>> Entering actionDeployToUsers()');
         this.createView('dialog', 'views/dashboard-template/modals/deploy-to-users', {
             model: this.model,
         }, view => {
             view.render();
         });
+		logger.info('<<< Exiting actionDeployToUsers()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionDeployToTeam() {
+		logger.info('>>> Entering actionDeployToTeam()');
         this.createView('dialog', 'views/dashboard-template/modals/deploy-to-team', {
             model: this.model,
         }, view => {
             view.render();
         });
+		logger.info('<<< Exiting actionDeployToTeam()');
     }
 }

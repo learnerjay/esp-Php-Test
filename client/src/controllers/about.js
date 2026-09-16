@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import Controller from 'controller';
+const logger = console;
 
 class AboutController extends Controller {
 
@@ -34,9 +35,11 @@ class AboutController extends Controller {
 
     // noinspection JSUnusedGlobalSymbols
     actionAbout() {
+		logger.info('>>> Entering actionAbout()');
         this.main('About', {}, view => {
             view.render();
         });
+		logger.info('<<< Exiting actionAbout()');
     }
 }
 

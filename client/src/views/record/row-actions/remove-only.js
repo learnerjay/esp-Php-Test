@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import DefaultRowActionsView from 'views/record/row-actions/default';
+const logger = console;
 
 class RemoveOnlyRowActionsView extends DefaultRowActionsView {
 
     getActionList() {
+		logger.info('>>> Entering getActionList()');
         if (this.options.acl.delete) {
             return [
                 {
@@ -45,6 +47,7 @@ class RemoveOnlyRowActionsView extends DefaultRowActionsView {
             ];
         }
 
+		logger.info('<<< Exiting getActionList()');
         return [];
     }
 }

@@ -28,6 +28,7 @@
 
 import EditRecordView from 'views/record/edit';
 import UserDetailRecordView from 'views/user/record/detail';
+const logger = console;
 
 class UserEditRecordView extends EditRecordView {
 
@@ -38,6 +39,7 @@ class UserEditRecordView extends EditRecordView {
      */
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.setupNonAdminFieldsAccess();
@@ -111,9 +113,11 @@ class UserEditRecordView extends EditRecordView {
             this.model.unset('password', {silent: true});
             this.model.unset('passwordConfirm', {silent: true});
         });
+		logger.info('<<< Exiting setup()');
     }
 
     controlSendAccessInfoField() {
+		logger.info('>>> Entering controlSendAccessInfoField()');
         if (this.isPasswordSendable() && this.model.get('password')) {
             this.showField('sendAccessInfo');
 
@@ -127,11 +131,14 @@ class UserEditRecordView extends EditRecordView {
         }
 
         this.model.set('sendAccessInfo', false);
+		logger.info('<<< Exiting controlSendAccessInfoField()');
     }
 
     controlSendAccessInfoFieldForNew() {
+		logger.info('>>> Entering controlSendAccessInfoFieldForNew()');
         const skipSettingTrue = this.recordHelper.getFieldStateParam('sendAccessInfo', 'hidden') === false;
 
+		logger.debug(`controlSendAccessInfoFieldForNew(): skipSettingTrue → ${skipSettingTrue}`);
         if (this.isPasswordSendable()) {
             this.showField('sendAccessInfo');
 
@@ -145,10 +152,12 @@ class UserEditRecordView extends EditRecordView {
         this.hideField('sendAccessInfo');
 
         this.model.set('sendAccessInfo', false);
+		logger.info('<<< Exiting controlSendAccessInfoFieldForNew()');
     }
 
     // noinspection SpellCheckingInspection
     isPasswordSendable() {
+		logger.info('>>> Entering isPasswordSendable()');
         if (this.model.isPortal()) {
             if (!(this.model.get('portalsIds') || []).length) {
                 return false;
@@ -159,24 +168,31 @@ class UserEditRecordView extends EditRecordView {
             return false;
         }
 
+		logger.info('<<< Exiting isPasswordSendable()');
         return true;
     }
 
 
     setupNonAdminFieldsAccess() {
+		logger.info('>>> Entering setupNonAdminFieldsAccess()');
         UserDetailRecordView.prototype.setupNonAdminFieldsAccess.call(this);
+		logger.info('<<< Exiting setupNonAdminFieldsAccess()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     controlFieldAppearance() {
+		logger.info('>>> Entering controlFieldAppearance()');
         UserDetailRecordView.prototype.controlFieldAppearance.call(this);
+		logger.info('<<< Exiting controlFieldAppearance()');
     }
 
     getGridLayout(callback) {
+		logger.info(`>>> Entering getGridLayout(callback=${callback})`);
         this.getHelper().layoutManager
             .get(this.model.entityType, this.options.layoutName || this.layoutName, simpleLayout => {
                 /** @type {module:views/record/detail~panelDefs[]} */
                 const layout = Espo.Utils.cloneDeep(simpleLayout);
+				logger.debug(`getGridLayout(callback=${callback}): layout → ${layout}`);
 
                 /** @type {module:views/record/detail~panelDefs[]} */
                 const panels = [];
@@ -303,6 +319,7 @@ class UserEditRecordView extends EditRecordView {
 
                 this.detailLayout = layout;
 
+				logger.debug(`getGridLayout(callback=${callback}): this.detailLayout → ${this.detailLayout}`);
                 const gridLayout = {
                     type: 'record',
                     layout: this.convertDetailLayout(layout),
@@ -313,6 +330,7 @@ class UserEditRecordView extends EditRecordView {
     }
 
     getPasswordSendingMessage() {
+		logger.info('>>> Entering getPasswordSendingMessage()');
         if (this.getConfig().get('outboundEmailFromAddress')) {
             return '';
         }
@@ -321,13 +339,18 @@ class UserEditRecordView extends EditRecordView {
             .replace('{url}', '#Admin/outboundEmails');
 
         msg = this.getHelper().transformMarkdownInlineText(msg);
+		logger.debug(`getPasswordSendingMessage(): msg → ${msg}`);
 
+		logger.info('<<< Exiting getPasswordSendingMessage()');
         return msg;
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
         const data = super.fetch();
 
+		const _start_fetch_328 = Date.now();
+		logger.debug(`fetch(): data → ${data}`);
         if (!this.isNew) {
             if (
                 'password' in data &&
@@ -341,20 +364,26 @@ class UserEditRecordView extends EditRecordView {
             }
         }
 
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_328} ms`);
+		logger.info('<<< Exiting fetch()');
         return data;
     }
 
     exit(after) {
+		logger.info(`>>> Entering exit(after=${after})`);
         if (after === 'create' || after === 'save') {
             this.model.unset('sendAccessInfo', {silent: true});
         }
 
         super.exit(after);
+		logger.info(`<<< Exiting exit(after=${after})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     errorHandlerUserNameExists() {
+		logger.info('>>> Entering errorHandlerUserNameExists()');
         Espo.Ui.error(this.translate('userNameExists', 'messages', 'User'))
+		logger.info('<<< Exiting errorHandlerUserNameExists()');
     }
 }
 

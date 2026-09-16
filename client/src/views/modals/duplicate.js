@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 class DuplicateModalView extends ModalView {
 
@@ -35,6 +36,8 @@ class DuplicateModalView extends ModalView {
     cssName = 'duplicate-modal'
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             scope: this.scope,
             duplicates: this.duplicates,
@@ -42,8 +45,10 @@ class DuplicateModalView extends ModalView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         let saveLabel = 'Save';
 
+		logger.debug(`setup(): saveLabel → ${saveLabel}`);
         if (this.model && this.model.isNew()) {
             saveLabel = 'Create';
         }
@@ -55,6 +60,7 @@ class DuplicateModalView extends ModalView {
                 style: 'danger',
                 onClick: dialog => {
                     this.trigger('save');
+					logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
 
                     dialog.close();
                 },
@@ -67,13 +73,17 @@ class DuplicateModalView extends ModalView {
 
         this.scope = this.options.scope;
         this.duplicates = this.options.duplicates;
+		logger.debug(`setup(): this.scope → ${this.scope}`);
 
         if (this.scope) {
+			logger.debug(`setup(): this.duplicates → ${this.duplicates}`);
             this.setupRecord();
+			logger.info('<<< Exiting setup()');
         }
     }
 
     setupRecord() {
+		logger.info('>>> Entering setupRecord()');
         let promise = new Promise(resolve => {
             this.getHelper().layoutManager.get(this.scope, 'listSmall', layout => {
                 layout = Espo.Utils.cloneDeep(layout);
@@ -97,7 +107,9 @@ class DuplicateModalView extends ModalView {
             });
         })
 
+		logger.debug(`setupRecord(): promise → ${promise}`);
         this.wait(promise);
+		logger.info('<<< Exiting setupRecord()');
     }
 }
 

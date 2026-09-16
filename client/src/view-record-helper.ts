@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -63,6 +64,8 @@ export default class ViewRecordHelper {
      * Get hidden fields.
      */
     getHiddenFields(): Record<string, boolean> {
+		logger.info('>>> Entering getHiddenFields()');
+		logger.info('<<< Exiting getHiddenFields()');
         return this.hiddenFields;
     }
 
@@ -70,6 +73,8 @@ export default class ViewRecordHelper {
      * Get hidden panels.
      */
     getHiddenPanels(): Record<string, boolean> {
+		logger.info('>>> Entering getHiddenPanels()');
+		logger.info('<<< Exiting getHiddenPanels()');
         return this.hiddenPanels;
     }
 
@@ -81,6 +86,7 @@ export default class ViewRecordHelper {
      * @param value A value.
      */
     setFieldStateParam(field: string, name: string | 'hidden', value: unknown) {
+		logger.info(`>>> Entering setFieldStateParam(field=${field},name=${name},value=${value})`);
         switch (name) {
             case 'hidden':
                 if (value) {
@@ -96,6 +102,7 @@ export default class ViewRecordHelper {
         this.fieldStateMap[field][name] = value;
 
         this.trigger('field-change');
+		logger.info(`<<< Exiting setFieldStateParam(field=${field},name=${name},value=${value})`);
     }
 
     /**
@@ -106,6 +113,7 @@ export default class ViewRecordHelper {
      * @returns A value.
      */
     getFieldStateParam(field: string, name: string): unknown {
+		logger.info(`>>> Entering getFieldStateParam(field=${field},name=${name})`);
         if (field in this.fieldStateMap) {
             if (name in this.fieldStateMap[field]) {
                 return this.fieldStateMap[field][name];
@@ -116,6 +124,7 @@ export default class ViewRecordHelper {
             return this.defaultFieldStates[name];
         }
 
+		logger.info(`<<< Exiting getFieldStateParam(field=${field},name=${name})`);
         return null;
     }
 
@@ -127,6 +136,7 @@ export default class ViewRecordHelper {
      * @param {*} value A value.
      */
     setPanelStateParam(panel: string, name: string | 'hidden', value: unknown) {
+		logger.info(`>>> Entering setPanelStateParam(panel=${panel},name=${name},value=${value})`);
         switch (name) {
             case 'hidden':
                 if (value) {
@@ -140,6 +150,7 @@ export default class ViewRecordHelper {
 
         this.panelStateMap[panel] = this.panelStateMap[panel] || {};
         this.panelStateMap[panel][name] = value;
+		logger.info(`<<< Exiting setPanelStateParam(panel=${panel},name=${name},value=${value})`);
     }
 
     /**
@@ -150,6 +161,7 @@ export default class ViewRecordHelper {
      * @returns A value.
      */
     getPanelStateParam(panel: string, name: string | 'hidden'): unknown {
+		logger.info(`>>> Entering getPanelStateParam(panel=${panel},name=${name})`);
         if (panel in this.panelStateMap) {
             if (name in this.panelStateMap[panel]) {
                 return this.panelStateMap[panel][name];
@@ -160,6 +172,7 @@ export default class ViewRecordHelper {
             return this.defaultPanelStates[name];
         }
 
+		logger.info(`<<< Exiting getPanelStateParam(panel=${panel},name=${name})`);
         return null;
     }
 
@@ -170,7 +183,9 @@ export default class ViewRecordHelper {
      * @param list An option list.
      */
     setFieldOptionList(field: string, list: string[]) {
+		logger.info(`>>> Entering setFieldOptionList(field=${field},list=${list})`);
         this.fieldOptionListMap[field] = list;
+		logger.info(`<<< Exiting setFieldOptionList(field=${field},list=${list})`);
     }
 
     /**
@@ -179,7 +194,9 @@ export default class ViewRecordHelper {
      * @param field A field name.
      */
     clearFieldOptionList(field: string) {
+		logger.info(`>>> Entering clearFieldOptionList(field=${field})`);
         delete this.fieldOptionListMap[field];
+		logger.info(`<<< Exiting clearFieldOptionList(field=${field})`);
     }
 
     /**
@@ -189,6 +206,8 @@ export default class ViewRecordHelper {
      * @returns Null if not set.
      */
     getFieldOptionList(field: string): string[] | null {
+		logger.info(`>>> Entering getFieldOptionList(field=${field})`);
+		logger.info(`<<< Exiting getFieldOptionList(field=${field})`);
         return this.fieldOptionListMap[field] ?? null;
     }
 
@@ -198,6 +217,8 @@ export default class ViewRecordHelper {
      * @param field A field name.
      */
     hasFieldOptionList(field: string): boolean {
+		logger.info(`>>> Entering hasFieldOptionList(field=${field})`);
+		logger.info(`<<< Exiting hasFieldOptionList(field=${field})`);
         return (field in this.fieldOptionListMap);
     }
 
@@ -207,6 +228,8 @@ export default class ViewRecordHelper {
      * @since 9.2.0
      */
     isChanged(): boolean {
+		logger.info('>>> Entering isChanged()');
+		logger.info('<<< Exiting isChanged()');
         return this.state.isChanged;
     }
 
@@ -217,7 +240,9 @@ export default class ViewRecordHelper {
      * @since 9.2.0
      */
     setIsChanged(isChanged: boolean) {
+		logger.info(`>>> Entering setIsChanged(isChanged=${isChanged})`);
         this.state.isChanged = isChanged;
+		logger.info(`<<< Exiting setIsChanged(isChanged=${isChanged})`);
     }
 
     /**
@@ -302,8 +327,10 @@ export default class ViewRecordHelper {
      * @param {...*} parameters Arguments.
      */
     trigger(name: string, ...parameters: any[]): this {
+		logger.info(`>>> Entering trigger(name=${name},parameters=${parameters})`);
         Events.trigger.call(this, name, ...parameters);
 
+		logger.info(`<<< Exiting trigger(name=${name},parameters=${parameters})`);
         return this;
     }
 }

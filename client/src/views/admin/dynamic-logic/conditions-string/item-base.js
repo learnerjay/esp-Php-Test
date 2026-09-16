@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 export default class DynamicLogicConditionsStringItemBaseView extends View {
 
@@ -80,6 +81,8 @@ export default class DynamicLogicConditionsStringItemBaseView extends View {
     field
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             valueViewKey: this.getValueViewKey(),
             scope: this.scope,
@@ -91,19 +94,26 @@ export default class DynamicLogicConditionsStringItemBaseView extends View {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.itemData = this.options.itemData;
 
         this.level = this.options.level || 0;
+		logger.debug(`setup(): this.itemData → ${this.itemData}`);
         this.number = this.options.number || 0;
         this.scope = this.options.scope;
+		logger.debug(`setup(): this.level → ${this.level}`);
         this.operator = this.options.operator || this.operator;
         this.operatorString = this.options.operatorString || this.operatorString;
+		logger.debug(`setup(): this.number → ${this.number}`);
         this.additionalData = (this.itemData.data || {});
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.field = (this.itemData.data || {}).field || this.itemData.attribute;
 
+		logger.debug(`setup(): this.operator → ${this.operator}`);
         this.wait(true);
 
+		logger.debug(`setup(): this.operatorString → ${this.operatorString}`);
         this.isCurrentUser = this.itemData.attribute && this.itemData.attribute.startsWith('$user.');
 
         if (this.isCurrentUser) {
@@ -113,40 +123,50 @@ export default class DynamicLogicConditionsStringItemBaseView extends View {
         this.getModelFactory().create(this.scope, model => {
             this.model = model;
 
+			logger.debug(`setup(): this.model → ${this.model}`);
             this.populateValues();
             this.createValueFieldView();
 
             this.wait(false);
         });
+		logger.info('<<< Exiting setup()');
     }
 
     getLeftPartString() {
+		logger.info('>>> Entering getLeftPartString()');
         if (this.itemData.attribute === '$user.id') {
             return '$' + this.translate('User', 'scopeNames');
         }
 
         let label = this.translate(this.field, 'fields', this.scope);
+		logger.debug(`getLeftPartString(): label → ${label}`);
 
         if (this.isCurrentUser) {
             label = '$' + this.translate('User', 'scopeNames') + '.' + label;
         }
 
+		logger.info('<<< Exiting getLeftPartString()');
         return label;
     }
 
     populateValues() {
+		logger.info('>>> Entering populateValues()');
         if (this.itemData.attribute) {
             this.model.set(this.itemData.attribute, this.itemData.value);
         }
 
         this.model.set(this.additionalData.values || {});
+		logger.info('<<< Exiting populateValues()');
     }
 
     getValueViewKey() {
+		logger.info('>>> Entering getValueViewKey()');
+		logger.info('<<< Exiting getValueViewKey()');
         return `view-${this.level.toString()}-${this.number.toString()}-0`;
     }
 
     getFieldValueView() {
+		logger.info('>>> Entering getFieldValueView()');
         if (this.itemData.attribute === '$user.id') {
             return 'views/admin/dynamic-logic/fields/user-id';
         }
@@ -154,14 +174,18 @@ export default class DynamicLogicConditionsStringItemBaseView extends View {
         const fieldType = this.getMetadata()
             .get(['entityDefs', this.scope, 'fields', this.field, 'type']) || 'base';
 
+		logger.debug(`getFieldValueView(): fieldType → ${fieldType}`);
         return this.getMetadata().get(['entityDefs', this.scope, 'fields', this.field, 'view']) ||
             this.getFieldManager().getViewName(fieldType);
     }
 
     createValueFieldView() {
+		logger.info('>>> Entering createValueFieldView()');
         const key = this.getValueViewKey();
 
+		logger.warn(`createValueFieldView(): key → ${key}`);
         const viewName = this.getFieldValueView();
+		logger.info('<<< Exiting createValueFieldView()');
 
         this.createView('value', viewName, {
             model: this.model,

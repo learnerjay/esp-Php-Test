@@ -30,6 +30,7 @@
 
 import DatetimeFieldView from 'views/fields/datetime';
 import moment from 'moment';
+const logger = console;
 
 class DatetimeShortFieldView extends DatetimeFieldView {
 
@@ -46,12 +47,14 @@ class DatetimeShortFieldView extends DatetimeFieldView {
     shortInDetailMode = true
 
     data() {
+		logger.info('>>> Entering data()');
         const data = super.data();
 
         if (this.toApplyShort()) {
             data.titleDateValue = super.getDateStringValue();
         }
 
+		logger.info('<<< Exiting data()');
         return data;
     }
 
@@ -60,30 +63,38 @@ class DatetimeShortFieldView extends DatetimeFieldView {
      * @return {boolean}
      */
     toApplyShort() {
+		logger.info('>>> Entering toApplyShort()');
+		logger.info('<<< Exiting toApplyShort()');
         return this.shortInListMode && this.mode === this.MODE_LIST ||
             this.shortInDetailMode && this.mode === this.MODE_DETAIL;
     }
 
     getDateStringValue() {
+		logger.info('>>> Entering getDateStringValue()');
         if (!this.toApplyShort()) {
             return super.getDateStringValue();
         }
 
         const value = this.model.get(this.name);
+		logger.debug(`getDateStringValue(): value → ${value}`);
 
         if (!value) {
             return super.getDateStringValue();
         }
 
         let timeFormat = this.getDateTime().timeFormat;
+		logger.debug(`getDateStringValue(): timeFormat → ${timeFormat}`);
 
         if (this.params.hasSeconds) {
             timeFormat = timeFormat.replace(/:mm/, ':mm:ss');
         }
 
         const m = this.getDateTime().toMoment(value);
+		logger.debug(`getDateStringValue(): m → ${m}`);
         const now = moment().tz(this.getDateTime().timeZone || 'UTC');
+		logger.debug(`getDateStringValue(): now → ${now}`);
         const dt = now.clone().startOf('day');
+		logger.debug(`getDateStringValue(): dt → ${dt}`);
 
         const ranges = {
             'today': [dt.unix(), dt.add(1, 'days').unix()],
@@ -107,7 +118,9 @@ class DatetimeShortFieldView extends DatetimeFieldView {
         }
 
         const readableFormat = this.getDateTime().getReadableShortDateFormat();
+		logger.debug(`getDateStringValue(): readableFormat → ${readableFormat}`);
 
+		logger.info('<<< Exiting getDateStringValue()');
         return m.format('YYYY') === now.format('YYYY') ?
             m.format(readableFormat) :
             m.format(readableFormat + ', YY');

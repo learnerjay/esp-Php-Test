@@ -30,6 +30,7 @@
 
 import AclManager from 'acl-manager';
 import AclPortal from 'acl-portal';
+const logger = console;
 
 /**
  * An access checking class for a specific scope for portals.
@@ -44,8 +45,11 @@ class AclPortalManager extends AclManager {
      * @returns {boolean|null} True if in an account, null if not clear.
      */
     checkInAccount(model) {
+		logger.info(`>>> Entering checkInAccount(model=${model})`);
         const impl = /** @type {module:acl-portal} */this.getImplementation(model.entityType);
 
+		logger.debug(`checkInAccount(model=${model}): impl → ${impl}`);
+		logger.info(`<<< Exiting checkInAccount(model=${model})`);
         return impl.checkInAccount(model);
     }
 
@@ -57,10 +61,12 @@ class AclPortalManager extends AclManager {
      * @returns {boolean|null} True if in a contact-owner, null if not clear.
      */
     checkIsOwnContact(model) {
+		logger.info(`>>> Entering checkIsOwnContact(model=${model})`);
         const impl =
             /** @type {module:acl-portal} */
             this.getImplementation(model.entityType);
 
+		logger.info(`<<< Exiting checkIsOwnContact(model=${model})`);
         return impl.checkIsOwnContact(model);
     }
 
@@ -69,6 +75,7 @@ class AclPortalManager extends AclManager {
      * @returns {module:acl-portal}
      */
     getImplementation(scope) {
+		logger.info(`>>> Entering getImplementation(scope=${scope})`);
         if (!(scope in this.implementationHash)) {
             let implementationClass = AclPortal;
 
@@ -84,6 +91,7 @@ class AclPortalManager extends AclManager {
             this.implementationHash[scope] = new implementationClass(this.getUser(), scope, params, this);
         }
 
+		logger.info(`<<< Exiting getImplementation(scope=${scope})`);
         return this.implementationHash[scope];
     }
 }

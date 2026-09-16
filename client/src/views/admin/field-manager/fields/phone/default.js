@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.setOptionList(this.model.get('typeList') || ['']);
@@ -38,6 +40,7 @@ export default class extends EnumFieldView {
         this.listenTo(this.model, 'change:typeList', () => {
             this.setOptionList(this.model.get('typeList') || ['']);
         });
+		logger.info('<<< Exiting setup()');
     }
 }
 

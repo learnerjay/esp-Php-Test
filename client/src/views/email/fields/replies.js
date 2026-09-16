@@ -27,24 +27,33 @@
  ************************************************************************/
 
 import LinkMultipleFieldView from 'views/fields/link-multiple';
+const logger = console;
 
 export default class extends LinkMultipleFieldView {
 
     getAttributeList() {
+		logger.info('>>> Entering getAttributeList()');
         const attributeList = super.getAttributeList();
 
+		logger.debug(`getAttributeList(): attributeList → ${attributeList}`);
         attributeList.push(this.name + 'Columns');
 
+		logger.info('<<< Exiting getAttributeList()');
         return attributeList;
     }
 
     getDetailLinkHtml(id) {
+		logger.info(`>>> Entering getDetailLinkHtml(id=${id})`);
         const html = super.getDetailLinkHtml(id);
 
+		logger.debug(`getDetailLinkHtml(id=${id}): html → ${html}`);
         const columns = this.model.get(this.name + 'Columns') || {};
+		logger.debug(`getDetailLinkHtml(id=${id}): columns → ${columns}`);
 
         const status = (columns[id] || {})['status'];
+		logger.debug(`getDetailLinkHtml(id=${id}): status → ${status}`);
 
+		logger.info(`<<< Exiting getDetailLinkHtml(id=${id})`);
         return $('<div>')
             .append(
                 $('<span>')

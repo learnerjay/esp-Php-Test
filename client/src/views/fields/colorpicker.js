@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 class ColorpickerFieldView extends VarcharFieldView {
 
@@ -37,18 +38,22 @@ class ColorpickerFieldView extends VarcharFieldView {
     editTemplate = 'fields/colorpicker/edit'
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.params.maxLength = 7;
 
         this.wait(Espo.loader.requirePromise('lib!bootstrap-colorpicker'));
+		logger.info('<<< Exiting setup()');
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.isEditMode()) {
             const isModal = !!this.$el.closest('.modal').length;
+			logger.debug(`afterRender(): isModal → ${isModal}`);
 
             // noinspection JSUnresolvedReference
             this.$element.parent().colorpicker({
@@ -77,6 +82,7 @@ class ColorpickerFieldView extends VarcharFieldView {
             this.$element.on('change', () => {
                 if (this.$element.val() === '') {
                     this.$el.find('.input-group-addon > i').css('background-color', 'transparent');
+					logger.info('<<< Exiting afterRender()');
                 }
             });
         }

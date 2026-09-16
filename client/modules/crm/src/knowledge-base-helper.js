@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import Ajax from 'ajax';
+const logger = console;
 
 /**
  * @todo Move to modules/crm/helpers.
@@ -37,10 +38,13 @@ class KnowledgeBaseHelper {
      * @param {module:language} language
      */
     constructor(language) {
+		logger.info(`>>> Entering constructor(language=${language})`);
         this.language = language;
+		logger.debug(`constructor(language=${language}): language → ${language}`);
     }
 
     getAttributesForEmail(model, attributes, callback) {
+		logger.info(`>>> Entering getAttributesForEmail(model=${model},attributes=${attributes},callback=${callback})`);
         attributes = attributes || {};
         attributes.body = model.get('body');
 
@@ -59,11 +63,15 @@ class KnowledgeBaseHelper {
             field : 'attachments',
         }).then(data => {
             attributes.attachmentsIds = data.ids;
+			logger.debug(`getAttributesForEmail(model=${model},attributes=${attributes},callback=${callback}): attributes.attachmentsIds → ${attributes.attachmentsIds}`);
+			logger.debug(`getAttributesForEmail(model=${model},attributes=${attributes},callback=${callback}): attributes.isHtml → ${attributes.isHtml}`);
             attributes.attachmentsNames = data.names;
+			logger.debug(`getAttributesForEmail(model=${model},attributes=${attributes},callback=${callback}): attributes.attachmentsNames → ${attributes.attachmentsNames}`);
             attributes.isHtml = true;
 
             callback(attributes);
         });
+		logger.info(`<<< Exiting getAttributesForEmail(model=${model},attributes=${attributes},callback=${callback})`);
     }
 }
 

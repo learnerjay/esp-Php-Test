@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import EditRecordView from 'views/record/edit';
+const logger = console;
 
 export default class EntityManagerEditRecordView extends EditRecordView {
 
@@ -45,13 +46,17 @@ export default class EntityManagerEditRecordView extends EditRecordView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.isCreate = this.options.isNew;
 
         this.scope = 'EntityManager';
+		logger.debug(`setup(): this.isCreate → ${this.isCreate}`);
 
         this.subjectEntityType = this.options.subjectEntityType;
+		logger.debug(`setup(): this.scope → ${this.scope}`);
 
         if (!this.isCreate) {
+			logger.debug(`setup(): this.subjectEntityType → ${this.subjectEntityType}`);
             this.buttonList = [
                 {
                     name: 'save',
@@ -121,30 +126,40 @@ export default class EntityManagerEditRecordView extends EditRecordView {
             this.listenTo(this.model, 'change:kanbanViewMode', () => {
                 this.manageKanbanViewModeField();
             });
+			logger.info('<<< Exiting setup()');
         }
     }
 
     actionSave(data) {
+		logger.info(`>>> Entering actionSave(data=${data})`);
         this.trigger('save');
+		logger.info(`<<< Exiting actionSave(data=${data})`);
     }
 
     actionCancel() {
+		logger.info('>>> Entering actionCancel()');
         this.trigger('cancel');
+		logger.info('<<< Exiting actionCancel()');
     }
 
     actionResetToDefault() {
+		logger.info('>>> Entering actionResetToDefault()');
         this.trigger('reset-to-default');
+		logger.info('<<< Exiting actionResetToDefault()');
     }
 
     manageKanbanViewModeField() {
+		logger.info('>>> Entering manageKanbanViewModeField()');
         if (this.model.get('kanbanViewMode')) {
             this.showField('kanbanStatusIgnoreList');
         } else {
             this.hideField('kanbanStatusIgnoreList');
+			logger.info('<<< Exiting manageKanbanViewModeField()');
         }
     }
 
     manageKanbanFields(o) {
+		logger.info(`>>> Entering manageKanbanFields(o=${o})`);
         if (o.ui) {
             this.model.set('kanbanStatusIgnoreList', []);
         }
@@ -162,18 +177,23 @@ export default class EntityManagerEditRecordView extends EditRecordView {
         } else {
             this.hideField('kanbanViewMode');
             this.hideField('kanbanStatusIgnoreList');
+			logger.info(`<<< Exiting manageKanbanFields(o=${o})`);
         }
     }
 
     setKanbanStatusIgnoreListOptions() {
+		logger.info('>>> Entering setKanbanStatusIgnoreListOptions()');
         const statusField = this.model.get('statusField');
 
+		logger.debug(`setKanbanStatusIgnoreListOptions(): statusField → ${statusField}`);
         let optionList = this.getMetadata()
             .get(`entityDefs.${this.subjectEntityType}.fields.${statusField}.options`) ?? [];
 
+		logger.debug(`setKanbanStatusIgnoreListOptions(): optionList → ${optionList}`);
         const optionsReference = this.getMetadata()
             .get(`entityDefs.${this.subjectEntityType}.fields.${statusField}.optionsReference`);
 
+		logger.debug(`setKanbanStatusIgnoreListOptions(): optionsReference → ${optionsReference}`);
         if (optionsReference) {
             const [entityType, field] = optionsReference.split('.');
 
@@ -184,6 +204,7 @@ export default class EntityManagerEditRecordView extends EditRecordView {
         this.setFieldOptionList('kanbanStatusIgnoreList', optionList);
 
         const fieldView = this.getFieldView('kanbanStatusIgnoreList');
+		logger.debug(`setKanbanStatusIgnoreListOptions(): fieldView → ${fieldView}`);
 
         if (!fieldView) {
             this.once('after:render', () => this.setKanbanStatusIgnoreListTranslation());
@@ -192,13 +213,18 @@ export default class EntityManagerEditRecordView extends EditRecordView {
         }
 
         this.setKanbanStatusIgnoreListTranslation();
+		logger.info('<<< Exiting setKanbanStatusIgnoreListOptions()');
     }
 
     setKanbanStatusIgnoreListTranslation() {
+		logger.info('>>> Entering setKanbanStatusIgnoreListTranslation()');
         /** @type {import('views/fields/multi-enum').default} */
+		logger.info('<<< Exiting setKanbanStatusIgnoreListTranslation()');
         const fieldView = this.getFieldView('kanbanStatusIgnoreList');
+		logger.debug(`setKanbanStatusIgnoreListTranslation(): fieldView → ${fieldView}`);
 
         const statusField = this.model.get('statusField');
+		logger.debug(`setKanbanStatusIgnoreListTranslation(): statusField → ${statusField}`);
 
         fieldView.params.translation =
             this.getMetadata().get(['entityDefs', this.subjectEntityType, 'fields', statusField, 'translation']) ||

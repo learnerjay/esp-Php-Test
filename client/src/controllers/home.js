@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import Controller from 'controller';
+const logger = console;
 
 class HomeController extends Controller {
 
     // noinspection JSUnusedGlobalSymbols
     actionIndex() {
+		logger.info('>>> Entering actionIndex()');
         this.main('views/home', null);
+		logger.info('<<< Exiting actionIndex()');
     }
 }
 

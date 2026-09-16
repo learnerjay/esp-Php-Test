@@ -27,19 +27,24 @@
  ************************************************************************/
 
 import SidePanelView from 'views/record/panels/side';
+const logger = console;
 
 export default class extends SidePanelView {
 
     templateContent = `{{{infoText}}}`
 
     data() {
+		logger.info('>>> Entering data()');
         const list2 = this.getMetadata().get(['clientDefs', 'EmailTemplate', 'placeholderList']) || [];
 
+		logger.debug(`data(): list2 → ${list2}`);
         const defs = this.getMetadata().get('app.emailTemplate.placeholders') || {};
+		logger.debug(`data(): defs → ${defs}`);
 
         const list1 = Object.keys(defs)
             .sort((a, b) => {
                 const o1 = defs[a].order || 0;
+				logger.debug(`data(): list1 → ${list1}`);
                 const o2 = defs[b].order || 0;
 
                 return o1 - o2;
@@ -67,6 +72,7 @@ export default class extends SidePanelView {
             .addClass('complex-text')
             .append($header, $ul);
 
+		logger.info('<<< Exiting data()');
         return {
             infoText: $text[0].outerHTML,
         };

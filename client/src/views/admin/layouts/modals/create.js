@@ -33,6 +33,7 @@ import EditForModalRecordView from 'views/record/edit-for-modal';
 import Model from 'model';
 import EnumFieldView from 'views/fields/enum';
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 class LayoutCreateModalView extends ModalView {
 
@@ -56,17 +57,22 @@ class LayoutCreateModalView extends ModalView {
      */
     constructor(options) {
         super();
+		logger.info(`>>> Entering constructor(options=${options})`);
 
         this.scope = options.scope;
+		logger.debug(`constructor(options=${options}): this.scope → ${this.scope}`);
     }
 
     data() {
+		logger.info('>>> Entering data()');
         return {
             info: this.translate('createInfo', 'messages', 'LayoutManager'),
         }
+		logger.info('<<< Exiting data()');
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.headerText = this.translate('Create');
 
         this.buttonList = [
@@ -133,12 +139,17 @@ class LayoutCreateModalView extends ModalView {
             ]
         });
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.assignView('record', this.recordView, '.record');
+		logger.info('<<< Exiting setup()');
     }
 
     actionCreate() {
+		logger.info('>>> Entering actionCreate()');
         this.recordView.fetch();
 
+		const _start_actionCreate_139 = Date.now();
+		logger.debug(`actionCreate(): API call took ${Date.now() - _start_actionCreate_139} ms`);
         if (this.recordView.validate()) {
             return;
         }
@@ -166,6 +177,7 @@ class LayoutCreateModalView extends ModalView {
             .catch(() => {
                 this.enableButton('create');
             });
+			logger.info('<<< Exiting actionCreate()');
     }
 }
 

@@ -28,16 +28,19 @@
 
 import DetailView from 'views/detail';
 import MassEmailSendTestModalView from 'crm:views/mass-email/modals/send-test';
+const logger = console;
 
 export default class extends DetailView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         if (
             ['Draft', 'Pending'].includes(this.model.attributes.status) &&
             this.getAcl().checkModel(this.model, 'edit')
         ) {
+			logger.info('<<< Exiting setup()');
             this.addMenuItem('buttons', {
                 label: 'Send Test',
                 action: 'sendTest',
@@ -48,9 +51,12 @@ export default class extends DetailView {
     }
 
     async actionSendTest() {
+		logger.info('>>> Entering actionSendTest()');
         const view = new MassEmailSendTestModalView({model: this.model});
 
+		logger.debug(`actionSendTest(): view → ${view}`);
         await this.assignView('modal', view);
         await view.render();
+		logger.info('<<< Exiting actionSendTest()');
     }
 }

@@ -32,6 +32,7 @@ import AclManager from 'acl-manager';
 import Language from 'language';
 import MassActionHelper from 'helpers/mass-action';
 import Metadata from 'metadata';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class LockMassActionHandler extends ActionHandler {
@@ -56,20 +57,26 @@ export default class LockMassActionHandler extends ActionHandler {
 
     // noinspection JSUnusedGlobalSymbols
     async actionLock() {
+		logger.info('>>> Entering actionLock()');
         const msg = this.language.translate('confirmMassLock', 'messages');
 
+		logger.debug(`actionLock(): msg → ${msg}`);
         await this.view.confirm(msg);
 
         await this.process('lock');
+		logger.info('<<< Exiting actionLock()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     async actionUnlock() {
+		logger.info('>>> Entering actionUnlock()');
         const msg = this.language.translate('confirmMassUnlock', 'messages');
 
+		logger.debug(`actionUnlock(): msg → ${msg}`);
         await this.view.confirm(msg);
 
         await this.process('unlock');
+		logger.info('<<< Exiting actionUnlock()');
     }
 
     /**
@@ -77,9 +84,12 @@ export default class LockMassActionHandler extends ActionHandler {
      * @param {string} action
      */
     async process(action) {
+		logger.info(`>>> Entering process(action=${action})`);
         const helper = new MassActionHelper(this.view);
         const params = this.view.getMassActionSelectionPostData();
+		logger.debug(`process(action=${action}): helper → ${helper}`);
         const idle = !!params.searchParams && helper.checkIsIdle(this.view.collection.total);
+		logger.debug(`process(action=${action}): idle → ${idle}`);
 
         const onDone = count => {
             const labelKey = action === 'lock' ? 'massLockDone': 'massUnlockDone';
@@ -102,16 +112,20 @@ export default class LockMassActionHandler extends ActionHandler {
         if (result.id) {
             const view = await helper.process(result.id, action)
 
+			logger.debug(`process(action=${action}): view → ${view}`);
             this.view.listenToOnce(view, 'close:success', result => onDone(result.count));
+			logger.debug(`process(action=${action}): result → ${result}`);
 
             return;
         }
 
         onDone(result.count);
+		logger.info(`<<< Exiting process(action=${action})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     initLock() {
+		logger.info('>>> Entering initLock()');
         if (
             !this.view.collection ||
             !this.isEnabled(this.view.collection.entityType) ||
@@ -119,11 +133,13 @@ export default class LockMassActionHandler extends ActionHandler {
             this.acl.getPermissionLevel('lock') !== 'yes'
         ) {
             this.view.removeMassAction('lock');
+			logger.info('<<< Exiting initLock()');
         }
     }
 
     // noinspection JSUnusedGlobalSymbols
     initUnlock() {
+		logger.info('>>> Entering initUnlock()');
         if (
             !this.view.collection ||
             !this.isEnabled(this.view.collection.entityType) ||
@@ -131,6 +147,7 @@ export default class LockMassActionHandler extends ActionHandler {
             this.acl.getPermissionLevel('lock') !== 'yes'
         ) {
             this.view.removeMassAction('unlock');
+			logger.info('<<< Exiting initUnlock()');
         }
     }
 
@@ -140,6 +157,8 @@ export default class LockMassActionHandler extends ActionHandler {
      * @return {boolean}
      */
     isEnabled(entityType) {
+		logger.info(`>>> Entering isEnabled(entityType=${entityType})`);
+		logger.info(`<<< Exiting isEnabled(entityType=${entityType})`);
         return this.metadata.get(`scopes.${entityType}.lockable`) === true;
     }
 }

@@ -27,12 +27,16 @@
  ************************************************************************/
 
 import Acl from 'acl';
+const logger = console;
 
 class TeamAcl extends Acl {
 
     checkInTeam(model) {
+		logger.info(`>>> Entering checkInTeam(model=${model})`);
         const userTeamIdList = this.getUser().getTeamIdList();
 
+		logger.debug(`checkInTeam(model=${model}): userTeamIdList → ${userTeamIdList}`);
+		logger.info(`<<< Exiting checkInTeam(model=${model})`);
         return (userTeamIdList.indexOf(model.id) !== -1);
     }
 }

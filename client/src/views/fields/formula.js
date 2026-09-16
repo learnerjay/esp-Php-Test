@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import TextFieldView from 'views/fields/text';
+const logger = console;
 
 /**
  * @type {{
@@ -64,15 +65,18 @@ class FormulaFieldView extends TextFieldView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.height = this.options.height || this.params.height || this.height;
         this.smallFont = this.options.smallFont || this.params.smallFont || this.smallFont;
+		logger.debug(`setup(): this.height → ${this.height}`);
 
         this.maxLineDetailCount =
             this.options.maxLineDetailCount ||
             this.params.maxLineDetailCount ||
             this.maxLineDetailCount;
+			logger.debug(`setup(): this.smallFont → ${this.smallFont}`);
 
         this.maxLineEditCount =
             this.options.maxLineEditCount ||
@@ -86,8 +90,10 @@ class FormulaFieldView extends TextFieldView {
 
         this.insertDisabled = this.insertDisabled || this.options.insertDisabled;
         this.checkSyntaxDisabled = this.checkSyntaxDisabled || this.options.checkSyntaxDisabled;
+		logger.debug(`setup(): this.insertDisabled → ${this.insertDisabled}`);
 
         this.containerId = 'editor-' + Math.floor((Math.random() * 10000) + 1).toString();
+		logger.debug(`setup(): this.checkSyntaxDisabled → ${this.checkSyntaxDisabled}`);
 
         if (this.mode === this.MODE_EDIT || this.mode === this.MODE_DETAIL) {
             this.wait(
@@ -98,11 +104,14 @@ class FormulaFieldView extends TextFieldView {
         this.on('remove', () => {
             if (this.editor) {
                 this.editor.destroy();
+				logger.info('<<< Exiting setup()');
             }
         });
     }
 
     requireAce() {
+		logger.info('>>> Entering requireAce()');
+		logger.info('<<< Exiting requireAce()');
         return Espo.loader.requirePromise('lib!ace')
             .then(lib => {
                 ace = /** window.ace */lib;
@@ -123,6 +132,7 @@ class FormulaFieldView extends TextFieldView {
     }
 
     data() {
+		logger.info('>>> Entering data()');
         const data = super.data();
 
         data.containerId = this.containerId;
@@ -131,10 +141,12 @@ class FormulaFieldView extends TextFieldView {
         data.hasInsert = !this.insertDisabled;
         data.hasCheckSyntax = !this.checkSyntaxDisabled;
 
+		logger.info('<<< Exiting data()');
         return data;
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         super.afterRender();
 
         this.$editor = this.$el.find('#' + this.containerId);
@@ -159,12 +171,14 @@ class FormulaFieldView extends TextFieldView {
 
             if (this.mode === this.MODE_EDIT) {
                 const height = (this.height * this.getThemeManager().getFontSizeFactor()).toString();
+				logger.debug(`afterRender(): height → ${height}`);
 
                 this.$editor.css('minHeight', `${height}px`);
             }
 
             const editor = this.editor = ace.edit(this.containerId);
 
+			logger.debug(`afterRender(): editor → ${editor}`);
             editor.setOptions({fontFamily: 'var(--font-family-monospace)'});
             editor.setFontSize(fontSize);
             editor.container.style.lineHeight = lineHeight;
@@ -204,16 +218,21 @@ class FormulaFieldView extends TextFieldView {
             editor.setHighlightActiveLine(false);
 
             const JavaScriptMode = ace.require('ace/mode/javascript').Mode;
+			logger.debug(`afterRender(): JavaScriptMode → ${JavaScriptMode}`);
 
             editor.session.setMode(new JavaScriptMode());
 
             if (!this.insertDisabled && !this.isReadMode()) {
                 this.initAutocomplete();
+				logger.info('<<< Exiting afterRender()');
             }
         }
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_216 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_216} ms`);
         const data = {};
 
         let value = this.editor.getValue();
@@ -224,10 +243,12 @@ class FormulaFieldView extends TextFieldView {
 
         data[this.name] = value;
 
+		logger.info('<<< Exiting fetch()');
         return data;
     }
 
     addAttribute() {
+		logger.info('>>> Entering addAttribute()');
         this.createView('dialog', 'views/admin/formula/modals/add-attribute', {
             scope: this.targetEntityType,
         }, view => {
@@ -242,6 +263,7 @@ class FormulaFieldView extends TextFieldView {
     }
 
     addFunction() {
+		logger.info('>>> Entering addFunction()');
         this.createView('dialog', 'views/admin/formula/modals/add-function', {
             scope: this.targetEntityType,
             functionDataList: this.getFunctionDataList(),
@@ -265,11 +287,13 @@ class FormulaFieldView extends TextFieldView {
      * }[]}
      */
     getFunctionDataList() {
+		logger.info('>>> Entering getFunctionDataList()');
         let list = [...this.getMetadata().get(['app', 'formula', 'functionList'], [])]
             .filter(item => item.insertText);
 
         if (this.options.additionalFunctionDataList) {
             list = list.concat(this.options.additionalFunctionDataList);
+			logger.debug(`getFunctionDataList(): list → ${list}`);
         }
 
         const allowedFunctionList = /** @type string[] */this.options.allowedFunctionList;
@@ -286,6 +310,7 @@ class FormulaFieldView extends TextFieldView {
                     }
                 }
 
+			logger.info('<<< Exiting getFunctionDataList()');
                 return false;
             });
         }
@@ -304,9 +329,12 @@ class FormulaFieldView extends TextFieldView {
     }
 
     initAutocomplete() {
+		logger.info('>>> Entering initAutocomplete()');
         const functionItemList = this.getFunctionDataList().filter(item => item.insertText);
 
+		logger.debug(`initAutocomplete(): functionItemList → ${functionItemList}`);
         const attributeList = this.getFormulaAttributeList();
+		logger.debug(`initAutocomplete(): attributeList → ${attributeList}`);
 
         ace.require('ace/ext/language_tools');
 
@@ -397,9 +425,11 @@ class FormulaFieldView extends TextFieldView {
         };
 
         this.editor.completers = [completer];
+		logger.info('<<< Exiting initAutocomplete()');
     }
 
     getFormulaAttributeList() {
+		logger.info('>>> Entering getFormulaAttributeList()');
         if (!this.targetEntityType) {
             return [];
         }
@@ -409,7 +439,9 @@ class FormulaFieldView extends TextFieldView {
             .concat(['id'])
             .sort();
 
+		logger.debug(`getFormulaAttributeList(): attributeList → ${attributeList}`);
         const links = this.getMetadata().get(['entityDefs', this.targetEntityType, 'links']) || {};
+		logger.debug(`getFormulaAttributeList(): links → ${links}`);
 
         const linkList = [];
 
@@ -442,17 +474,21 @@ class FormulaFieldView extends TextFieldView {
                 .getEntityTypeAttributeList(scope)
                 .sort();
 
+			logger.debug(`getFormulaAttributeList(): linkAttributeList → ${linkAttributeList}`);
             linkAttributeList.forEach((item) => {
                 attributeList.push(link + '.' + item);
             });
         });
 
+		logger.info('<<< Exiting getFormulaAttributeList()');
         return attributeList;
     }
 
     checkSyntax() {
+		logger.info('>>> Entering checkSyntax()');
         const expression = this.editor.getValue();
 
+		logger.debug(`checkSyntax(): expression → ${expression}`);
         if (!expression) {
             Espo.Ui.success(
                 this.translate('checkSyntaxSuccess', 'messages', 'Formula')
@@ -473,6 +509,7 @@ class FormulaFieldView extends TextFieldView {
                 }
 
                 let message = this.translate('checkSyntaxError', 'messages', 'Formula');
+				logger.debug(`checkSyntax(): message → ${message}`);
 
                 if (response.message) {
                     message += ' ' + response.message;
@@ -480,6 +517,7 @@ class FormulaFieldView extends TextFieldView {
 
                 Espo.Ui.error(message);
             });
+			logger.info('<<< Exiting checkSyntax()');
     }
 }
 

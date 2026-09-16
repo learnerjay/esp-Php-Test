@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import SidePanelView from 'views/record/panels/side';
+const logger = console;
 
 /**
  * A default side panel.
@@ -52,6 +53,7 @@ class DefaultSidePanelView extends SidePanelView {
     hasIsLocked
 
     data() {
+		logger.info('>>> Entering data()');
         const data = super.data();
 
         if (
@@ -64,13 +66,16 @@ class DefaultSidePanelView extends SidePanelView {
         data.hasComplexCreated = this.hasComplexCreated;
         data.hasComplexModified = this.hasComplexModified;
 
+		logger.info('<<< Exiting data()');
         return data;
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.fieldList = Espo.Utils.cloneDeep(this.fieldList);
 
         const allFieldList = this.getFieldManager().getEntityTypeFieldList(this.model.entityType);
+		logger.debug(`setup(): allFieldList → ${allFieldList}`);
 
         this.hasComplexCreated =
             allFieldList.includes('createdAt') ||
@@ -83,9 +88,11 @@ class DefaultSidePanelView extends SidePanelView {
         this.hasIsLocked = this.getMetadata().get(`scopes.${this.model.entityType}.lockable`) === true;
 
         super.setup();
+		logger.info('<<< Exiting setup()');
     }
 
     setupFields() {
+		logger.info('>>> Entering setupFields()');
         super.setupFields();
 
         if (this.hasIsLocked) {
@@ -180,6 +187,7 @@ class DefaultSidePanelView extends SidePanelView {
             this.controlFollowersField();
 
             this.listenTo(this.model, 'change:followersIds', () => this.controlFollowersField());
+			logger.info('<<< Exiting setupFields()');
         }
     }
 
@@ -188,6 +196,7 @@ class DefaultSidePanelView extends SidePanelView {
      * @return {boolean}
      */
     isModifiedVisible() {
+		logger.info('>>> Entering isModifiedVisible()');
         if (!this.hasComplexModified) {
             return false;
         }
@@ -200,10 +209,12 @@ class DefaultSidePanelView extends SidePanelView {
             return false;
         }
 
+		logger.info('<<< Exiting isModifiedVisible()');
         return true;
     }
 
     controlFollowersField() {
+		logger.info('>>> Entering controlFollowersField()');
         if (this.model.get('followersIds') && this.model.get('followersIds').length) {
             this.recordViewObject.showField('followers');
 
@@ -211,16 +222,19 @@ class DefaultSidePanelView extends SidePanelView {
         }
 
         this.recordViewObject.hideField('followers');
+		logger.info('<<< Exiting controlFollowersField()');
     }
 
     /**
      * @private
      */
     controlIsLockedField() {
+		logger.info('>>> Entering controlIsLockedField()');
         if (this.model.attributes.isLocked) {
             this.recordViewObject.showField('isLocked');
         } else {
             this.recordViewObject.hideField('isLocked');
+			logger.info('<<< Exiting controlIsLockedField()');
         }
     }
 }

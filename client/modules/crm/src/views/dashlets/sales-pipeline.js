@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -34,11 +35,14 @@ function (Dep) {
         name: 'SalesPipeline',
 
         setupDefaultOptions: function () {
+			logger.info('>>> Entering setupDefaultOptions()');
             this.defaultOptions['dateFrom'] = this.defaultOptions['dateFrom'] || moment().format('YYYY') + '-01-01';
             this.defaultOptions['dateTo'] = this.defaultOptions['dateTo'] || moment().format('YYYY') + '-12-31';
+			logger.info('<<< Exiting setupDefaultOptions()');
         },
 
         url: function () {
+			logger.info('>>> Entering url()');
             var url = 'Opportunity/action/reportSalesPipeline?dateFilter='+ this.getDateFilter();
 
             if (this.getDateFilter() === 'between') {
@@ -53,18 +57,23 @@ function (Dep) {
                 url += '&teamId=' + this.getOption('teamId');
             }
 
+			logger.info('<<< Exiting url()');
             return url;
         },
 
         isNoData: function () {
+			logger.info('>>> Entering isNoData()');
+			logger.info('<<< Exiting isNoData()');
             return this.isEmpty;
         },
 
         prepareData: function (response) {
+			logger.info(`>>> Entering prepareData(response=${response})`);
             let list = [];
 
             this.isEmpty = true;
 
+			logger.debug(`prepareData(response=${response}): this.isEmpty → ${this.isEmpty}`);
             response.dataList.forEach(item => {
                 if (item.value) {
                     this.isEmpty = false;
@@ -77,19 +86,24 @@ function (Dep) {
                 });
             });
 
+			logger.info(`<<< Exiting prepareData(response=${response})`);
             return list;
         },
 
         setup: function () {
+			logger.info('>>> Entering setup()');
             this.currency = this.getConfig().get('defaultCurrency');
             this.currencySymbol = this.getMetadata().get(['app', 'currency', 'symbolMap', this.currency]) || '';
 
             this.chartData = [];
+			logger.debug(`setup(): this.chartData → ${this.chartData}`);
         },
 
         draw: function () {
+			logger.info('>>> Entering draw()');
             let colors = Espo.Utils.clone(this.colorList);
 
+			logger.debug(`draw(): colors → ${colors}`);
             this.chartData.forEach((item, i) => {
                 if (i + 1 > colors.length) {
                     colors.push('#164');
@@ -133,13 +147,17 @@ function (Dep) {
 
             this.drawLegend();
             this.adjustLegend();
+			logger.info('<<< Exiting draw()');
         },
 
         drawLegend: function () {
+			logger.info('>>> Entering drawLegend()');
             let number = this.getLegendColumnNumber();
             let $container = this.$el.find('.legend-container');
+			logger.debug(`drawLegend(): number → ${number}`);
 
             let html = '<table style="font-size: smaller; color:' + this.textColor + '">';
+			logger.debug(`drawLegend(): html → ${html}`);
 
             this.chartData.forEach((item, i) => {
                 if (i % number === 0) {
@@ -166,6 +184,7 @@ function (Dep) {
             html += '</table>';
 
             $container.html(html);
+			logger.info('<<< Exiting drawLegend()');
         },
     });
 });

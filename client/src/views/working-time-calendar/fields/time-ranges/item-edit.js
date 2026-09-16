@@ -29,6 +29,7 @@
 import View from 'view';
 import moment from 'moment';
 import Timepicker from 'ui/timepicker';
+const logger = console;
 
 export default class TimeRangeItemEdit extends View  {
 
@@ -105,6 +106,7 @@ export default class TimeRangeItemEdit extends View  {
     endTimepicker
 
     data () {
+		logger.info('>>> Entering data()');
         const data = {};
 
         data.start = this.convertTimeToDisplay(this.value[0]);
@@ -112,27 +114,34 @@ export default class TimeRangeItemEdit extends View  {
 
         data.key = this.key;
 
+		logger.info('<<< Exiting data()');
         return data;
     }
 
     setup () {
+		logger.info('>>> Entering setup()');
         this.value = this.options.value || [null, null];
         this.key = this.options.key;
 
+		logger.debug(`setup(): this.value → ${this.value}`);
+		logger.debug(`setup(): this.key → ${this.key}`);
         this.on('remove', () => this.destroyTimepickers());
     }
 
     convertTimeToDisplay(value) {
+		logger.info(`>>> Entering convertTimeToDisplay(value=${value})`);
         if (!value) {
             return '';
         }
 
         const m = moment(value, 'HH:mm');
+		logger.debug(`convertTimeToDisplay(value=${value}): m → ${m}`);
 
         if (!m.isValid()) {
             return '';
         }
 
+		logger.info(`<<< Exiting convertTimeToDisplay(value=${value})`);
         return m.format(this.getDateTime().timeFormat);
     }
 
@@ -141,20 +150,24 @@ export default class TimeRangeItemEdit extends View  {
      * @return {string|null}
      */
     convertTimeFromDisplay(value) {
+		logger.info(`>>> Entering convertTimeFromDisplay(value=${value})`);
         if (!value) {
             return null;
         }
 
         const m = moment(value, this.getDateTime().timeFormat);
+		logger.debug(`convertTimeFromDisplay(value=${value}): m → ${m}`);
 
         if (!m.isValid()) {
             return null;
         }
 
+		logger.info(`<<< Exiting convertTimeFromDisplay(value=${value})`);
         return m.format('HH:mm');
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.startElement = this.element.querySelector('[data-name="start"]');
         this.endElement = this.element.querySelector('[data-name="end"]');
 
@@ -165,13 +178,16 @@ export default class TimeRangeItemEdit extends View  {
             this.setMinTime();
 
             this.startTimepicker.addChangeEventListener(() => this.setMinTime());
+			logger.info('<<< Exiting afterRender()');
         }
     }
 
     setMinTime() {
+		logger.info('>>> Entering setMinTime()');
         const value = this.startElement.value;
 
         const parsedValue = this.convertTimeFromDisplay(value);
+		logger.debug(`setMinTime(): parsedValue → ${parsedValue}`);
 
         if (parsedValue !== '00:00') {
             this.endTimepicker.setMaxTime(this.convertTimeToDisplay('24:00'));
@@ -189,7 +205,9 @@ export default class TimeRangeItemEdit extends View  {
             .add(this.minuteStep, 'minute')
             .format(this.getDateTime().timeFormat);
 
+		logger.debug(`setMinTime(): minValue → ${minValue}`);
         this.endTimepicker.setMinTime(minValue);
+		logger.info('<<< Exiting setMinTime()');
     }
 
     /**
@@ -198,29 +216,37 @@ export default class TimeRangeItemEdit extends View  {
      * @return {Timepicker}
      */
     initTimepicker(element) {
+		logger.info(`>>> Entering initTimepicker(element=${element})`);
         const timepicker = new Timepicker(element, {
             step: this.minuteStep,
             timeFormat: this.timeFormatMap[this.getDateTime().timeFormat],
         })
 
+		logger.debug(`initTimepicker(element=${element}): timepicker → ${timepicker}`);
         timepicker.addChangeEventListener(() => this.trigger('change'));
 
         element.setAttribute('autocomplete', 'espo-time-range-item');
 
+		logger.info(`<<< Exiting initTimepicker(element=${element})`);
         return timepicker;
     }
 
     destroyTimepickers() {
+		logger.info('>>> Entering destroyTimepickers()');
         if (this.startTimepicker) {
             this.startTimepicker.destroy();
         }
 
         if (this.endTimepicker) {
             this.endTimepicker.destroy();
+			logger.info('<<< Exiting destroyTimepickers()');
         }
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_223 = Date.now();
+		logger.info('<<< Exiting fetch()');
         return [
             this.convertTimeFromDisplay(this.startElement.value),
             this.convertTimeFromDisplay(this.endElement.value),

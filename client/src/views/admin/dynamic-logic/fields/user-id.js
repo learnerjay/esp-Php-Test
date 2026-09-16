@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 export default class extends BaseFieldView {
 
@@ -36,6 +37,8 @@ export default class extends BaseFieldView {
     `
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             id: this.model.get('$user.id'),
             name: this.model.get('name'),

@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import EntityTypeFieldView from 'views/fields/entity-type';
+const logger = console;
 
 export default class extends EntityTypeFieldView {
 
     checkAvailability(entityType) {
+		logger.info(`>>> Entering checkAvailability(entityType=${entityType})`);
         const defs = this.scopesMetadataDefs[entityType] || {};
 
         if (defs.pdfTemplate) {
@@ -41,6 +43,7 @@ export default class extends EntityTypeFieldView {
             return true;
         }
 
+		logger.info(`<<< Exiting checkAvailability(entityType=${entityType})`);
         return false;
     }
 }

@@ -28,6 +28,7 @@
 
 import ModalView from 'views/modal';
 import Model from 'model';
+const logger = console;
 
 export default class TotpModalView extends ModalView {
 
@@ -40,6 +41,7 @@ export default class TotpModalView extends ModalView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.buttonList = [
             {
                 name: 'apply',
@@ -53,11 +55,15 @@ export default class TotpModalView extends ModalView {
             },
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.headerHtml = '&nbsp';
 
+		logger.debug(`setup(): this.headerHtml → ${this.headerHtml}`);
         const model = new Model();
+		logger.debug(`setup(): model → ${model}`);
 
         model.name = 'UserSecurity';
+		logger.debug(`setup(): model.name → ${model.name}`);
 
         this.wait(
             Espo.Ajax
@@ -70,6 +76,7 @@ export default class TotpModalView extends ModalView {
                 .then(/** Record */data => {
                     this.label = data.label;
                     this.secret = data.auth2FATotpSecret;
+					logger.debug(`setup(): this.label → ${this.label}`);
 
                     model.set('secret', data.auth2FATotpSecret);
                 })
@@ -118,9 +125,11 @@ export default class TotpModalView extends ModalView {
         Espo.loader.requirePromise('lib!qrcodejs').then(lib => {
             QRCode = lib;
         })
+		logger.info('<<< Exiting setup()');
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         new QRCode(this.$el.find('.qrcode').get(0), {
             text: `otpauth://totp/${this.label}?secret=${this.secret}`,
             width: 256,
@@ -129,18 +138,23 @@ export default class TotpModalView extends ModalView {
             colorLight : '#ffffff',
             correctLevel : QRCode.CorrectLevel.H,
         });
+		logger.info('<<< Exiting afterRender()');
     }
 
     /**
      * @return {import('views/record/edit').default}
      */
     getRecordView() {
+		logger.info('>>> Entering getRecordView()');
+		logger.info('<<< Exiting getRecordView()');
         return this.getView('record');
     }
 
     actionApply() {
+		logger.info('>>> Entering actionApply()');
         const data = this.getRecordView().processFetch();
 
+		logger.debug(`actionApply(): data → ${data}`);
         if (!data) {
             return;
         }
@@ -160,7 +174,9 @@ export default class TotpModalView extends ModalView {
             })
             .catch(() => {
                 this.showActionItem('apply');
+				logger.error('Exception in actionApply()');
                 this.showActionItem('cancel');
             });
+			logger.info('<<< Exiting actionApply()');
     }
 }

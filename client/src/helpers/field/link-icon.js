@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -40,8 +41,13 @@ export default class LinkFieldIconHelper {
      * }} options
      */
     constructor(view, options) {
+		logger.info(`>>> Entering constructor(view=${view},options=${options})`);
         this.view = view;
         this.options = options;
+		logger.debug(`constructor(view=${view},options=${options}): view → ${view}`);
+		logger.debug(`constructor(view=${view},options=${options}): this.view → ${this.view}`);
+		logger.debug(`constructor(view=${view},options=${options}): options → ${options}`);
+		logger.debug(`constructor(view=${view},options=${options}): this.options → ${this.options}`);
 
         view.listenTo(view, 'after:render', () => {
             if (view.isEditMode()) {
@@ -71,6 +77,7 @@ export default class LinkFieldIconHelper {
             }
 
             const span = view.element.querySelector('span.icon-in-input');
+			logger.debug(`constructor(view=${view},options=${options}): span → ${span}`);
 
             if (span) {
                 span.parentNode.removeChild(span);
@@ -78,22 +85,28 @@ export default class LinkFieldIconHelper {
 
             setTimeout(() => this.control(), 0);
         });
+		logger.info(`<<< Exiting constructor(view=${view},options=${options})`);
     }
 
     /**
      * @private
      */
     control() {
+		logger.info('>>> Entering control()');
         const view = this.view;
 
         const nameElement = view.element.querySelector(`input[data-name="${view.nameName}"]`);
+		logger.debug(`control(): nameElement → ${nameElement}`);
         nameElement.classList.remove('being-typed');
 
         const icon = document.createElement('span');
+		logger.debug(`control(): icon → ${icon}`);
         icon.className = 'icon-in-input ' + this.options.iconClass;
+		logger.debug(`control(): icon.className → ${icon.className}`);
         icon.style.color = this.options.getColor();
 
         const iconClass = this.options.getIconClass();
+		logger.debug(`control(): iconClass → ${iconClass}`);
 
         if (!iconClass) {
             return;
@@ -102,11 +115,13 @@ export default class LinkFieldIconHelper {
         icon.className += ' ' + iconClass;
 
         const input = view.element.querySelector('.input-group > input');
+		logger.debug(`control(): input → ${input}`);
 
         if (!input) {
             return;
         }
 
         input.after(icon);
+		logger.info('<<< Exiting control()');
     }
 }

@@ -32,6 +32,7 @@ import Model from 'model';
 import EnumFieldView from 'views/fields/enum';
 import VarcharFieldView from 'views/fields/varchar';
 import ColorpickerFieldView from 'views/fields/colorpicker';
+const logger = console;
 
 class EditTableModalView extends ModalView {
 
@@ -62,12 +63,16 @@ class EditTableModalView extends ModalView {
      */
     constructor(options) {
         super(options);
+		logger.info(`>>> Entering constructor(options=${options})`);
 
         this.params = options.params;
+		logger.debug(`constructor(options=${options}): this.params → ${this.params}`);
         this.onApply = options.onApply;
+		logger.debug(`constructor(options=${options}): this.onApply → ${this.onApply}`);
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.addButton({
             name: 'apply',
             style: 'primary',
@@ -178,9 +183,11 @@ class EditTableModalView extends ModalView {
         });
 
         this.assignView('record', this.recordView, '.record');
+		logger.info('<<< Exiting setup()');
     }
 
     apply() {
+		logger.info('>>> Entering apply()');
         if (this.recordView.validate()) {
             return;
         }
@@ -217,6 +224,7 @@ class EditTableModalView extends ModalView {
         });
 
         this.close();
+		logger.info('<<< Exiting apply()');
     }
 }
 

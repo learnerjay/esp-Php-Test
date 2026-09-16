@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -49,13 +50,16 @@ define('crm:views/user/record/panels/tasks', ['crm:views/record/panels/tasks'], 
         },
 
         setup: function () {
+			logger.info('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
             if (this.getMetadata().get(['entityDefs', 'Task', 'fields', 'assignedUsers'])) {
                 var foreignLink = this.getMetadata().get(['entityDefs', 'Task', 'links', 'assignedUsers', 'foreign']);
+				logger.debug(`setup(): foreignLink → ${foreignLink}`);
 
                 if (foreignLink) {
                     this.link = foreignLink;
+					logger.info('<<< Exiting setup()');
                 }
             }
         },

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ArrayFieldView from 'views/fields/array';
+const logger = console;
 
 export default class EmailAccountFoldersFieldView extends ArrayFieldView {
 
@@ -68,6 +69,8 @@ export default class EmailAccountFoldersFieldView extends ArrayFieldView {
     folderDataList
 
     getAttributeList() {
+		logger.info('>>> Entering getAttributeList()');
+		logger.info('<<< Exiting getAttributeList()');
         return [
             ...super.getAttributeList(),
             'folderMap',
@@ -75,6 +78,8 @@ export default class EmailAccountFoldersFieldView extends ArrayFieldView {
     }
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             ...super.data(),
             itemDataList: this.getItemDataList(),
@@ -82,6 +87,7 @@ export default class EmailAccountFoldersFieldView extends ArrayFieldView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         if (!this.noFolderMap) {
@@ -93,6 +99,7 @@ export default class EmailAccountFoldersFieldView extends ArrayFieldView {
         this.addHandler('change', 'select[data-role="folderId"]', () => {
             this.trigger('change');
         })
+		logger.info('<<< Exiting setup()');
     }
 
     /**
@@ -100,14 +107,18 @@ export default class EmailAccountFoldersFieldView extends ArrayFieldView {
      * @return {Promise<void>}
      */
     async loadEmailFolders() {
+		logger.info('>>> Entering loadEmailFolders()');
         this.folderDataList = await this.fetchEmailFolders();
 
         await this.whenRendered();
         await this.reRender();
+		logger.info('<<< Exiting loadEmailFolders()');
     }
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         this.params.options = ['INBOX'];
+		logger.info('<<< Exiting setupOptions()');
     }
 
     /**
@@ -115,6 +126,7 @@ export default class EmailAccountFoldersFieldView extends ArrayFieldView {
      * @return {Record[]}
      */
     getItemDataList() {
+		logger.info('>>> Entering getItemDataList()');
         /** @type {string[]} */
         const values = this.model.attributes[this.name] ?? [];
 
@@ -131,6 +143,7 @@ export default class EmailAccountFoldersFieldView extends ArrayFieldView {
     }
 
     fetchFolders() {
+		logger.info('>>> Entering fetchFolders()');
         return new Promise(resolve => {
             const data = {
                 host: this.model.get('host'),
@@ -142,6 +155,7 @@ export default class EmailAccountFoldersFieldView extends ArrayFieldView {
             };
 
             if (this.model.has('password')) {
+				logger.info('<<< Exiting fetchFolders()');
                 data.password = this.model.get('password');
             }
 
@@ -155,6 +169,7 @@ export default class EmailAccountFoldersFieldView extends ArrayFieldView {
                 })
                 .catch(xhr =>{
                     Espo.Ui.error(this.translate('couldNotConnectToImap', 'messages', 'EmailAccount'));
+					logger.error('Exception in fetchFolders()');
 
                     xhr.errorIsHandled = true;
 
@@ -164,16 +179,20 @@ export default class EmailAccountFoldersFieldView extends ArrayFieldView {
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.isDetailMode()) {
 
+		logger.info('<<< Exiting afterRender()');
         }
     }
 
     getItemHtml(value) {
+		logger.info(`>>> Entering getItemHtml(value=${value})`);
         const html = super.getItemHtml(value);
 
+		logger.debug(`getItemHtml(value=${value}): html → ${html}`);
         if (this.noFolderMap) {
             return html;
         }
@@ -181,6 +200,7 @@ export default class EmailAccountFoldersFieldView extends ArrayFieldView {
         let folderDataList = this.folderDataList;
 
         const folderId = this.getItemMappedFolderId(value);
+		logger.debug(`getItemHtml(value=${value}): folderId → ${folderId}`);
 
         if (!folderDataList && folderId) {
             folderDataList = [{id: folderId, name: folderId}];
@@ -191,16 +211,22 @@ export default class EmailAccountFoldersFieldView extends ArrayFieldView {
         }
 
         const div = document.createElement('div');
+		logger.debug(`getItemHtml(value=${value}): div → ${div}`);
         div.innerHTML = html;
+		logger.debug(`getItemHtml(value=${value}): div.innerHTML → ${div.innerHTML}`);
 
         /** @type {HTMLElement} */
         const item = div.querySelector('.list-group-item');
+		logger.debug(`getItemHtml(value=${value}): item → ${item}`);
 
         const group = document.createElement('div');
+		logger.debug(`getItemHtml(value=${value}): group → ${group}`);
         group.classList.add('item-input-container');
 
         const select = document.createElement('select');
+		logger.debug(`getItemHtml(value=${value}): select → ${select}`);
         select.className = 'form-control native-select input-sm';
+		logger.debug(`getItemHtml(value=${value}): select.className → ${select.className}`);
         select.dataset.role = 'folderId';
 
         select.append(
@@ -211,8 +237,12 @@ export default class EmailAccountFoldersFieldView extends ArrayFieldView {
 
         for (const item of folderDataList) {
             const option = document.createElement('option');
+			logger.debug(`getItemHtml(value=${value}): option → ${option}`);
+			logger.debug(`getItemHtml(value=${value}): option.text → ${option.text}`);
+			logger.debug(`getItemHtml(value=${value}): option.selected → ${option.selected}`);
 
             option.value = item.id;
+			logger.debug(`getItemHtml(value=${value}): option.value → ${option.value}`);
             option.text = item.name;
 
             if (folderId && item.id === folderId) {
@@ -226,6 +256,7 @@ export default class EmailAccountFoldersFieldView extends ArrayFieldView {
         group.append(select);
         item.append(group);
 
+		logger.info(`<<< Exiting getItemHtml(value=${value})`);
         return div.innerHTML;
     }
 
@@ -234,11 +265,14 @@ export default class EmailAccountFoldersFieldView extends ArrayFieldView {
      * @return Promise.<{id: string, name: string}[]>
      */
     async fetchEmailFolders() {
+		logger.info('>>> Entering fetchEmailFolders()');
         if (!this.model.attributes.assignedUserId) {
             return [];
         }
 
         const collection = await this.getCollectionFactory().create('EmailFolder');
+		logger.debug(`fetchEmailFolders(): collection → ${collection}`);
+		logger.debug(`fetchEmailFolders(): collection.where → ${collection.where}`);
 
         collection.data.select = ['id', 'name'].join(',');
         collection.where = [
@@ -250,7 +284,10 @@ export default class EmailAccountFoldersFieldView extends ArrayFieldView {
         ];
 
         await collection.fetch();
+		const _startApi_fetchEmailFolders_236 = Date.now();
+		logger.debug(`fetchEmailFolders(): API call took ${Date.now() - _startApi_fetchEmailFolders_236} ms`);
 
+		logger.info('<<< Exiting fetchEmailFolders()');
         return collection.models.map(m => ({id: m.id, name: m.attributes.name}));
     }
 
@@ -259,13 +296,16 @@ export default class EmailAccountFoldersFieldView extends ArrayFieldView {
      * @param {string|null} folder
      */
     getItemMappedFolderId(folder) {
+		logger.info(`>>> Entering getItemMappedFolderId(folder=${folder})`);
         const map = /** @type {Record.<string, string>} */
             this.model.attributes.folderMap ?? {};
 
+		logger.info(`<<< Exiting getItemMappedFolderId(folder=${folder})`);
         return map[folder] ?? null;
     }
 
     actionAddItem() {
+		logger.info('>>> Entering actionAddItem()');
         Espo.Ui.notifyWait();
 
         this.fetchFolders()
@@ -294,8 +334,11 @@ export default class EmailAccountFoldersFieldView extends ArrayFieldView {
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
         const data = super.fetch();
 
+		const _startApi_fetch_296 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _startApi_fetch_296} ms`);
         if (this.noFolderMap) {
             return data;
         }
@@ -307,9 +350,11 @@ export default class EmailAccountFoldersFieldView extends ArrayFieldView {
 
         /** @type {HTMLElement[]} */
         const items = Array.from(this.element?.querySelectorAll('.list-group-item') ?? []);
+		logger.debug(`fetch(): items → ${items}`);
 
         for (const folder of folders) {
             const item = items.find(div => div.dataset.value === folder);
+			logger.debug(`fetch(): item → ${item}`);
 
             if (!item) {
                 continue;
@@ -317,6 +362,7 @@ export default class EmailAccountFoldersFieldView extends ArrayFieldView {
 
             /** @type {HTMLSelectElement|null} */
             const select = item.querySelector('select[data-role="folderId"]');
+			logger.debug(`fetch(): select → ${select}`);
 
             if (!select) {
                 continue;
@@ -325,6 +371,7 @@ export default class EmailAccountFoldersFieldView extends ArrayFieldView {
             map[folder] = select.value !== '' ? select.value : null;
         }
 
+		logger.info('<<< Exiting fetch()');
         return {
             ...super.fetch(),
             folderMap: map,

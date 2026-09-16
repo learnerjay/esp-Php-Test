@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ListRelatedView from 'views/list-related';
+const logger = console;
 
 export default class ActivitiesListView extends ListRelatedView {
 
@@ -36,16 +37,21 @@ export default class ActivitiesListView extends ListRelatedView {
     allResultDisabled = true;
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.rowActionsView = 'views/record/row-actions/default';
 
         super.setup();
+		logger.debug(`setup(): this.rowActionsView → ${this.rowActionsView}`);
 
         this.type = this.options.type;
+		logger.debug(`setup(): this.type → ${this.type}`);
     }
 
     getHeader() {
+		logger.info('>>> Entering getHeader()');
         const name = this.model.get('name') || this.model.id;
 
+		logger.debug(`getHeader(): name → ${name}`);
         const recordUrl = `#${this.scope}/view/${this.model.id}`;
 
         const $name =
@@ -60,7 +66,9 @@ export default class ActivitiesListView extends ListRelatedView {
         }
 
         const headerIconHtml = this.getHelper().getScopeColorIconHtml(this.foreignScope);
+		logger.debug(`getHeader(): headerIconHtml → ${headerIconHtml}`);
         const scopeLabel = this.getLanguage().translate(this.scope, 'scopeNamesPlural');
+		logger.debug(`getHeader(): scopeLabel → ${scopeLabel}`);
 
         let $root = $('<span>').text(scopeLabel);
 
@@ -82,6 +90,7 @@ export default class ActivitiesListView extends ListRelatedView {
         }
 
         const linkLabel = this.type === 'history' ? this.translate('History') : this.translate('Activities');
+		logger.debug(`getHeader(): linkLabel → ${linkLabel}`);
 
         const $link = $('<span>').text(linkLabel);
 
@@ -96,6 +105,7 @@ export default class ActivitiesListView extends ListRelatedView {
             .attr('data-action', 'fullRefresh')
             .attr('title', this.translate('clickToRefresh', 'messages'))
 
+		logger.info('<<< Exiting getHeader()');
         return this.buildHeaderHtml([
             $root,
             $name,
@@ -108,6 +118,8 @@ export default class ActivitiesListView extends ListRelatedView {
      * @inheritDoc
      */
     updatePageTitle() {
+		logger.info('>>> Entering updatePageTitle()');
         this.setPageTitle(this.translate(this.foreignScope, 'scopeNamesPlural'));
+		logger.info('<<< Exiting updatePageTitle()');
     }
 }

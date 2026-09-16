@@ -29,6 +29,7 @@
 /** @module views/record/panels-container */
 
 import View from 'view';
+const logger = console;
 
 /**
  * A panel container view. For bottom and side views.
@@ -149,8 +150,10 @@ class PanelsContainerRecordView extends View {
     mode = 'detail'
 
     data() {
+		logger.info('>>> Entering data()');
         const tabDataList = this.hasTabs ? this.getTabDataList() : [];
 
+		logger.info('<<< Exiting data()');
         return {
             panelList: this.panelList,
             scope: this.scope,
@@ -218,10 +221,13 @@ class PanelsContainerRecordView extends View {
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.adjustPanels();
+		logger.info('<<< Exiting afterRender()');
     }
 
     adjustPanels() {
+		logger.info('>>> Entering adjustPanels()');
         if (!this.isRendered()) {
             return;
         }
@@ -300,16 +306,20 @@ class PanelsContainerRecordView extends View {
      * Set read-only.
      */
     setReadOnly() {
+		logger.info('>>> Entering setReadOnly()');
         this.readOnly = true;
+		logger.debug(`setReadOnly(): this.readOnly → ${this.readOnly}`);
     }
 
     /**
      * Set not read-only.
      */
     setNotReadOnly(onlyNotSetAsReadOnly) {
+		logger.info(`>>> Entering setNotReadOnly(onlyNotSetAsReadOnly=${onlyNotSetAsReadOnly})`);
         this.readOnly = false;
 
         if (!onlyNotSetAsReadOnly) {
+			logger.debug(`setNotReadOnly(onlyNotSetAsReadOnly=${onlyNotSetAsReadOnly}): this.readOnly → ${this.readOnly}`);
             return;
         }
 
@@ -323,6 +333,7 @@ class PanelsContainerRecordView extends View {
                 }
             })
         });
+		logger.info(`<<< Exiting setNotReadOnly(onlyNotSetAsReadOnly=${onlyNotSetAsReadOnly})`);
     }
 
     /**
@@ -330,6 +341,7 @@ class PanelsContainerRecordView extends View {
      * @param {Object[]} actionList
      */
     applyAccessToActions(actionList) {
+		logger.info(`>>> Entering applyAccessToActions(actionList=${actionList})`);
         if (!actionList) {
             return;
         }
@@ -342,6 +354,7 @@ class PanelsContainerRecordView extends View {
             }
 
             const access = Espo.Utils.checkActionAccess(this.getAcl(), this.model, item, true);
+			logger.debug(`applyAccessToActions(actionList=${actionList}): access → ${access}`);
 
             if (access) {
                 if (item.isHiddenByAcl) {
@@ -359,6 +372,7 @@ class PanelsContainerRecordView extends View {
                 }
             }
         });
+		logger.info(`<<< Exiting applyAccessToActions(actionList=${actionList})`);
     }
 
     /**
@@ -367,8 +381,10 @@ class PanelsContainerRecordView extends View {
      * @protected
      */
     setupPanelViews() {
+		logger.info('>>> Entering setupPanelViews()');
         this.panelList.forEach(p => {
             const name = p.name;
+			logger.debug(`setupPanelViews(): name → ${name}`);
 
             let options = {
                 model: this.model,
@@ -385,6 +401,7 @@ class PanelsContainerRecordView extends View {
             };
 
             options = _.extend(options, p.options);
+			logger.debug(`setupPanelViews(): options → ${options}`);
 
             this.createView(name, p.view, options, (view) => {
                 let hasSoftHidden = false;
@@ -433,6 +450,7 @@ class PanelsContainerRecordView extends View {
                     }
                 }
 
+				logger.info('<<< Exiting setupPanelViews()');
                 // @todo Use name_Actions.
                 this.createView(name + 'Actions', 'views/record/panel-actions', {
                     selector: `.panel[data-name="${p.name}"] > .panel-heading > .panel-actions-container`,
@@ -450,6 +468,8 @@ class PanelsContainerRecordView extends View {
      * @return {import('views/record/panel-actions')}
      */
     getPanelActionsView(name) {
+		logger.info(`>>> Entering getPanelActionsView(name=${name})`);
+		logger.info(`<<< Exiting getPanelActionsView(name=${name})`);
         return this.getView(name + 'Actions');
     }
 
@@ -467,16 +487,20 @@ class PanelsContainerRecordView extends View {
      * @return {Object.<string, module:views/fields/base>}
      */
     getFieldViews(withHidden) {
+		logger.info(`>>> Entering getFieldViews(withHidden=${withHidden})`);
         let fields = {};
 
+		logger.debug(`getFieldViews(withHidden=${withHidden}): fields → ${fields}`);
         this.panelList.forEach(p => {
             const panelView = this.getPanelView(p.name);
+			logger.debug(`getFieldViews(withHidden=${withHidden}): panelView → ${panelView}`);
 
             if ((!panelView.disabled || withHidden) && ('getFieldViews' in panelView)) {
                 fields = _.extend(fields, panelView.getFieldViews());
             }
         });
 
+		logger.info(`<<< Exiting getFieldViews(withHidden=${withHidden})`);
         return fields;
     }
 
@@ -486,16 +510,21 @@ class PanelsContainerRecordView extends View {
      * @return {Object.<string, *>}
      */
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_488 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_488} ms`);
         let data = {};
 
         this.panelList.forEach(p => {
             const panelView = this.getPanelView(p.name);
+			logger.debug(`fetch(): panelView → ${panelView}`);
 
             if (!panelView.disabled && ('fetch' in panelView)) {
                 data = _.extend(data, panelView.fetch());
             }
         });
 
+		logger.info('<<< Exiting fetch()');
         return data;
     }
 
@@ -505,6 +534,8 @@ class PanelsContainerRecordView extends View {
      * @return {import('views/record/panels/side').default|import('views/record/panels/side').default|null}
      */
     getPanelView(name) {
+		logger.info(`>>> Entering getPanelView(name=${name})`);
+		logger.info(`<<< Exiting getPanelView(name=${name})`);
         return this.getView(name);
     }
 
@@ -513,6 +544,8 @@ class PanelsContainerRecordView extends View {
      * @return {boolean}
      */
     hasPanel(name) {
+		logger.info(`>>> Entering hasPanel(name=${name})`);
+		logger.info(`<<< Exiting hasPanel(name=${name})`);
         return !!this.panelList.find(item => item.name === name);
     }
 
@@ -524,6 +557,7 @@ class PanelsContainerRecordView extends View {
      * @param {boolean} [wasShown]
      */
     processShowPanel(name, callback, wasShown = false) {
+		logger.info(`>>> Entering processShowPanel(name=${name},callback=${callback},wasShown=${wasShown})`);
         if (this.recordHelper.getPanelStateParam(name, 'hidden')) {
             return;
         }
@@ -541,6 +575,7 @@ class PanelsContainerRecordView extends View {
         });
 
         this.showPanelFinalize(name, callback, wasShown);
+		logger.info(`<<< Exiting processShowPanel(name=${name},callback=${callback},wasShown=${wasShown})`);
     }
 
     /**
@@ -550,6 +585,7 @@ class PanelsContainerRecordView extends View {
      * @param [callback] Not to be used.
      */
     processHidePanel(name, callback) {
+		logger.info(`>>> Entering processHidePanel(name=${name},callback=${callback})`);
         if (!this.recordHelper.getPanelStateParam(name, 'hidden')) {
             return;
         }
@@ -567,6 +603,7 @@ class PanelsContainerRecordView extends View {
         });
 
         this.hidePanelFinalize(name, callback);
+		logger.info(`<<< Exiting processHidePanel(name=${name},callback=${callback})`);
     }
 
     /**
@@ -577,12 +614,16 @@ class PanelsContainerRecordView extends View {
      * @param {boolean} [wasShown]
      */
     async showPanelFinalize(name, callback, wasShown) {
+		logger.info(`>>> Entering showPanelFinalize(name=${name},callback=${callback},wasShown=${wasShown})`);
         const process = wasRendered => {
             const view = this.getPanelView(name);
 
             if (view) {
+				logger.debug(`showPanelFinalize(name=${name},callback=${callback},wasShown=${wasShown}): view → ${view}`);
+				logger.debug(`showPanelFinalize(name=${name},callback=${callback},wasShown=${wasShown}): view.disabled → ${view.disabled}`);
                 if (view.element) {
                     const panelElement = view.element.closest('.panel');
+					logger.debug(`showPanelFinalize(name=${name},callback=${callback},wasShown=${wasShown}): panelElement → ${panelElement}`);
 
                     if (panelElement) {
                         panelElement.classList.remove('hidden');
@@ -596,6 +637,7 @@ class PanelsContainerRecordView extends View {
 
                 if (wasRendered && !wasShown && view.getFieldViews) {
                     const fields = view.getFieldViews();
+					logger.debug(`showPanelFinalize(name=${name},callback=${callback},wasShown=${wasShown}): fields → ${fields}`);
 
                     if (fields) {
                         for (const i in fields) {
@@ -621,6 +663,7 @@ class PanelsContainerRecordView extends View {
         await this.whenRendered();
 
         process();
+		logger.info(`<<< Exiting showPanelFinalize(name=${name},callback=${callback},wasShown=${wasShown})`);
     }
 
     /**
@@ -630,12 +673,16 @@ class PanelsContainerRecordView extends View {
      * @param [callback] Not to be used.
      */
     async hidePanelFinalize(name, callback) {
+		logger.info(`>>> Entering hidePanelFinalize(name=${name},callback=${callback})`);
         if (this.isRendered()) {
             const view = this.getPanelView(name);
+			logger.debug(`hidePanelFinalize(name=${name},callback=${callback}): view → ${view}`);
+			logger.debug(`hidePanelFinalize(name=${name},callback=${callback}): view.disabled → ${view.disabled}`);
 
             if (view) {
                 if (view.element) {
                     const panelElement = view.element.closest('.panel');
+					logger.debug(`hidePanelFinalize(name=${name},callback=${callback}): panelElement → ${panelElement}`);
 
                     if (panelElement) {
                         panelElement.classList.add('hidden');
@@ -661,6 +708,7 @@ class PanelsContainerRecordView extends View {
 
             callback();
         }
+		logger.info(`<<< Exiting hidePanelFinalize(name=${name},callback=${callback})`);
     }
 
     /**
@@ -669,12 +717,14 @@ class PanelsContainerRecordView extends View {
      * @param [callback] Not to be used.
      */
     showPanel(name, softLockedType, callback) {
+		logger.info(`>>> Entering showPanel(name=${name},softLockedType=${softLockedType},callback=${callback})`);
         if (this.recordHelper.getPanelStateParam(name, 'hiddenLocked')) {
             return;
         }
 
         if (softLockedType) {
             const param = 'hidden' + Espo.Utils.upperCaseFirst(softLockedType) + 'Locked';
+			logger.debug(`showPanel(name=${name},softLockedType=${softLockedType},callback=${callback}): param → ${param}`);
 
             this.recordHelper.setPanelStateParam(name, param, false);
 
@@ -686,6 +736,7 @@ class PanelsContainerRecordView extends View {
                 }
 
                 const iParam = 'hidden' + Espo.Utils.upperCaseFirst(iType) + 'Locked';
+				logger.debug(`showPanel(name=${name},softLockedType=${softLockedType},callback=${callback}): iParam → ${iParam}`);
 
                 if (this.recordHelper.getPanelStateParam(name, iParam)) {
                     return;
@@ -694,6 +745,7 @@ class PanelsContainerRecordView extends View {
         }
 
         const wasShown = this.recordHelper.getPanelStateParam(name, 'hidden') === false;
+		logger.debug(`showPanel(name=${name},softLockedType=${softLockedType},callback=${callback}): wasShown → ${wasShown}`);
 
         this.recordHelper.setPanelStateParam(name, 'hidden', false);
 
@@ -707,6 +759,7 @@ class PanelsContainerRecordView extends View {
      * @param [callback] Not to be used.
      */
     hidePanel(name, locked, softLockedType, callback) {
+		logger.info(`>>> Entering hidePanel(name=${name},locked=${locked},softLockedType=${softLockedType},callback=${callback})`);
         this.recordHelper.setPanelStateParam(name, 'hidden', true);
 
         if (locked) {
@@ -715,11 +768,13 @@ class PanelsContainerRecordView extends View {
 
         if (softLockedType) {
             const param = 'hidden' + Espo.Utils.upperCaseFirst(softLockedType) + 'Locked';
+			logger.debug(`hidePanel(name=${name},locked=${locked},softLockedType=${softLockedType},callback=${callback}): param → ${param}`);
 
             this.recordHelper.setPanelStateParam(name, param, true);
         }
 
         this.processHidePanel(name, callback);
+		logger.info(`<<< Exiting hidePanel(name=${name},locked=${locked},softLockedType=${softLockedType},callback=${callback})`);
     }
 
     /**
@@ -728,14 +783,19 @@ class PanelsContainerRecordView extends View {
      * @param {Object} layoutData
      */
     alterPanels(layoutData) {
+		logger.info(`>>> Entering alterPanels(layoutData=${layoutData})`);
         layoutData = layoutData || this.layoutData || {};
 
         const tabBreakIndexList = [];
 
         const tabDataList = [];
 
+		logger.debug(`alterPanels(layoutData=${layoutData}): tabDataList → ${tabDataList}`);
         for (const name in layoutData) {
             const item = layoutData[name];
+			logger.debug(`alterPanels(layoutData=${layoutData}): item.tabNumber → ${item.tabNumber}`);
+			logger.debug(`alterPanels(layoutData=${layoutData}): item.tabHidden → ${item.tabHidden}`);
+			logger.debug(`alterPanels(layoutData=${layoutData}): item.sticked → ${item.sticked}`);
 
             if (name === '_delimiter_') {
                 this.panelList.push({
@@ -743,6 +803,7 @@ class PanelsContainerRecordView extends View {
                 });
             }
 
+			logger.debug(`alterPanels(layoutData=${layoutData}): item.hidden → ${item.hidden}`);
             if (item.tabBreak) {
                 tabBreakIndexList.push(item.index);
 
@@ -803,6 +864,7 @@ class PanelsContainerRecordView extends View {
         newList.sort((v1, v2) => v1.index - v2.index);
 
         const firstTabIndex = newList.findIndex(item => item.tabNumber !== -1);
+		logger.debug(`alterPanels(layoutData=${layoutData}): firstTabIndex → ${firstTabIndex}`);
 
         /*let firstNonHiddenTabIndex = newList.findIndex(item => item.tabNumber !== -1 && !item.hidden);
 
@@ -810,11 +872,13 @@ class PanelsContainerRecordView extends View {
             firstNonHiddenTabIndex = firstTabIndex;
         }*/
 
+		logger.debug(`alterPanels(layoutData=${layoutData}): firstNonHiddenTabIndex → ${firstNonHiddenTabIndex}`);
         if (firstTabIndex !== -1) {
             newList[firstTabIndex].isTabsBeginning = true;
 
             this.hasTabs = true;
             this.currentTab = newList[firstTabIndex].tabNumber;
+			logger.debug(`alterPanels(layoutData=${layoutData}): this.hasTabs → ${this.hasTabs}`);
 
             this.panelList
                 .filter(item => item.tabNumber !== -1 && item.tabNumber !== this.currentTab)
@@ -834,6 +898,7 @@ class PanelsContainerRecordView extends View {
 
         this.panelList = newList;
 
+		logger.debug(`alterPanels(layoutData=${layoutData}): this.panelList → ${this.panelList}`);
         if (this.recordViewObject && this.recordViewObject.dynamicLogic) {
             const dynamicLogic = this.recordViewObject.dynamicLogic;
 
@@ -858,6 +923,7 @@ class PanelsContainerRecordView extends View {
             this.isStoredTabForThisRecord()
         ) {
             this.selectStoredTab();
+			logger.info(`<<< Exiting alterPanels(layoutData=${layoutData})`);
         }
     }
 
@@ -865,6 +931,7 @@ class PanelsContainerRecordView extends View {
      * @protected
      */
     setupPanelsFinal() {
+		logger.info('>>> Entering setupPanelsFinal()');
         let afterDelimiter = false;
         let rightAfterDelimiter = false;
 
@@ -899,10 +966,13 @@ class PanelsContainerRecordView extends View {
 
         this.panelsAreSet = true;
 
+		logger.debug(`setupPanelsFinal(): this.panelsAreSet → ${this.panelsAreSet}`);
         this.trigger('panels-set');
+		logger.info('<<< Exiting setupPanelsFinal()');
     }
 
     actionShowMorePanels() {
+		logger.info('>>> Entering actionShowMorePanels()');
         this.panelList.forEach(/** module:views/record/panels-container~panel & Record*/p => {
             if (!p.hiddenAfterDelimiter) {
                 return;
@@ -914,6 +984,7 @@ class PanelsContainerRecordView extends View {
         });
 
         this.$el.find('.panels-show-more-delimiter').remove();
+		logger.info('<<< Exiting actionShowMorePanels()');
     }
 
     /**
@@ -922,6 +993,7 @@ class PanelsContainerRecordView extends View {
      * @param {function} callback
      */
     onPanelsReady(callback) {
+		logger.info(`>>> Entering onPanelsReady(callback=${callback})`);
         Promise.race([
             new Promise(resolve => {
                 if (this.panelsAreSet) {
@@ -934,6 +1006,7 @@ class PanelsContainerRecordView extends View {
         ]).then(() => {
             callback.call(this);
         });
+		logger.info(`<<< Exiting onPanelsReady(callback=${callback})`);
     }
 
     /**
@@ -945,10 +1018,12 @@ class PanelsContainerRecordView extends View {
      * }[]}
      */
     getTabDataList() {
+		logger.info('>>> Entering getTabDataList()');
         return this.tabDataList.map((item, i) => {
             let label = item.label;
 
             if (!label) {
+				logger.info('<<< Exiting getTabDataList()');
                 label = (i + 1).toString();
             } else if (label[0] === '$') {
                 label = this.translate(label.substring(1), 'tabs', this.scope);
@@ -972,9 +1047,11 @@ class PanelsContainerRecordView extends View {
      * @param {boolean} [doNotStore]
      */
     selectTab(tab, doNotStore = false) {
+		logger.info(`>>> Entering selectTab(tab=${tab},doNotStore=${doNotStore})`);
         this.currentTab = tab;
 
         if (this.isRendered()) {
+			logger.debug(`selectTab(tab=${tab},doNotStore=${doNotStore}): this.currentTab → ${this.currentTab}`);
             $('body > .popover').remove();
 
             this.$el.find('.tabs > button').removeClass('active');
@@ -1004,6 +1081,7 @@ class PanelsContainerRecordView extends View {
             .filter(item => item.tabNumber !== tab && item.name)
             .forEach(item => {
                 const view = this.getPanelView(item.name);
+				logger.debug(`selectTab(tab=${tab},doNotStore=${doNotStore}): view → ${view}`);
 
                 if (view) {
                     view.trigger('tab-hide');
@@ -1019,32 +1097,42 @@ class PanelsContainerRecordView extends View {
         }
 
         this.storeTab();
+		logger.info(`<<< Exiting selectTab(tab=${tab},doNotStore=${doNotStore})`);
     }
 
     /** @private */
     storeTab() {
+		logger.info('>>> Entering storeTab()');
         const key = `tab_${this.name}`;
         const keyRecord = `tab_${this.name}_record`;
+		logger.warn(`storeTab(): key → ${key}`);
 
         this.getSessionStorage().set(key, this.currentTab);
         this.getSessionStorage().set(keyRecord, `${this.entityType}_${this.model.id}`);
+		logger.info('<<< Exiting storeTab()');
     }
 
     /** @private */
     isStoredTabForThisRecord() {
+		logger.info('>>> Entering isStoredTabForThisRecord()');
         const keyRecord = `tab_${this.name}_record`;
 
+		logger.info('<<< Exiting isStoredTabForThisRecord()');
         return this.getSessionStorage().get(keyRecord) === `${this.entityType}_${this.model.id}`;
     }
 
     /** @private */
     selectStoredTab() {
+		logger.info('>>> Entering selectStoredTab()');
         const key = `tab_${this.name}`;
 
+		logger.warn(`selectStoredTab(): key → ${key}`);
         const tab = this.getSessionStorage().get(key);
+		logger.debug(`selectStoredTab(): tab → ${tab}`);
 
         if (tab > 0) {
             this.selectTab(tab);
+			logger.info('<<< Exiting selectStoredTab()');
         }
     }
 
@@ -1053,6 +1141,7 @@ class PanelsContainerRecordView extends View {
      * @param {number} tab
      */
     async controlTabVisibilityShow(tab) {
+		logger.info(`>>> Entering controlTabVisibilityShow(tab=${tab})`);
         if (!this.hasTabs) {
             return;
         }
@@ -1061,11 +1150,13 @@ class PanelsContainerRecordView extends View {
 
         if (this.element) {
             const tabElement = this.element.querySelector(`.tabs > [data-tab="${tab.toString()}"]`);
+			logger.debug(`controlTabVisibilityShow(tab=${tab}): tabElement → ${tabElement}`);
 
             if (tabElement) {
                 tabElement.classList.remove('hidden');
             }
         }
+		logger.info(`<<< Exiting controlTabVisibilityShow(tab=${tab})`);
     }
 
     /**
@@ -1073,6 +1164,7 @@ class PanelsContainerRecordView extends View {
      * @param {number} tab
      */
     async controlTabVisibilityHide(tab) {
+		logger.info(`>>> Entering controlTabVisibilityHide(tab=${tab})`);
         if (!this.hasTabs) {
             return;
         }
@@ -1080,6 +1172,7 @@ class PanelsContainerRecordView extends View {
         await this.whenRendered();
 
         const panelList = this.panelList.filter(panel => panel.tabNumber === tab);
+		logger.debug(`controlTabVisibilityHide(tab=${tab}): panelList → ${panelList}`);
 
         const allHidden = panelList
             .findIndex(panel => !this.recordHelper.getPanelStateParam(panel.name, 'hidden')) === -1;
@@ -1090,6 +1183,7 @@ class PanelsContainerRecordView extends View {
 
         if (this.element) {
             const tabElement = this.element.querySelector(`.tabs > [data-tab="${tab.toString()}"]`);
+			logger.debug(`controlTabVisibilityHide(tab=${tab}): tabElement → ${tabElement}`);
 
             if (tabElement) {
                 tabElement.classList.add('hidden');
@@ -1105,12 +1199,14 @@ class PanelsContainerRecordView extends View {
 
             this.selectTab(firstVisibleTab, true);
         }
+		logger.info(`<<< Exiting controlTabVisibilityHide(tab=${tab})`);
     }
 
     /**
      * @protected
      */
     setupInitial() {
+		logger.info('>>> Entering setupInitial()');
         // Handles the situation when the first tab is hidden.
         this.listenToOnce(this.model, 'sync', async (m, r, /** Record */o) => {
             if (o.action !== 'fetch') {
@@ -1135,6 +1231,7 @@ class PanelsContainerRecordView extends View {
                 }
             }, 1);
         });
+		logger.info('<<< Exiting setupInitial()');
     }
 }
 

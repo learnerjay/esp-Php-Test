@@ -29,6 +29,7 @@
 import ArrayFieldView from 'views/fields/array';
 import ForeignEnumFieldView from 'views/fields/foreign-enum';
 import Helper from 'helpers/misc/foreign-field';
+const logger = console;
 
 class ForeignArrayFieldView extends ArrayFieldView {
 
@@ -41,8 +42,11 @@ class ForeignArrayFieldView extends ArrayFieldView {
     foreignEntityType
 
     setup() {
+		logger.info('>>> Entering setup()');
         const helper = new Helper(this);
         const foreignParams = helper.getForeignParams();
+		logger.debug(`setup(): helper → ${helper}`);
+		logger.debug(`setup(): foreignParams → ${foreignParams}`);
 
         for (const param in foreignParams) {
             this.params[param] = foreignParams[param];
@@ -51,10 +55,13 @@ class ForeignArrayFieldView extends ArrayFieldView {
         this.foreignEntityType = helper.getEntityType();
 
         super.setup();
+		logger.info('<<< Exiting setup()');
     }
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         ForeignEnumFieldView.prototype.setupOptions.call(this);
+		logger.info('<<< Exiting setupOptions()');
     }
 }
 

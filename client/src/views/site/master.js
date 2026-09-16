@@ -33,6 +33,7 @@ import $ from 'jquery';
 import CollapsedModalBarView from 'views/collapsed-modal-bar';
 import {inject} from 'di';
 import ShortcutManager from 'helpers/site/shortcut-manager';
+const logger = console;
 
 class MasterSiteView extends View {
 
@@ -80,14 +81,19 @@ class MasterSiteView extends View {
     shortcutManager
 
     showLoadingNotification() {
+		logger.info('>>> Entering showLoadingNotification()');
         Espo.Ui.notifyWait();
+		logger.info('<<< Exiting showLoadingNotification()');
     }
 
     hideLoadingNotification() {
+		logger.info('>>> Entering hideLoadingNotification()');
         Espo.Ui.notify(false);
+		logger.info('<<< Exiting hideLoadingNotification()');
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         $(window).on('resize.' + this.cid, () => {
             this.adjustContent();
         });
@@ -95,20 +101,26 @@ class MasterSiteView extends View {
         this.collapsedModalBarView = new CollapsedModalBarView();
 
         this.assignView('collapsedModalBar', this.collapsedModalBarView, '> .collapsed-modal-bar');
+		logger.info('<<< Exiting setup()');
     }
 
     /**
      * @return {Bull.View|null}
      */
     getMainView() {
+		logger.info('>>> Entering getMainView()');
+		logger.info('<<< Exiting getMainView()');
         return this.getView('main');
     }
 
     onRemove() {
+		logger.info('>>> Entering onRemove()');
         $(window).off('resize.' + this.cid);
+		logger.info('<<< Exiting onRemove()');
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         /** @type {Object.<string, Record>} */
         const params = this.getThemeManager().getParam('params');
 
@@ -123,13 +135,16 @@ class MasterSiteView extends View {
         body.dataset.themeName = this.getThemeManager().getName();
 
         const footerView = this.getView('footer');
+		logger.debug(`afterRender(): footerView → ${footerView}`);
 
         if (footerView) {
             const html = footerView.$el.html() || '';
+			logger.debug(`afterRender(): html → ${html}`);
 
             if ((html.match(/espocrm/gi) || []).length < 2) {
                 const text = 'PHAgY2xhc3M9ImNyZWRpdCBzbWFsbCI+JmNvcHk7IDxhIGhyZWY9Imh0dHA6Ly93d3cuZXNwb2Nyb' +
                     'S5jb20iPkVzcG9DUk08L2E+PC9wPg==';
+					logger.debug(`afterRender(): text → ${text}`);
 
                 let decText;
 
@@ -140,6 +155,7 @@ class MasterSiteView extends View {
                 }
 
                 if (decText) {
+					logger.debug(`afterRender(): decText → ${decText}`);
                     footerView.$el.html(decText);
                 }
             }
@@ -150,6 +166,7 @@ class MasterSiteView extends View {
         this.adjustContent();
 
         const extensions = this.getHelper().getAppParam('extensions') || [];
+		logger.debug(`afterRender(): extensions → ${extensions}`);
 
         if (this.getConfig().get('maintenanceMode')) {
             this.createView('dialog', 'views/modal', {
@@ -171,6 +188,7 @@ class MasterSiteView extends View {
             this.createView('dialog', 'views/modals/auth2fa-required', {}, (view) => {
                 view.render();
             });
+			logger.info('<<< Exiting afterRender()');
         }
         else if (extensions.length !== 0) {
             this.processExtensions(extensions);
@@ -178,6 +196,7 @@ class MasterSiteView extends View {
     }
 
     adjustContent() {
+		logger.info('>>> Entering adjustContent()');
         if (!this.isRendered()) {
             return;
         }
@@ -185,7 +204,9 @@ class MasterSiteView extends View {
         if (window.innerWidth < this.getThemeManager().getParam('screenWidthXs')) {
             this.isSmallScreen = true;
 
+			logger.debug(`adjustContent(): this.isSmallScreen → ${this.isSmallScreen}`);
             let height = window.innerHeight - this.$content.get(0).getBoundingClientRect().top;
+			logger.debug(`adjustContent(): height → ${height}`);
 
             const $navbarCollapse = $('#navbar .navbar-body');
 
@@ -194,6 +215,7 @@ class MasterSiteView extends View {
             }
 
             const footerHeight = $('#footer').height() || 26;
+			logger.debug(`adjustContent(): footerHeight → ${footerHeight}`);
 
             height -= footerHeight;
 
@@ -213,6 +235,7 @@ class MasterSiteView extends View {
         }
 
         this.isSmallScreen = false;
+		logger.info('<<< Exiting adjustContent()');
     }
 
     /**
@@ -224,6 +247,7 @@ class MasterSiteView extends View {
      * }[]} list
      */
     processExtensions(list) {
+		logger.info(`>>> Entering processExtensions(list=${list})`);
         const messageList = [];
 
         list.forEach(item => {
@@ -250,6 +274,7 @@ class MasterSiteView extends View {
         let message = messageList.join('\n\n');
 
         message = this.getHelper().transformMarkdownText(message);
+		logger.debug(`processExtensions(list=${list}): message → ${message}`);
 
         const dialog = new Espo.Ui.Dialog({
             backdrop: 'static',
@@ -265,7 +290,9 @@ class MasterSiteView extends View {
             body: message.toString(),
         });
 
+		logger.debug(`processExtensions(list=${list}): dialog → ${dialog}`);
         dialog.show();
+		logger.info(`<<< Exiting processExtensions(list=${list})`);
     }
 }
 

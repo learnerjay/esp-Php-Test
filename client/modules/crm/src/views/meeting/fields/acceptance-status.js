@@ -27,12 +27,14 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     searchTypeList = ['anyOf', 'noneOf']
 
     fetchSearch() {
+		logger.info('>>> Entering fetchSearch()');
         let data = super.fetchSearch();
 
         if (
@@ -41,9 +43,12 @@ export default class extends EnumFieldView {
             data.value &&
             data.value.length > 1
         ) {
+			logger.debug(`fetchSearch(): data → ${data}`);
             data.value = [data.value[0]];
+			logger.debug(`fetchSearch(): data.value → ${data.value}`);
         }
 
+		logger.info('<<< Exiting fetchSearch()');
         return data;
     }
 }

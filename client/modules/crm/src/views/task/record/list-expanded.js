@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -34,7 +35,9 @@ define('crm:views/task/record/list-expanded',
         rowActionsView: 'crm:views/task/record/row-actions/default',
 
         actionSetCompleted: function (data) {
+			logger.info(`>>> Entering actionSetCompleted(data=${data})`);
             List.prototype.actionSetCompleted.call(this, data);
+			logger.info(`<<< Exiting actionSetCompleted(data=${data})`);
         },
     });
 });

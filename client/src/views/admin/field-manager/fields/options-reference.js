@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
@@ -39,6 +40,7 @@ export default class extends EnumFieldView {
     ]
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         this.params.options = [''];
 
         const entityTypeList = Object.keys(this.getMetadata().get(['entityDefs']))
@@ -48,8 +50,10 @@ export default class extends EnumFieldView {
                     .localeCompare(this.getLanguage().translate(s2, 'scopeNames'));
             });
 
+		logger.debug(`setupOptions(): entityTypeList → ${entityTypeList}`);
         this.translatedOptions = {};
 
+		logger.debug(`setupOptions(): this.translatedOptions → ${this.translatedOptions}`);
         entityTypeList.forEach(entityType => {
             const fieldList =
                 Object.keys(this.getMetadata().get(['entityDefs', entityType, 'fields']) || [])

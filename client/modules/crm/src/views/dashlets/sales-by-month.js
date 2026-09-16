@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -35,32 +36,43 @@ define('crm:views/dashlets/sales-by-month', ['crm:views/dashlets/abstract/chart'
         columnWidth: 50,
 
         setupDefaultOptions: function () {
+			logger.info('>>> Entering setupDefaultOptions()');
             this.defaultOptions['dateFrom'] = this.defaultOptions['dateFrom'] || moment().format('YYYY') + '-01-01';
             this.defaultOptions['dateTo'] = this.defaultOptions['dateTo'] || moment().format('YYYY') + '-12-31';
+			logger.info('<<< Exiting setupDefaultOptions()');
         },
 
         url: function () {
+			logger.info('>>> Entering url()');
             var url = 'Opportunity/action/reportSalesByMonth?dateFilter='+ this.getDateFilter();
 
             if (this.getDateFilter() === 'between') {
                 url += '&dateFrom=' + this.getOption('dateFrom') + '&dateTo=' + this.getOption('dateTo');
             }
 
+			logger.info('<<< Exiting url()');
             return url;
         },
 
         getLegendHeight: function () {
+			logger.info('>>> Entering getLegendHeight()');
+			logger.info('<<< Exiting getLegendHeight()');
             return 0;
         },
 
         isNoData: function () {
+			logger.info('>>> Entering isNoData()');
+			logger.info('<<< Exiting isNoData()');
             return this.isEmpty;
         },
 
         prepareData: function (response) {
+			logger.info(`>>> Entering prepareData(response=${response})`);
             var monthList = this.monthList = response.keyList;
 
+			logger.debug(`prepareData(response=${response}): monthList → ${monthList}`);
             var dataMap = response.dataMap || {};
+			logger.debug(`prepareData(response=${response}): dataMap → ${dataMap}`);
             var values = [];
 
             monthList.forEach(month => {
@@ -69,15 +81,19 @@ define('crm:views/dashlets/sales-by-month', ['crm:views/dashlets/abstract/chart'
 
             this.chartData = [];
 
+			logger.debug(`prepareData(response=${response}): this.chartData → ${this.chartData}`);
             this.isEmpty = true;
 
+			logger.debug(`prepareData(response=${response}): this.isEmpty → ${this.isEmpty}`);
             var mid = 0;
+			logger.debug(`prepareData(response=${response}): mid → ${mid}`);
 
             if (values.length) {
                 mid = values.reduce((a, b) => a + b) / values.length;
             }
 
             var data = [];
+			logger.debug(`prepareData(response=${response}): data → ${data}`);
             var max = 0;
 
             values.forEach((value, i) => {
@@ -97,23 +113,31 @@ define('crm:views/dashlets/sales-by-month', ['crm:views/dashlets/abstract/chart'
 
             this.max = max;
 
+			logger.debug(`prepareData(response=${response}): this.max → ${this.max}`);
+			logger.info(`prepareData(response=${response}): max → ${max}`);
             return data;
         },
 
         setup: function () {
+			logger.info('>>> Entering setup()');
             this.currency = this.getConfig().get('defaultCurrency');
             this.currencySymbol = this.getMetadata().get(['app', 'currency', 'symbolMap', this.currency]) || '';
 
             this.colorBad = this.successColor;
+			logger.debug(`setup(): this.colorBad → ${this.colorBad}`);
         },
 
         getTickNumber: function () {
+			logger.info('>>> Entering getTickNumber()');
             var containerWidth = this.$container.width();
 
+			logger.debug(`getTickNumber(): containerWidth → ${containerWidth}`);
+			logger.info('<<< Exiting getTickNumber()');
             return Math.floor(containerWidth / this.columnWidth * this.fontSizeFactor);
         },
 
         draw: function () {
+			logger.info('>>> Entering draw()');
             var tickNumber = this.getTickNumber();
 
             this.flotr.draw(this.$container.get(0), this.chartData, {
@@ -190,6 +214,7 @@ define('crm:views/dashlets/sales-by-month', ['crm:views/dashlets/abstract/chart'
 
                         return value + this.currencySymbol +
                             '<span class="numeric-text">' + this.formatNumber(obj.y, true) + '</span>';
+							logger.info('<<< Exiting draw()');
                     }
                 },
             })

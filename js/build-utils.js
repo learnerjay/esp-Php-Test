@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -46,6 +47,7 @@ const BuildUtils = {
      * @return {{src: string, file: string}[]}
      */
     getBundleLibList: function(libs, skipPreparable = false) {
+		logger.info(`>>> Entering getBundleLibList(libs=${libs},skipPreparable=${skipPreparable})`);
         const list = [];
 
         /**
@@ -90,22 +92,29 @@ const BuildUtils = {
                 });
             });
 
+		logger.info(`<<< Exiting getBundleLibList(libs=${libs},skipPreparable=${skipPreparable})`);
         return list;
     },
 
     getPreparedBundleLibList: function (libs) {
+		logger.info(`>>> Entering getPreparedBundleLibList(libs=${libs})`);
         const items = BuildUtils.getBundleLibList(libs);
 
+		logger.debug(`getPreparedBundleLibList(libs=${libs}): items → ${items}`);
+		logger.info(`<<< Exiting getPreparedBundleLibList(libs=${libs})`);
         return items.map(item => 'client/lib/original/' + item.file);
     },
 
     destToOriginalDest: function (dest) {
+		logger.info(`>>> Entering destToOriginalDest(dest=${dest})`);
         const path = dest.split('/');
 
+		logger.debug(`destToOriginalDest(dest=${dest}): path → ${path}`);
         return path.slice(0, -1)
             .concat('original')
             .concat(path.slice(-1))
             .join('/');
+		logger.info(`<<< Exiting destToOriginalDest(dest=${dest})`);
     },
 
     /**
@@ -118,6 +127,7 @@ const BuildUtils = {
      * }[]}
      */
     getCopyLibDataList: function (libs) {
+		logger.info(`>>> Entering getCopyLibDataList(libs=${libs})`);
         const list = [];
 
         /**
@@ -168,10 +178,13 @@ const BuildUtils = {
             });
         });
 
+		logger.info(`<<< Exiting getCopyLibDataList(libs=${libs})`);
         return list;
     },
 
     camelCaseToHyphen: function (string) {
+		logger.info(`>>> Entering camelCaseToHyphen(string=${string})`);
+		logger.info(`<<< Exiting camelCaseToHyphen(string=${string})`);
         return string.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
     },
 }

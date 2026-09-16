@@ -27,21 +27,26 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 export default class extends VarcharFieldView {
 
     listLinkTemplate = 'event/fields/name-for-history/list-link'
 
     data () {
+		logger.info('>>> Entering data()');
         const data = super.data();
 
         const status = this.model.get('status');
+		logger.debug(`data(): status → ${status}`);
 
         const canceledStatusList = this.getMetadata()
             .get(['scopes', this.model.entityType, 'canceledStatusList']) || [];
 
+		logger.debug(`data(): canceledStatusList → ${canceledStatusList}`);
         data.strikethrough = canceledStatusList.includes(status);
 
+		logger.info('<<< Exiting data()');
         return data;
     }
 }

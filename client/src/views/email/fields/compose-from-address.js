@@ -28,6 +28,7 @@
 
 import BaseFieldView from 'views/fields/base';
 import Select from 'ui/select';
+const logger = console;
 
 export default class extends BaseFieldView {
 
@@ -35,15 +36,19 @@ export default class extends BaseFieldView {
     editTemplate = 'email/fields/compose-from-address/edit'
 
     data() {
+		logger.info('>>> Entering data()');
         let noSmtpMessage = this.translate('noSmtpSetup', 'messages', 'Email');
 
+		logger.debug(`data(): noSmtpMessage → ${noSmtpMessage}`);
         const linkHtml = $('<a>')
             .attr('href', '#EmailAccount')
             .text(this.translate('EmailAccount', 'scopeNamesPlural'))
             .get(0).outerHTML;
 
+		logger.debug(`data(): linkHtml → ${linkHtml}`);
         noSmtpMessage = noSmtpMessage.replace('{link}', linkHtml);
 
+		logger.info('<<< Exiting data()');
         return {
             list: this.list,
             noSmtpMessage: noSmtpMessage,
@@ -52,6 +57,7 @@ export default class extends BaseFieldView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.nameHash = {...(this.model.get('nameHash') || {})};
@@ -59,33 +65,42 @@ export default class extends BaseFieldView {
         this.idHash = this.model.get('idHash') || {};
 
         this.list = this.getUser().get('emailAddressList') || [];
+		logger.info('<<< Exiting setup()');
     }
 
     afterRenderEdit() {
+		logger.info('>>> Entering afterRenderEdit()');
         if (this.$element.length) {
             Select.init(this.$element);
+			logger.info('<<< Exiting afterRenderEdit()');
         }
     }
 
     getValueForDisplay() {
+		logger.info('>>> Entering getValueForDisplay()');
         if (this.isDetailMode()) {
             const address = this.model.get(this.name);
+			logger.debug(`getValueForDisplay(): address → ${address}`);
 
             return this.getDetailAddressHtml(address);
         }
 
+		logger.info('<<< Exiting getValueForDisplay()');
         return super.getValueForDisplay();
     }
 
     getDetailAddressHtml(address) {
+		logger.info(`>>> Entering getDetailAddressHtml(address=${address})`);
         if (!address) {
             return '';
         }
 
         const name = this.nameHash[address] || null;
+		logger.debug(`getDetailAddressHtml(address=${address}): name → ${name}`);
 
         const entityType = this.typeHash[address] || null;
         const id = this.idHash[address] || null;
+		logger.debug(`getDetailAddressHtml(address=${address}): id → ${id}`);
 
         if (id && name) {
             return $('<div>')
@@ -127,6 +142,7 @@ export default class extends BaseFieldView {
                 .text(address)
         )
 
+		logger.info(`<<< Exiting getDetailAddressHtml(address=${address})`);
         return $div.get(0).outerHTML;
     }
 }

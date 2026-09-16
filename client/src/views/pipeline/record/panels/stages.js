@@ -27,13 +27,16 @@
  ************************************************************************/
 
 import RelationshipPanelView from 'views/record/panels/relationship';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends RelationshipPanelView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.recordsPerPage = this.getConfig().get('recordsPerPage');
 
         super.setup();
+		logger.info('<<< Exiting setup()');
     }
 }

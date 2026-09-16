@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import DefaultSidePanelView from 'views/record/panels/default-side';
+const logger = console;
 
 export default class extends DefaultSidePanelView {
 
     setupFields() {
+		logger.info('>>> Entering setupFields()');
         super.setupFields();
 
         this.fieldList.push({
@@ -48,12 +50,14 @@ export default class extends DefaultSidePanelView {
 
         this.controlIsAutoReply();
         this.listenTo(this.model, 'change:isAutoReply', () => this.controlIsAutoReply());
+		logger.info('<<< Exiting setupFields()');
     }
 
     /**
      * @private
      */
     controlHasAttachmentField() {
+		logger.info('>>> Entering controlHasAttachmentField()');
         if (this.model.attributes.hasAttachment) {
             this.recordViewObject.showField('hasAttachment');
 
@@ -61,12 +65,14 @@ export default class extends DefaultSidePanelView {
         }
 
         this.recordViewObject.hideField('hasAttachment');
+		logger.info('<<< Exiting controlHasAttachmentField()');
     }
 
     /**
      * @private
      */
     controlIsAutoReply() {
+		logger.info('>>> Entering controlIsAutoReply()');
         if (this.model.attributes.isAutoReply) {
             this.recordViewObject.showField('isAutoReply');
 
@@ -74,5 +80,6 @@ export default class extends DefaultSidePanelView {
         }
 
         this.recordViewObject.hideField('isAutoReply');
+		logger.info('<<< Exiting controlIsAutoReply()');
     }
 }

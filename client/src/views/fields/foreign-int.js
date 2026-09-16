@@ -28,14 +28,18 @@
 
 import IntFieldView from 'views/fields/int';
 import Helper from 'helpers/misc/foreign-field';
+const logger = console;
 
 class ForeignIntFieldView extends IntFieldView {
 
     type = 'foreign'
 
     setup() {
+		logger.info('>>> Entering setup()');
         const helper = new Helper(this);
         const foreignParams = helper.getForeignParams();
+		logger.debug(`setup(): helper → ${helper}`);
+		logger.debug(`setup(): foreignParams → ${foreignParams}`);
 
         for (const param in foreignParams) {
             this.params[param] = foreignParams[param];
@@ -43,7 +47,9 @@ class ForeignIntFieldView extends IntFieldView {
 
         this.disableFormatting = foreignParams.disableFormatting;
 
+		logger.debug(`setup(): this.disableFormatting → ${this.disableFormatting}`);
         super.setup();
+		logger.info('<<< Exiting setup()');
     }
 }
 

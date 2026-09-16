@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import TextFieldView from 'views/fields/text';
+const logger = console;
 
 export default class extends TextFieldView {
 
@@ -37,6 +38,8 @@ export default class extends TextFieldView {
     changingMode = false
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             isNew: this.model.isNew(),
             ...super.data(),
@@ -44,37 +47,49 @@ export default class extends TextFieldView {
     }
 
     afterRenderEdit() {
+		logger.info('>>> Entering afterRenderEdit()');
         super.afterRenderEdit();
 
         if (!this.model.isNew() && !this.changingMode) {
             this.element.innerHTML = '';
 
             const a = document.createElement('a');
+			logger.debug(`afterRenderEdit(): a → ${a}`);
             a.role = 'button';
+			logger.debug(`afterRenderEdit(): a.role → ${a.role}`);
             a.onclick = () => this.changePassword();
             a.textContent = this.translate('change');
 
             this.element.appendChild(a);
+			logger.info('<<< Exiting afterRenderEdit()');
         }
     }
 
     onDetailModeSet() {
+		logger.info('>>> Entering onDetailModeSet()');
         this.changingMode = false;
 
+		logger.debug(`onDetailModeSet(): this.changingMode → ${this.changingMode}`);
         return super.onDetailModeSet();
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
         if (!this.model.isNew() && !this.changingMode) {
+			const _start_fetch_67 = Date.now();
             return {};
         }
 
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_67} ms`);
+		logger.info('<<< Exiting fetch()');
         return super.fetch();
     }
 
     async changePassword() {
+		logger.info('>>> Entering changePassword()');
         this.changingMode = true;
 
         await this.reRender();
+		logger.info('<<< Exiting changePassword()');
     }
 }

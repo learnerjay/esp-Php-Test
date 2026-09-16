@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -33,21 +34,26 @@ define('crm:views/dashlets/opportunities-by-stage', ['crm:views/dashlets/abstrac
         name: 'OpportunitiesByStage',
 
         setupDefaultOptions: function () {
+			logger.info('>>> Entering setupDefaultOptions()');
             this.defaultOptions['dateFrom'] = this.defaultOptions['dateFrom'] || moment().format('YYYY') + '-01-01';
             this.defaultOptions['dateTo'] = this.defaultOptions['dateTo'] || moment().format('YYYY') + '-12-31';
+			logger.info('<<< Exiting setupDefaultOptions()');
         },
 
         url: function () {
+			logger.info('>>> Entering url()');
             var url = 'Opportunity/action/reportByStage?dateFilter='+ this.getDateFilter();
 
             if (this.getDateFilter() === 'between') {
                 url += '&dateFrom=' + this.getOption('dateFrom') + '&dateTo=' + this.getOption('dateTo');
             }
 
+			logger.info('<<< Exiting url()');
             return url;
         },
 
         prepareData: function (response) {
+			logger.info(`>>> Entering prepareData(response=${response})`);
             let d = [];
 
             for (let label in response) {
@@ -61,9 +67,12 @@ define('crm:views/dashlets/opportunities-by-stage', ['crm:views/dashlets/abstrac
 
             this.stageList = [];
 
+			logger.debug(`prepareData(response=${response}): this.stageList → ${this.stageList}`);
             this.isEmpty = true;
 
+			logger.debug(`prepareData(response=${response}): this.isEmpty → ${this.isEmpty}`);
             var data = [];
+			logger.debug(`prepareData(response=${response}): data → ${data}`);
             var i = 0;
 
             d.forEach(item => {
@@ -76,6 +85,7 @@ define('crm:views/dashlets/opportunities-by-stage', ['crm:views/dashlets/abstrac
                     label: this.getLanguage().translateOption(item.stage, 'stage', 'Opportunity'),
                 }
 
+				logger.debug(`prepareData(response=${response}): o.color → ${o.color}`);
                 /*if (item.stagsuccessColore === 'Closed Won') {
                     o.color = this.successColor;
                 }*/
@@ -98,19 +108,26 @@ define('crm:views/dashlets/opportunities-by-stage', ['crm:views/dashlets/abstrac
 
             this.max = max;
 
+			logger.debug(`prepareData(response=${response}): this.max → ${this.max}`);
+			logger.info(`prepareData(response=${response}): max → ${max}`);
             return data;
         },
 
         setup: function () {
+			logger.info('>>> Entering setup()');
             this.currency = this.getConfig().get('defaultCurrency');
             this.currencySymbol = this.getMetadata().get(['app', 'currency', 'symbolMap', this.currency]) || '';
+			logger.info('<<< Exiting setup()');
         },
 
         isNoData: function () {
+			logger.info('>>> Entering isNoData()');
+			logger.info('<<< Exiting isNoData()');
             return this.isEmpty;
         },
 
         draw: function () {
+			logger.info('>>> Entering draw()');
             this.flotr.draw(this.$container.get(0), this.chartData, {
                 colors: this.colorList,
                 shadowSize: false,
@@ -185,6 +202,7 @@ define('crm:views/dashlets/opportunities-by-stage', ['crm:views/dashlets/abstrac
             });
 
             this.adjustLegend();
+			logger.info('<<< Exiting draw()');
         },
     });
 });

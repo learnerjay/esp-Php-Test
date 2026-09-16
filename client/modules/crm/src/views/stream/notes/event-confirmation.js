@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import NoteStreamView from 'views/stream/note';
+const logger = console;
 
 class EventConfirmationNoteView extends NoteStreamView {
 
@@ -56,12 +57,14 @@ class EventConfirmationNoteView extends NoteStreamView {
     `
 
     data() {
+		logger.info('>>> Entering data()');
         const statusIconClass = ({
             'success': 'fas fa-check fa-sm',
             'danger': 'fas fa-times fa-sm',
             'warning': 'fas fa-question fa-sm',
         })[this.style] || '';
 
+		logger.info('<<< Exiting data()');
         return {
             ...super.data(),
             statusText: this.statusText,
@@ -72,14 +75,18 @@ class EventConfirmationNoteView extends NoteStreamView {
     }
 
     init() {
+		logger.info('>>> Entering init()');
         if (this.getUser().isAdmin()) {
             this.isRemovable = true;
         }
 
+		logger.debug(`init(): this.isRemovable → ${this.isRemovable}`);
         super.init();
+		logger.info('<<< Exiting init()');
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.inviteeType = this.model.get('relatedType');
         this.inviteeId = this.model.get('relatedId');
         this.inviteeName = this.model.get('relatedName');
@@ -87,12 +94,15 @@ class EventConfirmationNoteView extends NoteStreamView {
         const data = this.model.get('data') || {};
 
         const status = data.status || 'Tentative';
+		logger.debug(`setup(): status → ${status}`);
         this.style = data.style || 'default';
         this.statusText = this.getLanguage().translateOption(status, 'acceptanceStatus', 'Meeting');
 
+		logger.debug(`setup(): this.style → ${this.style}`);
         this.messageName = 'eventConfirmation' + status;
 
         if (this.isThis) {
+			logger.debug(`setup(): this.messageName → ${this.messageName}`);
             this.messageName += 'This';
         }
 
@@ -104,6 +114,7 @@ class EventConfirmationNoteView extends NoteStreamView {
                 .text(this.inviteeName);
 
         this.createMessage();
+		logger.info('<<< Exiting setup()');
     }
 }
 

@@ -29,6 +29,7 @@
 /** @module views/stream/record/list */
 
 import ListExpandedRecordView from 'views/record/list-expanded';
+const logger = console;
 
 class ListStreamRecordView extends ListExpandedRecordView {
 
@@ -44,14 +45,17 @@ class ListStreamRecordView extends ListExpandedRecordView {
     isUserStream
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.isUserStream = this.options.isUserStream || false;
 
         this.itemViews = this.getMetadata().get('clientDefs.Note.itemViews') || {};
+		logger.debug(`setup(): this.isUserStream → ${this.isUserStream}`);
 
         super.setup();
 
         this.isRenderingNew = false;
 
+		logger.debug(`setup(): this.isRenderingNew → ${this.isRenderingNew}`);
         this.listenTo(this.collection, 'update-sync', () => {
             this.buildRows(() => this.reRender());
         });
@@ -60,6 +64,7 @@ class ListStreamRecordView extends ListExpandedRecordView {
             const collection = /** @type {import('collections/note').default} */this.collection;
 
             collection.reactionsCheckMaxSize = this.getConfig().get('streamReactionsCheckMaxSize') || 0;
+			logger.info('<<< Exiting setup()');
         }
 
         this.listenTo(this.collection, 'sync', (c, r, options) => {
@@ -92,6 +97,7 @@ class ListStreamRecordView extends ListExpandedRecordView {
 
             for (let i = rowCount - 1; i >= 0; i--) {
                 const model = this.collection.at(i);
+				logger.debug(`setup(): model → ${model}`);
 
                 this.buildRow(i, model, view => {
                     if (i === 0) {
@@ -139,11 +145,14 @@ class ListStreamRecordView extends ListExpandedRecordView {
     }
 
     buildRow(i, model, callback) {
+		logger.info(`>>> Entering buildRow(i=${i},model=${model},callback=${callback})`);
         const key = model.id;
 
+		logger.warn(`buildRow(i=${i},model=${model},callback=${callback}): key → ${key}`);
         this.rowList.push(key);
 
         const type = model.get('type');
+		logger.info(`<<< Exiting buildRow(i=${i},model=${model},callback=${callback})`);
         const viewName = this.itemViews[type] || 'views/stream/notes/' + Espo.Utils.camelCaseToHyphen(type);
 
         this.createView(key, viewName, {
@@ -164,13 +173,17 @@ class ListStreamRecordView extends ListExpandedRecordView {
     }
 
     buildRows(callback) {
+		logger.info(`>>> Entering buildRows(callback=${callback})`);
         this.checkedList = [];
         this.rowList = [];
 
+		logger.debug(`buildRows(callback=${callback}): this.checkedList → ${this.checkedList}`);
         if (this.collection.length > 0) {
             this.wait(true);
+			logger.debug(`buildRows(callback=${callback}): this.rowList → ${this.rowList}`);
 
             const count = this.collection.models.length;
+			logger.debug(`buildRows(callback=${callback}): count → ${count}`);
             let built = 0;
 
             for (const i in this.collection.models) {
@@ -199,6 +212,7 @@ class ListStreamRecordView extends ListExpandedRecordView {
 
             this.trigger('after:build-rows');
         }
+		logger.info(`<<< Exiting buildRows(callback=${callback})`);
     }
 
     /**
@@ -207,9 +221,12 @@ class ListStreamRecordView extends ListExpandedRecordView {
      * @return {Promise}
      */
     showNewRecords() {
+		logger.info('>>> Entering showNewRecords()');
         const collection = /** @type {import('collections/note').default} */
             this.collection;
+			logger.debug(`showNewRecords(): collection → ${collection}`);
 
+		logger.info('<<< Exiting showNewRecords()');
         return collection.fetchNew();
     }
 
@@ -219,7 +236,10 @@ class ListStreamRecordView extends ListExpandedRecordView {
      * @param {{id: string}} data
      */
     actionPin(data) {
+		logger.info(`>>> Entering actionPin(data=${data})`);
         const collection = /** @type {import('collections/note').default} */this.collection;
+		logger.info(`<<< Exiting actionPin(data=${data})`);
+		logger.debug(`actionPin(data=${data}): collection → ${collection}`);
 
         Espo.Ui.notifyWait();
 
@@ -227,6 +247,7 @@ class ListStreamRecordView extends ListExpandedRecordView {
             Espo.Ui.notify(false);
 
             const model = collection.get(data.id);
+			logger.debug(`actionPin(data=${data}): model → ${model}`);
 
             if (model) {
                 model.set('isPinned', true);
@@ -246,7 +267,10 @@ class ListStreamRecordView extends ListExpandedRecordView {
      * @param {{id: string}} data
      */
     actionUnpin(data) {
+		logger.info(`>>> Entering actionUnpin(data=${data})`);
         const collection = /** @type {import('collections/note').default} */this.collection;
+		logger.info(`<<< Exiting actionUnpin(data=${data})`);
+		logger.debug(`actionUnpin(data=${data}): collection → ${collection}`);
 
         Espo.Ui.notifyWait();
 
@@ -254,6 +278,7 @@ class ListStreamRecordView extends ListExpandedRecordView {
             Espo.Ui.notify(false);
 
             const model = collection.get(data.id);
+			logger.debug(`actionUnpin(data=${data}): model → ${model}`);
 
             if (model) {
                 model.set('isPinned', false);
@@ -273,9 +298,12 @@ class ListStreamRecordView extends ListExpandedRecordView {
      * @param {{id: string}} data
      */
     actionQuoteReply(data) {
+		logger.info(`>>> Entering actionQuoteReply(data=${data})`);
         const rowView = this.getView(data.id);
 
+		logger.debug(`actionQuoteReply(data=${data}): rowView → ${rowView}`);
         const selection = window.getSelection();
+		logger.debug(`actionQuoteReply(data=${data}): selection → ${selection}`);
 
         if (selection && selection.anchorNode && selection.focusNode) {
             const postContainer = rowView.element.querySelector('.complex-text');
@@ -284,12 +312,16 @@ class ListStreamRecordView extends ListExpandedRecordView {
                 postContainer.contains(selection.anchorNode) &&
                 postContainer.contains(selection.focusNode)
             ) {
+				logger.debug(`actionQuoteReply(data=${data}): postContainer → ${postContainer}`);
                 let contents = '';
+				logger.debug(`actionQuoteReply(data=${data}): contents → ${contents}`);
 
                 for (let i = 0; i < selection.rangeCount; i++) {
                     const range = selection.getRangeAt(i);
+					logger.debug(`actionQuoteReply(data=${data}): range → ${range}`);
 
                     const div = document.createElement('div');
+					logger.debug(`actionQuoteReply(data=${data}): div → ${div}`);
                     div.appendChild(range.cloneContents());
 
                     contents += div.innerHTML;
@@ -299,6 +331,7 @@ class ListStreamRecordView extends ListExpandedRecordView {
                     Espo.loader.requirePromise('turndown')
                         .then(/** typeof import('turndown').default */TurndownService => {
                             const turndownService = (new TurndownService());
+							logger.debug(`actionQuoteReply(data=${data}): turndownService → ${turndownService}`);
 
                             // noinspection JSValidateTypes
                             const code = turndownService.turndown(contents);
@@ -312,6 +345,7 @@ class ListStreamRecordView extends ListExpandedRecordView {
         }
 
         const model = this.collection.get(data.id);
+		logger.debug(`actionQuoteReply(data=${data}): model → ${model}`);
 
         if (!model) {
             return;
@@ -324,6 +358,7 @@ class ListStreamRecordView extends ListExpandedRecordView {
         }
 
         this.trigger('quote-reply', code);
+		logger.info(`<<< Exiting actionQuoteReply(data=${data})`);
     }
 }
 

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import RecordController from 'controllers/record';
+const logger = console;
 
 class ImportController extends RecordController {
 
@@ -35,18 +36,22 @@ class ImportController extends RecordController {
     storedData
 
     checkAccessGlobal() {
+		logger.info('>>> Entering checkAccessGlobal()');
         if (this.getAcl().checkScope('Import')) {
             return true;
         }
 
+		logger.info('<<< Exiting checkAccessGlobal()');
         return false;
     }
 
     checkAccess(action) {
+		logger.info(`>>> Entering checkAccess(action=${action})`);
         if (this.getAcl().checkScope('Import')) {
             return true;
         }
 
+		logger.info(`<<< Exiting checkAccess(action=${action})`);
         return false;
     }
 
@@ -59,6 +64,7 @@ class ImportController extends RecordController {
      * }} o
      */
     actionIndex(o) {
+		logger.info(`>>> Entering actionIndex(o=${o})`);
         o = o || {};
 
         let step = null;
@@ -74,6 +80,7 @@ class ImportController extends RecordController {
             this.storedData = undefined;
         }
 
+		logger.debug(`actionIndex(o=${o}): this.storedData → ${this.storedData}`);
         if (this.storedData) {
             formData = this.storedData.formData;
             fileContents = this.storedData.fileContents;
@@ -104,6 +111,7 @@ class ImportController extends RecordController {
 
             view.render();
         });
+		logger.info(`<<< Exiting actionIndex(o=${o})`);
     }
 }
 

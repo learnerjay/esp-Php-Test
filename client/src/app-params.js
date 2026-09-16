@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -37,8 +38,10 @@ export default class AppParams {
      * @param {Record} params
      */
     constructor(params = {}) {
+		logger.info(`>>> Entering constructor(params=${params})`);
         /** @private */
         this.params = params;
+		logger.debug(`constructor(params=${params}): this.params → ${this.params}`);
     }
 
     /**
@@ -48,6 +51,8 @@ export default class AppParams {
      * @return {*}
      */
     get(name) {
+		logger.info(`>>> Entering get(name=${name})`);
+		logger.info(`<<< Exiting get(name=${name})`);
         return this.params[name];
     }
 
@@ -58,16 +63,21 @@ export default class AppParams {
      * @param {Record} params
      */
     setAll(params) {
+		logger.info(`>>> Entering setAll(params=${params})`);
         this.params = params;
+		logger.debug(`setAll(params=${params}): this.params → ${this.params}`);
     }
 
     /**
      * Reload params from the backend.
      */
     async load() {
+		logger.info('>>> Entering load()');
         /** @type {module:app~UserData} */
         const data = await Espo.Ajax.getRequest('App/appParams');
+		logger.debug(`load(): data → ${data}`);
 
         this.params = data;
+		logger.debug(`load(): this.params → ${this.params}`);
     }
 }

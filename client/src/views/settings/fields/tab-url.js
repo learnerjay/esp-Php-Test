@@ -27,18 +27,22 @@
  ************************************************************************/
 
 import UrlFieldView from 'views/fields/url';
+const logger = console;
 
 class SettingsTabUrlFieldView extends UrlFieldView {
 
     optionalProtocol = false
 
     validateValid() {
+		logger.info('>>> Entering validateValid()');
         const value = /** @type {string|null} */this.model.get(this.name);
 
+		logger.debug(`validateValid(): value → ${value}`);
         if (value && value.startsWith('#')) {
             return false;
         }
 
+		logger.info('<<< Exiting validateValid()');
         return super.validateValid();
     }
 }

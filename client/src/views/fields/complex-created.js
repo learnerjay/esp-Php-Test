@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 class ComplexCreatedFieldView extends BaseFieldView {
 
@@ -46,29 +47,38 @@ class ComplexCreatedFieldView extends BaseFieldView {
     baseName = 'created'
 
     getAttributeList() {
+		logger.info('>>> Entering getAttributeList()');
+		logger.info('<<< Exiting getAttributeList()');
         return [this.fieldAt, this.fieldBy];
     }
 
     init() {
+		logger.info('>>> Entering init()');
         this.baseName = this.options.baseName || this.baseName;
         this.fieldAt = this.baseName + 'At';
         this.fieldBy = this.baseName + 'By';
+		logger.debug(`init(): this.baseName → ${this.baseName}`);
 
         super.init();
+		logger.debug(`init(): this.fieldAt → ${this.fieldAt}`);
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.createField('at');
         this.createField('by');
+		logger.info('<<< Exiting setup()');
     }
 
     // noinspection JSCheckFunctionSignatures
     data() {
+		logger.info('>>> Entering data()');
         const hasBy = this.model.has(this.fieldBy + 'Id');
         const hasAt = this.model.has(this.fieldAt);
 
+		logger.info('<<< Exiting data()');
         return {
             baseName: this.baseName,
             hasBy: hasBy,
@@ -79,13 +89,17 @@ class ComplexCreatedFieldView extends BaseFieldView {
     }
 
     createField(part) {
+		logger.info(`>>> Entering createField(part=${part})`);
         const field = this.baseName + Espo.Utils.upperCaseFirst(part);
 
+		logger.debug(`createField(part=${part}): field → ${field}`);
         const type = this.model.getFieldType(field) || 'base';
 
         const viewName = this.model.getFieldParam(field, 'view') ||
             this.getFieldManager().getViewName(type);
+			logger.debug(`createField(part=${part}): type → ${type}`);
 
+		logger.info(`<<< Exiting createField(part=${part})`);
         this.createView(part + 'Field', viewName, {
             name: field,
             model: this.model,
@@ -98,6 +112,8 @@ class ComplexCreatedFieldView extends BaseFieldView {
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_100 = Date.now();
         return {};
     }
 }

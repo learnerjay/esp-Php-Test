@@ -27,23 +27,30 @@
  ************************************************************************/
 
 import _ from 'underscore';
+const logger = console;
 import {Events} from 'bullbone';
 
 const Handler = function (view) {
+	logger.info(`>>> Entering Handler(view=${view})`);
     this.view = view;
+	logger.info(`<<< Exiting Handler(view=${view})`);
 };
 
 _.extend(Handler.prototype, {
 
     process: function () {
+		logger.info('>>> Entering process()');
         this.listenTo(this.view, 'after:render', () => this.initDragDrop());
         this.listenTo(this.view, 'remove', () => this.disable());
+		logger.info('<<< Exiting process()');
     },
 
     disable: function () {
+		logger.info('>>> Entering disable()');
         const $el = this.view.$el.parent();
         /** @type {Element} */
         const el = $el.get(0);
+		logger.debug(`disable(): el → ${el}`);
 
         $el.off('drop');
 
@@ -58,13 +65,16 @@ _.extend(Handler.prototype, {
         el.removeEventListener('dragover', this.onDragoverBind);
         el.removeEventListener('dragenter', this.onDragenterBind);
         el.removeEventListener('dragleave', this.onDragleaveBind);
+		logger.info('<<< Exiting disable()');
     },
 
     initDragDrop: function () {
+		logger.info('>>> Entering initDragDrop()');
         this.disable();
 
         const $el = this.view.$el.parent();
         const el = $el.get(0);
+		logger.debug(`initDragDrop(): el → ${el}`);
 
         $el.on('drop', e => {
             e.preventDefault();
@@ -92,15 +102,18 @@ _.extend(Handler.prototype, {
         this.dropEntered = false;
 
         this.onDragoverBind = this.onDragover.bind(this);
+		logger.debug(`initDragDrop(): this.dropEntered → ${this.dropEntered}`);
         this.onDragenterBind = this.onDragenter.bind(this);
         this.onDragleaveBind = this.onDragleave.bind(this);
 
         el.addEventListener('dragover', this.onDragoverBind);
         el.addEventListener('dragenter', this.onDragenterBind);
         el.addEventListener('dragleave', this.onDragleaveBind);
+		logger.info('<<< Exiting initDragDrop()');
     },
 
     renderDrop: function () {
+		logger.info('>>> Entering renderDrop()');
         this.dropEntered = true;
 
         const $backdrop =
@@ -112,17 +125,22 @@ _.extend(Handler.prototype, {
                     $('<span>')
                         .text(this.view.getLanguage().translate('Create Document', 'labels', 'Document'))
                 );
+			logger.debug(`renderDrop(): this.dropEntered → ${this.dropEntered}`);
 
         this.view.$el.append($backdrop);
+		logger.info('<<< Exiting renderDrop()');
     },
 
     removeDrop: function () {
+		logger.info('>>> Entering removeDrop()');
         this.view.$el.find('> .dd-backdrop').remove();
 
         this.dropEntered = false;
+		logger.debug(`removeDrop(): this.dropEntered → ${this.dropEntered}`);
     },
 
     create: function (file) {
+		logger.info(`>>> Entering create(file=${file})`);
         this.view
             .actionQuickCreate()
             .then(view => {
@@ -153,13 +171,16 @@ _.extend(Handler.prototype, {
      * @param {DragEvent} e
      */
     onDragover: function (e) {
+		logger.info(`>>> Entering onDragover(e=${e})`);
         e.preventDefault();
+		logger.info(`<<< Exiting onDragover(e=${e})`);
     },
 
     /**
      * @param {DragEvent} e
      */
     onDragenter: function (e) {
+		logger.info(`>>> Entering onDragenter(e=${e})`);
         e.preventDefault();
 
         if (!e.dataTransfer.types || !e.dataTransfer.types.length) {
@@ -172,6 +193,7 @@ _.extend(Handler.prototype, {
 
         if (!this.dropEntered) {
             this.renderDrop();
+			logger.info(`<<< Exiting onDragenter(e=${e})`);
         }
     },
 
@@ -179,6 +201,7 @@ _.extend(Handler.prototype, {
      * @param {DragEvent} e
      */
     onDragleave: function (e) {
+		logger.info(`>>> Entering onDragleave(e=${e})`);
         e.preventDefault();
 
         if (!this.dropEntered) {
@@ -203,6 +226,7 @@ _.extend(Handler.prototype, {
         }
 
         this.removeDrop();
+		logger.info(`<<< Exiting onDragleave(e=${e})`);
     },
 });
 

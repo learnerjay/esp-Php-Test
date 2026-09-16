@@ -27,13 +27,16 @@
  ************************************************************************/
 
 import Acl from 'acl';
+const logger = console;
 
 class EmailAcl extends Acl {
 
     // noinspection JSUnusedGlobalSymbols
     checkModelRead(model, data, precise) {
+		logger.info(`>>> Entering checkModelRead(model=${model},data=${data},precise=${precise})`);
         const result = this.checkModel(model, data, 'read', precise);
 
+		logger.debug(`checkModelRead(model=${model},data=${data},precise=${precise}): result → ${result}`);
         if (result) {
             return true;
         }
@@ -57,10 +60,12 @@ class EmailAcl extends Acl {
             return null;
         }
 
+		logger.info(`<<< Exiting checkModelRead(model=${model},data=${data},precise=${precise})`);
         return result;
     }
 
     checkIsOwner(model) {
+		logger.info(`>>> Entering checkIsOwner(model=${model})`);
         if (
             this.getUser().id === model.get('assignedUserId') ||
             this.getUser().id === model.get('createdById')
@@ -76,15 +81,18 @@ class EmailAcl extends Acl {
             return true;
         }
 
+		logger.info(`<<< Exiting checkIsOwner(model=${model})`);
         return false;
     }
 
     // noinspection JSUnusedGlobalSymbols
     checkModelEdit(model, data, precise) {
+		logger.info(`>>> Entering checkModelEdit(model=${model},data=${data},precise=${precise})`);
         if (
             model.get('status') === 'Draft' &&
             model.get('createdById') === this.getUser().id
         ) {
+		logger.info(`<<< Exiting checkModelEdit(model=${model},data=${data},precise=${precise})`);
             return true;
         }
 
@@ -92,8 +100,10 @@ class EmailAcl extends Acl {
     }
 
     checkModelDelete(model, data, precise) {
+		logger.info(`>>> Entering checkModelDelete(model=${model},data=${data},precise=${precise})`);
         const result = this.checkModel(model, data, 'delete', precise);
 
+		logger.debug(`checkModelDelete(model=${model},data=${data},precise=${precise}): result → ${result}`);
         if (result) {
             return true;
         }
@@ -114,6 +124,7 @@ class EmailAcl extends Acl {
             }
         }
 
+		logger.info(`<<< Exiting checkModelDelete(model=${model},data=${data},precise=${precise})`);
         return result;
     }
 }

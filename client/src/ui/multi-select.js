@@ -29,6 +29,7 @@
 /** @module module:ui/multi-select */
 
 import Selectize from 'lib!selectize';
+const logger = console;
 
 /**
  * @typedef module:ui/multi-select~Options
@@ -60,6 +61,7 @@ const MultiSelect = {
      * @param {module:ui/multi-select~Options} options Options.
      */
     init: function (element, options) {
+		logger.info(`>>> Entering init(element=${element},options=${options})`);
         const $el = $(element);
 
         const delimiter = options.delimiter || this.defaultDelimiter;
@@ -71,12 +73,17 @@ const MultiSelect = {
         options = MultiSelect.applyDefaultOptions(options);
 
         const plugins = {};
+		logger.debug(`init(element=${element},options=${options}): options → ${options}`);
 
         if (options.removeButton) {
+			logger.debug(`init(element=${element},options=${options}): plugins.drag_drop → ${plugins.drag_drop}`);
             plugins.remove_button = {title: ''};
+			logger.debug(`init(element=${element},options=${options}): plugins.remove_button → ${plugins.remove_button}`);
         }
 
         if (options.draggable) {
+			logger.debug(`init(element=${element},options=${options}): plugins.restore_on_backspace_espo → ${plugins.restore_on_backspace_espo}`);
+			logger.debug(`init(element=${element},options=${options}): plugins.bypass_ctrl_enter → ${plugins.bypass_ctrl_enter}`);
             plugins.drag_drop = {};
         }
 
@@ -102,19 +109,25 @@ const MultiSelect = {
         };
 
         if (!options.matchAnyWord) {
+			logger.debug(`init(element=${element},options=${options}): selectizeOptions.render → ${selectizeOptions.render}`);
             // noinspection JSUnresolvedReference
             /** @this Selectize */
             selectizeOptions.score = function (search) {
+				logger.info(`>>> Entering score(search=${search})`);
                 // noinspection JSUnresolvedReference
+				logger.debug(`init(element=${element},options=${options}): selectizeOptions.persist → ${selectizeOptions.persist}`);
+				logger.debug(`init(element=${element},options=${options}): selectizeOptions.create → ${selectizeOptions.create}`);
                 const score = this.getScoreFunction(search);
 
                 search = search.toLowerCase();
 
+				logger.debug(`score(search=${search}): search → ${search}`);
                 return function (item) {
                     if (item.text.toLowerCase().indexOf(search) === 0) {
                         return score(item);
                     }
 
+					logger.info(`<<< Exiting score(search=${search})`);
                     return 0;
                 };
             };
@@ -221,6 +234,7 @@ const MultiSelect = {
                 // Otherwise, the item is left active.
                 $item.removeClass('active');
             });
+			logger.info(`<<< Exiting init(element=${element},options=${options})`);
         }
     },
 
@@ -230,6 +244,7 @@ const MultiSelect = {
      * @param {Element|JQuery} element An element.
      */
     focus: function (element) {
+		logger.info(`>>> Entering focus(element=${element})`);
         const $el = $(element);
 
         if (
@@ -242,6 +257,7 @@ const MultiSelect = {
         const selectize = $el[0].selectize;
 
         selectize.focus();
+		logger.info(`<<< Exiting focus(element=${element})`);
     },
 
     /**
@@ -250,8 +266,10 @@ const MultiSelect = {
      * @return {module:ui/multi-select~Options}
      */
     applyDefaultOptions: function (options) {
+		logger.info(`>>> Entering applyDefaultOptions(options=${options})`);
         options = Espo.Utils.clone(options);
 
+		logger.debug(`applyDefaultOptions(options=${options}): options → ${options}`);
         const defaults = {
             removeButton: true,
             draggable: false,
@@ -269,6 +287,7 @@ const MultiSelect = {
             options[key] = defaults[key];
         }
 
+		logger.info(`<<< Exiting applyDefaultOptions(options=${options})`);
         return options;
     },
 
@@ -276,11 +295,13 @@ const MultiSelect = {
      * @private
      */
     loadBypassCtrlEnterPlugin: function () {
+		logger.info('>>> Entering loadBypassCtrlEnterPlugin()');
         if ('bypass_ctrl_enter' in Selectize.plugins) {
             return;
         }
 
         const IS_MAC = /Mac/.test(navigator.userAgent);
+		logger.debug(`loadBypassCtrlEnterPlugin(): IS_MAC → ${IS_MAC}`);
 
         Selectize.define('bypass_ctrl_enter', function () {
             const self = this;
@@ -297,12 +318,14 @@ const MultiSelect = {
                 };
             })();
         });
+		logger.info('<<< Exiting loadBypassCtrlEnterPlugin()');
     },
 
     /**
      * @private
      */
     loadRestoreOnBackspacePlugin: function () {
+		logger.info('>>> Entering loadRestoreOnBackspacePlugin()');
         if ('restore_on_backspace_espo' in Selectize.plugins) {
             return;
         }
@@ -326,6 +349,7 @@ const MultiSelect = {
                         !this.$activeItems.length
                     ) {
                         index = this.caretPos - 1;
+						logger.debug(`loadRestoreOnBackspacePlugin(): index → ${index}`);
 
                         if (index >= 0 && index < this.items.length) {
                             option = this.options[this.items[index]];
@@ -336,6 +360,7 @@ const MultiSelect = {
                                 text: option.value,
                             };
 
+							logger.debug(`loadRestoreOnBackspacePlugin(): option → ${option}`);
                             // noinspection JSUnresolvedReference
                             if (this.deleteSelection(e)) {
                                 // noinspection JSUnresolvedReference
@@ -353,6 +378,7 @@ const MultiSelect = {
                 };
             })();
         });
+		logger.info('<<< Exiting loadRestoreOnBackspacePlugin()');
     },
 };
 

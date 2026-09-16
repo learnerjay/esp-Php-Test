@@ -30,6 +30,7 @@ import View from 'view';
 import StreamListView from 'views/stream/record/list';
 import SearchView from 'views/record/search';
 import SearchManager from 'search-manager';
+const logger = console;
 
 class GlobalStreamView extends View {
 
@@ -59,6 +60,7 @@ class GlobalStreamView extends View {
     collection
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.wait(
             (async () => {
                 this.collection = await this.getCollectionFactory().create('Note');
@@ -73,18 +75,23 @@ class GlobalStreamView extends View {
         );
 
         this.addActionHandler('fullRefresh', () => this.actionFullRefresh());
+		logger.info('<<< Exiting setup()');
     }
 
     setupSearchManager() {
+		logger.info('>>> Entering setupSearchManager()');
         const searchManager = new SearchManager(this.collection);
 
+		logger.debug(`setupSearchManager(): searchManager → ${searchManager}`);
         searchManager.loadStored();
 
         this.collection.where = searchManager.getWhere();
         this.searchManager = searchManager;
+		logger.debug(`setupSearchManager(): this.searchManager → ${this.searchManager}`);
     }
 
     createSearchView() {
+		logger.info('>>> Entering createSearchView()');
         this.searchView = new SearchView({
             collection: this.collection,
             searchManager: this.searchManager,
@@ -92,18 +99,23 @@ class GlobalStreamView extends View {
             filtersLayoutName: 'filtersGlobal',
         });
 
+		logger.info('<<< Exiting createSearchView()');
         return this.assignView('search', this.searchView, '.search-container');
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         if (!this.listView) {
             this.fetchAndRender();
+			logger.info('<<< Exiting afterRender()');
         }
     }
 
     fetchAndRender() {
+		logger.info('>>> Entering fetchAndRender()');
         Espo.Ui.notifyWait();
 
+		const _start_fetchAndRender_104 = Date.now();
         this.collection.fetch()
             .then(() => {
                 this.listView = new StreamListView({
@@ -111,6 +123,7 @@ class GlobalStreamView extends View {
                     isUserStream: true,
                 });
 
+				logger.debug(`fetchAndRender(): API call took ${Date.now() - _start_fetchAndRender_104} ms`);
                 this.assignView('list', this.listView, '.list-container')
                     .then(() => {
                         Espo.Ui.notify(false);
@@ -124,11 +137,15 @@ class GlobalStreamView extends View {
      * @private
      */
     async actionFullRefresh() {
+		logger.info('>>> Entering actionFullRefresh()');
         Espo.Ui.notifyWait();
 
+		const _start_actionFullRefresh_126 = Date.now();
         await this.collection.fetch();
 
+		logger.debug(`actionFullRefresh(): API call took ${Date.now() - _start_actionFullRefresh_126} ms`);
         Espo.Ui.notify();
+		logger.info('<<< Exiting actionFullRefresh()');
     }
 }
 

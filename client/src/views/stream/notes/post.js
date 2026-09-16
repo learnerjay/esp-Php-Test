@@ -28,6 +28,7 @@
 
 import NoteStreamView from 'views/stream/note';
 import NoteReactionsView from 'views/stream/reactions';
+const logger = console;
 
 class PostNoteStreamView extends NoteStreamView {
 
@@ -37,6 +38,7 @@ class PostNoteStreamView extends NoteStreamView {
     isRemovable = true
 
     data() {
+		logger.info('>>> Entering data()');
         const data = super.data();
 
         data.showAttachments = !!(this.model.get('attachmentsIds') || []).length;
@@ -46,10 +48,12 @@ class PostNoteStreamView extends NoteStreamView {
         data.isPinned = this.isThis && this.model.get('isPinned') && this.model.collection &&
             !this.model.collection.pinnedList;
 
+		logger.info('<<< Exiting data()');
         return data;
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.addActionHandler('react', (e, target) => this.react(target.dataset.type));
         this.addActionHandler('unReact', (e, target) => this.unReact(target.dataset.type));
 
@@ -66,6 +70,7 @@ class PostNoteStreamView extends NoteStreamView {
         if (!this.model.get('post') && this.model.get('parentId')) {
             this.messageName = 'attach';
 
+			logger.debug(`setup(): this.messageName → ${this.messageName}`);
             if (this.isThis) {
                 this.messageName += 'This';
             }
@@ -81,6 +86,7 @@ class PostNoteStreamView extends NoteStreamView {
             this.messageTemplate = '{user}';
         }
 
+		logger.debug(`setup(): this.messageTemplate → ${this.messageTemplate}`);
         if (this.model.get('parentId')) {
             this.createMessage();
 
@@ -96,6 +102,7 @@ class PostNoteStreamView extends NoteStreamView {
 
         if (this.model.has('teamsIds') && this.model.get('teamsIds').length) {
             const teamIdList = this.model.get('teamsIds');
+			logger.debug(`setup(): teamIdList → ${teamIdList}`);
             const teamNameHash = this.model.get('teamsNames') || {};
 
             this.messageName = 'postTargetTeam';
@@ -130,6 +137,7 @@ class PostNoteStreamView extends NoteStreamView {
 
         if (this.model.has('portalsIds') && this.model.get('portalsIds').length) {
             const portalIdList = this.model.get('portalsIds');
+			logger.debug(`setup(): portalIdList → ${portalIdList}`);
             const portalNameHash = this.model.get('portalsNames') || {};
 
             this.messageName = 'postTargetPortal';
@@ -169,6 +177,7 @@ class PostNoteStreamView extends NoteStreamView {
         }
 
         const userIdList = this.model.get('usersIds');
+		logger.debug(`setup(): userIdList → ${userIdList}`);
         const userNameHash = this.model.get('usersNames') || {};
 
         this.messageName = 'postTarget';
@@ -204,6 +213,7 @@ class PostNoteStreamView extends NoteStreamView {
             }
 
             const userName = userNameHash[userId];
+			logger.debug(`setup(): userName → ${userName}`);
 
             if (!userName) {
                 return;
@@ -222,6 +232,7 @@ class PostNoteStreamView extends NoteStreamView {
         this.messageData['html:target'] = userHtmlList.join(', ');
 
         this.createMessage();
+		logger.info('<<< Exiting setup()');
     }
 
     /**
@@ -229,8 +240,10 @@ class PostNoteStreamView extends NoteStreamView {
      * @param {string} type
      */
     async react(type) {
+		logger.info(`>>> Entering react(type=${type})`);
         Espo.Ui.notifyWait();
 
+		const _start_react_231 = Date.now();
         const previousMyReactions = this.model.attributes.myReactions;
         const previousReactionCounts = this.model.attributes.reactionCounts;
 
@@ -250,6 +263,7 @@ class PostNoteStreamView extends NoteStreamView {
         try {
             await Espo.Ajax.postRequest(`Note/${this.model.id}/myReactions/${type}`);
         } catch (e) {
+			logger.error(`Exception in react(type=${type}): ${e.message}`, e);
             this.model.set({
                 myReactions: previousMyReactions,
                 reactionCounts: previousReactionCounts,
@@ -258,9 +272,11 @@ class PostNoteStreamView extends NoteStreamView {
             return;
         }
 
+		logger.debug(`react(type=${type}): API call took ${Date.now() - _start_react_231} ms`);
         Espo.Ui.success(this.translate('Reacted') + ' · ' + this.translate(type, 'reactions'));
 
         await this.model.fetch({userReaction: true, keepRowActions: true});
+		logger.info(`<<< Exiting react(type=${type})`);
     }
 
     /**
@@ -268,8 +284,10 @@ class PostNoteStreamView extends NoteStreamView {
      * @param {string} type
      */
     async unReact(type) {
+		logger.info(`>>> Entering unReact(type=${type})`);
         Espo.Ui.notifyWait();
 
+		const _start_unReact_270 = Date.now();
         const previousMyReactions = this.model.attributes.myReactions;
         const previousReactionCounts = this.model.attributes.reactionCounts;
 
@@ -289,6 +307,7 @@ class PostNoteStreamView extends NoteStreamView {
         try {
             await Espo.Ajax.deleteRequest(`Note/${this.model.id}/myReactions/${type}`);
         } catch (e) {
+			logger.error(`Exception in unReact(type=${type}): ${e.message}`, e);
             this.model.set({
                 myReactions: previousMyReactions,
                 reactionCounts: previousReactionCounts,
@@ -297,19 +316,24 @@ class PostNoteStreamView extends NoteStreamView {
             return;
         }
 
+		logger.debug(`unReact(type=${type}): API call took ${Date.now() - _start_unReact_270} ms`);
         Espo.Ui.warning(this.translate('Reaction Removed'));
 
         await this.model.fetch({userReaction: true, keepRowActions: true});
+		logger.info(`<<< Exiting unReact(type=${type})`);
     }
 
     /**
      * @private
      */
     setupReactions() {
+		logger.info('>>> Entering setupReactions()');
         const view = new NoteReactionsView({model: this.model});
         this.assignView('reactions', view, '.reactions-container');
+		logger.debug(`setupReactions(): view → ${view}`);
 
         this.listenTo(this.model, 'change:reactionCounts change:myReactions', () => view.reRenderWhenNoPopover());
+		logger.info('<<< Exiting setupReactions()');
     }
 }
 

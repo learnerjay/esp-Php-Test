@@ -27,14 +27,17 @@
  ************************************************************************/
 
 import DetailRecordView from 'views/record/detail';
+const logger = console;
 
 export default class extends DetailRecordView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         /** @type string[] */
         const options = this.model.getFieldParam('status', 'options') ?? [];
+		logger.debug(`setup(): options → ${options}`);
 
         if (options.includes('Held')) {
             this.dropdownItemList.push({
@@ -52,6 +55,7 @@ export default class extends DetailRecordView {
             });
         }
 
+		logger.info('<<< Exiting setup()');
         this.controlHeldButtons();
 
         this.model.onSync({
@@ -61,6 +65,7 @@ export default class extends DetailRecordView {
     }
 
     actionSetHeld() {
+		logger.info('>>> Entering actionSetHeld()');
         this.model
             .save({status: 'Held'}, {patch: true})
             .then(() => {
@@ -68,20 +73,24 @@ export default class extends DetailRecordView {
 
                 this.controlHeldButtons();
             });
+			logger.info('<<< Exiting actionSetHeld()');
     }
 
     actionSetNotHeld() {
+		logger.info('>>> Entering actionSetNotHeld()');
         this.model
             .save({status: 'Not Held'}, {patch: true})
             .then(() => {
                 Espo.Ui.success(this.translate('Saved', 'labels', 'Meeting'));
             });
+			logger.info('<<< Exiting actionSetNotHeld()');
     }
 
     /**
      * @private
      */
     controlHeldButtons() {
+		logger.info('>>> Entering controlHeldButtons()');
         if (
             this.getAcl().checkModel(this.model, 'edit') &&
             ['Held', 'Not Held'].includes(this.model.attributes.status)
@@ -91,6 +100,7 @@ export default class extends DetailRecordView {
         } else {
             this.showActionItem('setHeld');
             this.showActionItem('setNotHeld');
+			logger.info('<<< Exiting controlHeldButtons()');
         }
     }
 }

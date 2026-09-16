@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import EntityTypeListFieldView from 'views/fields/entity-type-list';
+const logger = console;
 
 export default class extends EntityTypeListFieldView {
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         super.setupOptions();
 
         this.params.options = this.params.options.filter(scope => {
@@ -38,6 +40,7 @@ export default class extends EntityTypeListFieldView {
             if (!this.getMetadata().get('scopes.' + scope + '.object')) return;
             if (!this.getMetadata().get('scopes.' + scope + '.activity')) return;
 
+		logger.info('<<< Exiting setupOptions()');
             return true;
         })
     }

@@ -30,6 +30,7 @@ import BaseFieldView from 'views/fields/base';
 import EmailFromAddressFieldView from 'views/email/fields/from-address-varchar';
 import EmailEmailAddressFieldView from 'views/email/fields/email-address';
 import Autocomplete from 'ui/autocomplete';
+const logger = console;
 
 class EmailAddressVarcharFieldView extends BaseFieldView {
 
@@ -43,6 +44,7 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
 
     // noinspection JSCheckFunctionSignatures
     data() {
+		logger.info('>>> Entering data()');
         const data = super.data();
 
         data.valueIsSet = this.model.has(this.name);
@@ -50,6 +52,7 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
         data.hasSelectAddress = this.hasSelectAddress;
 
         // noinspection JSValidateTypes
+		logger.info('<<< Exiting data()');
         return data;
     }
 
@@ -153,9 +156,12 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
      * @return {string}
      */
     obtainEmailAddressFromString(input) {
+		logger.info(`>>> Entering obtainEmailAddressFromString(input=${input})`);
         input = input.replace(',', '').replace(';', '').trim();
 
+		logger.debug(`obtainEmailAddressFromString(input=${input}): input → ${input}`);
         const address = input.split(' ').find(it => it.includes('@'));
+		logger.debug(`obtainEmailAddressFromString(input=${input}): address → ${address}`);
 
         if (!address) {
             return undefined;
@@ -165,20 +171,25 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
             return undefined;
         }
 
+		logger.info(`<<< Exiting obtainEmailAddressFromString(input=${input})`);
         return address;
     }
 
     getAutocompleteMaxCount() {
+		logger.info('>>> Entering getAutocompleteMaxCount()');
         if (this.autocompleteMaxCount) {
             return this.autocompleteMaxCount;
         }
 
+		logger.info('<<< Exiting getAutocompleteMaxCount()');
         return this.getConfig().get('recordsPerPage');
     }
 
     getAttributeList() {
+		logger.info('>>> Entering getAttributeList()');
         const list = super.getAttributeList();
 
+		logger.debug(`getAttributeList(): list → ${list}`);
         list.push('nameHash');
         list.push('typeHash');
         list.push('idHash');
@@ -186,21 +197,26 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
         list.push(this.name + 'EmailAddressesNames');
         list.push(this.name + 'EmailAddressesIds');
 
+		logger.info('<<< Exiting getAttributeList()');
         return list;
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.setupSelectAddress();
 
         this.on('render', () => this.initAddressList());
+		logger.info('<<< Exiting setup()');
     }
 
     /**
      * @private
      */
     setupSelectAddress() {
+		logger.info('>>> Entering setupSelectAddress()');
         const list = /** @type {string[]} */this.getConfig().get('emailAddressSelectEntityTypeList') || [];
 
+		logger.debug(`setupSelectAddress(): list → ${list}`);
         this.selectAddressEntityTypeList = list.filter(it => this.getAcl().checkScope(it));
         this.hasSelectAddress = this.selectAddressEntityTypeList.length !== 0;
 
@@ -209,16 +225,20 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
 
             this.processSelectEntityType(entityType);
         });
+		logger.info('<<< Exiting setupSelectAddress()');
     }
 
     /**
      * @param {string} entityType
      */
     async processSelectEntityType(entityType) {
+		logger.info(`>>> Entering processSelectEntityType(entityType=${entityType})`);
         const viewName = this.getMetadata().get(['clientDefs', entityType, 'modalViews', 'select']) ||
             'views/modals/select-records';
 
+		logger.debug(`processSelectEntityType(entityType=${entityType}): viewName → ${viewName}`);
         const headerText = this.translate('Select') + ' · ' + this.translate(this.name, 'fields', 'Email');
+		logger.debug(`processSelectEntityType(entityType=${entityType}): headerText → ${headerText}`);
 
         const filters = {
             emailAddress: {
@@ -242,7 +262,9 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
                 this.model.attributes.accountId
             )
         ) {
+			logger.debug(`processSelectEntityType(entityType=${entityType}): filters.accounts → ${filters.accounts}`);
             const accountId = this.model.attributes.accountId || this.model.attributes.parentId;
+			logger.debug(`processSelectEntityType(entityType=${entityType}): accountId → ${accountId}`);
             const accountName = this.model.attributes.accountId ?
                 this.model.attributes.accountName : this.model.attributes.parentName;
 
@@ -254,6 +276,7 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
                     nameHash: {[accountId]: accountName},
                 },
             };
+			logger.info(`<<< Exiting processSelectEntityType(entityType=${entityType})`);
         }
 
         /** @type {module:views/modals/select-records~Options} */
@@ -288,6 +311,7 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
 
         const view = /** @type {import('views/modals/select-records').default} */
             await this.createView('modal', viewName, options);
+			logger.debug(`processSelectEntityType(entityType=${entityType}): view → ${view}`);
 
         this.selectAddressEntityTypeList.forEach(itemEntityType => {
             view.addButton({
@@ -309,6 +333,7 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
     }
 
     initAddressList() {
+		logger.info('>>> Entering initAddressList()');
         this.nameHash = {};
 
         this.addressList = (this.model.get(this.name) || '')
@@ -322,8 +347,10 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
 
         this.idHash = this.idHash || {};
         this.typeHash = this.typeHash || {};
+		logger.debug(`initAddressList(): this.idHash → ${this.idHash}`);
         this.nameHash = this.nameHash || {};
 
+		logger.debug(`initAddressList(): this.typeHash → ${this.typeHash}`);
         _.extend(this.typeHash, this.model.get('typeHash') || {});
         _.extend(this.nameHash, this.model.get('nameHash') || {});
         _.extend(this.idHash, this.model.get('idHash') || {});
@@ -331,9 +358,11 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
         this.nameHash = _.clone(this.nameHash);
         this.typeHash = _.clone(this.typeHash);
         this.idHash = _.clone(this.idHash);
+		logger.info('<<< Exiting initAddressList()');
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.isEditMode()) {
@@ -396,6 +425,7 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
                 },
             });
 
+			logger.debug(`afterRender(): autocomplete → ${autocomplete}`);
             this.once('render remove', () => autocomplete.dispose());
         }
 
@@ -407,16 +437,20 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
             this.$input.on('input', () => {
                 this.trigger('change');
             });
+			logger.info('<<< Exiting afterRender()');
         }
     }
 
     checkEmailAddressInString(string) {
+		logger.info(`>>> Entering checkEmailAddressInString(string=${string})`);
         const arr = string.match(this.emailAddressRegExp);
 
+		logger.debug(`checkEmailAddressInString(string=${string}): arr → ${arr}`);
         if (!arr || !arr.length) {
             return;
         }
 
+		logger.info(`<<< Exiting checkEmailAddressInString(string=${string})`);
         return true;
     }
 
@@ -428,6 +462,7 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
      * @param {string} [id]
      */
     addAddress(address, name, type, id) {
+		logger.info(`>>> Entering addAddress(address=${address},name=${name},type=${type},id=${id})`);
         if (name === '') {
             const nameHash = this.model.attributes.nameHash ?? {};
 
@@ -436,6 +471,7 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
             }
         }
 
+		logger.debug(`addAddress(address=${address},name=${name},type=${type},id=${id}): name → ${name}`);
         if (type === undefined) {
             const typeHash = this.model.attributes.typeHash ?? {};
 
@@ -452,12 +488,14 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
             }
         }
 
+		logger.debug(`addAddress(address=${address},name=${name},type=${type},id=${id}): id → ${id}`);
         if (this.justAddedAddress) {
             this.deleteAddress(this.justAddedAddress);
         }
 
         this.justAddedAddress = address;
 
+		logger.debug(`addAddress(address=${address},name=${name},type=${type},id=${id}): this.justAddedAddress → ${this.justAddedAddress}`);
         setTimeout(() => {
             this.justAddedAddress = null;
         }, 100);
@@ -466,6 +504,7 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
 
         if (!type) {
             const arr = address.match(this.emailAddressRegExp);
+			logger.debug(`addAddress(address=${address},name=${name},type=${type},id=${id}): arr → ${arr}`);
 
             if (!arr || !arr.length) {
                 return;
@@ -489,6 +528,7 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
             this.addAddressHtml(address, name);
             this.trigger('change');
         }
+		logger.info(`<<< Exiting addAddress(address=${address},name=${name},type=${type},id=${id})`);
     }
 
     /**
@@ -497,12 +537,15 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
      * @param {string} name
      */
     addAddressHtml(address, name) {
+		logger.info(`>>> Entering addAddressHtml(address=${address},name=${name})`);
         const $container = this.$el.find('.link-container');
 
         const entityType = this.typeHash[address];
         const id = this.idHash[address];
+		logger.debug(`addAddressHtml(address=${address},name=${name}): id → ${id}`);
 
         let avatarHtml = '';
+		logger.debug(`addAddressHtml(address=${address},name=${name}): avatarHtml → ${avatarHtml}`);
 
         const $text = $('<span>');
 
@@ -543,9 +586,11 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
             );
 
         $container.append($div);
+		logger.info(`<<< Exiting addAddressHtml(address=${address},name=${name})`);
     }
 
     deleteAddress(address) {
+		logger.info(`>>> Entering deleteAddress(address=${address})`);
         this.deleteAddressHtml(address);
 
         const index = this.addressList.indexOf(address);
@@ -557,23 +602,32 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
         delete this.nameHash[address];
 
         this.trigger('change');
+		logger.info(`<<< Exiting deleteAddress(address=${address})`);
     }
 
     deleteAddressHtml(address) {
+		logger.info(`>>> Entering deleteAddressHtml(address=${address})`);
         this.$el.find('.list-group-item[data-address="' + address + '"]').remove();
+		logger.info(`<<< Exiting deleteAddressHtml(address=${address})`);
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_566 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_566} ms`);
         const data = {};
 
         data[this.name] = this.addressList.join(';');
 
+		logger.info('<<< Exiting fetch()');
         return data;
     }
 
     fetchSearch() {
+		logger.info('>>> Entering fetchSearch()');
         const value = this.$element.val().trim();
 
+		logger.debug(`fetchSearch(): value → ${value}`);
         if (value) {
             return {
                 type: 'equals',
@@ -581,10 +635,12 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
             };
         }
 
+		logger.info('<<< Exiting fetchSearch()');
         return null;
     }
 
     getValueForDisplay() {
+		logger.info('>>> Entering getValueForDisplay()');
         if (this.isDetailMode()) {
             const names = [];
 
@@ -592,21 +648,26 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
                 names.push(this.getDetailAddressHtml(address));
             });
 
+			logger.info('<<< Exiting getValueForDisplay()');
             return names.join('');
         }
     }
 
     getDetailAddressHtml(address) {
+		logger.info(`>>> Entering getDetailAddressHtml(address=${address})`);
         if (!address) {
             return '';
         }
 
         const name = this.nameHash[address] || null;
+		logger.debug(`getDetailAddressHtml(address=${address}): name → ${name}`);
         const entityType = this.typeHash[address] || null;
         const id = this.idHash[address] || null;
+		logger.debug(`getDetailAddressHtml(address=${address}): id → ${id}`);
 
         if (id) {
             let avatarHtml = '';
+			logger.debug(`getDetailAddressHtml(address=${address}): avatarHtml → ${avatarHtml}`);
 
             if (entityType === 'User') {
                 avatarHtml = this.getHelper().getAvatarHtml(id, 'small', 18, 'avatar-link');
@@ -658,14 +719,17 @@ class EmailAddressVarcharFieldView extends BaseFieldView {
             );
         }
 
+		logger.info(`<<< Exiting getDetailAddressHtml(address=${address})`);
         return $div.get(0).outerHTML;
     }
 
     validateRequired() {
+		logger.info('>>> Entering validateRequired()');
         if (this.model.get('status') === 'Draft') {
             return false;
         }
 
+		logger.info('<<< Exiting validateRequired()');
         return super.validateRequired();
     }
 }

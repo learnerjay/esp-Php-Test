@@ -29,6 +29,7 @@
 import BaseFieldView from 'views/fields/base';
 import MultiSelect from 'ui/multi-select';
 import ExpandedLayoutEditItemModalFieldView from 'views/dashlets/fields/records/expanded-layout/modals/edit-item';
+const logger = console;
 
 class ExpandedLayoutDashletFieldView extends BaseFieldView {
 
@@ -81,6 +82,7 @@ class ExpandedLayoutDashletFieldView extends BaseFieldView {
     targetEntityType
 
     data() {
+		logger.info('>>> Entering data()');
         const rowList = this.getRowList();
 
         const dataList = [...rowList, []].map((it, i) => ({
@@ -96,9 +98,11 @@ class ExpandedLayoutDashletFieldView extends BaseFieldView {
         return {
             rowDataList: dataList,
         }
+		logger.info('<<< Exiting data()');
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.addHandler('change', 'div[data-role="layoutRow"] input', () => {
             setTimeout(() => {
                 this.trigger('change');
@@ -110,10 +114,12 @@ class ExpandedLayoutDashletFieldView extends BaseFieldView {
 
         this.targetEntityType = this.model.attributes.entityType ??
             this.getMetadata().get(['dashlets', this.dataObject.dashletName, 'entityType']);
+			logger.debug(`setup(): this.targetEntityType → ${this.targetEntityType}`);
 
         this.listenTo(this.model, 'change:entityType', () => {
             if (this.model.attributes.entityType) {
                 this.targetEntityType = this.model.attributes.entityType;
+				logger.info('<<< Exiting setup()');
             }
         });
     }
@@ -123,15 +129,20 @@ class ExpandedLayoutDashletFieldView extends BaseFieldView {
      * @return {Array.<{name: string, link?: boolean, soft?: boolean, small?: boolean}>[]}
      */
     getRowList() {
+		logger.info('>>> Entering getRowList()');
+		logger.info('<<< Exiting getRowList()');
         return Espo.Utils.cloneDeep((this.model.get(this.name) || {}).rows || []);
     }
 
     afterRenderEdit() {
+		logger.info('>>> Entering afterRenderEdit()');
         const rowList = Espo.Utils.cloneDeep(this.getRowList());
 
+		logger.debug(`afterRenderEdit(): rowList → ${rowList}`);
         rowList.push([]);
 
         const fieldDataList = this.getFieldDataList();
+		logger.debug(`afterRenderEdit(): fieldDataList → ${fieldDataList}`);
 
         rowList.forEach((row, i) => {
             const usedOtherList = [];
@@ -168,6 +179,7 @@ class ExpandedLayoutDashletFieldView extends BaseFieldView {
                 });
 
             const inputElement = this.element.querySelector(`input[data-index="${i.toString()}"]`);
+			logger.debug(`afterRenderEdit(): inputElement → ${inputElement}`);
 
             /** @type {module:ui/multi-select~Options} */
             const multiSelectOptions = {
@@ -186,16 +198,20 @@ class ExpandedLayoutDashletFieldView extends BaseFieldView {
      * @return {{value: string, text: string}[]}
      */
     getFieldDataList() {
+		logger.info('>>> Entering getFieldDataList()');
         const scope = this.model.get('entityType') ||
             this.getMetadata().get(['dashlets', this.dataObject.dashletName, 'entityType']);
 
+		logger.debug(`getFieldDataList(): scope → ${scope}`);
         if (!scope) {
             return [];
         }
 
         const fields = this.getMetadata().get(['entityDefs', scope, 'fields']) || {};
+		logger.debug(`getFieldDataList(): fields → ${fields}`);
 
         const forbiddenFieldList = this.getAcl().getScopeForbiddenFieldList(scope);
+		logger.debug(`getFieldDataList(): forbiddenFieldList → ${forbiddenFieldList}`);
 
         const fieldList = Object.keys(fields)
             .sort((v1, v2) => {
@@ -210,6 +226,7 @@ class ExpandedLayoutDashletFieldView extends BaseFieldView {
                     defs.listLayoutDisabled ||
                     defs.utility
                 ) {
+					logger.debug(`getFieldDataList(): fieldList → ${fieldList}`);
                     return false;
                 }
 
@@ -233,6 +250,7 @@ class ExpandedLayoutDashletFieldView extends BaseFieldView {
             });
 
         const dataList = [];
+		logger.debug(`getFieldDataList(): dataList → ${dataList}`);
 
         fieldList.forEach(item => {
             dataList.push({
@@ -241,6 +259,7 @@ class ExpandedLayoutDashletFieldView extends BaseFieldView {
             });
         });
 
+		logger.info('<<< Exiting getFieldDataList()');
         return dataList;
     }
 
@@ -249,6 +268,7 @@ class ExpandedLayoutDashletFieldView extends BaseFieldView {
      * @param {string} name
      */
     async editItem(name) {
+		logger.info(`>>> Entering editItem(name=${name})`);
         const inputData = this.getItemData(name);
 
         const view = new ExpandedLayoutEditItemModalFieldView({
@@ -257,8 +277,11 @@ class ExpandedLayoutDashletFieldView extends BaseFieldView {
             onApply: data => this.applyItem(name, data),
         });
 
+		logger.debug(`editItem(name=${name}): inputData → ${inputData}`);
+		logger.debug(`editItem(name=${name}): view → ${view}`);
         await this.assignView('modal', view);
         await view.render();
+		logger.info(`<<< Exiting editItem(name=${name})`);
     }
 
     /**
@@ -270,6 +293,7 @@ class ExpandedLayoutDashletFieldView extends BaseFieldView {
      * }}
      */
     getItemData(name) {
+		logger.info(`>>> Entering getItemData(name=${name})`);
         /**
          * @type {{
          *     soft: boolean,
@@ -289,10 +313,14 @@ class ExpandedLayoutDashletFieldView extends BaseFieldView {
             }
         }
 
+		logger.info(`<<< Exiting getItemData(name=${name})`);
         return inputData;
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_295 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_295} ms`);
         const value = {rows: []};
 
         /** @type {Record.<string, Record>} */
@@ -319,6 +347,9 @@ class ExpandedLayoutDashletFieldView extends BaseFieldView {
 
             list.forEach(name => {
                 const item = {name: name};
+				logger.debug(`fetch(): item.link → ${item.link}`);
+				logger.debug(`fetch(): item.soft → ${item.soft}`);
+				logger.debug(`fetch(): item.small → ${item.small}`);
 
                 if (name === 'name') {
                     item.link = true;
@@ -335,6 +366,7 @@ class ExpandedLayoutDashletFieldView extends BaseFieldView {
             value.rows.push(row);
         });
 
+		logger.info('<<< Exiting fetch()');
         return {[this.name]: value};
     }
 
@@ -344,8 +376,10 @@ class ExpandedLayoutDashletFieldView extends BaseFieldView {
      * @param {{soft: boolean, small: boolean}} data
      */
     applyItem(name, data) {
+		logger.info(`>>> Entering applyItem(name=${name},data=${data})`);
         const rowList = this.getRowList();
 
+		logger.debug(`applyItem(name=${name},data=${data}): rowList → ${rowList}`);
         for (const row of rowList) {
             for (const item of row) {
                 if (item.name === name) {
@@ -358,6 +392,7 @@ class ExpandedLayoutDashletFieldView extends BaseFieldView {
         this.model.set(this.name, {rows: rowList}, {ui: true});
 
         this.reRender();
+		logger.info(`<<< Exiting applyItem(name=${name},data=${data})`);
     }
 }
 

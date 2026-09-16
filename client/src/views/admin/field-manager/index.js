@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class IndexFieldManagerView extends View {
 
@@ -36,6 +37,7 @@ class IndexFieldManagerView extends View {
     type = null
 
     data() {
+		logger.info('>>> Entering data()');
         return {
             scopeList: this.scopeList,
             scope: this.scope,
@@ -71,9 +73,12 @@ class IndexFieldManagerView extends View {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.scopeList = [];
 
         const scopesAll = Object.keys(this.getMetadata().get('scopes')).sort((v1, v2) => {
+			logger.debug(`setup(): this.scopeList → ${this.scopeList}`);
+		logger.debug(`setup(): scopesAll → ${scopesAll}`);
             return this.translate(v1, 'scopeNamesPlural').localeCompare(this.translate(v2, 'scopeNamesPlural'));
         });
 
@@ -88,8 +93,10 @@ class IndexFieldManagerView extends View {
 
         this.scope = this.options.scope || null;
         this.field = this.options.field || null;
+		logger.debug(`setup(): this.scope → ${this.scope}`);
 
         this.on('after:render', () => {
+			logger.debug(`setup(): this.field → ${this.field}`);
             if (!this.scope) {
                 this.renderDefaultPage();
 
@@ -101,6 +108,7 @@ class IndexFieldManagerView extends View {
             }
             else {
                 this.openField(this.scope, this.field);
+				logger.info('<<< Exiting setup()');
             }
         });
 
@@ -112,13 +120,17 @@ class IndexFieldManagerView extends View {
     }
 
     openScope(scope) {
+		logger.info(`>>> Entering openScope(scope=${scope})`);
         this.scope = scope;
         this.field = null;
 
+		logger.debug(`openScope(scope=${scope}): this.scope → ${this.scope}`);
         this.getHeaderView().setField(null);
 
+		logger.debug(`openScope(scope=${scope}): this.field → ${this.field}`);
         this.getRouter().navigate('#Admin/fieldManager/scope=' + scope, {trigger: false});
 
+		logger.debug(`openScope(scope=${scope}): scope → ${scope}`);
         Espo.Ui.notifyWait();
 
         this.createView('content', 'views/admin/field-manager/list', {
@@ -131,6 +143,7 @@ class IndexFieldManagerView extends View {
 
             $(window).scrollTop(0);
         });
+		logger.info(`<<< Exiting openScope(scope=${scope})`);
     }
 
     /**
@@ -138,18 +151,24 @@ class IndexFieldManagerView extends View {
      * @return {import('./header').default}
      */
     getHeaderView() {
+		logger.info('>>> Entering getHeaderView()');
+		logger.info('<<< Exiting getHeaderView()');
         return this.getView('header');
     }
 
     openField(scope, field) {
+		logger.info(`>>> Entering openField(scope=${scope},field=${field})`);
         this.scope = scope;
         this.field = field;
 
+		logger.debug(`openField(scope=${scope},field=${field}): this.scope → ${this.scope}`);
         this.getHeaderView().setField(field);
 
+		logger.debug(`openField(scope=${scope},field=${field}): this.field → ${this.field}`);
         this.getRouter()
             .navigate('#Admin/fieldManager/scope=' + scope + '&field=' + field, {trigger: false});
 
+		logger.debug(`openField(scope=${scope},field=${field}): scope → ${scope}`);
         Espo.Ui.notifyWait();
 
         this.createView('content', 'views/admin/field-manager/edit', {
@@ -158,6 +177,7 @@ class IndexFieldManagerView extends View {
             field: field,
         }, (view) => {
             view.render();
+			logger.debug(`openField(scope=${scope},field=${field}): field → ${field}`);
 
             Espo.Ui.notify(false);
 
@@ -175,12 +195,15 @@ class IndexFieldManagerView extends View {
      * @param {string} type
      */
     createField(scope, type) {
+		logger.info(`>>> Entering createField(scope=${scope},type=${type})`);
         this.scope = scope;
         this.type = type;
 
+		logger.debug(`createField(scope=${scope},type=${type}): this.scope → ${this.scope}`);
         this.getRouter()
             .navigate('#Admin/fieldManager/scope=' + scope + '&type=' + type + '&create=true', {trigger: false});
 
+		logger.debug(`createField(scope=${scope},type=${type}): this.type → ${this.type}`);
         Espo.Ui.notifyWait();
 
         this.createView('content', 'views/admin/field-manager/edit', {
@@ -189,6 +212,7 @@ class IndexFieldManagerView extends View {
             type: type,
         }, view => {
             view.render();
+			logger.debug(`createField(scope=${scope},type=${type}): type → ${type}`);
 
             Espo.Ui.notify(false);
             $(window).scrollTop(0);
@@ -205,6 +229,7 @@ class IndexFieldManagerView extends View {
                 const message = this.translate('fieldCreatedAddToLayouts', 'messages', 'FieldManager')
                     .replace('{link}', `#Admin/layouts/scope=${this.scope}&em=true`);
 
+				logger.debug(`createField(scope=${scope},type=${type}): scope → ${scope}`);
                 setTimeout(() => {
                     Espo.Ui.notify(message, 'success', undefined, {closeButton: true});
                 }, 100);
@@ -213,11 +238,15 @@ class IndexFieldManagerView extends View {
     }
 
     renderDefaultPage() {
+		logger.info('>>> Entering renderDefaultPage()');
         $('#fields-content').html(this.translate('selectEntityType', 'messages', 'Admin'));
+		logger.info('<<< Exiting renderDefaultPage()');
     }
 
     updatePageTitle() {
+		logger.info('>>> Entering updatePageTitle()');
         this.setPageTitle(this.getLanguage().translate('Field Manager', 'labels', 'Admin'));
+		logger.info('<<< Exiting updatePageTitle()');
     }
 }
 

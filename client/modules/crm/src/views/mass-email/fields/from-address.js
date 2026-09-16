@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -31,6 +32,7 @@ define('crm:views/mass-email/fields/from-address', ['views/fields/varchar'], fun
     return Dep.extend({
 
         setup: function () {
+			logger.info('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
             if (this.model.isNew() && !this.model.has('fromAddress')) {
@@ -39,6 +41,7 @@ define('crm:views/mass-email/fields/from-address', ['views/fields/varchar'], fun
 
             if (this.model.isNew() && !this.model.has('fromName')) {
                 this.model.set('fromName', this.getConfig().get('outboundEmailFromName'));
+				logger.info('<<< Exiting setup()');
             }
         },
     });

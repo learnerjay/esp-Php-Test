@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ArrayFieldView from 'views/fields/array';
+const logger = console;
 
 class EntityManagerPrimaryFiltersFieldView extends ArrayFieldView {
 
@@ -63,7 +64,9 @@ class EntityManagerPrimaryFiltersFieldView extends ArrayFieldView {
 
     // noinspection JSCheckFunctionSignatures
     data() {
+		logger.info('>>> Entering data()');
         // noinspection JSValidateTypes
+		logger.info('<<< Exiting data()');
         return {
             ...super.data(),
             dateList: this.getValuesItems(),
@@ -72,11 +75,15 @@ class EntityManagerPrimaryFiltersFieldView extends ArrayFieldView {
 
     constructor(options) {
         super(options);
+		logger.info(`>>> Entering constructor(options=${options})`);
 
         this.targetEntityType = options.targetEntityType;
+		logger.debug(`constructor(options=${options}): this.targetEntityType → ${this.targetEntityType}`);
     }
 
     getValuesItems() {
+		logger.info('>>> Entering getValuesItems()');
+		logger.info('<<< Exiting getValuesItems()');
         return (this.model.get(this.name) || []).map(/** string */item => {
             return {
                 name: item,
@@ -86,9 +93,11 @@ class EntityManagerPrimaryFiltersFieldView extends ArrayFieldView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.addActionHandler('copyToClipboard', (e, target) => this.copyToClipboard(target.dataset.name));
+		logger.info('<<< Exiting setup()');
     }
 
     /**
@@ -96,14 +105,17 @@ class EntityManagerPrimaryFiltersFieldView extends ArrayFieldView {
      * @param {string} name
      */
     copyToClipboard(name) {
+		logger.info(`>>> Entering copyToClipboard(name=${name})`);
         const urlPart = `#${this.targetEntityType}/list/primaryFilter=${name}`;
 
         navigator.clipboard.writeText(urlPart).then(() => {
             const msg = this.translate('urlHashCopiedToClipboard', 'messages', 'EntityManager')
                 .replace('{name}', name);
 
+			logger.debug(`copyToClipboard(name=${name}): msg → ${msg}`);
             Espo.Ui.notify(msg, 'success', undefined, {closeButton: true});
         });
+		logger.info(`<<< Exiting copyToClipboard(name=${name})`);
     }
 }
 

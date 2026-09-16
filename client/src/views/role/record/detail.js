@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import DetailRecordView from 'views/record/detail';
+const logger = console;
 
 export default class RoleDetailRecordView extends DetailRecordView {
 
@@ -38,11 +39,13 @@ export default class RoleDetailRecordView extends DetailRecordView {
     stickButtonsContainerAllTheWay = true
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.createView('extra', this.tableView, {
             selector: '.extra',
             model: this.model,
         });
+		logger.info('<<< Exiting setup()');
     }
 }

@@ -27,14 +27,17 @@
  ************************************************************************/
 
 import RelationshipRowActionsView from 'views/record/row-actions/relationship';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class UserRelationshipFollowersRowActionsView extends RelationshipRowActionsView {
 
     getActionList() {
+		logger.info('>>> Entering getActionList()');
         const list = [];
 
         const model = /** @type {import('models/user').default} */this.model;
+		logger.debug(`getActionList(): model → ${model}`);
 
         list.push({
             action: 'quickView',
@@ -60,6 +63,7 @@ export default class UserRelationshipFollowersRowActionsView extends Relationshi
             });
         }
 
+		logger.info('<<< Exiting getActionList()');
         return list;
     }
 }

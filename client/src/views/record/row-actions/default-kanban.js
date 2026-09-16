@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import DefaultRowActionsView from 'views/record/row-actions/default';
+const logger = console;
 
 class DefaultKanbanRowActionsView extends DefaultRowActionsView {
 
     getActionList() {
+		logger.info('>>> Entering getActionList()');
         const list = [{
             action: 'quickView',
             label: 'View',
@@ -80,6 +82,7 @@ class DefaultKanbanRowActionsView extends DefaultRowActionsView {
             });
         }
 
+		logger.info('<<< Exiting getActionList()');
         return list;
     }
 }

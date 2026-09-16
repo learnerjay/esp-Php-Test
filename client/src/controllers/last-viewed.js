@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import RecordController from 'controllers/record';
+const logger = console;
 
 class LastViewedController extends RecordController {
 
     entityType = 'ActionHistoryRecord'
 
     checkAccess(action) {
+		logger.info(`>>> Entering checkAccess(action=${action})`);
+		logger.info(`<<< Exiting checkAccess(action=${action})`);
         return this.getAcl().check(this.entityType, action);
     }
 }

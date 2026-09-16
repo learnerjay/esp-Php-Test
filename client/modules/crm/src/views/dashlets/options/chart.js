@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -31,17 +32,21 @@ define('crm:views/dashlets/options/chart', ['views/dashlets/options/base'], func
     return Dep.extend({
 
         setupBeforeFinal: function () {
+			logger.info('>>> Entering setupBeforeFinal()');
             this.listenTo(this.model, 'change:dateFilter', this.controlDateFilter);
             this.controlDateFilter();
+			logger.info('<<< Exiting setupBeforeFinal()');
         },
 
         controlDateFilter: function () {
+			logger.info('>>> Entering controlDateFilter()');
             if (this.model.get('dateFilter') === 'between') {
                 this.showField('dateFrom');
                 this.showField('dateTo');
             } else {
                 this.hideField('dateFrom');
                 this.hideField('dateTo');
+				logger.info('<<< Exiting controlDateFilter()');
             }
         },
     });

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ListRecordView from 'views/record/list';
+const logger = console;
 
 export default class extends ListRecordView {
 
@@ -39,8 +40,10 @@ export default class extends ListRecordView {
 
     // noinspection JSUnusedGlobalSymbols
     actionMoveUp(data) {
+		logger.info(`>>> Entering actionMoveUp(data=${data})`);
         const model = this.collection.get(data.id);
 
+		logger.debug(`actionMoveUp(data=${data}): model → ${model}`);
         if (!model) {
             return;
         }
@@ -55,12 +58,15 @@ export default class extends ListRecordView {
             .then(() => {
                 this.collection.fetch();
             });
+			const _start_actionMoveUp_41 = Date.now();
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionMoveDown(data) {
+		logger.info(`>>> Entering actionMoveDown(data=${data})`);
         const model = this.collection.get(data.id);
 
+		logger.debug(`actionMoveDown(data=${data}): model → ${model}`);
         if (!model) {
             return;
         }
@@ -75,5 +81,6 @@ export default class extends ListRecordView {
             .then(() => {
                 this.collection.fetch();
             });
+			logger.info(`<<< Exiting actionMoveDown(data=${data})`);
     }
 }

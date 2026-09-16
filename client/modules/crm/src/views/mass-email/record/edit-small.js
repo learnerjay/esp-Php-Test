@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -32,8 +33,10 @@ define('crm:views/mass-email/record/edit-small',
     return Dep.extend({
 
         setup: function () {
+			logger.info('>>> Entering setup()');
             Dep.prototype.setup.call(this);
             Edit.prototype.initFieldsControl.call(this);
+			logger.info('<<< Exiting setup()');
         },
     });
 });

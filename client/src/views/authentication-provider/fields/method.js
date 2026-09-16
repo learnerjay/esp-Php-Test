@@ -27,17 +27,22 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         /** @var {Object.<string, Object.<string, *>>} defs */
         const defs = this.getMetadata().get(['authenticationMethods']) || {};
+		logger.debug(`setupOptions(): defs → ${defs}`);
 
         const options = Object.keys(defs)
             .filter(item => {
                 /** @var {Record} */
                 const data = defs[item].provider || {};
+				logger.debug(`setupOptions(): options → ${options}`);
+				logger.debug(`setupOptions(): data → ${data}`);
 
                 return data.isAvailable;
             });
@@ -45,5 +50,6 @@ export default class extends EnumFieldView {
         options.unshift('');
 
         this.params.options = options;
+		logger.info('<<< Exiting setupOptions()');
     }
 }

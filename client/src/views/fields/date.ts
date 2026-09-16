@@ -37,6 +37,7 @@ import BaseFieldView, {
 import moment from 'moment';
 import Datepicker from 'ui/datepicker';
 import JQuery from 'jquery'
+const logger = console;
 
 const $ = JQuery;
 
@@ -146,6 +147,7 @@ class DateFieldView<
     protected useNumericFormat: boolean
 
     protected setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         if (this.getConfig().get('fiscalYearShift')) {
@@ -178,9 +180,11 @@ class DateFieldView<
         }
 
         this.useNumericFormat = this.getConfig().get('readableDateFormatDisabled') || this.params.useNumericFormat;
+		logger.info('<<< Exiting setup()');
     }
 
     protected data() {
+		logger.info('>>> Entering data()');
         const data = super.data();
 
         data.dateValue = this.getDateStringValue();
@@ -194,7 +198,9 @@ class DateFieldView<
 
         if (this.isSearchMode()) {
             const value = this.getSearchParamsData().value || this.searchParams?.dateValue;
+			logger.debug(`data(): value → ${value}`);
             const valueTo = this.getSearchParamsData().valueTo || this.searchParams?.dateValueTo;
+			logger.debug(`data(): valueTo → ${valueTo}`);
 
             data.dateValue = this.getDateTime().toDisplayDate(value);
             data.dateValueTo = this.getDateTime().toDisplayDate(valueTo);
@@ -213,10 +219,12 @@ class DateFieldView<
         }
 
         // noinspection JSValidateTypes
+		logger.info('<<< Exiting data()');
         return data;
     }
 
     setupSearch() {
+		logger.info('>>> Entering setupSearch()');
         this.addHandler('change', 'select.search-type', (_e, target) => {
             this.handleSearchType((target as HTMLSelectElement).value);
 
@@ -224,9 +232,11 @@ class DateFieldView<
         });
 
         this.addHandler('change', 'input.number', () => this.trigger('change'));
+		logger.info('<<< Exiting setupSearch()');
     }
 
     protected stringifyDateValue(value: any): string | null {
+		logger.info(`>>> Entering stringifyDateValue(value=${value})`);
         if (!value) {
             if (
                 this.mode === this.MODE_EDIT ||
@@ -245,6 +255,7 @@ class DateFieldView<
             this.mode === this.MODE_DETAIL ||
             this.mode === this.MODE_LIST_LINK
         ) {
+		logger.info(`<<< Exiting stringifyDateValue(value=${value})`);
             return this.convertDateValueForDetail(value);
         }
 
@@ -252,19 +263,26 @@ class DateFieldView<
     }
 
     protected convertDateValueForDetail(value: any): string | null {
+		logger.info(`>>> Entering convertDateValueForDetail(value=${value})`);
         if (this.useNumericFormat) {
             return this.getDateTime().toDisplayDate(value);
         }
 
         const timezone = this.getDateTime().getTimeZone();
+		logger.debug(`convertDateValueForDetail(value=${value}): timezone → ${timezone}`);
         const internalDateTimeFormat = this.getDateTime().internalDateTimeFormat;
+		logger.debug(`convertDateValueForDetail(value=${value}): internalDateTimeFormat → ${internalDateTimeFormat}`);
         const readableFormat = this.getDateTime().getReadableDateFormat();
+		logger.debug(`convertDateValueForDetail(value=${value}): readableFormat → ${readableFormat}`);
         const valueWithTime = value + ' 00:00:00';
+		logger.debug(`convertDateValueForDetail(value=${value}): valueWithTime → ${valueWithTime}`);
 
         // @ts-ignore
         const today = moment.tz(timezone).startOf('day');
+		logger.debug(`convertDateValueForDetail(value=${value}): today → ${today}`);
         // @ts-ignore
         let dateTime = moment.tz(valueWithTime, internalDateTimeFormat, timezone);
+		logger.debug(`convertDateValueForDetail(value=${value}): dateTime → ${dateTime}`);
 
         const temp = today.clone();
 
@@ -293,25 +311,31 @@ class DateFieldView<
             return dateTime.format(readableFormat);
         }
 
+		logger.info(`<<< Exiting convertDateValueForDetail(value=${value})`);
         return dateTime.format(readableFormat + ', YYYY');
     }
 
     protected getDateStringValue(): string | -1 | null {
+		logger.info('>>> Entering getDateStringValue()');
         if (this.mode === this.MODE_DETAIL && !this.model.has(this.name)) {
             return -1;
         }
 
         const value = this.model.get(this.name);
 
+		logger.debug(`getDateStringValue(): value → ${value}`);
+		logger.info('<<< Exiting getDateStringValue()');
         return this.stringifyDateValue(value);
     }
 
     protected getStartDateForDatePicker(): string | undefined {
+		logger.info('>>> Entering getStartDateForDatePicker()');
         if (!this.isEditMode() || !this.params.after) {
             return undefined;
         }
 
         let date = this.model.attributes[this.params.after];
+		logger.debug(`getStartDateForDatePicker(): date → ${date}`);
 
         if (date == null) {
             return undefined;
@@ -324,10 +348,12 @@ class DateFieldView<
             return date;
         }
 
+		logger.info('<<< Exiting getStartDateForDatePicker()');
         return this.getDateTime().toDisplayDate(date);
     }
 
     protected afterRender() {
+		logger.info('>>> Entering afterRender()');
         if (this.isEditMode() || this.isSearchMode()) {
             this.mainInputElement = this.element?.querySelector(`[data-name="${this.name}"]`);
 
@@ -342,6 +368,7 @@ class DateFieldView<
 
             this.datepicker = null;
 
+			logger.debug(`afterRender(): this.datepicker → ${this.datepicker}`);
             if (this.mainInputElement instanceof HTMLInputElement) {
                 this.datepicker = new Datepicker(this.mainInputElement, {
                     ...options,
@@ -351,6 +378,7 @@ class DateFieldView<
 
             if (this.isSearchMode()) {
                 const additionalGroup = this.element?.querySelector('.input-group.additional') as HTMLElement | null;
+				logger.debug(`afterRender(): additionalGroup → ${additionalGroup}`);
 
                 if (additionalGroup) {
                     new Datepicker(additionalGroup, options)
@@ -361,6 +389,7 @@ class DateFieldView<
             }
 
             const button = this.mainInputElement?.parentNode?.querySelector('button.date-picker-btn');
+			logger.debug(`afterRender(): button → ${button}`);
 
             if (button instanceof HTMLElement) {
                 button.addEventListener('click', () => this.datepicker?.show());
@@ -368,8 +397,10 @@ class DateFieldView<
 
             if (this.isSearchMode()) {
                 const type = this.fetchSearchType();
+				logger.debug(`afterRender(): type → ${type}`);
 
                 this.handleSearchType(type);
+				logger.info('<<< Exiting afterRender()');
             }
         }
     }
@@ -379,8 +410,10 @@ class DateFieldView<
      * @param {string} selector
      */
     initDatePickerEventHandlers(selector: string) {
+		logger.info(`>>> Entering initDatePickerEventHandlers(selector=${selector})`);
         const input = this.element?.querySelector(selector);
 
+		logger.debug(`initDatePickerEventHandlers(selector=${selector}): input → ${input}`);
         if (!(input instanceof HTMLInputElement)) {
             return;
         }
@@ -394,13 +427,18 @@ class DateFieldView<
                 }
             }
         });
+		logger.info(`<<< Exiting initDatePickerEventHandlers(selector=${selector})`);
     }
 
     protected handleSearchType(type: string) {
+		logger.info(`>>> Entering handleSearchType(type=${type})`);
         const primary = this.element?.querySelector('div.primary');
         const additional = this.element?.querySelector('div.additional');
+		logger.debug(`handleSearchType(type=${type}): primary → ${primary}`);
+		logger.debug(`handleSearchType(type=${type}): additional → ${additional}`);
         const additionalNumber = this.element?.querySelector('div.additional-number');
 
+		logger.debug(`handleSearchType(type=${type}): additionalNumber → ${additionalNumber}`);
         primary?.classList.add('hidden');
         additional?.classList.add('hidden');
         additionalNumber?.classList.add('hidden');
@@ -420,37 +458,52 @@ class DateFieldView<
         if (this.searchWithRangeTypeList.includes(type)) {
             additional?.classList.remove('hidden');
         }
+		logger.info(`<<< Exiting handleSearchType(type=${type})`);
     }
 
     protected parseDate(string: string): string | -1 {
+		logger.info(`>>> Entering parseDate(string=${string})`);
+		logger.info(`<<< Exiting parseDate(string=${string})`);
         return this.getDateTime().fromDisplayDate(string);
     }
 
     protected parse(string: string): string | -1 | null {
+		logger.info(`>>> Entering parse(string=${string})`);
         if (!string) {
             return null;
         }
 
+		logger.info(`<<< Exiting parse(string=${string})`);
         return this.parseDate(string);
     }
 
     fetch(): Record<string, any> {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_437 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_437} ms`);
         const data = {} as Record<string, any>;
 
         data[this.name] = this.parse(this.mainInputElement?.value ?? '');
 
+		logger.info('<<< Exiting fetch()');
         return data;
     }
 
     fetchSearch(): Record<string, any> | null  {
+		logger.info('>>> Entering fetchSearch()');
         const type = this.fetchSearchType();
 
+		logger.debug(`fetchSearch(): type → ${type}`);
         if (this.searchWithRangeTypeList.includes(type)) {
             const inputFrom = this.element?.querySelector('input.filter-from');
+			logger.debug(`fetchSearch(): inputFrom → ${inputFrom}`);
             const inputTo = this.element?.querySelector('input.filter-to');
+			logger.debug(`fetchSearch(): inputTo → ${inputTo}`);
 
             const valueFrom = inputFrom instanceof HTMLInputElement ? this.parseDate(inputFrom.value) : undefined;
+			logger.debug(`fetchSearch(): valueFrom → ${valueFrom}`);
             const valueTo = inputTo instanceof HTMLInputElement ? this.parseDate(inputTo.value) : undefined;
+			logger.debug(`fetchSearch(): valueTo → ${valueTo}`);
 
             if (!valueFrom || !valueTo) {
                 return null;
@@ -480,8 +533,10 @@ class DateFieldView<
 
         if (this.searchWithPrimaryTypeList.includes(type)) {
             const input = this.element?.querySelector(`[data-name="${this.name}"]`);
+			logger.debug(`fetchSearch(): input → ${input}`);
 
             const value = input instanceof HTMLInputElement ? this.parseDate(input.value) : undefined;
+			logger.debug(`fetchSearch(): value → ${value}`);
 
             if (!value) {
                 return null;
@@ -505,6 +560,7 @@ class DateFieldView<
             };
         }
 
+		logger.info('<<< Exiting fetchSearch()');
         return {
             type: type,
             date: true,
@@ -512,10 +568,13 @@ class DateFieldView<
     }
 
     protected getSearchType(): string | null {
+		logger.info('>>> Entering getSearchType()');
+		logger.info('<<< Exiting getSearchType()');
         return this.getSearchParamsData().type ?? this.searchParams?.typeFront ?? this.searchParams?.type ?? null;
     }
 
     validateRequired() {
+		logger.info('>>> Entering validateRequired()');
         if (!this.isRequired()) {
             return false;
         }
@@ -524,28 +583,34 @@ class DateFieldView<
             const msg = this.translate('fieldIsRequired', 'messages')
                 .replace('{field}', this.getLabelText());
 
+			logger.debug(`validateRequired(): msg → ${msg}`);
             this.showValidationMessage(msg);
 
             return true;
         }
 
+		logger.info('<<< Exiting validateRequired()');
         return false;
     }
 
     // noinspection JSUnusedGlobalSymbols
     validateDate() {
+		logger.info('>>> Entering validateDate()');
         if (this.model.get(this.name) === -1) {
             const msg = this.translate('fieldShouldBeDate', 'messages')
                 .replace('{field}', this.getLabelText());
 
+			logger.debug(`validateDate(): msg → ${msg}`);
             this.showValidationMessage(msg);
 
+			logger.info('<<< Exiting validateDate()');
             return true;
         }
     }
 
     // noinspection JSUnusedGlobalSymbols
     validateAfter() {
+		logger.info('>>> Entering validateAfter()');
         const field = this.params.after;
 
         if (!field) {
@@ -553,14 +618,18 @@ class DateFieldView<
         }
 
         const value = this.model.get(this.name);
+		logger.debug(`validateAfter(): value → ${value}`);
         const otherValue = this.model.get(field);
+		logger.debug(`validateAfter(): otherValue → ${otherValue}`);
 
         if (!(value && otherValue)) {
             return false;
         }
 
         const unix = moment(value).unix();
+		logger.debug(`validateAfter(): unix → ${unix}`);
         const otherUnix = moment(otherValue).unix();
+		logger.debug(`validateAfter(): otherUnix → ${otherUnix}`);
 
         if (this.params.afterOrEqual && unix === otherUnix) {
             return false;
@@ -574,16 +643,19 @@ class DateFieldView<
                 .replace('{field}', this.getLabelText())
                 .replace('{otherField}', otherFieldLabelText);
 
+			logger.debug(`validateAfter(): msg → ${msg}`);
             this.showValidationMessage(msg);
 
             return true;
         }
 
+		logger.info('<<< Exiting validateAfter()');
         return false;
     }
 
     // noinspection JSUnusedGlobalSymbols
     validateBefore() {
+		logger.info('>>> Entering validateBefore()');
         const field = this.params.before;
 
         if (!field) {
@@ -591,7 +663,9 @@ class DateFieldView<
         }
 
         const value = this.model.get(this.name);
+		logger.debug(`validateBefore(): value → ${value}`);
         const otherValue = this.model.get(field);
+		logger.debug(`validateBefore(): otherValue → ${otherValue}`);
 
         if (!(value && otherValue)) {
             return;
@@ -602,8 +676,10 @@ class DateFieldView<
                 .replace('{field}', this.getLabelText())
                 .replace('{otherField}', this.translate(field, 'fields', this.entityType));
 
+			logger.debug(`validateBefore(): msg → ${msg}`);
             this.showValidationMessage(msg);
 
+			logger.info('<<< Exiting validateBefore()');
             return true;
         }
     }
@@ -612,6 +688,7 @@ class DateFieldView<
      * @since 9.2.0
      */
     protected onAfterChange() {
+		logger.info('>>> Entering onAfterChange()');
         const after = this.params.after as string;
 
         const from = this.model.attributes[after] as string | undefined;
@@ -627,6 +704,7 @@ class DateFieldView<
         ) {
             this.model.set(this.name, from);
         }
+		logger.info('<<< Exiting onAfterChange()');
     }
 }
 

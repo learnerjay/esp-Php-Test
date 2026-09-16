@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import SidePanelView from 'views/record/panels/side';
+const logger = console;
 
 export default class extends SidePanelView {
 
     setupFields() {
+		logger.info('>>> Entering setupFields()');
         super.setupFields();
 
         this.fieldList.push({
@@ -54,12 +56,14 @@ export default class extends SidePanelView {
 
         this.listenTo(this.model, 'change:icsEventData', this.controlEventField, this);
         this.listenTo(this.model, 'change:createdEventId', this.controlEventField, this);
+		logger.info('<<< Exiting setupFields()');
     }
 
     /**
      * @private
      */
     controlEventField() {
+		logger.info('>>> Entering controlEventField()');
         if (!this.model.get('icsEventData')) {
             this.recordViewObject.hideField('createEvent');
             this.recordViewObject.showField('createdEvent');
@@ -68,6 +72,7 @@ export default class extends SidePanelView {
         }
 
         const eventData = this.model.get('icsEventData');
+		logger.debug(`controlEventField(): eventData → ${eventData}`);
 
         if (eventData.createdEvent) {
             this.recordViewObject.hideField('createEvent');
@@ -85,5 +90,6 @@ export default class extends SidePanelView {
 
         this.recordViewObject.hideField('createEvent');
         this.recordViewObject.showField('createdEvent');
+		logger.info('<<< Exiting controlEventField()');
     }
 }

@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import MultiEnumFieldView from 'views/fields/multi-enum';
+const logger = console;
 
 class NotActualOptionsFieldView extends MultiEnumFieldView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.params.options = Espo.Utils.clone(this.model.get('options')) || [];
@@ -40,6 +42,7 @@ class NotActualOptionsFieldView extends MultiEnumFieldView {
 
             this.reRender();
         });
+		logger.info('<<< Exiting setup()');
     }
 }
 

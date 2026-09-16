@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 /**
  * @module views/record/row-actions/actions
@@ -89,16 +90,23 @@ class DefaultRowActionsView extends View {
      */
     constructor(options) {
         super(options);
+		logger.info(`>>> Entering constructor(options=${options})`);
 
         this.options = options;
+		logger.debug(`constructor(options=${options}): this.options → ${this.options}`);
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.options.acl = this.options.acl || {};
         this.scope = this.options.scope || this.model.entityType;
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
+		logger.debug(`setup(): this.additionalActionDataList → ${this.additionalActionDataList}`);
+		logger.debug(`setup(): this.handlers → ${this.handlers}`);
         // noinspection JSValidateTypes
         this.handlers = this.options.rowActionHandlers || {};
+		logger.info('<<< Exiting setup()');
 
         /** @type {module:views/record/row-actions/actions~item[]} */
         this.additionalActionDataList = [];
@@ -106,6 +114,7 @@ class DefaultRowActionsView extends View {
         this.setupAdditionalActions();
 
         const handleReRender = (/** Record */o) => {
+			logger.info('>>> Entering handleReRender()');
             if (o.keepRowActions) {
                 return;
             }
@@ -117,6 +126,7 @@ class DefaultRowActionsView extends View {
             }
 
             this.reRender({buffer: true});
+			logger.info('<<< Exiting handleReRender()');
         };
 
         this.listenTo(this.model, 'change', (m, /** Record */o) => handleReRender(o));
@@ -140,9 +150,11 @@ class DefaultRowActionsView extends View {
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.menuIsShown = false;
 
         const $dd = this.$el.find('button[data-toggle="dropdown"]').parent();
+		logger.debug(`afterRender(): this.menuIsShown → ${this.menuIsShown}`);
 
         let isChecked = false;
 
@@ -168,6 +180,7 @@ class DefaultRowActionsView extends View {
             this.menuIsShown = false;
             this.trigger('menu-hidden');
         });
+		logger.info('<<< Exiting afterRender()');
     }
 
     /**
@@ -176,6 +189,7 @@ class DefaultRowActionsView extends View {
      * @return {import('views/record/list').RowAction[]}
      */
     getActionList() {
+		logger.info('>>> Entering getActionList()');
         /** @type {import('views/record/list').RowAction[]} */
         const list = [{
             action: 'quickView',
@@ -215,6 +229,7 @@ class DefaultRowActionsView extends View {
             });
         }
 
+		logger.info('<<< Exiting getActionList()');
         return list;
     }
 
@@ -225,6 +240,7 @@ class DefaultRowActionsView extends View {
      * @return {import('views/record/list').RowAction[]}
      */
     getAdditionalActionList() {
+		logger.info('>>> Entering getAdditionalActionList()');
         const list = [];
 
         this.additionalActionDataList.forEach(item => {
@@ -252,14 +268,18 @@ class DefaultRowActionsView extends View {
             });
         });
 
+		logger.info('<<< Exiting getAdditionalActionList()');
         return list;
     }
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.debug(`data(): this.lastActionList → ${this.lastActionList}`);
         /** @type {Array<module:views/record/row-actions/actions~item[]>} */
         const dropdownGroups = [];
 
         const actionList = this.getActionList();
+		logger.debug(`data(): actionList → ${actionList}`);
 
         this.lastActionList = actionList;
 
@@ -286,6 +306,7 @@ class DefaultRowActionsView extends View {
             dropdownItemList.push(false);
         });
 
+		logger.info('<<< Exiting data()');
         return {
             acl: this.options.acl,
             actionList: dropdownItemList,
@@ -294,6 +315,7 @@ class DefaultRowActionsView extends View {
     }
 
     setupAdditionalActions() {
+		logger.info('>>> Entering setupAdditionalActions()');
         const list = this.options.additionalActionList;
 
         if (!list) {
@@ -301,6 +323,7 @@ class DefaultRowActionsView extends View {
         }
 
         const defs = this.getMetadata().get(`clientDefs.${this.scope}.rowActionDefs`) || {};
+		logger.debug(`setupAdditionalActions(): defs → ${defs}`);
 
         list.forEach(action => {
             /**
@@ -326,6 +349,7 @@ class DefaultRowActionsView extends View {
                 iconClass: itemDefs.iconClass,
             });
         });
+		logger.info('<<< Exiting setupAdditionalActions()');
     }
 
     /**
@@ -335,10 +359,12 @@ class DefaultRowActionsView extends View {
      * @since 9.0.0
      */
     checkAccess(action) {
+		logger.info(`>>> Entering checkAccess(action=${action})`);
         if (typeof this.options.acl[action] === 'boolean') {
             return this.options.acl[action];
         }
 
+		logger.info(`<<< Exiting checkAccess(action=${action})`);
         return this.getAcl().checkModel(this.model, action);
     }
 }

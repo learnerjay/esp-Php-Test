@@ -27,12 +27,14 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 class EmailSubjectFieldView extends VarcharFieldView {
 
     listLinkTemplate = 'email/fields/subject/list-link'
 
     data() {
+		logger.info('>>> Entering data()');
         const data = super.data();
 
         data.isRead = (this.model.get('sentById') === this.getUser().id) || this.model.get('isRead');
@@ -83,14 +85,19 @@ class EmailSubjectFieldView extends VarcharFieldView {
             }
         }
 
+		logger.info('<<< Exiting data()');
         return data;
     }
 
     getValueForDisplay() {
+		logger.info('>>> Entering getValueForDisplay()');
+		logger.info('<<< Exiting getValueForDisplay()');
         return this.model.get('name');
     }
 
     getAttributeList() {
+		logger.info('>>> Entering getAttributeList()');
+		logger.info('<<< Exiting getAttributeList()');
         return [
             'name',
             'subject',
@@ -104,6 +111,7 @@ class EmailSubjectFieldView extends VarcharFieldView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.events['click [data-action="showAttachments"]'] = e => {
@@ -115,19 +123,25 @@ class EmailSubjectFieldView extends VarcharFieldView {
         this.listenTo(this.model, 'change:isRead change:isImportant change:groupStatusFolder', () => {
             if (this.mode === this.MODE_LIST || this.mode === this.MODE_LIST_LINK) {
                 this.reRender();
+				logger.info('<<< Exiting setup()');
             }
         });
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
         const data = super.fetch();
 
+		const _start_fetch_122 = Date.now();
         data.name = data.subject;
 
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_122} ms`);
+		logger.info('<<< Exiting fetch()');
         return data;
     }
 
     showAttachments() {
+		logger.info('>>> Entering showAttachments()');
         Espo.Ui.notifyWait();
 
         this.createView('dialog', 'views/email/modals/attachments', {model: this.model})
@@ -136,6 +150,7 @@ class EmailSubjectFieldView extends VarcharFieldView {
 
                 Espo.Ui.notify(false);
             });
+			logger.info('<<< Exiting showAttachments()');
     }
 }
 

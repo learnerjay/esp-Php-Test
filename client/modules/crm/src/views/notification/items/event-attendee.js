@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -45,10 +46,13 @@ define('crm:views/notification/items/event-attendee', ['views/notification/items
         `,
 
         setup: function () {
+			logger.info('>>> Entering setup()');
             let data = this.model.get('data') || {};
 
+			logger.debug(`setup(): data → ${data}`);
             this.userId = data.userId;
 
+			logger.debug(`setup(): this.userId → ${this.userId}`);
             this.messageData['entityType'] = this.translateEntityType(data.entityType);
 
             this.messageData['entity'] =
@@ -66,6 +70,7 @@ define('crm:views/notification/items/event-attendee', ['views/notification/items
                     .text(data.userName);
 
             this.createMessage();
+			logger.info('<<< Exiting setup()');
         },
     });
 });

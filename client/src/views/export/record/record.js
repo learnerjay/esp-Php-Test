@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import EditForModalRecordView from 'views/record/edit-for-modal';
+const logger = console;
 
 class ExportRecordView extends EditForModalRecordView {
 
@@ -39,12 +40,16 @@ class ExportRecordView extends EditForModalRecordView {
 
 
     setupBeforeFinal() {
+		logger.info('>>> Entering setupBeforeFinal()');
         this.formatList = this.options.formatList;
         this.scope = this.options.scope;
 
+		logger.debug(`setupBeforeFinal(): this.formatList → ${this.formatList}`);
         const fieldsData = this.getExportFieldsData();
+		logger.debug(`setupBeforeFinal(): fieldsData → ${fieldsData}`);
 
         this.setupExportFieldDefs(fieldsData);
+		logger.debug(`setupBeforeFinal(): this.scope → ${this.scope}`);
         this.setupExportLayout(fieldsData);
         this.setupExportDynamicLogic();
 
@@ -55,9 +60,11 @@ class ExportRecordView extends EditForModalRecordView {
         this.listenTo(this.model, 'change:exportAllFields', () => this.controlAllFields());
 
         super.setupBeforeFinal();
+		logger.info('<<< Exiting setupBeforeFinal()');
     }
 
     setupExportFieldDefs(fieldsData) {
+		logger.info(`>>> Entering setupExportFieldDefs(fieldsData=${fieldsData})`);
         const fieldDefs = {
             format: {
                 type: 'enum',
@@ -75,13 +82,16 @@ class ExportRecordView extends EditForModalRecordView {
 
         this.customParams = {};
 
+		logger.debug(`setupExportFieldDefs(fieldsData=${fieldsData}): this.customParams → ${this.customParams}`);
         this.formatList.forEach(format => {
             const fields = this.getFormatParamsDefs(format).fields || {};
+			logger.debug(`setupExportFieldDefs(fieldsData=${fieldsData}): fields → ${fields}`);
 
             this.customParams[format] = [];
 
             for (const name in fields) {
                 const newName = this.modifyParamName(format, name);
+				logger.debug(`setupExportFieldDefs(fieldsData=${fieldsData}): newName → ${newName}`);
 
                 this.customParams[format].push(name);
 
@@ -90,9 +100,11 @@ class ExportRecordView extends EditForModalRecordView {
         });
 
         this.model.setDefs({fields: fieldDefs});
+		logger.info(`<<< Exiting setupExportFieldDefs(fieldsData=${fieldsData})`);
     }
 
     setupExportLayout(fieldsData) {
+		logger.info(`>>> Entering setupExportLayout(fieldsData=${fieldsData})`);
         this.detailLayout = [];
 
         const mainPanel = {
@@ -120,6 +132,7 @@ class ExportRecordView extends EditForModalRecordView {
 
         this.formatList.forEach(format => {
             const rows = this.getFormatParamsDefs(format).layout || [];
+			logger.debug(`setupExportLayout(fieldsData=${fieldsData}): rows → ${rows}`);
 
             rows.forEach(row => {
                 row.forEach(item => {
@@ -135,15 +148,19 @@ class ExportRecordView extends EditForModalRecordView {
     }
 
     setupExportDynamicLogic() {
+		logger.info('>>> Entering setupExportDynamicLogic()');
         this.dynamicLogicDefs = {
             fields: {},
         };
 
+		logger.debug(`setupExportDynamicLogic(): this.dynamicLogicDefs → ${this.dynamicLogicDefs}`);
         this.formatList.forEach(format => {
             const defs = this.getFormatParamsDefs(format).dynamicLogic || {};
+			logger.debug(`setupExportDynamicLogic(): defs → ${defs}`);
 
             this.customParams[format].forEach(param => {
                 const logic = defs[param] || {};
+				logger.debug(`setupExportDynamicLogic(): logic.visible → ${logic.visible}`);
 
                 if (!logic.visible) {
                     logic.visible = {};
@@ -171,6 +188,8 @@ class ExportRecordView extends EditForModalRecordView {
      * @return {string[]}
      */
     getFormatParamList(format) {
+		logger.info(`>>> Entering getFormatParamList(format=${format})`);
+		logger.info(`<<< Exiting getFormatParamList(format=${format})`);
         return Object.keys(this.getFormatParamsDefs(format).fields || {});
     }
 
@@ -179,8 +198,11 @@ class ExportRecordView extends EditForModalRecordView {
      * @return {Object.<string, *>}
      */
     getFormatParamsDefs(format) {
+		logger.info(`>>> Entering getFormatParamsDefs(format=${format})`);
         const defs = this.getMetadata().get(['app', 'export', 'formatDefs', format]) || {};
 
+		logger.debug(`getFormatParamsDefs(format=${format}): defs → ${defs}`);
+		logger.info(`<<< Exiting getFormatParamsDefs(format=${format})`);
         return Espo.Utils.cloneDeep(defs.params || {});
     }
 
@@ -190,6 +212,8 @@ class ExportRecordView extends EditForModalRecordView {
      * @return {string}
      */
     modifyParamName(format, name) {
+		logger.info(`>>> Entering modifyParamName(format=${format},name=${name})`);
+		logger.info(`<<< Exiting modifyParamName(format=${format},name=${name})`);
         return format + Espo.Utils.upperCaseFirst(name);
     }
 
@@ -200,10 +224,13 @@ class ExportRecordView extends EditForModalRecordView {
      * }}
      */
     getExportFieldsData() {
+		logger.info('>>> Entering getExportFieldsData()');
         let fieldList = this.getFieldManager().getEntityTypeFieldList(this.scope);
         const forbiddenFieldList = this.getAcl().getScopeForbiddenFieldList(this.scope);
+		logger.debug(`getExportFieldsData(): forbiddenFieldList → ${forbiddenFieldList}`);
 
         fieldList = fieldList.filter(item => {
+		logger.debug(`getExportFieldsData(): fieldList → ${fieldList}`);
             return !~forbiddenFieldList.indexOf(item);
         });
 
@@ -217,6 +244,7 @@ class ExportRecordView extends EditForModalRecordView {
                 defs.type === 'map' ||
                 defs.utility
             ) {
+				logger.debug(`getExportFieldsData(): defs → ${defs}`);
                 return false
             }
 
@@ -234,6 +262,7 @@ class ExportRecordView extends EditForModalRecordView {
         });
 
         const setFieldList = this.model.get('fieldList') || [];
+		logger.debug(`getExportFieldsData(): setFieldList → ${setFieldList}`);
 
         setFieldList.forEach(item => {
             if (~fieldList.indexOf(item)) {
@@ -245,10 +274,12 @@ class ExportRecordView extends EditForModalRecordView {
             }
 
             const arr = item.split('_');
+			logger.debug(`getExportFieldsData(): arr → ${arr}`);
 
             fieldList.push(item);
 
             const foreignScope = this.getMetadata().get(['entityDefs', this.scope, 'links', arr[0], 'entity']);
+			logger.debug(`getExportFieldsData(): foreignScope → ${foreignScope}`);
 
             if (!foreignScope) {
                 return;
@@ -258,6 +289,7 @@ class ExportRecordView extends EditForModalRecordView {
                 this.getLanguage().translate(arr[1], 'fields', foreignScope);
         });
 
+		logger.info('<<< Exiting getExportFieldsData()');
         return {
             list: fieldList,
             translations: fieldListTranslations,
@@ -265,6 +297,7 @@ class ExportRecordView extends EditForModalRecordView {
     }
 
     controlAllFields() {
+		logger.info('>>> Entering controlAllFields()');
         if (!this.model.get('exportAllFields')) {
             this.showField('fieldList');
 
@@ -272,11 +305,14 @@ class ExportRecordView extends EditForModalRecordView {
         }
 
         this.hideField('fieldList');
+		logger.info('<<< Exiting controlAllFields()');
     }
 
     controlFormatField() {
+		logger.info('>>> Entering controlFormatField()');
         const format = this.model.get('format');
 
+		logger.debug(`controlFormatField(): format → ${format}`);
         this.formatList
             .filter(item => item !== format)
             .forEach(format => {
@@ -290,6 +326,7 @@ class ExportRecordView extends EditForModalRecordView {
                     this.showPanel(format) :
                     this.hidePanel(format);
             });
+			logger.info('<<< Exiting controlFormatField()');
     }
 }
 

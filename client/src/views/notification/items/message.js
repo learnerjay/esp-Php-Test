@@ -30,12 +30,15 @@ import BaseNotificationItemView from 'views/notification/items/base';
 import DOMPurify from 'dompurify';
 import MailtoHelper from 'helpers/misc/mailto';
 import Ui from 'ui';
+const logger = console;
 
 class MessageNotificationItemView extends BaseNotificationItemView {
 
     template = 'notification/items/message'
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             ...super.data(),
             style: this.style,
@@ -43,18 +46,23 @@ class MessageNotificationItemView extends BaseNotificationItemView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         const data = /** @type {Object.<string, *>} */this.model.get('data') || {};
 
         const messageRaw = this.model.get('message') || data.message || '';
+		logger.debug(`setup(): messageRaw → ${messageRaw}`);
 
         const message = this.getHelper().transformMarkdownText(messageRaw);
+		logger.debug(`setup(): message → ${message}`);
 
         this.messageTemplate = DOMPurify.sanitize(message, {}).toString();
 
         this.userId = data.userId;
         this.style = data.style || 'text-muted';
+		logger.debug(`setup(): this.userId → ${this.userId}`);
 
         this.messageData['entityType'] = this.translateEntityType(data.entityType);
+		logger.debug(`setup(): this.style → ${this.style}`);
 
         this.messageData['user'] =
             $('<a>')
@@ -73,6 +81,7 @@ class MessageNotificationItemView extends BaseNotificationItemView {
         this.createMessage();
 
         this.addActionHandler('mailTo', (_, target) => this.mailTo(target.dataset.emailAddress));
+		logger.info('<<< Exiting setup()');
     }
 
     /**
@@ -81,12 +90,14 @@ class MessageNotificationItemView extends BaseNotificationItemView {
      * @return {Promise<void>}
      */
     async mailTo(emailAddress) {
+		logger.info(`>>> Entering mailTo(emailAddress=${emailAddress})`);
         const attributes = {
             status: 'Draft',
             to: emailAddress,
         };
 
         const helper = new MailtoHelper();
+		logger.debug(`mailTo(emailAddress=${emailAddress}): helper → ${helper}`);
 
         if (helper.toUse()) {
             document.location.href = helper.composeLink(attributes);
@@ -97,9 +108,11 @@ class MessageNotificationItemView extends BaseNotificationItemView {
         Ui.notifyWait();
 
         const view = await this.createView('dialog', 'views/modals/compose-email', {attributes: attributes});
+		logger.debug(`mailTo(emailAddress=${emailAddress}): view → ${view}`);
         await view.render();
 
         Ui.notify();
+		logger.info(`<<< Exiting mailTo(emailAddress=${emailAddress})`);
     }
 }
 

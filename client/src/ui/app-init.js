@@ -27,8 +27,10 @@
  ************************************************************************/
 
 import $ from 'jquery';
+const logger = console;
 
 function uiAppInit() {
+	logger.info('>>> Entering uiAppInit()');
     const $document = $(document);
 
     const topSpaceHeight = 100;
@@ -82,6 +84,7 @@ function uiAppInit() {
 
             isUp = spaceBelow < 0 && top - topSpaceHeight > height;
 
+			logger.debug(`uiAppInit(): isUp → ${isUp}`);
             if ($target.hasClass('more') || $target.hasClass('tab')) {
                 return;
             }
@@ -195,6 +198,7 @@ function uiAppInit() {
             });
         }*/
     });
+	logger.info('<<< Exiting uiAppInit()');
 }
 
 export default uiAppInit;

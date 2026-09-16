@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.on('change', () => {
@@ -46,13 +48,16 @@ export default class extends EnumFieldView {
                 rows: []
             };
 
+			logger.debug(`setup(): o.sortDirection → ${o.sortDirection}`);
             const entityType = this.model.get('entityType');
+			logger.debug(`setup(): entityType → ${entityType}`);
 
             if (entityType) {
                 o.title = this.translate(entityType, 'scopeNamesPlural');
                 o.sortBy = this.getMetadata().get(['entityDefs', entityType, 'collection', 'orderBy']);
 
                 const order = this.getMetadata().get(['entityDefs', entityType, 'collection', 'order']);
+				logger.debug(`setup(): order → ${order}`);
 
                 if (order) {
                     o.sortDirection = order;
@@ -67,9 +72,11 @@ export default class extends EnumFieldView {
 
             this.model.set(o);
         });
+		logger.info('<<< Exiting setup()');
     }
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         this.params.options =  Object.keys(this.getMetadata().get('scopes'))
             .filter(scope => {
                 if (this.getMetadata().get(`scopes.${scope}.disabled`)) {
@@ -95,5 +102,6 @@ export default class extends EnumFieldView {
             });
 
         this.params.options.unshift('');
+		logger.info('<<< Exiting setupOptions()');
     }
 }

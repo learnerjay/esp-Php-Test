@@ -27,14 +27,17 @@
  ************************************************************************/
 
 import EntityTypeFieldView from 'views/fields/entity-type';
+const logger = console;
 
 export default class extends EntityTypeFieldView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         if (this.model.attributes.entityType && !this.isListMode() && !this.isSearchMode()) {
             this.setReadOnly(true);
+			logger.info('<<< Exiting setup()');
         }
     }
 }

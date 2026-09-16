@@ -42,6 +42,7 @@ import VarcharFieldView from 'views/fields/varchar';
 import _ from 'underscore';
 import JQuery from 'jquery'
 import Utils from 'utils';
+const logger = console;
 
 const $ = JQuery;
 
@@ -205,6 +206,7 @@ class ArrayFieldView<
     private $list: JQuery;
 
     protected data() {
+		logger.info('>>> Entering data()');
         const itemHtmlList: string[] = [];
 
         (this.selected ?? []).forEach(value => {
@@ -212,6 +214,7 @@ class ArrayFieldView<
         });
 
         // noinspection JSValidateTypes
+		logger.info('<<< Exiting data()');
         return {
             ...super.data(),
             selected: this.selected,
@@ -227,17 +230,20 @@ class ArrayFieldView<
     }
 
     protected setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.setupFieldEvents();
 
         this.noEmptyString = this.params.noEmptyString ?? false;
 
+		logger.debug(`setup(): this.noEmptyString → ${this.noEmptyString}`);
         if (this.params.maxItemLength != null) {
             this.maxItemLength = this.params.maxItemLength;
         }
 
         this.maxItemLength = this.maxItemLength || this.MAX_ITEM_LENGTH;
+		logger.debug(`setup(): this.maxItemLength → ${this.maxItemLength}`);
 
         this.listenTo(this.model, 'change:' + this.name, () => {
             this.selected = Utils.clone(this.model.get(this.name)) || [];
@@ -249,9 +255,12 @@ class ArrayFieldView<
             this.selected = [];
         }
 
+		logger.debug(`setup(): this.selected → ${this.selected}`);
         this.styleMap = this.params.style ?? {};
 
+		logger.debug(`setup(): this.styleMap → ${this.styleMap}`);
         let optionsPath = this.params.optionsPath;
+		logger.debug(`setup(): optionsPath → ${optionsPath}`);
 
         const optionsReference = this.params.optionsReference;
 
@@ -275,6 +284,7 @@ class ArrayFieldView<
             this.translatedOptions = this.options.translatedOptions ?? null;
         }
 
+		logger.debug(`setup(): this.translatedOptions → ${this.translatedOptions}`);
         if ('translatedOptions' in this.params) {
             this.translatedOptions = this.params.translatedOptions ?? null;
         }
@@ -285,8 +295,11 @@ class ArrayFieldView<
 
         this.displayAsLabel = this.params.displayAsLabel || this.displayAsLabel;
         this.displayAsList = this.params.displayAsList || this.displayAsList;
+		logger.debug(`setup(): this.displayAsLabel → ${this.displayAsLabel}`);
 
         const translatedOptions = this.translatedOptions;
+		logger.debug(`setup(): translatedOptions → ${translatedOptions}`);
+		logger.debug(`setup(): this.displayAsList → ${this.displayAsList}`);
 
         if (this.params.isSorted && translatedOptions) {
             this.params.options = Espo.Utils.clone(this.params.options);
@@ -303,6 +316,7 @@ class ArrayFieldView<
             this.allowCustomOptions = true;
         }
 
+		logger.debug(`setup(): this.allowCustomOptions → ${this.allowCustomOptions}`);
         if (this.params.allowCustomOptions === false) {
             this.allowCustomOptions = false;
         }
@@ -310,12 +324,16 @@ class ArrayFieldView<
         if (this.type === 'array') {
             this.validations.push('noInputValue')
         }
+			logger.info('<<< Exiting setup()');
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
+		logger.debug(`setup(): this.shortcutKeys → ${this.shortcutKeys}`);
     }
 
     /**
      * @internal
      */
     protected setupFieldEvents() {
+		logger.info('>>> Entering setupFieldEvents()');
         this.addActionHandler('removeValue', (_e, target) => {
             const value = target.dataset.value as string;
 
@@ -330,9 +348,11 @@ class ArrayFieldView<
         this.addActionHandler('editItem', (_e, target) => {
             this.actionEditItem(target.dataset.value as string);
         });
+		logger.info('<<< Exiting setupFieldEvents()');
     }
 
     protected focusOnElement() {
+		logger.info('>>> Entering focusOnElement()');
         const $button = this.$el.find('button[data-action="showAddModal"]');
 
         if ($button[0]) {
@@ -348,28 +368,35 @@ class ArrayFieldView<
             // noinspection JSUnresolvedReference
             $input[0].focus({preventScroll: true});
         }
+		logger.info('<<< Exiting focusOnElement()');
     }
 
     protected setupSearch() {
+		logger.info('>>> Entering setupSearch()');
         this.addHandler('change', 'select.search-type', (_e, target) => {
             this.handleSearchType((target as HTMLSelectElement).value);
         });
+		logger.info('<<< Exiting setupSearch()');
     }
 
     protected handleSearchType(type: string) {
+		logger.info(`>>> Entering handleSearchType(type=${type})`);
         const $inputContainer = this.$el.find('div.input-container');
 
         if (['anyOf', 'noneOf', 'allOf'].includes(type)) {
             $inputContainer.removeClass('hidden');
         } else {
             $inputContainer.addClass('hidden');
+			logger.info(`<<< Exiting handleSearchType(type=${type})`);
         }
     }
 
     protected setupTranslation() {
+		logger.info('>>> Entering setupTranslation()');
         let obj = {};
 
         let translation = this.params.translation;
+		logger.debug(`setupTranslation(): translation → ${translation}`);
 
         const optionsReference = this.params.optionsReference;
 
@@ -381,6 +408,7 @@ class ArrayFieldView<
 
         this.translatedOptions = null;
 
+		logger.debug(`setupTranslation(): this.translatedOptions → ${this.translatedOptions}`);
         if (!this.params.options) {
             return;
         }
@@ -402,20 +430,24 @@ class ArrayFieldView<
         });
 
         this.translatedOptions = map;
+		logger.info('<<< Exiting setupTranslation()');
     }
 
     protected setupOptions() {}
 
     setOptionList(optionList: string[], silent: boolean) {
+		logger.info(`>>> Entering setOptionList(optionList=${optionList},silent=${silent})`);
         const previousOptions = this.params.options;
 
         if (!this.originalOptionList) {
             this.originalOptionList = this.params.options ?? [];
         }
 
+		logger.debug(`setOptionList(optionList=${optionList},silent=${silent}): this.originalOptionList → ${this.originalOptionList}`);
         this.params.options = Utils.clone(optionList);
 
         const isChanged = !_(previousOptions).isEqual(optionList);
+		logger.debug(`setOptionList(optionList=${optionList},silent=${silent}): isChanged → ${isChanged}`);
 
         if (this.isEditMode() && !silent && isChanged) {
             const selectedOptionList = [] as string[];
@@ -428,6 +460,7 @@ class ArrayFieldView<
 
             this.selected = selectedOptionList;
 
+			logger.debug(`setOptionList(optionList=${optionList},silent=${silent}): this.selected → ${this.selected}`);
             if (this.isRendered()) {
                 this.reRender();
 
@@ -437,15 +470,19 @@ class ArrayFieldView<
                 this.once('after:render', () => {
                     this.trigger('change');
                 });
+				logger.info(`<<< Exiting setOptionList(optionList=${optionList},silent=${silent})`);
             }
         }
     }
 
     setTranslatedOptions(translatedOptions: Record<string, string>) {
+		logger.info(`>>> Entering setTranslatedOptions(translatedOptions=${translatedOptions})`);
         this.translatedOptions = translatedOptions;
+		logger.debug(`setTranslatedOptions(translatedOptions=${translatedOptions}): translatedOptions → ${translatedOptions}`);
     }
 
     resetOptionList() {
+		logger.info('>>> Entering resetOptionList()');
         if (!this.originalOptionList) {
             return;
         }
@@ -455,6 +492,7 @@ class ArrayFieldView<
         this.params.options = Utils.clone(this.originalOptionList);
 
         const isChanged = !_(previousOptions).isEqual(this.originalOptionList);
+		logger.debug(`resetOptionList(): isChanged → ${isChanged}`);
 
         if (!this.isEditMode() || !isChanged) {
             return;
@@ -463,9 +501,11 @@ class ArrayFieldView<
         if (this.isRendered()) {
             this.reRender();
         }
+		logger.info('<<< Exiting resetOptionList()');
     }
 
     private controlAddItemButton() {
+		logger.info('>>> Entering controlAddItemButton()');
         const $select = this.$select;
 
         if (!$select) {
@@ -477,15 +517,18 @@ class ArrayFieldView<
         }
 
         const value = $select.val()?.toString().trim();
+		logger.debug(`controlAddItemButton(): value → ${value}`);
 
         if (!value && this.params.noEmptyString) {
             this.$addButton.addClass('disabled').attr('disabled', 'disabled');
         } else {
             this.$addButton.removeClass('disabled').removeAttr('disabled');
         }
+		logger.info('<<< Exiting controlAddItemButton()');
     }
 
     protected afterRender() {
+		logger.info('>>> Entering afterRender()');
         if (this.isEditMode()) {
             this.$list = this.$el.find('.list-group');
 
@@ -506,9 +549,11 @@ class ArrayFieldView<
 
                 $select.on('keydown', (e: any) => {
                     const key = Utils.getKeyFromKeyEvent(e);
+					logger.warn(`afterRender(): key → ${key}`);
 
                     if (key === 'Enter') {
                         const value = $select.val().toString();
+						logger.debug(`afterRender(): value → ${value}`);
 
                         this.addValueFromUi(value);
                     }
@@ -532,20 +577,25 @@ class ArrayFieldView<
 
         if (this.isSearchMode()) {
             this.renderSearch();
+			logger.info('<<< Exiting afterRender()');
         }
     }
 
     protected addValueFromUi(value: string) {
+		logger.info(`>>> Entering addValueFromUi(value=${value})`);
         value = value.trim();
 
+		logger.debug(`addValueFromUi(value=${value}): value → ${value}`);
         if (this.noEmptyString && value === '') {
             return;
         }
 
         if (this.params.pattern) {
             const helper = new RegExpPattern();
+			logger.debug(`addValueFromUi(value=${value}): helper → ${helper}`);
 
             const result = helper.validate(this.params.pattern, value, this.name, this.entityType);
+			logger.debug(`addValueFromUi(value=${value}): result → ${result}`);
 
             if (result) {
                 setTimeout(() => this.showValidationMessage(result.message, 'input.select'), 10);
@@ -559,9 +609,11 @@ class ArrayFieldView<
         this.$select.val('');
 
         this.controlAddItemButton();
+		logger.info(`<<< Exiting addValueFromUi(value=${value})`);
     }
 
     protected renderSearch() {
+		logger.info('>>> Entering renderSearch()');
         this.$element = this.$el.find('.main-element');
 
         const valueList: string[] = this.getSearchParamsData().valueList ?? this.searchParams?.valueFront ?? [];
@@ -572,6 +624,7 @@ class ArrayFieldView<
 
         (this.params.options ?? []).forEach(value => {
             let label = this.getLanguage().translateOption(value, this.name, this.entityType);
+			logger.debug(`renderSearch(): label → ${label}`);
 
             if (this.translatedOptions) {
                 if (value in this.translatedOptions) {
@@ -619,6 +672,7 @@ class ArrayFieldView<
         this.$el.find('.selectize-dropdown-content').addClass('small');
 
         const type = this.$el.find('select.search-type').val();
+		logger.debug(`renderSearch(): type → ${type}`);
 
         this.handleSearchType(type);
 
@@ -629,21 +683,27 @@ class ArrayFieldView<
         this.$element?.on('change', () => {
             this.trigger('change');
         });
+		logger.info('<<< Exiting renderSearch()');
     }
 
     protected fetchFromDom() {
+		logger.info('>>> Entering fetchFromDom()');
         const selected = [] as string[];
 
+		logger.debug(`fetchFromDom(): selected → ${selected}`);
         this.$el.find('.list-group .list-group-item').each((_i: number, el: HTMLElement) => {
             const value = ($(el)?.attr('data-value') as any).toString();
+			logger.debug(`fetchFromDom(): value → ${value}`);
 
             selected.push(value);
         });
 
         this.selected = selected;
+		logger.debug(`fetchFromDom(): this.selected → ${this.selected}`);
     }
 
     protected getValueForDisplay(): string {
+		logger.info('>>> Entering getValueForDisplay()');
         // Do not use the `html` method to avoid XSS.
 
         const list = this.selected.map(item => {
@@ -652,6 +712,7 @@ class ArrayFieldView<
             if (this.translatedOptions !== null) {
                 if (item in this.translatedOptions) {
                     label = this.translatedOptions[item];
+					logger.debug(`getValueForDisplay(): label → ${label}`);
                 }
             }
 
@@ -666,6 +727,7 @@ class ArrayFieldView<
             const style = this.styleMap[item] || 'default';
 
             if (this.displayAsLabel) {
+				logger.debug(`getValueForDisplay(): style → ${style}`);
                 let className = 'label label-md label-' + style;
 
                 if (this.params.labelType === 'state') {
@@ -715,10 +777,12 @@ class ArrayFieldView<
             return list.join(' ');
         }
 
+		logger.info('<<< Exiting getValueForDisplay()');
         return list.join(', ');
     }
 
     protected getItemHtml(value: string): string {
+		logger.info(`>>> Entering getItemHtml(value=${value})`);
         // Do not use the `html` method to avoid XSS.
 
         if (this.translatedOptions !== null) {
@@ -738,13 +802,17 @@ class ArrayFieldView<
             value;
 
         const div = document.createElement('div');
+		logger.debug(`getItemHtml(value=${value}): div → ${div}`);
         div.className = 'list-group-item';
+		logger.debug(`getItemHtml(value=${value}): div.className → ${div.className}`);
         div.dataset.value = value;
         div.style.cursor = 'default';
 
         if (!this.params.keepItems) {
             const a = document.createElement('a');
+			logger.debug(`getItemHtml(value=${value}): a.tabIndex → ${a.tabIndex}`);
             a.role = 'button';
+			logger.debug(`getItemHtml(value=${value}): a.role → ${a.role}`);
             a.tabIndex = 0;
             a.classList.add('pull-right');
             a.dataset.value = value;
@@ -753,6 +821,7 @@ class ArrayFieldView<
                 (() => {
                     const span = document.createElement('span');
                     span.className = 'fas fa-times'
+					logger.debug(`getItemHtml(value=${value}): span.className → ${span.className}`);
 
                     return span;
                 })(),
@@ -793,6 +862,7 @@ class ArrayFieldView<
                             a.append(
                                 (() => {
                                     const span = document.createElement('span');
+									logger.debug(`getItemHtml(value=${value}): value → ${value}`);
                                     span.className = 'fas fa-pencil-alt fa-sm';
 
                                     return span;
@@ -811,9 +881,12 @@ class ArrayFieldView<
         div.append(
             (() => {
                 const span = document.createElement('span');
+				logger.debug(`getItemHtml(value=${value}): span → ${span}`);
+				logger.debug(`getItemHtml(value=${value}): span.textContent → ${span.textContent}`);
                 span.classList.add('text');
                 span.textContent = text;
 
+		logger.info(`<<< Exiting getItemHtml(value=${value})`);
                 return span;
             })(),
         );
@@ -822,30 +895,40 @@ class ArrayFieldView<
     }
 
     protected addValue(value: string) {
+		logger.info(`>>> Entering addValue(value=${value})`);
         if (this.selected.indexOf(value) === -1) {
             const html = this.getItemHtml(value);
+			logger.debug(`addValue(value=${value}): html → ${html}`);
 
             this.$list.append(html);
             this.selected.push(value);
             this.trigger('change');
+			logger.info(`<<< Exiting addValue(value=${value})`);
         }
     }
 
     protected removeValue(value: string) {
+		logger.info(`>>> Entering removeValue(value=${value})`);
         const valueInternal = CSS.escape(value);
 
+		logger.debug(`removeValue(value=${value}): valueInternal → ${valueInternal}`);
         this.$list.children('[data-value="' + valueInternal + '"]').remove();
 
         const index = this.selected.indexOf(value);
 
         this.selected.splice(index, 1);
         this.trigger('change');
+		logger.info(`<<< Exiting removeValue(value=${value})`);
     }
 
     fetch(): Record<string, any> {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_845 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_845} ms`);
         const data = {} as Record<string, any>;
 
         let list = Utils.clone(this.selected || []);
+		logger.debug(`fetch(): list → ${list}`);
 
         const translations = this.translatedOptions;
 
@@ -858,12 +941,15 @@ class ArrayFieldView<
 
         data[this.name] = list;
 
+		logger.info('<<< Exiting fetch()');
         return data;
     }
 
     fetchSearch(): Record<string, any> | null {
+		logger.info('>>> Entering fetchSearch()');
         const type = this.$el.find('select.search-type').val() || 'anyOf';
 
+		logger.debug(`fetchSearch(): type → ${type}`);
         let valueList: string[] = [];
 
         if (['anyOf', 'noneOf', 'allOf'].includes(type)) {
@@ -969,30 +1055,37 @@ class ArrayFieldView<
             };
         }
 
+		logger.info('<<< Exiting fetchSearch()');
         return null;
     }
 
     validateRequired() {
+		logger.info('>>> Entering validateRequired()');
         if (this.isRequired()) {
             const value = this.model.get(this.name);
+			logger.debug(`validateRequired(): value → ${value}`);
 
             if (!value || value.length === 0) {
                 const msg = this.translate('fieldIsRequired', 'messages')
                     .replace('{field}', this.getLabelText());
 
+				logger.debug(`validateRequired(): msg → ${msg}`);
                 this.showValidationMessage(msg, '.array-control-container');
 
                 return true;
             }
         }
 
+		logger.info('<<< Exiting validateRequired()');
         return false;
     }
 
     // noinspection JSUnusedGlobalSymbols
     validateMaxCount() {
+		logger.info('>>> Entering validateMaxCount()');
         if (this.params.maxCount) {
             const itemList = this.model.get(this.name) || [];
+			logger.debug(`validateMaxCount(): itemList → ${itemList}`);
 
             if (itemList.length > this.params.maxCount) {
                 const msg =
@@ -1006,10 +1099,13 @@ class ArrayFieldView<
             }
         }
 
+		logger.info('<<< Exiting validateMaxCount()');
         return false;
     }
 
     getSearchType() {
+		logger.info('>>> Entering getSearchType()');
+		logger.info('<<< Exiting getSearchType()');
         return this.getSearchParamsData().type || 'anyOf';
     }
 
@@ -1017,6 +1113,7 @@ class ArrayFieldView<
         translatedOptions: Record<string, any> | null,
         options: string[],
     } | Record<string, any> {
+	logger.info('>>> Entering getAddItemModalOptions()');
 
         const options: string[] = [];
 
@@ -1026,6 +1123,7 @@ class ArrayFieldView<
             }
         });
 
+		logger.info('<<< Exiting getAddItemModalOptions()');
         return {
             options: options,
             translatedOptions: this.translatedOptions,
@@ -1033,8 +1131,10 @@ class ArrayFieldView<
     }
 
     protected async actionAddItem(): Promise<import('views/modals/array-field-add').default> {
+		logger.info('>>> Entering actionAddItem()');
         const view = await this.createView('dialog', this.addItemModalView, this.getAddItemModalOptions()) as
             import('views/modals/array-field-add').default;
+			logger.debug(`actionAddItem(): view → ${view}`);
 
         view.render().then(() => {});
 
@@ -1048,10 +1148,12 @@ class ArrayFieldView<
             view.close();
         });
 
+		logger.info('<<< Exiting actionAddItem()');
         return view;
     }
 
     protected async actionEditItem(value: string) {
+		logger.info(`>>> Entering actionEditItem(value=${value})`);
         const view = new EditItemModalView({
             value: value,
             required: this.noEmptyString,
@@ -1072,18 +1174,22 @@ class ArrayFieldView<
             },
         });
 
+		logger.debug(`actionEditItem(value=${value}): view → ${view}`);
         await this.assignView('dialog', view);
+		logger.info(`<<< Exiting actionEditItem(value=${value})`);
         await view.render();
 
     }
 
     // noinspection JSUnusedGlobalSymbols
     protected validateNoInputValue(): boolean {
+		logger.info('>>> Entering validateNoInputValue()');
         if (!this.element) {
             return false;
         }
 
         const input = this.element.querySelector('input.select');
+		logger.debug(`validateNoInputValue(): input → ${input}`);
 
         if (!(input instanceof HTMLInputElement)) {
             return false;
@@ -1094,9 +1200,11 @@ class ArrayFieldView<
         }
 
         const message = this.translate('arrayInputNotEmpty', 'messages');
+		logger.debug(`validateNoInputValue(): message → ${message}`);
 
         this.showValidationMessage(message, 'input.select');
 
+		logger.info('<<< Exiting validateNoInputValue()');
         return true;
     }
 }
@@ -1123,6 +1231,8 @@ class EditItemModalView extends ModalView<{model: Model, options: EditModalOptio
 
     constructor(options: EditModalOptions) {
         super(options);
+		logger.info(`>>> Entering constructor(options=${options})`);
+		logger.info(`<<< Exiting constructor(options=${options})`);
     }
 
     protected setup() {
@@ -1177,6 +1287,7 @@ class EditItemModalView extends ModalView<{model: Model, options: EditModalOptio
     }
 
     private actionApply() {
+		logger.info('>>> Entering actionApply()');
         const data = this.recordView.processFetch();
 
         if (!data) {
@@ -1184,9 +1295,11 @@ class EditItemModalView extends ModalView<{model: Model, options: EditModalOptio
         }
 
         const value = this.model.attributes.value ?? '';
+		logger.debug(`actionApply(): value → ${value}`);
 
         this.options.onApply({value});
 
         this.close();
+		logger.info('<<< Exiting actionApply()');
     }
 }

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import MasterSiteView from 'views/site/master';
+const logger = console;
 
 export default class extends MasterSiteView {
 
@@ -46,10 +47,12 @@ export default class extends MasterSiteView {
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         super.afterRender();
 
         this.element.querySelector('#main').classList.add('main-portal');
 
+		logger.info('<<< Exiting afterRender()');
         //this.$el.find('#main').addClass('main-portal');
     }
 }

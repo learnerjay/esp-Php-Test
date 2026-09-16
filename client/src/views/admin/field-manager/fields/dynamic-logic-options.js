@@ -28,18 +28,22 @@
 
 import BaseFieldView from 'views/fields/base';
 import Model from 'model';
+const logger = console;
 
 export default class extends BaseFieldView {
 
     editTemplate = 'admin/field-manager/fields/dynamic-logic-options/edit'
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             itemDataList: this.itemDataList,
         };
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.addActionHandler('editConditions', (e, target) => this.edit(parseInt(target.dataset.index)));
         this.addActionHandler('removeOptionList', (e, target) => this.removeItem(parseInt(target.dataset.index)));
         this.addActionHandler('addOptionList', () => this.addOptionList());
@@ -47,38 +51,48 @@ export default class extends BaseFieldView {
         this.optionsDefsList = Espo.Utils.cloneDeep(this.model.get(this.name)) || []
         this.scope = this.options.scope;
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.setupItems();
         this.setupItemViews();
+		logger.info('<<< Exiting setup()');
     }
 
     setupItems() {
+		logger.info('>>> Entering setupItems()');
         this.itemDataList = [];
 
         this.optionsDefsList.forEach((item, i) => {
+			logger.debug(`setupItems(): this.itemDataList → ${this.itemDataList}`);
             this.itemDataList.push({
                 conditionGroupViewKey: `conditionGroup${i.toString()}`,
                 optionsViewKey: 'options' + i.toString(),
                 index: i,
             });
+				logger.info('<<< Exiting setupItems()');
         });
     }
 
     setupItemViews() {
+		logger.info('>>> Entering setupItemViews()');
         this.optionsDefsList.forEach((item, i) => {
             this.createStringView(i);
 
             this.createOptionsView(i);
         });
+		logger.info('<<< Exiting setupItemViews()');
     }
 
     createOptionsView(num) {
+		logger.info(`>>> Entering createOptionsView(num=${num})`);
         const key = `options${num.toString()}`;
 
+		logger.warn(`createOptionsView(num=${num}): key → ${key}`);
         if (!this.optionsDefsList[num]) {
             return;
         }
 
         const model = new Model();
+		logger.debug(`createOptionsView(num=${num}): model → ${model}`);
 
         model.set('options', this.optionsDefsList[num].optionList || []);
 
@@ -109,6 +123,7 @@ export default class extends BaseFieldView {
     }
 
     getTranslatedOptions() {
+		logger.info('>>> Entering getTranslatedOptions()');
         if (this.model.get('translatedOptions')) {
             return this.model.get('translatedOptions');
         }
@@ -116,18 +131,22 @@ export default class extends BaseFieldView {
         const translatedOptions = {};
 
         const list = this.model.get('options') || [];
+		logger.debug(`getTranslatedOptions(): list → ${list}`);
 
         list.forEach((value) => {
             translatedOptions[value] = this.getLanguage()
                 .translateOption(value, this.options.field, this.options.scope);
         });
 
+		logger.info('<<< Exiting getTranslatedOptions()');
         return translatedOptions;
     }
 
     createStringView(num) {
+		logger.info(`>>> Entering createStringView(num=${num})`);
         const key = 'conditionGroup' + num.toString();
 
+		logger.warn(`createStringView(num=${num}): key → ${key}`);
         if (!this.optionsDefsList[num]) {
             return;
         }
@@ -144,9 +163,11 @@ export default class extends BaseFieldView {
                 view.render();
             }
         });
+		logger.info(`<<< Exiting createStringView(num=${num})`);
     }
 
     edit(num) {
+		logger.info(`>>> Entering edit(num=${num})`);
         this.createView('modal', 'views/admin/dynamic-logic/modals/edit', {
             conditionGroup: this.optionsDefsList[num].conditionGroup,
             scope: this.options.scope,
@@ -164,6 +185,7 @@ export default class extends BaseFieldView {
     }
 
     addOptionList() {
+		logger.info('>>> Entering addOptionList()');
         this.optionsDefsList.push({
             optionList: this.model.get('options') || [],
             conditionGroup: null,
@@ -174,9 +196,11 @@ export default class extends BaseFieldView {
         this.setupItemViews();
 
         this.trigger('change');
+		logger.info('<<< Exiting addOptionList()');
     }
 
     removeItem(num) {
+		logger.info(`>>> Entering removeItem(num=${num})`);
         this.optionsDefsList.splice(num, 1);
 
         this.setupItems();
@@ -184,9 +208,13 @@ export default class extends BaseFieldView {
         this.setupItemViews();
 
         this.trigger('change');
+		logger.info(`<<< Exiting removeItem(num=${num})`);
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_189 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_189} ms`);
         const data = {};
 
         data[this.name] = this.optionsDefsList;
@@ -195,6 +223,7 @@ export default class extends BaseFieldView {
             data[this.name] = null;
         }
 
+		logger.info('<<< Exiting fetch()');
         return data;
     }
 }

@@ -30,6 +30,7 @@ import {inject} from 'di';
 import Language from 'language';
 import ViewHelper from 'view-helper';
 import FieldManager from 'field-manager';
+const logger = console;
 
 /**
  * @internal
@@ -84,8 +85,10 @@ class LayoutConverter {
      * @return {Record<string, any>[]}
      */
     convert(simplifiedLayout, options) {
+		logger.info(`>>> Entering convert(simplifiedLayout=${simplifiedLayout},options=${options})`);
         const layout = [];
         const el = options.selector || '#' + options.id;
+		logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): el → ${el}`);
 
         const panelFieldListMap = options.panelFieldListMap;
         const middlePanelDefs = options.middlePanelDefs;
@@ -103,6 +106,12 @@ class LayoutConverter {
             const item = simplifiedLayout[p];
 
             const panel = {};
+			logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): panel.label → ${panel.label}`);
+			logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): panel.style → ${panel.style}`);
+			logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): panel.rows → ${panel.rows}`);
+			logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): panel.tabNumber → ${panel.tabNumber}`);
+			logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): panel.noteText → ${panel.noteText}`);
+			logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): panel.noteStyle → ${panel.noteStyle}`);
 
             const tabBreak = item.tabBreak || p === 0;
 
@@ -110,6 +119,8 @@ class LayoutConverter {
                 tabNumber++;
             }
 
+			logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): panel.hidden → ${panel.hidden}`);
+			logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): panel.columns → ${panel.columns}`);
             if ('customLabel' in item) {
                 panel.label = item.customLabel;
 
@@ -136,6 +147,7 @@ class LayoutConverter {
             if (panel.noteText) {
                 if (panel.noteText.startsWith('$') && !panel.noteText.includes(' ')) {
                     const label = panel.noteText.substring(1);
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): label → ${label}`);
 
                     panel.noteText = this.language.translate(label, 'panelNotes', entityType);
                 }
@@ -173,6 +185,7 @@ class LayoutConverter {
             }
 
             let lType = 'rows';
+			logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): lType → ${lType}`);
 
             if (item.columns) {
                 lType = 'columns';
@@ -195,7 +208,11 @@ class LayoutConverter {
                     }
 
                     let view = cellDefs.view;
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): view → ${view}`);
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): view.model → ${view.model}`);
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): view.mode → ${view.mode}`);
                     let name = cellDefs.name;
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): name → ${name}`);
 
                     if (!name && view && typeof view === 'object') {
                         name = view.name;
@@ -221,10 +238,12 @@ class LayoutConverter {
                     }
 
                     if (panel.name) {
+						logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): selector → ${selector}`);
                         panelFieldListMap[panel.name].push(name);
                     }
 
                     const type = cellDefs.type || options.model.getFieldType(name) || 'base';
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): type → ${type}`);
 
                     view = view ||
                         options.model.getFieldParam(name, 'view') ||
@@ -239,15 +258,24 @@ class LayoutConverter {
                         mode: options.fieldsMode,
                     };
 
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): o.readOnly → ${o.readOnly}`);
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): o.readOnlyLocked → ${o.readOnlyLocked}`);
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): o.inlineEditDisabled → ${o.inlineEditDisabled}`);
                     if (options.readOnly) {
                         o.readOnly = true;
                     }
 
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): o.disabled → ${o.disabled}`);
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): o.disabledLocked → ${o.disabledLocked}`);
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): o.recordHelper → ${o.recordHelper}`);
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): o.dataObject → ${o.dataObject}`);
                     if (cellDefs.readOnly) {
                         o.readOnly = true;
                         o.readOnlyLocked = true;
                     }
 
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): o.cascadingLogic → ${o.cascadingLogic}`);
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): o.labelText → ${o.labelText}`);
                     if (options.readOnlyLocked) {
                         o.readOnlyLocked = true;
                     }
@@ -318,10 +346,16 @@ class LayoutConverter {
                         options: o,
                     };
 
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): cell.selector → ${cell.selector}`);
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): cell.customLabel → ${cell.customLabel}`);
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): cell.label → ${cell.label}`);
                     if (selector) {
                         cell.selector = selector;
                     }
 
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): cell.customCode → ${cell.customCode}`);
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): cell.noLabel → ${cell.noLabel}`);
+					logger.debug(`convert(simplifiedLayout=${simplifiedLayout},options=${options}): cell.span → ${cell.span}`);
                     if ('labelText' in cellDefs) {
                         o.labelText = cellDefs.labelText;
                         cell.customLabel = cellDefs.labelText;
@@ -369,6 +403,7 @@ class LayoutConverter {
             layout.push(panel);
         }
 
+		logger.info(`<<< Exiting convert(simplifiedLayout=${simplifiedLayout},options=${options})`);
         return layout;
     }
 }

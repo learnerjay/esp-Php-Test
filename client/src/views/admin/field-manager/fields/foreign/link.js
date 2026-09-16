@@ -27,20 +27,25 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         if (!this.model.isNew()) {
             this.wait(this.setReadOnly(true));
+			logger.info('<<< Exiting setup()');
         }
     }
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         /** @type {Record<string, Record>} */
         const links = this.getMetadata().get(['entityDefs', this.options.scope, 'links']) || {};
+		logger.debug(`setupOptions(): links → ${links}`);
 
         this.params.options = Object.keys(Espo.Utils.clone(links)).filter(item => {
             if (links[item].type !== 'belongsTo' && links[item].type !== 'hasOne') {
@@ -66,6 +71,7 @@ export default class extends EnumFieldView {
 
         this.translatedOptions = {};
 
+		logger.debug(`setupOptions(): this.translatedOptions → ${this.translatedOptions}`);
         this.params.options.forEach((item) => {
             this.translatedOptions[item] = this.translate(item, 'links', scope);
         });
@@ -75,5 +81,6 @@ export default class extends EnumFieldView {
         });
 
         this.params.options.unshift('');
+		logger.info('<<< Exiting setupOptions()');
     }
 }

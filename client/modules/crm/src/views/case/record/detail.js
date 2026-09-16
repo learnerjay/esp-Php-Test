@@ -27,14 +27,17 @@
  ************************************************************************/
 
 import DetailRecordView from 'views/record/detail';
+const logger = console;
 
 export default class extends DetailRecordView {
 
     selfAssignAction = true
 
     getSelfAssignAttributes() {
+		logger.info('>>> Entering getSelfAssignAttributes()');
         if (this.model.attributes.status === 'New') {
             const options = this.getMetadata().get(['entityDefs', 'Case', 'fields', 'status', 'options']) || [];
+			logger.debug(`getSelfAssignAttributes(): options → ${options}`);
 
             if (options.includes('Assigned')) {
                 return {
@@ -43,6 +46,7 @@ export default class extends DetailRecordView {
             }
         }
 
+		logger.info('<<< Exiting getSelfAssignAttributes()');
         return {};
     }
 }

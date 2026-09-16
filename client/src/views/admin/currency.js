@@ -28,6 +28,7 @@
 
 import SettingsEditRecordView from 'views/settings/record/edit';
 import EditView from 'views/edit';
+const logger = console;
 
 export default class extends SettingsEditRecordView {
 
@@ -36,6 +37,7 @@ export default class extends SettingsEditRecordView {
     saveAndContinueEditingAction = false
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.listenTo(this.model, 'change:currencyList', (model, value, o) => {
@@ -44,6 +46,7 @@ export default class extends SettingsEditRecordView {
             }
 
             const currencyList = Espo.Utils.clone(model.get('currencyList'));
+			logger.debug(`setup(): currencyList → ${currencyList}`);
 
             this.setFieldOptionList('defaultCurrency', currencyList);
             this.setFieldOptionList('baseCurrency', currencyList);
@@ -54,6 +57,7 @@ export default class extends SettingsEditRecordView {
                 this.getParentView();
 
             if (!view instanceof EditView) {
+				logger.info('<<< Exiting setup()');
                 return;
             }
 

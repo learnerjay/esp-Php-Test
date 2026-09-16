@@ -27,21 +27,27 @@
  ************************************************************************/
 
 import EnumIntFieldView from 'views/fields/enum-int';
+const logger = console;
 
 export default class extends EnumIntFieldView {
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         this.params.options = Espo.Utils.clone(this.params.options);
         this.params.options.unshift(-1);
 
         this.translatedOptions = {};
 
+		logger.debug(`setupOptions(): this.translatedOptions → ${this.translatedOptions}`);
         const dayList = this.getLanguage().get('Global', 'lists', 'dayNames') || [];
+		logger.debug(`setupOptions(): dayList → ${dayList}`);
 
         dayList.forEach((item, i) => this.translatedOptions[i] = item);
 
         const defaultWeekStart = this.getConfig().get('weekStart');
+		logger.debug(`setupOptions(): defaultWeekStart → ${defaultWeekStart}`);
 
         this.translatedOptions[-1] = `${this.translate('Default')} · ${dayList[defaultWeekStart]}`;
+		logger.info('<<< Exiting setupOptions()');
     }
 }

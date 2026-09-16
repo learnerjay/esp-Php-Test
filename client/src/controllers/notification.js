@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import Controller from 'controller';
+const logger = console;
 
 class NotificationController extends Controller {
 
@@ -34,9 +35,11 @@ class NotificationController extends Controller {
 
     // noinspection JSUnusedGlobalSymbols
     actionIndex() {
+		logger.info('>>> Entering actionIndex()');
         this.main('views/notification/list', {}, view => {
             view.render();
         });
+		logger.info('<<< Exiting actionIndex()');
     }
 }
 

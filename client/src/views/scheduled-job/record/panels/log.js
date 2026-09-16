@@ -27,14 +27,18 @@
  ************************************************************************/
 
 import RelationshipPanelView from 'views/record/panels/relationship';
+const logger = console;
 
 export default class extends RelationshipPanelView {
 
     setupListLayout() {
+		logger.info('>>> Entering setupListLayout()');
         const jobWithTargetList = this.getMetadata().get(['clientDefs', 'ScheduledJob', 'jobWithTargetList']) || [];
 
+		logger.debug(`setupListLayout(): jobWithTargetList → ${jobWithTargetList}`);
         if (~jobWithTargetList.indexOf(this.model.get('job'))) {
             this.listLayoutName = 'listSmallWithTarget'
+			logger.debug(`setupListLayout(): this.listLayoutName → ${this.listLayoutName}`);
         }
     }
 }

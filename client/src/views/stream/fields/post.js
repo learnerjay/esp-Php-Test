@@ -27,14 +27,17 @@
  ************************************************************************/
 
 import TextFieldView from 'views/fields/text';
+const logger = console;
 
 export default class StreamPostFieldView extends TextFieldView {
 
     data() {
+		logger.info('>>> Entering data()');
         const data = super.data();
 
         if (this.isDetailMode() || this.isListMode()) {
             data.htmlValue = this.getTransformedValue();
+			logger.info('<<< Exiting data()');
         }
 
         return data;
@@ -45,8 +48,10 @@ export default class StreamPostFieldView extends TextFieldView {
      * @return {Handlebars.SafeString|string}
      */
     getTransformedValue() {
+		logger.info('>>> Entering getTransformedValue()');
         let text = super.getValueForDisplay();
 
+		logger.debug(`getTransformedValue(): text → ${text}`);
         if (typeof text !== 'string' && !(text instanceof String)) {
             return '';
         }
@@ -58,6 +63,7 @@ export default class StreamPostFieldView extends TextFieldView {
             data.mentions || {};
 
         const items = Object.keys(mentionData).sort((a, b) => b.length - a.length);
+		logger.debug(`getTransformedValue(): items → ${items}`);
 
         if (!items.length) {
             return this.getHelper().transformMarkdownText(text);
@@ -65,9 +71,11 @@ export default class StreamPostFieldView extends TextFieldView {
 
         items.forEach(item => {
             const name = mentionData[item].name;
+			logger.debug(`getTransformedValue(): name → ${name}`);
             const id = mentionData[item].id;
 
             const part = `[${name}](#User/view/${id})`;
+			logger.debug(`getTransformedValue(): part → ${part}`);
 
             text = text.replace(new RegExp(item, 'g'), part);
         });
@@ -75,18 +83,22 @@ export default class StreamPostFieldView extends TextFieldView {
         let html = this.getHelper().transformMarkdownText(text).toString();
 
         const body = new DOMParser().parseFromString(html, 'text/html').body;
+		logger.debug(`getTransformedValue(): body → ${body}`);
 
         items.forEach(item => {
             const id = mentionData[item].id;
+			logger.debug(`getTransformedValue(): id → ${id}`);
             const url = `#User/view/${id}`;
 
             const avatarHtml = this.getHelper().getAvatarHtml(id, 'small', 16, 'avatar-link');
+			logger.debug(`getTransformedValue(): avatarHtml → ${avatarHtml}`);
 
             if (!avatarHtml) {
                 return;
             }
 
             const img = new DOMParser().parseFromString(avatarHtml, 'text/html').body.childNodes[0];
+			logger.debug(`getTransformedValue(): img → ${img}`);
 
             body.querySelectorAll(`a[href="${url}"]`).forEach(a => {
                 if (id === this.getUser().id) {
@@ -108,6 +120,7 @@ export default class StreamPostFieldView extends TextFieldView {
 
         html = body.innerHTML;
 
+		logger.info('<<< Exiting getTransformedValue()');
         return html;
     }
 }

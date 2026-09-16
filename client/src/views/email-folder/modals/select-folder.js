@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -51,6 +52,8 @@ export default class extends ModalView {
     FOLDER_ARCHIVE = 'archive'
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             folderDataList: this.folderDataList,
         };
@@ -63,9 +66,12 @@ export default class extends ModalView {
     currentFolderId
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.addActionHandler('selectFolder', (e, target) => {
             const id = target.dataset.id;
+			logger.debug(`setup(): id → ${id}`);
             const name = target.dataset.name;
+			logger.debug(`setup(): name → ${name}`);
 
             this.trigger('select', id, name);
             this.close();
@@ -73,16 +79,20 @@ export default class extends ModalView {
 
         this.headerText = this.options.headerText || '';
         this.isGroup = this.options.isGroup || false;
+		logger.debug(`setup(): this.headerText → ${this.headerText}`);
         this.noArchive = this.options.noArchive || false;
         this.currentFolderId = this.options.currentFolderId;
+		logger.debug(`setup(): this.isGroup → ${this.isGroup}`);
 
         if (this.headerText === '') {
+			logger.debug(`setup(): this.noArchive → ${this.noArchive}`);
             this.buttonList.push({
                 name: 'cancel',
                 label: 'Cancel',
             });
         }
 
+		logger.debug(`setup(): this.currentFolderId → ${this.currentFolderId}`);
         Espo.Ui.notifyWait();
 
         this.wait(
@@ -110,6 +120,7 @@ export default class extends ModalView {
                     this.folderDataList = data.list
                         .filter(item => {
                             if (this.isGroup && !item.id.startsWith('group:')) {
+								logger.debug(`setup(): this.folderDataList → ${this.folderDataList}`);
                                 return false;
                             }
 
@@ -137,7 +148,9 @@ export default class extends ModalView {
                             iconMap[this.FOLDER_INBOX],
                     });
 
+					logger.debug(`setup(): isGroup → ${isGroup}`);
                     if (!this.noArchive) {
+						logger.info('<<< Exiting setup()');
                         this.folderDataList.push({
                             id: this.FOLDER_ARCHIVE,
                             name: this.translate('archive', 'presetFilters', 'Email'),

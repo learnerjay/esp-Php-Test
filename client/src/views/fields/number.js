@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 class NumberFieldView extends VarcharFieldView {
 
@@ -38,6 +39,8 @@ class NumberFieldView extends VarcharFieldView {
     readOnly = true
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             ...super.data(),
             textClass: 'numeric-text',
@@ -46,6 +49,8 @@ class NumberFieldView extends VarcharFieldView {
 
     /** @inheritDoc */
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_48 = Date.now();
         return {};
     }
 }

@@ -29,6 +29,7 @@
 import View from 'view';
 import $ from 'jquery';
 import TabsHelper from 'helpers/site/tabs';
+const logger = console;
 
 class NavbarSiteView extends View {
 
@@ -94,6 +95,8 @@ class NavbarSiteView extends View {
     }
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             tabDefsList1: this.tabDefsList.filter(item => !item.isInMore),
             tabDefsList2: this.tabDefsList.filter(item => item.isInMore),
@@ -109,6 +112,7 @@ class NavbarSiteView extends View {
      * @private
      */
     handleGroupDropdownClick(e) {
+		logger.info(`>>> Entering handleGroupDropdownClick(e=${e})`);
         const $target = $(e.currentTarget).parent();
 
         if ($target.parent().hasClass('more-dropdown-menu')) {
@@ -130,12 +134,14 @@ class NavbarSiteView extends View {
         }
 
         this.handleGroupDropdownOpen($target);
+		logger.info(`<<< Exiting handleGroupDropdownClick(e=${e})`);
     }
 
     /**
      * @private
      */
     handleGroupMenuPosition($menu, $target) {
+		logger.info(`>>> Entering handleGroupMenuPosition($menu=${$menu},$target=${$target})`);
         if (this.navbarAdjustmentHandler && this.navbarAdjustmentHandler.handleGroupMenuPosition()) {
             this.handleGroupMenuPosition($menu, $target);
 
@@ -143,6 +149,7 @@ class NavbarSiteView extends View {
         }
 
         const rectItem = $target.get(0).getBoundingClientRect();
+		logger.debug(`handleGroupMenuPosition($menu=${$menu},$target=${$target}): rectItem → ${rectItem}`);
 
         const windowHeight = window.innerHeight;
 
@@ -160,6 +167,7 @@ class NavbarSiteView extends View {
         }
 
         const itemCount = $menu.children().length;
+		logger.debug(`handleGroupMenuPosition($menu=${$menu},$target=${$target}): itemCount → ${itemCount}`);
 
         const tabHeight = isSide ?
             this.$tabs.find('> .tab:not(.tab-divider)').height() :
@@ -182,12 +190,14 @@ class NavbarSiteView extends View {
         const maxHeight = windowHeight - top;
 
         this.handleGroupMenuScrolling($menu, $target, maxHeight);
+		logger.info(`<<< Exiting handleGroupMenuPosition($menu=${$menu},$target=${$target})`);
     }
 
     /**
      * @private
      */
     handleGroupMenuScrolling($menu, $target, maxHeight) {
+		logger.info(`>>> Entering handleGroupMenuScrolling($menu=${$menu},$target=${$target},maxHeight=${maxHeight})`);
         $menu.css({
             maxHeight: maxHeight + 'px',
         });
@@ -207,12 +217,14 @@ class NavbarSiteView extends View {
 
             $menu.scrollTop($window.scrollTop());
         });
+		logger.info(`<<< Exiting handleGroupMenuScrolling($menu=${$menu},$target=${$target},maxHeight=${maxHeight})`);
     }
 
     /**
      * @private
      */
     handleGroupDropdownOpen($target) {
+		logger.info(`>>> Entering handleGroupDropdownOpen($target=${$target})`);
         const $menu = $target.find('.dropdown-menu');
 
         this.handleGroupMenuPosition($menu, $target);
@@ -226,12 +238,14 @@ class NavbarSiteView extends View {
         $target.on('hidden.bs.dropdown', () => {
             this.adjustBodyMinHeight();
         });
+		logger.info(`<<< Exiting handleGroupDropdownOpen($target=${$target})`);
     }
 
     /**
      * @private
      */
     handleGroupDropdownInMoreOpen($target) {
+		logger.info(`>>> Entering handleGroupDropdownInMoreOpen($target=${$target})`);
         this.$el.find('.tab-group.tab.dropdown').removeClass('open');
 
         const $parentDropdown = this.$el.find('.more-dropdown-menu');
@@ -241,6 +255,7 @@ class NavbarSiteView extends View {
         const $menu = $target.find('.dropdown-menu');
 
         const rectDropdown = $parentDropdown.get(0).getBoundingClientRect();
+		logger.debug(`handleGroupDropdownInMoreOpen($target=${$target}): rectDropdown → ${rectDropdown}`);
 
         const left = rectDropdown.right;
 
@@ -254,6 +269,7 @@ class NavbarSiteView extends View {
 
         if (!this.isSide()) {
             if (left + $menu.width() > window.innerWidth) {
+				logger.info(`<<< Exiting handleGroupDropdownInMoreOpen($target=${$target})`);
                 $menu.css({
                     left: rectDropdown.left - $menu.width() - 2,
                 });
@@ -265,6 +281,8 @@ class NavbarSiteView extends View {
      * @private
      */
     isCollapsibleVisible() {
+		logger.info('>>> Entering isCollapsibleVisible()');
+		logger.info('<<< Exiting isCollapsibleVisible()');
         return this.$el.find('.navbar-body').hasClass('in');
     }
 
@@ -272,10 +290,12 @@ class NavbarSiteView extends View {
      * @private
      */
     toggleCollapsable() {
+		logger.info('>>> Entering toggleCollapsable()');
         if (this.isCollapsibleVisible()) {
             this.hideCollapsable();
         } else {
             this.showCollapsable();
+			logger.info('<<< Exiting toggleCollapsable()');
         }
     }
 
@@ -283,21 +303,27 @@ class NavbarSiteView extends View {
      * @private
      */
     hideCollapsable() {
+		logger.info('>>> Entering hideCollapsable()');
         this.$el.find('.navbar-body').removeClass('in');
+		logger.info('<<< Exiting hideCollapsable()');
     }
 
     /**
      * @private
      */
     showCollapsable() {
+		logger.info('>>> Entering showCollapsable()');
         this.$el.find('.navbar-body').addClass('in');
+		logger.info('<<< Exiting showCollapsable()');
     }
 
     /**
      * @private
      */
     xsCollapse() {
+		logger.info('>>> Entering xsCollapse()');
         this.hideCollapsable();
+		logger.info('<<< Exiting xsCollapse()');
     }
 
     /**
@@ -305,23 +331,29 @@ class NavbarSiteView extends View {
      * @return {boolean}
      */
     isMinimized() {
+		logger.info('>>> Entering isMinimized()');
+		logger.info('<<< Exiting isMinimized()');
         return document.body.classList.contains('minimized');
     }
 
     switchSideMenu() {
+		logger.info('>>> Entering switchSideMenu()');
         if (!this.isMinimized()) return;
 
         if (this.isSideMenuOpened) {
             this.closeSideMenu();
         } else {
             this.openSideMenu();
+			logger.info('<<< Exiting switchSideMenu()');
         }
     }
 
     openSideMenu() {
+		logger.info('>>> Entering openSideMenu()');
         this.isSideMenuOpened = true;
 
         document.body.classList.add('side-menu-opened');
+		logger.debug(`openSideMenu(): this.isSideMenuOpened → ${this.isSideMenuOpened}`);
 
         this.$sideMenuBackdrop =
             $('<div>')
@@ -334,24 +366,29 @@ class NavbarSiteView extends View {
                 .addClass('side-menu-backdrop')
                 .click(() => this.closeSideMenu())
                 .appendTo(this.$navbarRightContainer);
+			logger.info('<<< Exiting openSideMenu()');
     }
 
     /**
      * @private
      */
     closeSideMenu() {
+		logger.info('>>> Entering closeSideMenu()');
         this.isSideMenuOpened = false;
 
         document.body.classList.remove('side-menu-opened')
 
+		logger.debug(`closeSideMenu(): this.isSideMenuOpened → ${this.isSideMenuOpened}`);
         this.$sideMenuBackdrop.remove();
         this.$sideMenuBackdrop2.remove();
+		logger.info('<<< Exiting closeSideMenu()');
     }
 
     /**
      * @private
      */
     switchMinimizer() {
+		logger.info('>>> Entering switchMinimizer()');
         if (this.isMinimized()) {
             if (this.isSideMenuOpened) {
                 this.closeSideMenu();
@@ -370,16 +407,21 @@ class NavbarSiteView extends View {
             try {
                 window.dispatchEvent(new Event('resize'));
             } catch (e) {}
+			logger.info('<<< Exiting switchMinimizer()');
         }
+		logger.error('Exception in switchMinimizer():', e.message, e);
     }
 
     getLogoSrc() {
+		logger.info('>>> Entering getLogoSrc()');
         const companyLogoId = this.getConfig().get('companyLogoId');
 
+		logger.debug(`getLogoSrc(): companyLogoId → ${companyLogoId}`);
         if (!companyLogoId) {
             return this.getBasePath() + (this.getThemeManager().getParam('logo') || 'client/img/logo.svg');
         }
 
+		logger.info('<<< Exiting getLogoSrc()');
         return `${this.getBasePath()}?entryPoint=LogoImage&id=${companyLogoId}`;
     }
 
@@ -387,22 +429,28 @@ class NavbarSiteView extends View {
      * @return {(Object|string)[]}
      */
     getTabList() {
+		logger.info('>>> Entering getTabList()');
         const tabList = this.tabsHelper.getTabList();
 
+		logger.debug(`getTabList(): tabList → ${tabList}`);
         if (this.isSide()) {
             tabList.unshift('Home');
         }
 
+		logger.info('<<< Exiting getTabList()');
         return tabList;
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.addHandler('click', 'a.action', (/** MouseEvent */event, target) => {
             let actionData;
             const name = target.dataset.name;
+			logger.debug(`setup(): name → ${name}`);
 
             if (name) {
                 const item = this.menuDataList.find(it => it.name === name);
+				logger.debug(`setup(): item → ${item}`);
 
                 if (item.handler && item.actionFunction) {
                     actionData = {
@@ -436,6 +484,7 @@ class NavbarSiteView extends View {
         );
 
         const itemDefs = this.getMetadata().get('app.clientNavbar.items') || {};
+		logger.debug(`setup(): itemDefs → ${itemDefs}`);
 
         /** @type {string[]} */
         this.itemList = Object.keys(itemDefs)
@@ -452,13 +501,16 @@ class NavbarSiteView extends View {
 
             return Promise
                 .all(this.itemList.map(item => this.createItemView(item)));
+				logger.info('<<< Exiting setup()');
         };
 
         const update = async () => {
+			logger.info('>>> Entering update()');
             await setup();
             await this.reRender({
                 keep: [this.composeItemKey('notificationBadge')],
             });
+			logger.info('<<< Exiting update()');
         };
 
         setup();
@@ -493,12 +545,14 @@ class NavbarSiteView extends View {
     }
 
     getItemDataList() {
+		logger.info('>>> Entering getItemDataList()');
         const defsMap = {};
 
         this.itemList.forEach(name => {
             defsMap[name] = this.getItemDefs(name);
         });
 
+		logger.info('<<< Exiting getItemDataList()');
         return this.itemList
             .filter(name => {
                 const item = defsMap[name];
@@ -537,6 +591,8 @@ class NavbarSiteView extends View {
      * @return {string}
      */
     composeItemKey(name) {
+		logger.info(`>>> Entering composeItemKey(name=${name})`);
+		logger.info(`<<< Exiting composeItemKey(name=${name})`);
         return name + 'Item';
     }
 
@@ -550,6 +606,8 @@ class NavbarSiteView extends View {
      * }}
      */
     getItemDefs(name) {
+		logger.info(`>>> Entering getItemDefs(name=${name})`);
+		logger.info(`<<< Exiting getItemDefs(name=${name})`);
         return this.getMetadata().get(['app', 'clientNavbar', 'items', name]);
     }
 
@@ -558,18 +616,22 @@ class NavbarSiteView extends View {
      * @return {Promise}
      */
     createItemView(name) {
+		logger.info(`>>> Entering createItemView(name=${name})`);
         const defs = this.getItemDefs(name)
 
+		logger.debug(`createItemView(name=${name}): defs → ${defs}`);
         if (!defs || !defs.view) {
             return Promise.resolve();
         }
 
         const key = this.composeItemKey(name);
+		logger.warn(`createItemView(name=${name}): key → ${key}`);
 
         if (defs.view === 'views/notification/badge' && this.hasView(key)) {
             return Promise.resolve();
         }
 
+		logger.info(`<<< Exiting createItemView(name=${name})`);
         return this.createView(key, defs.view, {selector: `[data-item="${name}"]`});
     }
 
@@ -577,8 +639,11 @@ class NavbarSiteView extends View {
      * @private
      */
     adjustTop() {
+		logger.info('>>> Entering adjustTop()');
         const smallScreenWidth = this.getThemeManager().getParam('screenWidthXs');
         const navbarHeight = this.getNavbarHeight();
+		logger.debug(`adjustTop(): smallScreenWidth → ${smallScreenWidth}`);
+		logger.debug(`adjustTop(): navbarHeight → ${navbarHeight}`);
 
         const $window = $(window);
 
@@ -611,6 +676,7 @@ class NavbarSiteView extends View {
         });
 
         const updateMoreHeight = () => {
+			logger.info('>>> Entering updateMoreHeight()');
             const windowHeight = window.innerHeight;
             const windowWidth = window.innerWidth;
 
@@ -620,6 +686,7 @@ class NavbarSiteView extends View {
             } else {
                 $more.css('overflow-y', 'hidden');
                 $more.css('max-height', (windowHeight - navbarHeight) + 'px');
+				logger.info('<<< Exiting updateMoreHeight()');
             }
         };
 
@@ -628,8 +695,10 @@ class NavbarSiteView extends View {
         updateMoreHeight();
 
         const hideOneTab = () => {
+			logger.info('>>> Entering hideOneTab()');
             const count = $tabs.children().length;
 
+			logger.debug(`hideOneTab(): count → ${count}`);
             if (count <= 1) {
                 return;
             }
@@ -637,18 +706,22 @@ class NavbarSiteView extends View {
             const $one = $tabs.children().eq(count - 2);
 
             $one.prependTo($more);
+			logger.info('<<< Exiting hideOneTab()');
         };
 
         const unhideOneTab = () => {
+			logger.info('>>> Entering unhideOneTab()');
             const $one = $more.children().eq(0);
 
             if ($one.length) {
                 $one.insertBefore($moreDropdown);
+				logger.info('<<< Exiting unhideOneTab()');
             }
         };
 
         const $navbar = $('#navbar .navbar');
         const navbarRightElement = this.$navbarRight.get(0);
+		logger.debug(`adjustTop(): navbarRightElement → ${navbarRightElement}`);
 
         if (window.innerWidth >= smallScreenWidth) {
             $tabs.children('li').each(() => {
@@ -665,12 +738,15 @@ class NavbarSiteView extends View {
 
         this.adjustBodyMinHeightMethodName = 'adjustBodyMinHeightTop';
 
+		logger.debug(`adjustTop(): this.adjustBodyMinHeightMethodName → ${this.adjustBodyMinHeightMethodName}`);
         const $moreDd = $('#nav-more-tabs-dropdown');
         const $moreLi = $moreDd.closest('li');
 
         const updateWidth = () => {
+			logger.info('>>> Entering updateWidth()');
             const windowWidth = window.innerWidth;
             const moreWidth = $moreLi.width();
+			logger.debug(`updateWidth(): moreWidth → ${moreWidth}`);
             const navbarRightWidth = navbarRightElement.offsetWidth;
 
             $more.children('li.not-in-more').each(() => {
@@ -687,11 +763,13 @@ class NavbarSiteView extends View {
             $more.parent().addClass('hidden');
 
             const headerWidth = this.$el.width();
+			logger.debug(`updateWidth(): headerWidth → ${headerWidth}`);
             const navbarBaseWidth =
                 this.navbarHeaderElement.clientWidth + navbarRightWidth;
 
             const maxWidth = headerWidth - navbarBaseWidth - moreWidth;
             let width = $tabs.width();
+			logger.debug(`updateWidth(): width → ${width}`);
 
             let i = 0;
 
@@ -713,6 +791,7 @@ class NavbarSiteView extends View {
             if ($more.children().length > 0) {
                 $moreDropdown.removeClass('hidden');
             }
+			logger.info('<<< Exiting updateWidth()');
         };
 
         const processUpdateWidth = isRecursive => {
@@ -736,26 +815,32 @@ class NavbarSiteView extends View {
         }
 
         processUpdateWidth();
+		logger.info('<<< Exiting adjustTop()');
     }
 
     /**
      * @private
      */
     adjustSide() {
+		logger.info('>>> Entering adjustSide()');
         const smallScreenWidth = this.getThemeManager().getParam('screenWidthXs');
 
+		logger.debug(`adjustSide(): smallScreenWidth → ${smallScreenWidth}`);
         const $window = $(window);
         const $tabs = this.$tabs;
         const $more = this.$more;
 
         /** @type {HTMLElement} */
         const tabsElement = this.$tabs.get(0);
+		logger.debug(`adjustSide(): tabsElement → ${tabsElement}`);
 
         /** @type {HTMLElement} */
         const moreElement = this.$more.get(0);
+		logger.debug(`adjustSide(): moreElement → ${moreElement}`);
 
         this.adjustBodyMinHeightMethodName = 'adjustBodyMinHeightSide';
 
+		logger.debug(`adjustSide(): this.adjustBodyMinHeightMethodName → ${this.adjustBodyMinHeightMethodName}`);
         if ($more.children().length === 0) {
             $more.parent().addClass('hidden');
         }
@@ -788,10 +873,12 @@ class NavbarSiteView extends View {
         });
 
         const updateSizeForSide = () => {
+			logger.info('>>> Entering updateSizeForSide()');
             const windowHeight = window.innerHeight;
             const windowWidth = window.innerWidth;
 
             const navbarStaticItemsHeight = this.getStaticItemsHeight();
+			logger.debug(`updateSizeForSide(): navbarStaticItemsHeight → ${navbarStaticItemsHeight}`);
 
             this.$minimizer.removeClass('hidden');
 
@@ -810,6 +897,7 @@ class NavbarSiteView extends View {
             if (moreElement) {
                 moreElement.style.maxHeight = windowHeight + 'px';
             }
+			logger.info('<<< Exiting updateSizeForSide()');
         };
 
         $window.on('resize.navbar', () => {
@@ -819,6 +907,7 @@ class NavbarSiteView extends View {
 
         updateSizeForSide();
         this.adjustBodyMinHeight();
+		logger.info('<<< Exiting adjustSide()');
     }
 
     /**
@@ -826,6 +915,8 @@ class NavbarSiteView extends View {
      * @return {number}
      */
     getNavbarHeight() {
+		logger.info('>>> Entering getNavbarHeight()');
+		logger.info('<<< Exiting getNavbarHeight()');
         return this.getFontSizeFactor() * (this.getThemeManager().getParam('navbarHeight') || 43);
     }
 
@@ -834,6 +925,8 @@ class NavbarSiteView extends View {
      * @return {boolean}
      */
     isSide() {
+		logger.info('>>> Entering isSide()');
+		logger.info('<<< Exiting isSide()');
         return this.getThemeManager().getParam('navbar') === 'side';
     }
 
@@ -842,6 +935,8 @@ class NavbarSiteView extends View {
      * @return {number}
      */
     getStaticItemsHeight() {
+		logger.info('>>> Entering getStaticItemsHeight()');
+		logger.info('<<< Exiting getStaticItemsHeight()');
         return this.getFontSizeFactor() * (this.getThemeManager().getParam('navbarStaticItemsHeight') || 97);
     }
 
@@ -849,6 +944,8 @@ class NavbarSiteView extends View {
      * @private
      */
     getFontSizeFactor() {
+		logger.info('>>> Entering getFontSizeFactor()');
+		logger.info('<<< Exiting getFontSizeFactor()');
         return this.getThemeManager().getFontSizeFactor();
     }
 
@@ -856,17 +953,20 @@ class NavbarSiteView extends View {
      * @private
      */
     adjustBodyMinHeight() {
+		logger.info('>>> Entering adjustBodyMinHeight()');
         if (!this.adjustBodyMinHeightMethodName) {
             return;
         }
 
         this[this.adjustBodyMinHeightMethodName]();
+		logger.info('<<< Exiting adjustBodyMinHeight()');
     }
 
     /**
      * @private
      */
     adjustBodyMinHeightSide() {
+		logger.info('>>> Entering adjustBodyMinHeightSide()');
         let minHeight = this.$tabs.get(0).scrollHeight + this.getStaticItemsHeight();
 
         let moreHeight = 0;
@@ -880,6 +980,7 @@ class NavbarSiteView extends View {
         minHeight = Math.max(minHeight, moreHeight);
 
         const tabHeight = this.$tabs.find('> .tab:not(.tab-divider)').height();
+		logger.debug(`adjustBodyMinHeightSide(): tabHeight → ${tabHeight}`);
 
         this.tabList.forEach((item, i) => {
             if (typeof item !== 'object') {
@@ -893,6 +994,7 @@ class NavbarSiteView extends View {
             }
 
             const tabCount = (item.itemList || []).length;
+			logger.debug(`adjustBodyMinHeightSide(): tabCount → ${tabCount}`);
 
             const menuHeight = tabHeight * tabCount;
 
@@ -902,12 +1004,14 @@ class NavbarSiteView extends View {
         });
 
         document.body.style.minHeight = minHeight + 'px';
+		logger.info('<<< Exiting adjustBodyMinHeightSide()');
     }
 
     /**
      * @private
      */
     adjustBodyMinHeightTop() {
+		logger.info('>>> Entering adjustBodyMinHeightTop()');
         let minHeight = this.getNavbarHeight();
 
         this.$more.find('> li').each((i, el) => {
@@ -928,6 +1032,7 @@ class NavbarSiteView extends View {
         });
 
         const tabHeight = this.$tabs.find('.tab-group > ul > li:visible').height();
+		logger.debug(`adjustBodyMinHeightTop(): tabHeight → ${tabHeight}`);
 
         this.tabList.forEach((item, i) => {
             if (typeof item !== 'object') {
@@ -941,6 +1046,7 @@ class NavbarSiteView extends View {
             }
 
             const tabCount = (item.itemList || []).length;
+			logger.debug(`adjustBodyMinHeightTop(): tabCount → ${tabCount}`);
 
             const menuHeight = tabHeight * tabCount;
 
@@ -950,9 +1056,11 @@ class NavbarSiteView extends View {
         });
 
         document.body.style.minHeight = minHeight + 'px';
+		logger.info('<<< Exiting adjustBodyMinHeightTop()');
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
          this.$tabs = this.$el.find('ul.tabs');
         this.$more = this.$tabs.find('li.more > ul');
         this.$minimizer = this.$el.find('a.minimizer');
@@ -975,6 +1083,7 @@ class NavbarSiteView extends View {
         this.selectTab(this.getRouter().getLast().controller);
 
         let layoutState = this.getStorage().get('state', 'siteLayoutState');
+		logger.debug(`afterRender(): layoutState → ${layoutState}`);
 
         if (!layoutState) {
             layoutState = $(window).width() > 1320 ? 'expanded' : 'collapsed';
@@ -1001,9 +1110,11 @@ class NavbarSiteView extends View {
         if (handlerClassName) {
             Espo.loader.require(handlerClassName, Handler => {
                 const handler = new Handler(this);
+				logger.debug(`afterRender(): handler → ${handler}`);
 
                 this.navbarAdjustmentHandler = handler;
 
+				logger.debug(`afterRender(): this.navbarAdjustmentHandler → ${this.navbarAdjustmentHandler}`);
                 handler.process();
             });
 
@@ -1015,14 +1126,17 @@ class NavbarSiteView extends View {
         }
 
         this.adjustAfterRender();
+		logger.info('<<< Exiting afterRender()');
     }
 
     /**
      * @private
      */
     adjustAfterRender() {
+		logger.info('>>> Entering adjustAfterRender()');
         if (this.isSide()) {
             const processSide = () => {
+				logger.info('>>> Entering processSide()');
                 if (this.$navbar.height() < $(window).height() / 2) {
                     setTimeout(() => processSide(), 50);
 
@@ -1036,6 +1150,7 @@ class NavbarSiteView extends View {
                 }
 
                 this.adjustSide();
+				logger.info('<<< Exiting processSide()');
             };
 
             processSide();
@@ -1044,6 +1159,7 @@ class NavbarSiteView extends View {
         }
 
         const process = () => {
+			logger.info('>>> Entering process()');
             if (this.$el.width() < $(window).width() / 2) {
                 setTimeout(() => process(), 50);
 
@@ -1060,12 +1176,14 @@ class NavbarSiteView extends View {
         };
 
         process();
+		logger.info('<<< Exiting adjustAfterRender()');
     }
 
     /**
      * @param {string|false} name
      */
     selectTab(name) {
+		logger.info(`>>> Entering selectTab(name=${name})`);
         const $tabs = this.$el.find('ul.tabs');
 
         $tabs.find('li.active').removeClass('active');
@@ -1076,23 +1194,29 @@ class NavbarSiteView extends View {
 
         this.currentTab = name;
 
+		logger.debug(`selectTab(name=${name}): this.currentTab → ${this.currentTab}`);
         const url = this.getRouter().getCurrentUrl();
+		logger.debug(`selectTab(name=${name}): url → ${url}`);
 
         this.urlList
             .filter(item => url.startsWith(item.url))
             .forEach(item => {
                 $tabs.find(`li[data-name="${item.name}"]`).addClass('active');
             });
+			logger.info(`<<< Exiting selectTab(name=${name})`);
     }
 
     /**
      * @private
      */
     setupTabDefsList() {
+		logger.info('>>> Entering setupTabDefsList()');
         /** @type {{url: string, name: string}[]} */
         this.urlList = [];
 
+		logger.debug(`setupTabDefsList(): this.urlList → ${this.urlList}`);
         const allTabList = this.getTabList();
+		logger.debug(`setupTabDefsList(): allTabList → ${allTabList}`);
 
         this.tabList = allTabList.filter((item, i) => {
             if (!item) {
@@ -1130,6 +1254,7 @@ class NavbarSiteView extends View {
 
             itemList = itemList.filter((item, i) => {
                 if (!this.tabsHelper.isTabDivider(item)) {
+					logger.debug(`setupTabDefsList(): itemList → ${itemList}`);
                     return true;
                 }
 
@@ -1197,6 +1322,7 @@ class NavbarSiteView extends View {
 
             for (let i = this.tabList.length - 1; i >= 0; i --) {
                 const item = this.tabList[i];
+				logger.debug(`setupTabDefsList(): item.itemList → ${item.itemList}`);
 
                 if (!this.tabsHelper.isTabDivider(item)) {
                     break;
@@ -1209,12 +1335,14 @@ class NavbarSiteView extends View {
         }
 
         const tabDefsList = [];
+		logger.debug(`setupTabDefsList(): tabDefsList → ${tabDefsList}`);
 
         const colorsDisabled =
             this.getConfig().get('scopeColorsDisabled') ||
             this.getConfig().get('tabColorsDisabled');
 
         const tabIconsDisabled = this.getConfig().get('tabIconsDisabled');
+		logger.debug(`setupTabDefsList(): tabIconsDisabled → ${tabIconsDisabled}`);
 
         const params = {
             colorsDisabled: colorsDisabled,
@@ -1226,6 +1354,8 @@ class NavbarSiteView extends View {
             isHidden: false,
         };
 
+		logger.debug(`setupTabDefsList(): vars.moreIsMet → ${vars.moreIsMet}`);
+		logger.debug(`setupTabDefsList(): vars.isHidden → ${vars.isHidden}`);
         this.tabList.forEach((tab, i) => {
             if (this.tabsHelper.isTabMoreDelimiter(tab)) {
                 if (!vars.moreIsMet) {
@@ -1256,6 +1386,7 @@ class NavbarSiteView extends View {
         });
 
         this.tabDefsList = tabDefsList;
+		logger.debug(`setupTabDefsList(): this.tabDefsList → ${this.tabDefsList}`);
     }
 
     /**
@@ -1283,6 +1414,7 @@ class NavbarSiteView extends View {
      * }}
      */
     prepareTabItemDefs(params, tab, i, vars) {
+		logger.info(`>>> Entering prepareTabItemDefs(params=${params},tab=${tab},i=${i},vars=${vars})`);
         let link;
 
         let iconClass = null;
@@ -1291,10 +1423,12 @@ class NavbarSiteView extends View {
         let isDivider = false;
         let isUrl = false;
         let name = tab;
+		logger.debug(`prepareTabItemDefs(params=${params},tab=${tab},i=${i},vars=${vars}): name → ${name}`);
         let aClassName = 'nav-link';
         let openInNewTab = false;
 
         const label = this.tabsHelper.getTranslatedTabLabel(tab);
+		logger.debug(`prepareTabItemDefs(params=${params},tab=${tab},i=${i},vars=${vars}): label → ${label}`);
 
         if (tab === 'Home') {
             link = '#';
@@ -1329,6 +1463,8 @@ class NavbarSiteView extends View {
         }
 
         const shortLabel = label.substring(0, 2);
+		logger.debug(`prepareTabItemDefs(params=${params},tab=${tab},i=${i},vars=${vars}): shortLabel → ${shortLabel}`);
+		logger.debug(`prepareTabItemDefs(params=${params},tab=${tab},i=${i},vars=${vars}): link → ${link}`);
 
         if (!params.colorsDisabled && !isGroup && !isDivider && !isUrl) {
             color = this.getMetadata().get(['clientDefs', tab, 'color']);
@@ -1360,6 +1496,8 @@ class NavbarSiteView extends View {
             openInNewTab,
         };
 
+		logger.debug(`prepareTabItemDefs(params=${params},tab=${tab},i=${i},vars=${vars}): o.className → ${o.className}`);
+		logger.debug(`prepareTabItemDefs(params=${params},tab=${tab},i=${i},vars=${vars}): o.colorIconClass → ${o.colorIconClass}`);
         if (isGroup) {
             o.itemList = tab.itemList.map((tab, i) => {
                 return this.prepareTabItemDefs(params, tab, i, vars);
@@ -1374,6 +1512,7 @@ class NavbarSiteView extends View {
             o.colorIconClass = 'color-icon fas fa-square';
         }
 
+		logger.info(`<<< Exiting prepareTabItemDefs(params=${params},tab=${tab},i=${i},vars=${vars})`);
         return o;
     }
 
@@ -1392,6 +1531,7 @@ class NavbarSiteView extends View {
      * @private
      */
     setupMenu() {
+		logger.info('>>> Entering setupMenu()');
         /** @type {MenuDataItem[]} */
         this.menuDataList = [
             {
@@ -1401,6 +1541,7 @@ class NavbarSiteView extends View {
             {divider: true}
         ];
 
+		logger.debug(`setupMenu(): this.menuDataList → ${this.menuDataList}`);
         /**
          * @type {Record<string, {
          *     order?: number,
@@ -1419,6 +1560,7 @@ class NavbarSiteView extends View {
 
         const nameList = Object.keys(items).sort((n1, n2) => {
             const o1 = items[n1].order;
+			logger.debug(`setupMenu(): items → ${items}`);
             const o2 = items[n2].order;
 
             const g1 = items[n1].groupIndex;
@@ -1428,6 +1570,7 @@ class NavbarSiteView extends View {
                 return o1 - o2;
             }
 
+		logger.debug(`setupMenu(): nameList → ${nameList}`);
             return g1 - g2;
         });
 
@@ -1457,6 +1600,7 @@ class NavbarSiteView extends View {
                 item.accessDataList &&
                 !Espo.Utils.checkAccessDataList(item.accessDataList, this.getAcl(), this.getUser())
             ) {
+				logger.info('<<< Exiting setupMenu()');
                 continue;
             }
 
@@ -1476,23 +1620,31 @@ class NavbarSiteView extends View {
      * @return {string}
      */
     composeUserMenuItemHtml() {
+		logger.info('>>> Entering composeUserMenuItemHtml()');
         const avatarHtml = this.getHelper().getAvatarHtml(this.getUser().id, 'small', 20, 'avatar-link');
 
+		logger.debug(`composeUserMenuItemHtml(): avatarHtml → ${avatarHtml}`);
         const part = this.getHelper().escapeString(this.getUser().attributes.name);
+		logger.debug(`composeUserMenuItemHtml(): part → ${part}`);
 
+		logger.info('<<< Exiting composeUserMenuItemHtml()');
         return '<span class="item-user-profile text-medium">' + avatarHtml + part + '</span>';
     }
 
     showMoreTabs() {
+		logger.info('>>> Entering showMoreTabs()');
         this.$el.find('.tab-group.tab.dropdown').removeClass('open');
 
         this.isMoreTabsShown = true;
         this.$more.addClass('more-expanded');
+		logger.debug(`showMoreTabs(): this.isMoreTabsShown → ${this.isMoreTabsShown}`);
         this.adjustBodyMinHeight();
         this.trigger('show-more-tabs');
+		logger.info('<<< Exiting showMoreTabs()');
     }
 
     hideMoreTabs() {
+		logger.info('>>> Entering hideMoreTabs()');
         if (!this.isMoreTabsShown) {
             return;
         }
@@ -1500,6 +1652,7 @@ class NavbarSiteView extends View {
         this.$more.removeClass('more-expanded');
         this.adjustBodyMinHeight();
         this.isMoreTabsShown = false;
+		logger.debug(`hideMoreTabs(): this.isMoreTabsShown → ${this.isMoreTabsShown}`);
     }
 }
 

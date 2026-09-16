@@ -27,11 +27,13 @@
  ************************************************************************/
 
 import Controller from 'controller';
+const logger = console;
 
 class LeadCaptureOptInConfirmationController extends Controller {
 
     // noinspection JSUnusedGlobalSymbols
     actionOptInConfirmationSuccess(data) {
+		logger.info(`>>> Entering actionOptInConfirmationSuccess(data=${data})`);
         const viewName = this.getMetadata().get(['clientDefs', 'LeadCapture', 'optInConfirmationSuccessView']) ||
             'views/lead-capture/opt-in-confirmation-success';
 
@@ -40,10 +42,12 @@ class LeadCaptureOptInConfirmationController extends Controller {
         }, view => {
             view.render();
         });
+		logger.info(`<<< Exiting actionOptInConfirmationSuccess(data=${data})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionOptInConfirmationExpired(data) {
+		logger.info(`>>> Entering actionOptInConfirmationExpired(data=${data})`);
         const viewName = this.getMetadata().get(['clientDefs', 'LeadCapture', 'optInConfirmationExpiredView']) ||
             'views/lead-capture/opt-in-confirmation-expired';
 
@@ -52,6 +56,7 @@ class LeadCaptureOptInConfirmationController extends Controller {
         }, view => {
             view.render();
         });
+		logger.info(`<<< Exiting actionOptInConfirmationExpired(data=${data})`);
     }
 }
 

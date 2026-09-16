@@ -27,11 +27,14 @@
  ************************************************************************/
 
 import SelectRelatedHandler from 'handlers/select-related';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends SelectRelatedHandler {
 
     async getFilters(model) {
+		logger.info(`>>> Entering getFilters(model=${model})`);
+		logger.info(`<<< Exiting getFilters(model=${model})`);
         return {
             advanced: {
                 entityType: {

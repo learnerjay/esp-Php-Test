@@ -28,6 +28,7 @@
 
 import ModalView from 'views/modal';
 import Model from 'model';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -40,6 +41,7 @@ export default class extends ModalView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.buttonList = [
             {
                 name: 'apply',
@@ -53,11 +55,15 @@ export default class extends ModalView {
             },
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.headerHtml = '&nbsp';
 
+		logger.debug(`setup(): this.headerHtml → ${this.headerHtml}`);
         this.userModel = this.options.userModel;
 
+		logger.debug(`setup(): this.userModel → ${this.userModel}`);
         const model = this.model = new Model();
+		logger.info('<<< Exiting setup()');
         model.name = 'UserSecurity';
 
         model.setDefs({
@@ -96,16 +102,21 @@ export default class extends ModalView {
      * @return {import('views/record/edit').default}
      */
     getRecordView() {
+		logger.info('>>> Entering getRecordView()');
+		logger.info('<<< Exiting getRecordView()');
         return this.getView('record');
     }
 
     actionApply() {
+		logger.info('>>> Entering actionApply()');
         const data = this.getRecordView().processFetch();
 
+		logger.debug(`actionApply(): data → ${data}`);
         if (!data) {
             return;
         }
 
         this.trigger('proceed', data);
+		logger.info('<<< Exiting actionApply()');
     }
 }

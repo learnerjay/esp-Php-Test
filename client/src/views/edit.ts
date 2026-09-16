@@ -29,6 +29,7 @@
 import MainView, {MainViewOptions} from 'views/main';
 import Model from 'model';
 import type View from 'view';
+const logger = console;
 
 export interface EditViewSchema {
     model: Model;
@@ -94,49 +95,60 @@ class EditView<S extends EditViewSchema = EditViewSchema> extends MainView<S> {
     protected entityType: string | null
 
     protected setup() {
+		logger.info('>>> Entering setup()');
         if (!this.model.entityType) {
             throw new Error('No entity type.');
         }
 
         this.entityType = this.model.entityType;
 
+		logger.debug(`setup(): this.entityType → ${this.entityType}`);
         this.headerView = this.options.headerView || this.headerView;
         this.recordView = this.options.recordView || this.recordView;
+		logger.debug(`setup(): this.headerView → ${this.headerView}`);
 
         this.rootUrl = this.options.rootUrl ?? this.options.params?.rootUrl ?? this.rootUrl ?? `#${this.scope}`;
+		logger.debug(`setup(): this.recordView → ${this.recordView}`);
 
         if (this.entityType) {
+			logger.debug(`setup(): this.rootUrl → ${this.rootUrl}`);
             this.nameAttribute = this.getMetadata().get(`clientDefs.${this.entityType}.nameAttribute`) ??
                 this.nameAttribute;
         }
 
         this.setupHeader();
         this.setupRecord();
+		logger.info('<<< Exiting setup()');
     }
 
     protected setupFinal() {
+		logger.info('>>> Entering setupFinal()');
         super.setupFinal();
 
         this.wait(
             this.getHelper().processSetupHandlers(this, 'edit')
         );
+		logger.info('<<< Exiting setupFinal()');
     }
 
     /**
      * Set up a header.
      */
     protected setupHeader() {
+		logger.info('>>> Entering setupHeader()');
         this.createView('header', this.headerView, {
             model: this.model,
             fullSelector: '#main > .header',
             scope: this.scope,
         });
+		logger.info('<<< Exiting setupHeader()');
     }
 
     /**
      * Set up a record.
      */
     protected setupRecord() {
+		logger.info('>>> Entering setupRecord()');
         const o = {
             model: this.model,
             fullSelector: '#main > .record',
@@ -148,6 +160,8 @@ class EditView<S extends EditViewSchema = EditViewSchema> extends MainView<S> {
             o[option] = this.options[option];
         });
 
+		logger.debug(`setupRecord(): o.rootData → ${o.rootData}`);
+		logger.debug(`setupRecord(): o.focusForCreate → ${o.focusForCreate}`);
         const params = this.options.params ?? {};
 
         o.rootUrl = this.rootUrl;
@@ -160,10 +174,13 @@ class EditView<S extends EditViewSchema = EditViewSchema> extends MainView<S> {
             o.focusForCreate = true;
         }
 
+		logger.info('<<< Exiting setupRecord()');
         return this.createView('record', this.getRecordViewName(), o);
     }
 
     protected getRecordView(): RecordView {
+		logger.info('>>> Entering getRecordView()');
+		logger.info('<<< Exiting getRecordView()');
         return this.getView<RecordView>('record') as RecordView;
     }
 
@@ -171,19 +188,27 @@ class EditView<S extends EditViewSchema = EditViewSchema> extends MainView<S> {
      * Get a record view name.
      */
     private getRecordViewName(): string {
+		logger.info('>>> Entering getRecordViewName()');
+		logger.info('<<< Exiting getRecordViewName()');
         return this.getMetadata().get('clientDefs.' + this.scope + '.recordViews.edit') ?? this.recordView;
     }
 
     getHeader(): string {
+		logger.info('>>> Entering getHeader()');
         const scopeLabel = this.getLanguage().translate(this.scope, 'scopeNamesPlural');
 
+		logger.debug(`getHeader(): scopeLabel → ${scopeLabel}`);
         let root = document.createElement('span');
+		logger.warn(`getHeader(): root → ${root}`);
         root.textContent = scopeLabel;
+		logger.debug(`getHeader(): root.textContent → ${root.textContent}`);
         root.style.userSelect = 'none';
 
         if (!this.options.noHeaderLinks && !this.rootLinkDisabled) {
             const a = document.createElement('a');
+			logger.debug(`getHeader(): a.text → ${a.text}`);
             a.href = this.rootUrl;
+			logger.debug(`getHeader(): a.href → ${a.href}`);
             a.classList.add('action');
             a.dataset.action = 'navigateToRoot';
             a.text = scopeLabel;
@@ -194,6 +219,7 @@ class EditView<S extends EditViewSchema = EditViewSchema> extends MainView<S> {
         }
 
         const iconHtml = this.getHeaderIconHtml();
+		logger.debug(`getHeader(): iconHtml → ${iconHtml}`);
 
         if (iconHtml) {
             root.insertAdjacentHTML('afterbegin', iconHtml);
@@ -201,6 +227,7 @@ class EditView<S extends EditViewSchema = EditViewSchema> extends MainView<S> {
 
         if (this.model.isNew()) {
             const create = document.createElement('span');
+			logger.debug(`getHeader(): create → ${create}`);
             create.textContent = this.getLanguage().translate('create');
             create.style.userSelect = 'none';
 
@@ -208,14 +235,17 @@ class EditView<S extends EditViewSchema = EditViewSchema> extends MainView<S> {
         }
 
         const name = this.model.attributes[this.nameAttribute] || this.model.id;
+		logger.debug(`getHeader(): name → ${name}`);
 
         let title = document.createElement('span');
         title.textContent = name;
+		logger.debug(`getHeader(): title.textContent → ${title.textContent}`);
 
         if (!this.options.noHeaderLinks) {
             const url = `#${this.scope}/view/${this.model.id}`;
 
             const a = document.createElement('a');
+			logger.debug(`getHeader(): a → ${a}`);
             a.href = url;
             a.classList.add('action');
 
@@ -224,10 +254,13 @@ class EditView<S extends EditViewSchema = EditViewSchema> extends MainView<S> {
             title = a;
         }
 
+		logger.debug(`getHeader(): title → ${title}`);
+		logger.info('<<< Exiting getHeader()');
         return this.buildHeaderHtml([root, title]);
     }
 
     updatePageTitle() {
+		logger.info('>>> Entering updatePageTitle()');
         if (this.model.isNew()) {
             const title = this.getLanguage().translate('Create') + ' ' +
                 this.getLanguage().translate(this.scope, 'scopeNames');
@@ -238,17 +271,22 @@ class EditView<S extends EditViewSchema = EditViewSchema> extends MainView<S> {
         }
 
         const name = this.model.attributes[this.nameAttribute];
+		logger.debug(`updatePageTitle(): name → ${name}`);
 
         const title = name ? name : this.getLanguage().translate(this.scope, 'scopeNames');
+		logger.debug(`updatePageTitle(): title → ${title}`);
 
         this.setPageTitle(title);
+		logger.info('<<< Exiting updatePageTitle()');
     }
 
     setupReuse(params: Record<string, unknown>) {
+		logger.info(`>>> Entering setupReuse(params=${params})`);
         // noinspection BadExpressionStatementJS
         params;
 
         const recordView = this.getRecordView();
+		logger.debug(`setupReuse(params=${params}): recordView → ${recordView}`);
 
         if (!recordView) {
             return;
@@ -259,6 +297,7 @@ class EditView<S extends EditViewSchema = EditViewSchema> extends MainView<S> {
         }
 
         recordView.setupReuse();
+		logger.info(`<<< Exiting setupReuse(params=${params})`);
     }
 }
 

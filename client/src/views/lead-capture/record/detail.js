@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import DetailRecordView from 'views/record/detail';
+const logger = console;
 
 export default class extends DetailRecordView {
 
     setupActionItems() {
+		logger.info('>>> Entering setupActionItems()');
         super.setupActionItems();
 
         this.addDropdownItem({
@@ -44,9 +46,11 @@ export default class extends DetailRecordView {
             name: 'generateNewFormId',
             onClick: () => this.actionGenerateNewFormId(),
         });
+		logger.info('<<< Exiting setupActionItems()');
     }
 
     actionGenerateNewApiKey() {
+		logger.info('>>> Entering actionGenerateNewApiKey()');
         this.confirm(this.translate('confirmation', 'messages'), () => {
             Espo.Ajax.postRequest('LeadCapture/action/generateNewApiKey', {id: this.model.id})
                 .then(data => {
@@ -58,12 +62,15 @@ export default class extends DetailRecordView {
     }
 
     async actionGenerateNewFormId() {
+		logger.info('>>> Entering actionGenerateNewFormId()');
         await this.confirm(this.translate('confirmation', 'messages'));
 
         const data = await Espo.Ajax.postRequest('LeadCapture/action/generateNewFormId', {id: this.model.id});
+		logger.debug(`actionGenerateNewFormId(): data → ${data}`);
 
         this.model.set(data);
 
         Espo.Ui.success(this.translate('Done'));
+		logger.info('<<< Exiting actionGenerateNewFormId()');
     }
 }

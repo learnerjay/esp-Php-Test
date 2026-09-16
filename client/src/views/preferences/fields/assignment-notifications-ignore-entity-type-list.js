@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ChecklistFieldView from 'views/fields/checklist';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends ChecklistFieldView {
@@ -34,6 +35,8 @@ export default class extends ChecklistFieldView {
     isInversed = true
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         this.params.options = Espo.Utils.clone(this.getConfig().get('assignmentNotificationsEntityList')) || [];
+		logger.info('<<< Exiting setupOptions()');
     }
 }

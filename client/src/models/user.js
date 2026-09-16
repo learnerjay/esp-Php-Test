@@ -29,6 +29,7 @@
 /** @module models/user */
 
 import Model from 'model';
+const logger = console;
 
 /**
  * A user.
@@ -45,6 +46,8 @@ class User extends Model {
      * @returns {boolean}
      */
     isAdmin() {
+		logger.info('>>> Entering isAdmin()');
+		logger.info('<<< Exiting isAdmin()');
         return this.get('type') === 'admin' || this.isSuperAdmin();
     }
 
@@ -54,6 +57,8 @@ class User extends Model {
      * @returns {boolean}
      */
     isPortal() {
+		logger.info('>>> Entering isPortal()');
+		logger.info('<<< Exiting isPortal()');
         return this.get('type') === 'portal';
     }
 
@@ -63,6 +68,8 @@ class User extends Model {
      * @returns {boolean}
      */
     isApi() {
+		logger.info('>>> Entering isApi()');
+		logger.info('<<< Exiting isApi()');
         return this.get('type') === 'api';
     }
 
@@ -72,6 +79,8 @@ class User extends Model {
      * @returns {boolean}
      */
     isRegular() {
+		logger.info('>>> Entering isRegular()');
+		logger.info('<<< Exiting isRegular()');
         return this.get('type') === 'regular';
     }
 
@@ -81,6 +90,8 @@ class User extends Model {
      * @returns {boolean}
      */
     isSystem() {
+		logger.info('>>> Entering isSystem()');
+		logger.info('<<< Exiting isSystem()');
         return this.get('type') === 'system';
     }
 
@@ -90,6 +101,8 @@ class User extends Model {
      * @returns {boolean}
      */
     isSuperAdmin() {
+		logger.info('>>> Entering isSuperAdmin()');
+		logger.info('<<< Exiting isSuperAdmin()');
         return this.get('type') === 'super-admin';
     }
 }

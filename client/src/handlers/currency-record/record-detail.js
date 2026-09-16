@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -32,14 +33,18 @@ export default class CurrencyRecordRecordDetailHandler {
      * @param {import('views/record/detail').default} view
      */
     constructor(view) {
+		logger.info(`>>> Entering constructor(view=${view})`);
         this.view = view;
+		logger.debug(`constructor(view=${view}): view → ${view}`);
     }
 
     process() {
+		logger.info('>>> Entering process()');
         const model = this.view.model;
 
         this.view.listenTo(model, 'after:relate:rates after:unrelate:rates after:related-change:rates', () => {
             model.fetch();
         });
+		logger.info('<<< Exiting process()');
     }
 }

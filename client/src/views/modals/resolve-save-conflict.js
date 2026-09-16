@@ -28,6 +28,7 @@
 
 import ModalView from 'views/modal';
 import Select from 'ui/select';
+const logger = console;
 
 class ResolveSaveConflictModalView extends ModalView {
 
@@ -88,8 +89,10 @@ class ResolveSaveConflictModalView extends ModalView {
     fieldList
 
     data() {
+		logger.info('>>> Entering data()');
         const dataList = [];
 
+		logger.debug(`data(): dataList → ${dataList}`);
         this.fieldList.forEach(item => {
             const o = {
                 field: item,
@@ -100,6 +103,7 @@ class ResolveSaveConflictModalView extends ModalView {
             dataList.push(o);
         });
 
+		logger.info('<<< Exiting data()');
         return {
             dataList: dataList,
             entityType: this.entityType,
@@ -108,6 +112,7 @@ class ResolveSaveConflictModalView extends ModalView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.headerText = this.translate('Resolve Conflict');
 
         this.buttonList = [
@@ -122,10 +127,13 @@ class ResolveSaveConflictModalView extends ModalView {
             },
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.entityType = this.model.entityType;
 
+		logger.debug(`setup(): this.entityType → ${this.entityType}`);
         this.originalModel = this.model;
 
+		logger.debug(`setup(): this.originalModel → ${this.originalModel}`);
         this.originalAttributes = Espo.Utils.cloneDeep(this.options.originalAttributes);
         this.currentAttributes = Espo.Utils.cloneDeep(this.options.currentAttributes);
         this.actualAttributes = Espo.Utils.cloneDeep(this.options.actualAttributes);
@@ -133,6 +141,7 @@ class ResolveSaveConflictModalView extends ModalView {
         const attributeList = this.options.attributeList;
 
         const fieldList = [];
+		logger.debug(`setup(): fieldList → ${fieldList}`);
 
         this.getFieldManager()
             .getEntityTypeFieldList(this.entityType)
@@ -140,7 +149,9 @@ class ResolveSaveConflictModalView extends ModalView {
                 const fieldAttributeList = this.getFieldManager()
                     .getEntityTypeFieldAttributeList(this.entityType, field);
 
+				logger.debug(`setup(): fieldAttributeList → ${fieldAttributeList}`);
                 const intersect = attributeList.filter(value => fieldAttributeList.includes(value));
+				logger.debug(`setup(): intersect → ${intersect}`);
 
                 if (intersect.length) {
                     fieldList.push(field);
@@ -153,6 +164,8 @@ class ResolveSaveConflictModalView extends ModalView {
             this.getModelFactory().create(this.entityType)
                 .then(model => {
                     this.model = model;
+					logger.debug(`setup(): this.fieldList → ${this.fieldList}`);
+					logger.debug(`setup(): this.model → ${this.model}`);
 
                     this.fieldList.forEach(field => {
                         this.setResolution(field, this.defaultResolution);
@@ -163,18 +176,22 @@ class ResolveSaveConflictModalView extends ModalView {
                     });
                 })
         );
+		logger.info('<<< Exiting setup()');
     }
 
     setResolution(field, resolution) {
+		logger.info(`>>> Entering setResolution(field=${field},resolution=${resolution})`);
         const attributeList = this.getFieldManager()
             .getEntityTypeFieldAttributeList(this.entityType, field);
 
+		logger.debug(`setResolution(field=${field},resolution=${resolution}): attributeList → ${attributeList}`);
         const values = {};
 
         let source = this.currentAttributes;
 
         if (resolution === 'actual') {
             source = this.actualAttributes;
+			logger.info(`<<< Exiting setResolution(field=${field},resolution=${resolution})`);
         }
         else if (resolution === 'original') {
             source = this.originalAttributes;
@@ -188,11 +205,14 @@ class ResolveSaveConflictModalView extends ModalView {
     }
 
     createField(field) {
+		logger.info(`>>> Entering createField(field=${field})`);
         const type = this.model.getFieldType(field);
 
+		logger.debug(`createField(field=${field}): type → ${type}`);
         const viewName =
             this.model.getFieldParam(field, 'view') ||
             this.getFieldManager().getViewName(type);
+			logger.info(`<<< Exiting createField(field=${field})`);
 
         this.createView(field + 'Field', viewName, {
             readOnly: true,
@@ -204,30 +224,37 @@ class ResolveSaveConflictModalView extends ModalView {
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.$el.find('[data-name="resolution"]').on('change', e => {
             const $el = $(e.currentTarget);
 
             const field = $el.attr('data-field');
+			logger.debug(`afterRender(): field → ${field}`);
             const resolution = $el.val();
+			logger.debug(`afterRender(): resolution → ${resolution}`);
 
             this.setResolution(field, resolution);
         });
 
         this.fieldList.forEach(field => {
             const selectElement = this.element.querySelector(`select[data-field="${field}"]`);
+			logger.debug(`afterRender(): selectElement → ${selectElement}`);
 
             Select.init(selectElement);
         });
+		logger.info('<<< Exiting afterRender()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionApply() {
+		logger.info('>>> Entering actionApply()');
         const attributes = this.model.attributes;
 
         this.originalModel.set(attributes);
 
         this.trigger('resolve');
         this.close();
+		logger.info('<<< Exiting actionApply()');
     }
 }
 

@@ -32,6 +32,7 @@ import {marked} from 'marked';
 import DOMPurify from 'dompurify';
 import JQuery from 'jquery';
 import Dialog from 'ui/dialog';
+const logger = console;
 import {DialogParams} from 'ui/dialog';
 
 const $ = JQuery;
@@ -110,6 +111,7 @@ const Ui = {
         let isResolved = false;
 
         const processCancel = () => {
+			logger.info('>>> Entering processCancel()');
             if (!options.cancelCallback) {
                 return;
             }
@@ -121,6 +123,7 @@ const Ui = {
             }
 
             options.cancelCallback();
+			logger.info('<<< Exiting processCancel()');
         };
 
         if (!options.isHtml) {
@@ -186,6 +189,8 @@ const Ui = {
             dialog.show();
             $(dialog.getElement()).find('button[data-name="confirm"]').trigger('focus');
         });
+		logger.info(`>>> Entering dialog(options=${options})`);
+		logger.info(`<<< Exiting dialog(options=${options})`);
     },
 
     /**
@@ -295,6 +300,7 @@ const Ui = {
         let isDetached = false;
 
         const detach = () => {
+			logger.info('>>> Entering detach()');
             if (view) {
                 $body.off(`click.popover-${view.cid}`);
 
@@ -304,9 +310,11 @@ const Ui = {
             }
 
             isDetached = true;
+			logger.info('<<< Exiting detach()');
         };
 
         const destroy = () => {
+			logger.info('>>> Entering destroy()');
             if (isDetached) {
                 return;
             }
@@ -319,6 +327,7 @@ const Ui = {
         };
 
         const hide = () => {
+			logger.info('>>> Entering hide()');
             if (!isShown) {
                 return;
             }
@@ -329,10 +338,12 @@ const Ui = {
         };
 
         const show = () => {
+			logger.info('>>> Entering show()');
             // noinspection JSUnresolvedReference
             // @ts-ignore
             $el.popover('show');
 
+			logger.info('<<< Exiting show()');
             return $el.attr('aria-describedby') as string;
         };
 
@@ -362,7 +373,9 @@ const Ui = {
      * @since 9.1.0
      */
     notifyWait: function () {
+		logger.info('>>> Entering notifyWait()');
         Ui.notify(' ... ');
+		logger.info('<<< Exiting notifyWait()');
     },
 
     /**
@@ -470,7 +483,9 @@ const Ui = {
      * @param [options] Options.
      */
     warning: function (message: string, options?: NotifyOptions) {
+		logger.info(`>>> Entering warning(message=${message},options=${options})`);
         Ui.notify(message, 'warning', 2000, options);
+		logger.info(`<<< Exiting warning(message=${message},options=${options})`);
     },
 
     /**
@@ -480,7 +495,9 @@ const Ui = {
      * @param [options] Options.
      */
     success: function (message: string, options?: NotifyOptions) {
+		logger.info(`>>> Entering success(message=${message},options=${options})`);
         Ui.notify(message, 'success', 2000, options);
+		logger.info(`<<< Exiting success(message=${message},options=${options})`);
     },
 
     /**
@@ -490,6 +507,7 @@ const Ui = {
      * @param [options] Options. If true, then only closeButton option will be applied.
      */
     error: function (message: string, options?: NotifyOptions | true) {
+		logger.info(`>>> Entering error(message=${message},options=${options})`);
         options = typeof options === 'boolean' ?
             {closeButton: options} :
             {...options};
@@ -497,6 +515,7 @@ const Ui = {
         const timeout = options.closeButton ? 0 : 4000;
 
         Ui.notify(message, 'danger', timeout, options);
+		logger.info(`<<< Exiting error(message=${message},options=${options})`);
     },
 
     /**
@@ -506,7 +525,9 @@ const Ui = {
      * @param [options] Options.
      */
     info: function (message: string, options?: NotifyOptions) {
+		logger.info(`>>> Entering info(message=${message},options=${options})`);
         Ui.notify(message, 'info', 2000, options);
+		logger.info(`<<< Exiting info(message=${message},options=${options})`);
     },
 
     /**
@@ -514,6 +535,8 @@ const Ui = {
      * @internal
      */
     getConfirmCount(): number {
+		logger.info('>>> Entering getConfirmCount()');
+		logger.info('<<< Exiting getConfirmCount()');
         return confirmCount;
     }
 };

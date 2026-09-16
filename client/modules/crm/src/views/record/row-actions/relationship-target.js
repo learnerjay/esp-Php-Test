@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -31,8 +32,10 @@ define('crm:views/record/row-actions/relationship-target', ['views/record/row-ac
     return Dep.extend({
 
         getActionList: function () {
+			logger.info('>>> Entering getActionList()');
             var list = Dep.prototype.getActionList.call(this);
 
+			logger.debug(`getActionList(): list → ${list}`);
             if (this.options.acl.edit) {
                 if (this.model.get('isOptedOut')) {
                     list.push({
@@ -55,6 +58,7 @@ define('crm:views/record/row-actions/relationship-target', ['views/record/row-ac
                 }
             }
 
+			logger.info('<<< Exiting getActionList()');
             return list;
         },
     });

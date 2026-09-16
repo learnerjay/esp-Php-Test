@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import MainView from 'views/main';
+const logger = console;
 
 class AddressMapView extends MainView {
 
@@ -36,6 +37,7 @@ class AddressMapView extends MainView {
     `
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.scope = this.model.entityType;
 
         this.createView('header', 'views/header', {
@@ -44,9 +46,11 @@ class AddressMapView extends MainView {
             scope: this.model.entityType,
             fontSizeFlexible: true,
         });
+		logger.debug(`setup(): this.scope → ${this.scope}`);
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         const field = this.options.field;
 
         const viewName = this.model.getFieldParam(field + 'Map', 'view') ||
@@ -60,18 +64,23 @@ class AddressMapView extends MainView {
         }, view => {
             view.render();
         });
+		logger.info('<<< Exiting afterRender()');
     }
 
     getHeader() {
+		logger.info('>>> Entering getHeader()');
         let name = this.model.get('name');
 
+		logger.debug(`getHeader(): name → ${name}`);
         if (!name) {
             name = this.model.id;
         }
 
         const recordUrl = `#${this.model.entityType}/view/${this.model.id}`;
         const scopeLabel = this.getLanguage().translate(this.model.entityType, 'scopeNamesPlural');
+		logger.debug(`getHeader(): scopeLabel → ${scopeLabel}`);
         const fieldLabel = this.translate(this.options.field, 'fields', this.model.entityType);
+		logger.debug(`getHeader(): fieldLabel → ${fieldLabel}`);
 
         const rootUrl = this.options.rootUrl ||
             this.options.params.rootUrl ||
@@ -99,6 +108,7 @@ class AddressMapView extends MainView {
             );
 
         const headerIconHtml = this.getHeaderIconHtml();
+		logger.debug(`getHeader(): headerIconHtml → ${headerIconHtml}`);
 
         if (headerIconHtml) {
             $root.prepend(headerIconHtml);
@@ -106,6 +116,7 @@ class AddressMapView extends MainView {
 
         const $field = $('<span>').text(fieldLabel);
 
+		logger.info('<<< Exiting getHeader()');
         return this.buildHeaderHtml([
             $root,
             $name,

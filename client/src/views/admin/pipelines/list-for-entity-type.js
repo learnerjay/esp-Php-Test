@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ListView from 'views/list';
+const logger = console;
 
 export default class AdminPipelinesListForEntityType extends ListView {
 
@@ -40,12 +41,16 @@ export default class AdminPipelinesListForEntityType extends ListView {
     targetEntityType
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.targetEntityType = this.options.targetEntityType;
+		logger.debug(`setup(): this.targetEntityType → ${this.targetEntityType}`);
     }
 
     getCreateAttributes() {
+		logger.info('>>> Entering getCreateAttributes()');
+		logger.info('<<< Exiting getCreateAttributes()');
         return {
             entityType: this.targetEntityType,
             field: this.getMetadata().get(`scopes.${this.targetEntityType}.statusField`),
@@ -53,10 +58,14 @@ export default class AdminPipelinesListForEntityType extends ListView {
     }
 
     prepareCreateReturnDispatchParams(params) {
+		logger.info(`>>> Entering prepareCreateReturnDispatchParams(params=${params})`);
         delete params.controller;
+		logger.info(`<<< Exiting prepareCreateReturnDispatchParams(params=${params})`);
     }
 
     getHeader() {
+		logger.info('>>> Entering getHeader()');
+		logger.info('<<< Exiting getHeader()');
         return this.buildHeaderHtml([
             (() => {
                 const a = document.createElement('a');

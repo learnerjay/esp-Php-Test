@@ -27,10 +27,13 @@
  ************************************************************************/
 
 import LinkFieldView from 'views/fields/link';
+const logger = console;
 
 export default class extends LinkFieldView {
 
     getCreateAttributes() {
+		logger.info('>>> Entering getCreateAttributes()');
+		logger.info('<<< Exiting getCreateAttributes()');
         return {
             oneOff: true,
         };

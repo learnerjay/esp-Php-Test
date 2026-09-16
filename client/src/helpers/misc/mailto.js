@@ -30,6 +30,7 @@ import {inject} from 'di';
 import Settings from 'models/settings';
 import Preferences from 'models/preferences';
 import AclManager from 'acl-manager';
+const logger = console;
 
 class MailtoHelper {
 
@@ -57,6 +58,8 @@ class MailtoHelper {
      * @return {boolean}
      */
     toUse() {
+		logger.info('>>> Entering toUse()');
+		logger.info('<<< Exiting toUse()');
         return this.config.get('emailForceUseExternalClient') ||
             this.preferences.get('emailUseExternalClient') ||
             !this.acl.checkScope('Email', 'create');
@@ -69,17 +72,22 @@ class MailtoHelper {
      * @return {string}
      */
     composeLink(attributes) {
+		logger.info(`>>> Entering composeLink(attributes=${attributes})`);
         let link = 'mailto:';
 
+		logger.debug(`composeLink(attributes=${attributes}): link → ${link}`);
         link += (attributes.to || '').split(';').join(',');
 
         const params = {};
+		logger.debug(`composeLink(attributes=${attributes}): params.subject → ${params.subject}`);
+		logger.debug(`composeLink(attributes=${attributes}): params.body → ${params.body}`);
 
         if (attributes.cc) {
             params.cc = attributes.cc.split(';').join(',');
         }
 
         let bcc = this.config.get('outboundEmailBccAddress');
+		logger.debug(`composeLink(attributes=${attributes}): bcc → ${bcc}`);
 
         if (attributes.bcc) {
             if (!bcc) {
@@ -116,6 +124,7 @@ class MailtoHelper {
         }
 
         let part = '';
+		logger.debug(`composeLink(attributes=${attributes}): part → ${part}`);
 
         for (const key in params) {
             if (part !== '') {
@@ -130,6 +139,7 @@ class MailtoHelper {
 
         link += part;
 
+		logger.info(`<<< Exiting composeLink(attributes=${attributes})`);
         return link;
     }
 
@@ -139,11 +149,14 @@ class MailtoHelper {
      * @returns {string}
      */
     htmlToPlain(text) {
+		logger.info(`>>> Entering htmlToPlain(text=${text})`);
         text = text || '';
 
+		logger.debug(`htmlToPlain(text=${text}): text → ${text}`);
         let value = text.replace(/<br\s*\/?>/mg, '\n');
 
         value = value.replace(/<\/p\s*\/?>/mg, '\n\n');
+		logger.debug(`htmlToPlain(text=${text}): value → ${value}`);
 
         const $div = $('<div>').html(value);
 
@@ -152,6 +165,7 @@ class MailtoHelper {
 
         value =  $div.text();
 
+		logger.info(`<<< Exiting htmlToPlain(text=${text})`);
         return value;
     }
 }

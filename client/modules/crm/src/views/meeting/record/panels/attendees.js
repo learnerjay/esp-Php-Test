@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -31,9 +32,11 @@ define('crm:views/meeting/record/panels/attendees', ['views/record/panels/side']
     return Dep.extend({
 
         setupFields: function () {
+			logger.info('>>> Entering setupFields()');
             this.fieldList = [];
 
             this.fieldList.push('users');
+			logger.debug(`setupFields(): this.fieldList → ${this.fieldList}`);
 
             if (this.getAcl().check('Contact') && !this.getMetadata().get('scopes.Contact.disabled')) {
                 this.fieldList.push('contacts');
@@ -41,6 +44,7 @@ define('crm:views/meeting/record/panels/attendees', ['views/record/panels/side']
 
             if (this.getAcl().check('Lead') && !this.getMetadata().get('scopes.Lead.disabled')) {
                 this.fieldList.push('leads');
+				logger.info('<<< Exiting setupFields()');
             }
         },
     });

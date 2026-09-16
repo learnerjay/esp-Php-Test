@@ -28,12 +28,14 @@
 
 import EditRecordView from 'views/record/edit';
 import Detail from 'views/email-account/record/detail';
+const logger = console;
 
 export default class extends EditRecordView {
 
     hasModifyDetailLayout = true
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         Detail.prototype.setupFieldsBehaviour.call(this);
@@ -44,30 +46,43 @@ export default class extends EditRecordView {
             this.setFieldNotReadOnly('assignedUser');
         } else {
             this.setFieldReadOnly('assignedUser');
+			logger.info('<<< Exiting setup()');
         }
     }
 
     modifyDetailLayout(layout) {
+		logger.info(`>>> Entering modifyDetailLayout(layout=${layout})`);
         Detail.prototype.modifyDetailLayout.call(this, layout);
+		logger.info(`<<< Exiting modifyDetailLayout(layout=${layout})`);
     }
 
     setupFieldsBehaviour() {
+		logger.info('>>> Entering setupFieldsBehaviour()');
         Detail.prototype.setupFieldsBehaviour.call(this);
+		logger.info('<<< Exiting setupFieldsBehaviour()');
     }
 
     controlStatusField() {
+		logger.info('>>> Entering controlStatusField()');
         Detail.prototype.controlStatusField.call(this);
+		logger.info('<<< Exiting controlStatusField()');
     }
 
     controlSmtpFields() {
+		logger.info('>>> Entering controlSmtpFields()');
         Detail.prototype.controlSmtpFields.call(this);
+		logger.info('<<< Exiting controlSmtpFields()');
     }
 
     controlSmtpAuthField() {
+		logger.info('>>> Entering controlSmtpAuthField()');
         Detail.prototype.controlSmtpAuthField.call(this);
+		logger.info('<<< Exiting controlSmtpAuthField()');
     }
 
     wasFetched() {
+		logger.info('>>> Entering wasFetched()');
         Detail.prototype.wasFetched.call(this);
+		logger.info('<<< Exiting wasFetched()');
     }
 }

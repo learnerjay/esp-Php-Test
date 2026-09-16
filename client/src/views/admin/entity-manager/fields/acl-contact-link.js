@@ -27,16 +27,19 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     targetEntityType = 'Contact'
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         const entityType = this.model.attributes.name;
 
         /** @type {Record.<string, {entity?: string, entityList?: string[], type: string}>} */
         const defs = this.getMetadata().get(`entityDefs.${entityType}.links`) || {};
+		logger.debug(`setupOptions(): defs → ${defs}`);
 
         const options = Object.keys(defs)
             .filter(link => {
@@ -47,6 +50,7 @@ export default class extends EnumFieldView {
                     linkDefs.entityList &&
                     linkDefs.entityList.includes(this.targetEntityType)
                 ) {
+					logger.debug(`setupOptions(): options → ${options}`);
                     return true;
                 }
 
@@ -67,5 +71,6 @@ export default class extends EnumFieldView {
             }, {});
 
         this.params.options = options;
+		logger.info('<<< Exiting setupOptions()');
     }
 }

@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import DefaultRowActionsView from 'views/record/row-actions/default';
+const logger = console;
 
 export default class extends DefaultRowActionsView {
 
     getActionList() {
+		logger.info('>>> Entering getActionList()');
         const list = super.getActionList();
 
+		logger.debug(`getActionList(): list → ${list}`);
         if (this.options.acl.edit) {
             list.unshift({
                 action: 'moveDown',
@@ -54,6 +57,7 @@ export default class extends DefaultRowActionsView {
             });
         }
 
+		logger.info('<<< Exiting getActionList()');
         return list;
     }
 }

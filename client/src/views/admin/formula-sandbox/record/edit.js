@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import EditRecordView from 'views/record/edit';
+const logger = console;
 
 export default class extends EditRecordView {
 
@@ -45,6 +46,7 @@ export default class extends EditRecordView {
     shortcutKeyCtrlEnterAction = 'run'
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.scope = 'Formula';
 
         this.buttonList = [
@@ -57,6 +59,7 @@ export default class extends EditRecordView {
             },
         ];
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         const additionalFunctionDataList = [
             {
                 "name": "output\\print",
@@ -68,6 +71,7 @@ export default class extends EditRecordView {
             }
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.detailLayout = [
             {
                 rows: [
@@ -132,9 +136,11 @@ export default class extends EditRecordView {
 
         this.controlOutputField();
         this.listenTo(this.model, 'change', () => this.controlOutputField());
+		logger.info('<<< Exiting setup()');
     }
 
     controlTargetTypeField() {
+		logger.info('>>> Entering controlTargetTypeField()');
         if (this.model.get('targetId')) {
             this.setFieldReadOnly('targetType');
 
@@ -142,18 +148,23 @@ export default class extends EditRecordView {
         }
 
         this.setFieldNotReadOnly('targetType');
+		logger.info('<<< Exiting controlTargetTypeField()');
     }
 
     controlOutputField() {
+		logger.info('>>> Entering controlOutputField()');
         if (this.model.get('errorMessage')) {
             this.showField('errorMessage');
         }
         else {
             this.hideField('errorMessage');
+			logger.info('<<< Exiting controlOutputField()');
         }
     }
 
     actionRun() {
+		logger.info('>>> Entering actionRun()');
         this.model.trigger('run');
+		logger.info('<<< Exiting actionRun()');
     }
 }

@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         this.params.options = Espo.Utils.clone(this.getHelper().getAppParam('timeZoneList')) || [];
 
         this.translatedOptions = this.params.options.reduce((o, it) => {
@@ -41,9 +43,12 @@ export default class extends EnumFieldView {
 
         /** @type {string} */
         const systemValue = this.getConfig().get('timeZone') ?? '';
+		logger.debug(`setupOptions(): systemValue → ${systemValue}`);
         const systemLabel = systemValue.replace('/', ' / ');
+		logger.debug(`setupOptions(): systemLabel → ${systemLabel}`);
 
         this.params.options.unshift('');
         this.translatedOptions[''] = `${this.translate('Default')} · ${systemLabel}`;
+		logger.info('<<< Exiting setupOptions()');
     }
 }

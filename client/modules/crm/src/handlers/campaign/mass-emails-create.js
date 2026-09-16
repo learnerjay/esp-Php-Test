@@ -27,10 +27,13 @@
  ************************************************************************/
 
 import CreateRelated from 'handlers/create-related';
+const logger = console;
 
 class MassEmailsCreateHandler extends CreateRelated {
 
     getAttributes(model) {
+		logger.info(`>>> Entering getAttributes(model=${model})`);
+		logger.info(`<<< Exiting getAttributes(model=${model})`);
         return Promise.resolve({
             name: model.get('name') + ' ' + this.viewHelper.dateTime.getToday(),
         });

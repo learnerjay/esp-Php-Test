@@ -27,11 +27,13 @@
  ************************************************************************/
 
 import Controller from 'controller';
+const logger = console;
 
 class TrackingUrlController extends Controller {
 
     // noinspection JSUnusedGlobalSymbols
     actionDisplayMessage(data) {
+		logger.info(`>>> Entering actionDisplayMessage(data=${data})`);
         const viewName = data.view || 'crm:views/campaign/tracking-url';
 
         this.entire(viewName, {
@@ -40,6 +42,7 @@ class TrackingUrlController extends Controller {
         }, view => {
             view.render();
         });
+		logger.info(`<<< Exiting actionDisplayMessage(data=${data})`);
     }
 }
 

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 export default class TextPreviewModalView extends ModalView {
 
@@ -47,11 +48,15 @@ export default class TextPreviewModalView extends ModalView {
      */
     constructor(options) {
         super(options);
+		logger.info(`>>> Entering constructor(options=${options})`);
 
         this.options = options;
+		logger.debug(`constructor(options=${options}): options → ${options}`);
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.headerText = this.translate('Preview');
+		logger.info('<<< Exiting setup()');
     }
 }

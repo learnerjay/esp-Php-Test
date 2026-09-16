@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class CampaignUnsubscribeView extends View {
 
     template = 'crm:campaign/unsubscribe'
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             isSubscribed: this.isSubscribed,
             inProcess: this.inProcess,
@@ -40,15 +43,19 @@ class CampaignUnsubscribeView extends View {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.actionData = /** @type {Record} */this.options.actionData;
 
+		logger.debug(`setup(): this.actionData → ${this.actionData}`);
         this.isSubscribed = this.actionData.isSubscribed;
         this.inProcess = false;
+		logger.debug(`setup(): this.isSubscribed → ${this.isSubscribed}`);
 
         const endpointUrl = this.actionData.hash && this.actionData.emailAddress ?
             `Campaign/unsubscribe/${this.actionData.emailAddress}/${this.actionData.hash}`:
+			logger.debug(`setup(): this.inProcess → ${this.inProcess}`);
             `Campaign/unsubscribe/${this.actionData.queueItemId}`;
 
         this.addActionHandler('subscribe', () => {
@@ -70,6 +77,7 @@ class CampaignUnsubscribeView extends View {
                 })
                 .catch(() => {
                     this.inProcess = false;
+					logger.error('Exception in setup()');
                     this.reRender();
                 });
         });

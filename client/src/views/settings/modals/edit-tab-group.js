@@ -28,6 +28,7 @@
 
 import Modal from 'views/modal';
 import Model from 'model';
+const logger = console;
 
 class SettingsEditTabGroupModalView extends Modal {
 
@@ -36,6 +37,7 @@ class SettingsEditTabGroupModalView extends Modal {
     templateContent = `<div class="record no-side-margin">{{{record}}}</div>`
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.headerText = this.translate('Group Tab', 'labels', 'Settings');
@@ -55,6 +57,7 @@ class SettingsEditTabGroupModalView extends Modal {
             'Control+Enter': () => this.actionApply(),
         };
 
+		logger.debug(`setup(): this.shortcutKeys → ${this.shortcutKeys}`);
         const detailLayout = [
             {
                 rows: [
@@ -93,8 +96,11 @@ class SettingsEditTabGroupModalView extends Modal {
 
         const model = this.model = new Model();
 
+		logger.debug(`setup(): model → ${model}`);
         model.name = 'GroupTab';
+		logger.debug(`setup(): model.name → ${model.name}`);
         model.set(this.options.itemData);
+		logger.info('<<< Exiting setup()');
 
         model.setDefs({
             fields: {
@@ -124,15 +130,21 @@ class SettingsEditTabGroupModalView extends Modal {
     }
 
     actionApply() {
+		logger.info('>>> Entering actionApply()');
+		logger.debug(`actionApply(): API call took ${Date.now() - _start_actionApply_126} ms`);
+		const _start_actionApply_126 = Date.now();
         const recordView = /** @type {import('views/record/edit').default} */this.getView('record');
 
         if (recordView.validate()) {
+			logger.debug(`actionApply(): recordView → ${recordView}`);
             return;
         }
 
         const data = recordView.fetch();
+		logger.debug(`actionApply(): data → ${data}`);
 
         this.trigger('apply', data);
+		logger.info('<<< Exiting actionApply()');
     }
 }
 

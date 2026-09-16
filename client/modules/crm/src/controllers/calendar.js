@@ -27,23 +27,29 @@
  ************************************************************************/
 
 import Controller from 'controller';
+const logger = console;
 
 class CalendarController extends Controller {
 
     checkAccess() {
+		logger.info('>>> Entering checkAccess()');
         if (this.getAcl().check('Calendar')) {
             return true;
         }
 
+		logger.info('<<< Exiting checkAccess()');
         return false;
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionShow(options) {
+		logger.info(`>>> Entering actionShow(options=${options})`);
         this.actionIndex(options);
+		logger.info(`<<< Exiting actionShow(options=${options})`);
     }
 
     actionIndex(options) {
+		logger.info(`>>> Entering actionIndex(options=${options})`);
         this.handleCheckAccess('');
 
         this.main('crm:views/calendar/calendar-page', {
@@ -52,6 +58,7 @@ class CalendarController extends Controller {
             userId: options.userId,
             userName: options.userName,
         });
+		logger.info(`<<< Exiting actionIndex(options=${options})`);
     }
 }
 

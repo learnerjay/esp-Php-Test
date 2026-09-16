@@ -27,22 +27,27 @@
  ************************************************************************/
 
 import Acl from 'acl';
+const logger = console;
 
 class CampaignTrackingUrlAcl extends Acl {
 
     checkIsOwner(model) {
+		logger.info(`>>> Entering checkIsOwner(model=${model})`);
         if (model.has('campaignId')) {
             return true;
         }
 
+		logger.info(`<<< Exiting checkIsOwner(model=${model})`);
         return false;
     }
 
     checkInTeam(model) {
+		logger.info(`>>> Entering checkInTeam(model=${model})`);
         if (model.has('campaignId')) {
             return true;
         }
 
+		logger.info(`<<< Exiting checkInTeam(model=${model})`);
         return false;
     }
 }

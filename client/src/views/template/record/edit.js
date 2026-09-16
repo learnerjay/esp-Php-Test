@@ -27,12 +27,14 @@
  ************************************************************************/
 
 import EditRecordView from 'views/record/edit';
+const logger = console;
 
 export default class extends EditRecordView {
 
     saveAndContinueEditingAction = true
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         if (!this.model.isNew()) {
@@ -80,6 +82,7 @@ export default class extends EditRecordView {
                 if (
                     this.getMetadata().get(['entityDefs', 'Template', 'defaultTemplates', entityType])
                 ) {
+					logger.debug(`setup(): style → ${style}`);
                     sourceType = entityType;
                 } else {
                     const scopeType = this.getMetadata().get(['scopes', entityType, 'type']);
@@ -88,6 +91,7 @@ export default class extends EditRecordView {
                         scopeType &&
                         this.getMetadata().get(['entityDefs', 'Template', 'defaultTemplates', scopeType])
                     ) {
+						logger.debug(`setup(): scopeType → ${scopeType}`);
                         sourceType = scopeType;
                     }
                 }
@@ -110,6 +114,7 @@ export default class extends EditRecordView {
 
                 body = body || null;
                 header = header || null;
+				logger.debug(`setup(): header → ${header}`);
                 footer = footer || null;
 
                 this.model.set('body', body);
@@ -133,11 +138,13 @@ export default class extends EditRecordView {
                 }
 
                 const entityType = this.model.get('entityType');
+				logger.debug(`setup(): entityType → ${entityType}`);
 
                 if (!entityType) {
                     return;
                 }
 
+				logger.info('<<< Exiting setup()');
                 storedData[entityType] = {
                     header: this.model.get('header'),
                     body: this.model.get('body'),

@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class GlobalSearchScopeBadgeView extends View {
 
     template = 'global-search/scope-badge'
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             label: this.translate(this.model.get('_scope'), 'scopeNames'),
         };

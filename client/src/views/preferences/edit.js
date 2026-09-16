@@ -27,18 +27,23 @@
  ************************************************************************/
 
 import EditView from 'views/edit';
+const logger = console;
 
 export default class extends EditView {
 
     userName = ''
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.userName = this.model.get('name');
+		logger.info('<<< Exiting setup()');
     }
 
     getHeader() {
+		logger.info('>>> Entering getHeader()');
+		logger.info('<<< Exiting getHeader()');
         return this.buildHeaderHtml([
             $('<span>').text(this.translate('Preferences')),
             $('<span>').text(this.userName),
@@ -46,12 +51,15 @@ export default class extends EditView {
     }
 
     updatePageTitle() {
+		logger.info('>>> Entering updatePageTitle()');
         let title = this.getLanguage().translate(this.scope, 'scopeNames');
 
+		logger.debug(`updatePageTitle(): title → ${title}`);
         if (this.model.id !== this.getUser().id && this.userName) {
             title += ' · ' + this.userName;
         }
 
         this.setPageTitle(title);
+		logger.info('<<< Exiting updatePageTitle()');
     }
 }

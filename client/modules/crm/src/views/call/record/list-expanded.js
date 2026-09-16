@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -32,11 +33,15 @@ function (Dep, List) {
     return Dep.extend({
 
         actionSetHeld: function (data) {
+			logger.info(`>>> Entering actionSetHeld(data=${data})`);
             List.prototype.actionSetHeld.call(this, data);
+			logger.info(`<<< Exiting actionSetHeld(data=${data})`);
         },
 
         actionSetNotHeld: function (data) {
+			logger.info(`>>> Entering actionSetNotHeld(data=${data})`);
             List.prototype.actionSetNotHeld.call(this, data);
+			logger.info(`<<< Exiting actionSetNotHeld(data=${data})`);
         },
     });
 });

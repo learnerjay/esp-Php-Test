@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import MultiEnumFieldView from 'views/fields/multi-enum';
+const logger = console;
 
 export default class extends MultiEnumFieldView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.params.options = Object.keys(this.getMetadata().get('scopes'))
             .filter(scope => {
                 if (scope === 'Email') {
@@ -49,5 +51,6 @@ export default class extends MultiEnumFieldView {
             });
 
         super.setup();
+		logger.info('<<< Exiting setup()');
     }
 }

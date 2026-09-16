@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import Model from 'model';
+const logger = console;
 
 export default class Notification extends Model {
 
@@ -35,22 +36,27 @@ export default class Notification extends Model {
      */
     constructor(attributes, options) {
         super(attributes, options);
+		logger.info(`>>> Entering constructor(attributes=${attributes},options=${options})`);
 
         if (
             !options.url &&
             this.attributes.groupType
         ) {
             this.urlRoot = 'Notification/group';
+			logger.debug(`constructor(attributes=${attributes},options=${options}): this.urlRoot → ${this.urlRoot}`);
         }
     }
 
     setMultiple(attributes, options) {
+		logger.info(`>>> Entering setMultiple(attributes=${attributes},options=${options})`);
         attributes = {...attributes};
 
         if (attributes.read !== undefined) {
             attributes.isNotRead = !attributes.read;
+			logger.debug(`setMultiple(attributes=${attributes},options=${options}): attributes.isNotRead → ${attributes.isNotRead}`);
         }
 
+		logger.info(`<<< Exiting setMultiple(attributes=${attributes},options=${options})`);
         return super.setMultiple(attributes, options);
     }
 }

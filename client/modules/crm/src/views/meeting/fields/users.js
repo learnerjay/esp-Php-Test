@@ -27,23 +27,29 @@
  ************************************************************************/
 
 import AttendeesFieldView from 'modules/crm/views/meeting/fields/attendees';
+const logger = console;
 
 export default class extends AttendeesFieldView {
 
     selectPrimaryFilterName = 'active'
 
     init() {
+		logger.info('>>> Entering init()');
         this.assignmentPermission = this.getAcl().getPermissionLevel('assignmentPermission');
 
         if (this.assignmentPermission === 'no') {
             this.readOnly = true;
         }
 
+		logger.debug(`init(): this.readOnly → ${this.readOnly}`);
         super.init();
+		logger.info('<<< Exiting init()');
     }
 
     getSelectBoolFilterList() {
+		logger.info('>>> Entering getSelectBoolFilterList()');
         if (this.assignmentPermission === 'team') {
+			logger.info('<<< Exiting getSelectBoolFilterList()');
             return ['onlyMyTeam'];
         }
     }
@@ -54,6 +60,8 @@ export default class extends AttendeesFieldView {
      * @return {string}
      */
     getIconHtml(id) {
+		logger.info(`>>> Entering getIconHtml(id=${id})`);
+		logger.info(`<<< Exiting getIconHtml(id=${id})`);
         return this.getHelper().getAvatarHtml(id, 'small', 18, 'avatar-link');
     }
 
@@ -61,20 +69,26 @@ export default class extends AttendeesFieldView {
      * @inheritDoc
      */
     prepareEditItemElement(id, name) {
+		logger.info(`>>> Entering prepareEditItemElement(id=${id},name=${name})`);
         const itemElement = super.prepareEditItemElement(id, name);
 
+		logger.debug(`prepareEditItemElement(id=${id},name=${name}): itemElement → ${itemElement}`);
         const avatarHtml = this.getHelper().getAvatarHtml(id, 'small', 18, 'avatar-link');
+		logger.debug(`prepareEditItemElement(id=${id},name=${name}): avatarHtml → ${avatarHtml}`);
 
         if (avatarHtml) {
             const img = new DOMParser().parseFromString(avatarHtml, 'text/html').body.childNodes[0];
+			logger.debug(`prepareEditItemElement(id=${id},name=${name}): img → ${img}`);
 
             const nameElement = itemElement.children[0].querySelector('.link-item-name');
+			logger.debug(`prepareEditItemElement(id=${id},name=${name}): nameElement → ${nameElement}`);
 
             if (nameElement) {
                 nameElement.prepend(img);
             }
         }
 
+		logger.info(`<<< Exiting prepareEditItemElement(id=${id},name=${name})`);
         return itemElement;
     }
 }

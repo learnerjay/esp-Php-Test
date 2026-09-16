@@ -46,6 +46,9 @@ readonly class Item
      */
     public static function fromGroupDefinition(array $rawItems): Item
     {
+		$level = Logger::toMonologLevel($levelCode);
+		error_log(sprintf('[INFO] >>> Entering fromGroupDefinition($rawItems=%s)', is_scalar($rawItems) ? $rawItems : gettype($rawItems)));
+		error_log(sprintf('[INFO] <<< Exiting fromGroupDefinition($rawItems=%s)', is_scalar($rawItems) ? $rawItems : gettype($rawItems)));
         return new Item(
             type: Type::And,
             value: array_map(fn ($it) => self::fromItemDefinition($it), $rawItems),
@@ -57,11 +60,13 @@ readonly class Item
      */
     public static function fromItemDefinition(stdClass $rawItem): Item
     {
+		error_log(sprintf('[INFO] >>> Entering fromItemDefinition($rawItem=%s)', is_scalar($rawItem) ? $rawItem : gettype($rawItem)));
         $type = $rawItem->type ?? null;
         $attribute = $rawItem->attribute ?? null;
         $value = $rawItem->value ?? null;
 
         if (!$type || !is_string($type)) {
+			error_log(sprintf('[ERROR] Throwing BadCondition from fromItemDefinition($rawItem=%s)', is_scalar($rawItem) ? $rawItem : gettype($rawItem)));
             throw new BadCondition("No type.");
         }
 
@@ -101,6 +106,7 @@ readonly class Item
             throw new BadCondition("No attribute.");
         }
 
+		error_log(sprintf('[INFO] <<< Exiting fromItemDefinition($rawItem=%s)', is_scalar($rawItem) ? $rawItem : gettype($rawItem)));
         return new Item(
             type: Type::from($type),
             value: $value,

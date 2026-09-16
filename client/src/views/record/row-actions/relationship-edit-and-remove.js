@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import RelationshipActionsView from 'views/record/row-actions/relationship';
+const logger = console;
 
 class RelationshipEditAndRemoveActionsView extends RelationshipActionsView {
 
     getActionList() {
+		logger.info('>>> Entering getActionList()');
         const list = [];
 
         if (this.options.acl.edit) {
@@ -57,6 +59,7 @@ class RelationshipEditAndRemoveActionsView extends RelationshipActionsView {
             });
         }
 
+		logger.info('<<< Exiting getActionList()');
         return list;
     }
 }

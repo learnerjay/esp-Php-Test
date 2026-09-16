@@ -28,10 +28,12 @@
 
 import RelationshipActionsView from 'views/record/row-actions/relationship';
 import RelationshipRowActionsView from 'views/record/row-actions/relationship';
+const logger = console;
 
 class RelationshipRemoveOnlyActionsView extends RelationshipActionsView {
 
     getActionList() {
+		logger.info('>>> Entering getActionList()');
         if (this.options.acl.delete) {
             return [
                 {
@@ -46,6 +48,7 @@ class RelationshipRemoveOnlyActionsView extends RelationshipActionsView {
             ];
         }
 
+		logger.info('<<< Exiting getActionList()');
         return [];
     }
 }

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import LinkFieldView from 'views/fields/link';
+const logger = console;
 
 class LinkCategoryTreeFieldView extends LinkFieldView {
 
@@ -34,17 +35,20 @@ class LinkCategoryTreeFieldView extends LinkFieldView {
     autocompleteDisabled = false
 
     getUrl() {
+		logger.info('>>> Entering getUrl()');
         if (this.getMetadata().get(`scopes.${this.entityType}.type`) === 'CategoryTree') {
             // Can be used for the 'parent' field of the category entity type.
             return super.getUrl();
         }
 
         const id = this.model.get(this.idName);
+		logger.debug(`getUrl(): id → ${id}`);
 
         if (!id) {
             return null;
         }
 
+		logger.info('<<< Exiting getUrl()');
         return '#' + this.entityType + '/list/categoryId=' + id;
     }
 }

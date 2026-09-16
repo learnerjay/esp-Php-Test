@@ -33,6 +33,7 @@ import RecordModal from 'helpers/record-modal';
 import KanbanPipelineDropdownView from 'views/record/kanban/pipeline-dropdown';
 import PipelinesHelper from 'helpers/misc/pipelines';
 import _ from 'underscore';
+const logger = console;
 
 /**
  * A kanban record view.
@@ -172,15 +173,19 @@ class KanbanRecordView extends ListRecordView {
      */
     constructor(options) {
         super(options);
+		logger.info(`>>> Entering constructor(options=${options})`);
 
         /** @private */
         this.onGroupOrder = options.onGroupOrder;
         /** @private */
         this.getCreateAttributes = options.getCreateAttributes;
+		logger.debug(`constructor(options=${options}): this.onGroupOrder → ${this.onGroupOrder}`);
         /** @private */
         this.createActionHandler = options.createActionHandler;
+		logger.debug(`constructor(options=${options}): this.getCreateAttributes → ${this.getCreateAttributes}`);
         /** @private */
         this.groupChangeSaveHandler = options.groupChangeSaveHandler;
+		logger.debug(`constructor(options=${options}): this.createActionHandler → ${this.createActionHandler}`);
     }
 
     // @todo Move to `setupEventHandlers`.
@@ -297,6 +302,7 @@ class KanbanRecordView extends ListRecordView {
 
     // noinspection JSCheckFunctionSignatures
     data() {
+		logger.info('>>> Entering data()');
         const topBar = !this.options.topBarDisabled && (
             this.displayTotalCount ||
             this.buttonList.length &&
@@ -306,6 +312,7 @@ class KanbanRecordView extends ListRecordView {
         );
 
         // noinspection JSValidateTypes
+		logger.info('<<< Exiting data()');
         return {
             scope: this.scope,
             header: this.header,
@@ -324,6 +331,13 @@ class KanbanRecordView extends ListRecordView {
     }
 
     init() {
+		logger.info('>>> Entering init()');
+		logger.debug(`init(): this.listLayout → ${this.listLayout}`);
+		logger.debug(`init(): this.layoutName → ${this.layoutName}`);
+		logger.debug(`init(): this.checkboxes → ${this.checkboxes}`);
+		logger.debug(`init(): this.rowActionsDisabled → ${this.rowActionsDisabled}`);
+		logger.debug(`init(): this.type → ${this.type}`);
+		logger.debug(`init(): this.buttonsDisabled → ${this.buttonsDisabled}`);
         /** @type {import('views/record/detail').ColumnDefs[]|null} */
         this.listLayout = this.options.listLayout || this.listLayout;
         this.type = this.options.type || this.type;
@@ -347,10 +361,13 @@ class KanbanRecordView extends ListRecordView {
 
     /** @inheritDoc */
     getModelScope(id) {
+		logger.info(`>>> Entering getModelScope(id=${id})`);
+		logger.info(`<<< Exiting getModelScope(id=${id})`);
         return this.scope;
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         if (typeof this.collection === 'undefined') {
             throw new Error('Collection has not been injected into Record.List view.');
         }
@@ -363,20 +380,26 @@ class KanbanRecordView extends ListRecordView {
                 this.subCollectionList = undefined;
                 // noinspection JSUnresolvedReference
                 this.groupRawDataList = o.response.groups;
+				logger.debug(`setup(): this.subCollectionList → ${this.subCollectionList}`);
             },
         });
 
+		logger.debug(`setup(): this.groupRawDataList → ${this.groupRawDataList}`);
         this.layoutLoadCallbackList = [];
 
+		logger.debug(`setup(): this.layoutLoadCallbackList → ${this.layoutLoadCallbackList}`);
         this.entityType = this.collection.entityType || null;
         this.scope = this.options.scope || this.entityType;
+		logger.debug(`setup(): this.entityType → ${this.entityType}`);
 
         this.buttonList = Espo.Utils.clone(this.buttonList);
+		logger.debug(`setup(): this.scope → ${this.scope}`);
 
         if ('showCount' in this.options) {
             this.showCount = this.options.showCount;
         }
 
+		logger.debug(`setup(): this.showCount → ${this.showCount}`);
         this.displayTotalCount = this.showCount && this.getConfig().get('displayListViewRecordCount');
 
         this.minColumnWidthPx = this.getConfig().get('kanbanMinColumnWidth') || this.minColumnWidthPx;
@@ -390,6 +413,7 @@ class KanbanRecordView extends ListRecordView {
             !this.portalLayoutDisabled &&
             this.getMetadata().get(['clientDefs', this.scope, 'additionalLayouts', this.layoutName + 'Portal'])
         ) {
+			logger.debug(`setup(): this.displayTotalCount → ${this.displayTotalCount}`);
             this.layoutName += 'Portal';
         }
 
@@ -397,6 +421,7 @@ class KanbanRecordView extends ListRecordView {
             this.orderDisabled = !this.options.canReOrder;
         } else {
             this.orderDisabled = this.getMetadata().get(['scopes', this.scope, 'kanbanOrderDisabled']);
+			logger.debug(`setup(): this.orderDisabled → ${this.orderDisabled}`);
 
             if (this.getUser().isPortal()) {
                 this.orderDisabled = true;
@@ -407,6 +432,7 @@ class KanbanRecordView extends ListRecordView {
             this.usePipeline = true;
         }
 
+		logger.debug(`setup(): this.usePipeline → ${this.usePipeline}`);
         this.setupStatusField();
 
         if (this.usePipeline) {
@@ -429,6 +455,7 @@ class KanbanRecordView extends ListRecordView {
             callback: () => {
                 this._renderEmpty = false;
 
+				logger.debug(`setup(): this._renderEmpty → ${this._renderEmpty}`);
                 this.buildRowsAndRender();
             },
         });
@@ -448,6 +475,7 @@ class KanbanRecordView extends ListRecordView {
         if ('canChangeGroup' in this.options) {
             this.statusFieldIsEditable = this.options.canChangeGroup;
         } else {
+			logger.debug(`setup(): this.statusFieldIsEditable → ${this.statusFieldIsEditable}`);
             this.statusFieldIsEditable =
                 this.getAcl().checkScope(this.entityType, 'edit') &&
                 this.getAcl().checkField(this.entityType, this.statusField, 'edit') &&
@@ -461,11 +489,13 @@ class KanbanRecordView extends ListRecordView {
             this.isCreatable = this.statusFieldIsEditable &&
                 this.getAcl().check(this.entityType, 'create') &&
                 !this.getMetadata().get(`clientDefs.${this.scope}.createDisabled`);
+				logger.debug(`setup(): this.isCreatable → ${this.isCreatable}`);
         }
 
         /** @private */
         this.moveOverRowAction = true;
 
+		logger.debug(`setup(): this.moveOverRowAction → ${this.moveOverRowAction}`);
         if ('moveOverRowAction' in this.options) {
             this.moveOverRowAction = this.options.moveOverRowAction;
         }
@@ -481,6 +511,7 @@ class KanbanRecordView extends ListRecordView {
          * @type {boolean}
          */
         this.hasStars = this.getMetadata().get(`scopes.${this.entityType}.stars`) || false;
+		logger.info('<<< Exiting setup()');
     }
 
     /**
@@ -492,6 +523,7 @@ class KanbanRecordView extends ListRecordView {
      * @private
      */
     setupPipeline() {
+		logger.info('>>> Entering setupPipeline()');
         this.pipelines = new PipelinesHelper().get(this.entityType);
 
         this.currentPipelineId = this.getStorage().get('state', this.buildPipelineIdStorageKey());
@@ -500,18 +532,21 @@ class KanbanRecordView extends ListRecordView {
             this.currentPipelineId = null;
         }
 
+		logger.debug(`setupPipeline(): this.currentPipelineId → ${this.currentPipelineId}`);
         if (!this.currentPipelineId) {
             this.currentPipelineId = this.pipelines[0]?.id ?? null;
         }
 
         this.setPipelineWhere();
         this.setupPipelineDropdown();
+		logger.info('<<< Exiting setupPipeline()');
     }
 
     /**
      * @private
      */
     setPipelineWhere() {
+		logger.info('>>> Entering setPipelineWhere()');
         if (!this.currentPipelineId) {
             this.collection.whereFunction = null;
 
@@ -536,12 +571,14 @@ class KanbanRecordView extends ListRecordView {
 
             this.collection.whereFunction = null;
         });
+		logger.info('<<< Exiting setPipelineWhere()');
     }
 
     /**
      * @private
      */
     setupPipelineDropdown() {
+		logger.info('>>> Entering setupPipelineDropdown()');
         const state = {
             pipelineId: this.currentPipelineId,
             pipelines: this.pipelines,
@@ -551,7 +588,9 @@ class KanbanRecordView extends ListRecordView {
             state: state,
             onChange: async id => {
                 this.currentPipelineId = id;
+				logger.debug(`setupPipelineDropdown(): this.currentPipelineId → ${this.currentPipelineId}`);
                 state.pipelineId = id;
+				logger.debug(`setupPipelineDropdown(): state.pipelineId → ${state.pipelineId}`);
 
                 this.setPipelineWhere();
 
@@ -562,24 +601,30 @@ class KanbanRecordView extends ListRecordView {
                 Espo.Ui.notifyWait();
 
                 await this.collection.fetch({maxSize: this.collection.maxSize});
+				const _start_setupPipelineDropdown_544 = Date.now();
+				logger.debug(`setupPipelineDropdown(): API call took ${Date.now() - _start_setupPipelineDropdown_544} ms`);
 
                 Espo.Ui.notify();
             },
         });
 
+		logger.debug(`setupPipelineDropdown(): view → ${view}`);
         this.assignView('pipelineDropdown', view);
+		logger.info('<<< Exiting setupPipelineDropdown()');
     }
 
     /**
      * @private
      */
     setupStatusField() {
+		logger.info('>>> Entering setupStatusField()');
         this.statusField = this.options.statusField || this.getMetadata().get(['scopes', this.scope, 'statusField']);
 
         if (this.usePipeline) {
             this.statusField = 'pipelineStageId';
         }
 
+		logger.debug(`setupStatusField(): this.statusField → ${this.statusField}`);
         if (!this.statusField) {
             throw new Error(`No status field for entity type '${this.scope}'.`);
         }
@@ -587,6 +632,7 @@ class KanbanRecordView extends ListRecordView {
         // @todo Use options-provider.
         this.styleMap = /** @type {Record.<string, string>} */
             this.getMetadata().get(`entityDefs.${this.scope}.fields.${this.statusField}.style`) ?? {};
+			logger.debug(`setupStatusField(): this.styleMap → ${this.styleMap}`);
 
         const optionsReference =
             this.getMetadata().get(`entityDefs.${this.scope}.fields.${this.statusField}.optionsReference`);
@@ -596,10 +642,12 @@ class KanbanRecordView extends ListRecordView {
 
             this.styleMap = /** @type {Record.<string, string>} */
                 this.getMetadata().get(`entityDefs.${entityType}.fields.${field}.style`) ?? {};
+				logger.info('<<< Exiting setupStatusField()');
         }
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         const $window = $(window);
 
         this.$listKanban = this.$el.find('.list-kanban');
@@ -626,22 +674,28 @@ class KanbanRecordView extends ListRecordView {
 
         this.plusElementMap = {};
 
+		logger.debug(`afterRender(): this.plusElementMap → ${this.plusElementMap}`);
         this.groupDataList.forEach(item => {
             const value = CSS.escape(item.name);
+			logger.debug(`afterRender(): value → ${value}`);
 
             this.plusElementMap[item.name] = this.$el.find(`.kanban-head .create-button[data-group="${value}"]`);
         });
+		logger.info('<<< Exiting afterRender()');
     }
 
     /**
      * @private
      */
     initStickableHeader() {
+		logger.info('>>> Entering initStickableHeader()');
         const $container = this.$headContainer = this.$el.find('.kanban-head-container');
         const topBarHeight = (this.getThemeManager().getParam('navbarHeight') || 30) *
             this.getThemeManager().getFontSizeFactor();
+			logger.debug(`initStickableHeader(): topBarHeight → ${topBarHeight}`);
 
         const screenWidthXs = this.getThemeManager().getParam('screenWidthXs');
+		logger.debug(`initStickableHeader(): screenWidthXs → ${screenWidthXs}`);
 
         const $middle = this.$el.find('.kanban-columns-container');
         const $window = $(window);
@@ -660,9 +714,12 @@ class KanbanRecordView extends ListRecordView {
         $window.off('resize.kanban-' + this.cid);
         $window.on('resize.kanban-' + this.cid, () => controlSticking());
 
+		logger.info('<<< Exiting initStickableHeader()');
         const controlSticking = () => {
+			logger.info('>>> Entering controlSticking()');
             const width = $middle.width();
 
+			logger.debug(`controlSticking(): width → ${width}`);
             if ($(window.document).width() < screenWidthXs) {
                 $container.removeClass('sticked');
                 $container.css('width', '');
@@ -676,13 +733,17 @@ class KanbanRecordView extends ListRecordView {
             }
 
             const stickTop = this.$listKanban.offset().top - topBarHeight;
+			logger.debug(`controlSticking(): stickTop → ${stickTop}`);
 
             const edge = $middle.offset().top + $middle.outerHeight(true);
+			logger.debug(`controlSticking(): edge → ${edge}`);
             const scrollTop = $window.scrollTop();
+			logger.debug(`controlSticking(): scrollTop → ${scrollTop}`);
 
             if (scrollTop < edge) {
                 if (scrollTop > stickTop) {
                     const containerWidth = this.$container.width() - 3;
+					logger.debug(`controlSticking(): containerWidth → ${containerWidth}`);
 
                     $container.children().css('width', width);
 
@@ -715,6 +776,7 @@ class KanbanRecordView extends ListRecordView {
 
             $container.get(0).scrollLeft = 0;
             $container.children().css('width', '');
+			logger.info('<<< Exiting controlSticking()');
         };
     }
 
@@ -722,6 +784,7 @@ class KanbanRecordView extends ListRecordView {
      * @private
      */
     initSortable() {
+		logger.info('>>> Entering initSortable()');
         const $list = this.$groupColumnList;
 
         $list.find('> .item').on('touchstart', (e) => {
@@ -739,10 +802,14 @@ class KanbanRecordView extends ListRecordView {
             containment: this.getSelector(),
             scroll: false,
             over: function () {
+				logger.info('>>> Entering over()');
                 $(this).addClass('drop-hover');
+				logger.info('<<< Exiting over()');
             },
             out: function () {
+				logger.info('>>> Entering out()');
                 $(this).removeClass('drop-hover');
+				logger.info('<<< Exiting out()');
             },
             sort: (e) => {
                 if (!this.blockScrollControl) {
@@ -764,12 +831,15 @@ class KanbanRecordView extends ListRecordView {
 
                 this.sortIsStarted = true;
                 this.sortWasCentered = false;
+				logger.debug(`initSortable(): this.sortIsStarted → ${this.sortIsStarted}`);
 
                 this.$draggable = ui.item;
+				logger.debug(`initSortable(): this.sortWasCentered → ${this.sortWasCentered}`);
             },
             stop: (e, ui) => {
                 this.blockScrollControl = false;
                 this.sortIsStarted = false;
+				logger.debug(`initSortable(): this.blockScrollControl → ${this.blockScrollControl}`);
                 this.$draggable = null;
 
                 const $item = $(ui.item);
@@ -777,16 +847,21 @@ class KanbanRecordView extends ListRecordView {
                 this.$el.find('.group-column-list').removeClass('drop-active');
 
                 const group = $item.closest('.group-column-list').data('name');
+				logger.debug(`initSortable(): group → ${group}`);
                 const id = $item.data('id');
+				logger.debug(`initSortable(): id → ${id}`);
 
                 const draggedGroupFrom = this.draggedGroupFrom;
+				logger.debug(`initSortable(): draggedGroupFrom → ${draggedGroupFrom}`);
 
                 this.draggedGroupFrom = null;
 
+				logger.debug(`initSortable(): this.draggedGroupFrom → ${this.draggedGroupFrom}`);
                 this.$showMore.removeClass('hidden');
 
                 if (group !== draggedGroupFrom) {
                     const model = this.collection.get(id);
+					logger.debug(`initSortable(): model → ${model}`);
 
                     if (!model) {
                         $list.sortable('cancel');
@@ -803,12 +878,14 @@ class KanbanRecordView extends ListRecordView {
                     $list.sortable('disable');
 
                     const processSave = async () =>{
+						logger.info('>>> Entering processSave()');
                         if (this.groupChangeSaveHandler) {
                             model.set(attributes, {isDrop: true});
 
                             return this.groupChangeSaveHandler(model);
                         }
 
+						logger.info('<<< Exiting processSave()');
                         return model.save(attributes, {
                             patch: true,
                             isDrop: true,
@@ -834,6 +911,7 @@ class KanbanRecordView extends ListRecordView {
                         })
                         .catch(() => {
                             $list.sortable('cancel');
+							logger.error('Exception in initSortable()');
                             $list.sortable('enable');
                         });
 
@@ -850,6 +928,7 @@ class KanbanRecordView extends ListRecordView {
                 this.reOrderGroup(group);
                 this.storeGroupOrder(group);
                 this.rebuildGroupDataList();
+				logger.info('<<< Exiting initSortable()');
             },
         });
     }
@@ -860,8 +939,10 @@ class KanbanRecordView extends ListRecordView {
      * @return {Promise}
      */
     storeGroupOrder(group, id) {
+		logger.info(`>>> Entering storeGroupOrder(group=${group},id=${id})`);
         const ids = this.getGroupOrderFromDom(group);
 
+		logger.debug(`storeGroupOrder(group=${group},id=${id}): ids → ${ids}`);
         if (id) {
             ids.unshift(id);
         }
@@ -870,6 +951,7 @@ class KanbanRecordView extends ListRecordView {
             return this.onGroupOrder(group, ids);
         }
 
+		logger.info(`<<< Exiting storeGroupOrder(group=${group},id=${id})`);
         return Espo.Ajax.putRequest('Kanban/order', {
             entityType: this.entityType,
             group: group,
@@ -883,6 +965,7 @@ class KanbanRecordView extends ListRecordView {
      * @return {string[]}
      */
     getGroupOrderFromDom(group) {
+		logger.info(`>>> Entering getGroupOrderFromDom(group=${group})`);
         const ids = [];
 
         const $group = this.$el.find('.group-column-list[data-name="' + group + '"]');
@@ -891,6 +974,7 @@ class KanbanRecordView extends ListRecordView {
             ids.push($(el).data('id'));
         });
 
+		logger.info(`<<< Exiting getGroupOrderFromDom(group=${group})`);
         return ids;
     }
 
@@ -898,8 +982,11 @@ class KanbanRecordView extends ListRecordView {
      * @param {string} group
      */
     reOrderGroup(group) {
+		logger.info(`>>> Entering reOrderGroup(group=${group})`);
         const groupCollection = this.getGroupCollection(group);
         const ids = this.getGroupOrderFromDom(group);
+		logger.debug(`reOrderGroup(group=${group}): groupCollection → ${groupCollection}`);
+		logger.debug(`reOrderGroup(group=${group}): ids → ${ids}`);
 
         const modelMap = {};
 
@@ -920,16 +1007,19 @@ class KanbanRecordView extends ListRecordView {
 
             groupCollection.add(model, {silent: true});
         });
+		logger.info(`<<< Exiting reOrderGroup(group=${group})`);
     }
 
     /**
      * @private
      */
     rebuildGroupDataList() {
+		logger.info('>>> Entering rebuildGroupDataList()');
         this.groupDataList.forEach(item => {
             item.dataList = [];
 
             for (const model of item.collection.models) {
+				logger.info('<<< Exiting rebuildGroupDataList()');
                 item.dataList.push({
                     key: model.id,
                     id: model.id,
@@ -945,8 +1035,10 @@ class KanbanRecordView extends ListRecordView {
      * @param {string} groupTo
      */
     moveModelBetweenGroupCollections(model, groupFrom, groupTo) {
+		logger.info(`>>> Entering moveModelBetweenGroupCollections(model=${model},groupFrom=${groupFrom},groupTo=${groupTo})`);
         let collection = this.getGroupCollection(groupFrom);
 
+		logger.debug(`moveModelBetweenGroupCollections(model=${model},groupFrom=${groupFrom},groupTo=${groupTo}): collection → ${collection}`);
         if (!collection) {
             return;
         }
@@ -960,11 +1052,13 @@ class KanbanRecordView extends ListRecordView {
         }
 
         collection.add(model, {silent: true});
+		logger.info(`<<< Exiting moveModelBetweenGroupCollections(model=${model},groupFrom=${groupFrom},groupTo=${groupTo})`);
     }
 
     handleAttributesOnGroupChange(model, attributes, group) {}
 
     adjustMinHeight() {
+		logger.info('>>> Entering adjustMinHeight()');
         if (
             this.collection.models.length === 0 ||
             !this.$container
@@ -976,6 +1070,7 @@ class KanbanRecordView extends ListRecordView {
             .calculateContentContainerHeight(this.$el.find('.kanban-columns-container'));
 
         const containerEl = this.$container.get(0);
+		logger.debug(`adjustMinHeight(): containerEl → ${containerEl}`);
 
         if (containerEl && containerEl.scrollWidth > containerEl.clientWidth) {
             height -= 18;
@@ -988,9 +1083,11 @@ class KanbanRecordView extends ListRecordView {
         this.$listKanban.find('td.group-column').css({
             minHeight: height + 'px',
         });
+		logger.info('<<< Exiting adjustMinHeight()');
     }
 
     getListLayout(callback) {
+		logger.info(`>>> Entering getListLayout(callback=${callback})`);
         if (this.listLayout) {
             callback.call(this, this.listLayout);
 
@@ -1001,11 +1098,14 @@ class KanbanRecordView extends ListRecordView {
             this.listLayout = listLayout;
             callback.call(this, listLayout);
         });
+		logger.debug(`getListLayout(callback=${callback}): this.listLayout → ${this.listLayout}`);
     }
 
     async getSelectAttributeList(callback) {
+		logger.info(`>>> Entering getSelectAttributeList(callback=${callback})`);
         const attributeList = await super.getSelectAttributeList();
 
+		logger.debug(`getSelectAttributeList(callback=${callback}): attributeList → ${attributeList}`);
         if (!attributeList) {
             return null;
         }
@@ -1019,15 +1119,18 @@ class KanbanRecordView extends ListRecordView {
             callback(attributeList);
         }
 
+		logger.info(`<<< Exiting getSelectAttributeList(callback=${callback})`);
         return attributeList;
     }
 
     buildRows(callback) {
+		logger.info(`>>> Entering buildRows(callback=${callback})`);
         let groupList = this.groupRawDataList;
 
         if (this.subCollectionList && groupList) {
             this.subCollectionList.forEach((collection, i) => {
                 const group = groupList[i];
+				logger.debug(`buildRows(callback=${callback}): group.total → ${group.total}`);
 
                 if (!group) {
                     console.warn("No group.", collection);
@@ -1049,6 +1152,7 @@ class KanbanRecordView extends ListRecordView {
         /** @type {import('collection').default[]} */
         this.subCollectionList = [];
 
+		logger.debug(`buildRows(callback=${callback}): this.subCollectionList → ${this.subCollectionList}`);
         this.wait(true);
 
         /**
@@ -1063,23 +1167,33 @@ class KanbanRecordView extends ListRecordView {
          */
         this.groupDataList = [];
 
+		logger.debug(`buildRows(callback=${callback}): this.groupDataList → ${this.groupDataList}`);
         let count = 0;
+		logger.debug(`buildRows(callback=${callback}): count → ${count}`);
         let loadedCount = 0;
 
         this.getListLayout(listLayout => {
             this.listLayout = listLayout;
 
+			logger.debug(`buildRows(callback=${callback}): this.listLayout → ${this.listLayout}`);
             groupList.forEach(item => {
                 const collection = this.seedCollection.clone();
+				logger.debug(`buildRows(callback=${callback}): collection.total → ${collection.total}`);
+				logger.debug(`buildRows(callback=${callback}): collection.url → ${collection.url}`);
+				logger.debug(`buildRows(callback=${callback}): collection.where → ${collection.where}`);
+				logger.debug(`buildRows(callback=${callback}): collection.entityType → ${collection.entityType}`);
 
                 this.listenTo(collection, 'destroy', (model, attributes, o) => {
                     if (o.fromList) {
+					logger.debug(`buildRows(callback=${callback}): collection.maxSize → ${collection.maxSize}`);
                         return;
                     }
 
                     this.removeRecordFromList(model.id);
                 });
 
+				logger.debug(`buildRows(callback=${callback}): collection.order → ${collection.order}`);
+				logger.debug(`buildRows(callback=${callback}): collection.whereAdditional → ${collection.whereAdditional}`);
                 collection.total = item.total;
                 collection.url = this.collection.url;
                 collection.where = this.collection.where;
@@ -1152,6 +1266,7 @@ class KanbanRecordView extends ListRecordView {
 
                             if (callback) {
                                 callback();
+								logger.info(`<<< Exiting buildRows(callback=${callback})`);
                             }
                         }
                     });
@@ -1161,8 +1276,10 @@ class KanbanRecordView extends ListRecordView {
     }
 
     buildRow(i, model, callback) {
+		logger.info(`>>> Entering buildRow(i=${i},model=${model},callback=${callback})`);
         const key = model.id;
 
+		logger.warn(`buildRow(i=${i},model=${model},callback=${callback}): key → ${key}`);
         const hiddenMap = this._listSettingsHelper ?
             this._listSettingsHelper.getHiddenColumnMap() : {};
 
@@ -1170,6 +1287,7 @@ class KanbanRecordView extends ListRecordView {
             const name = item.name;
 
             if (!name) {
+				logger.debug(`buildRow(i=${i},model=${model},callback=${callback}): name → ${name}`);
                 return true;
             }
 
@@ -1181,6 +1299,7 @@ class KanbanRecordView extends ListRecordView {
                 return false;
             }
 
+		logger.info(`<<< Exiting buildRow(i=${i},model=${model},callback=${callback})`);
             return true;
         });
 
@@ -1204,6 +1323,7 @@ class KanbanRecordView extends ListRecordView {
      * @param {string} id
      */
     removeRecordFromList(id) {
+		logger.info(`>>> Entering removeRecordFromList(id=${id})`);
         this.collection.remove(id);
 
         if (this.collection.total > 0) {
@@ -1214,6 +1334,7 @@ class KanbanRecordView extends ListRecordView {
 
         this.totalCount = this.collection.total;
 
+		logger.debug(`removeRecordFromList(id=${id}): this.totalCount → ${this.totalCount}`);
         this.$el.find('.total-count-span').text(this.totalCount.toString());
 
         this.clearView(id);
@@ -1243,6 +1364,7 @@ class KanbanRecordView extends ListRecordView {
                 groupItem.hasShowMore = groupItem.collection.total > groupItem.collection.length ||
                     groupItem.collection.total === -1;
 
+				logger.info(`<<< Exiting removeRecordFromList(id=${id})`);
                 break;
             }
         }
@@ -1255,12 +1377,15 @@ class KanbanRecordView extends ListRecordView {
      * @param {Record} o Options.
      */
     onChangeGroup(model, value, o) {
+		logger.info(`>>> Entering onChangeGroup(model=${model},value=${value},o=${o})`);
         if (o.action === 'fetch') {
             return;
         }
 
         const id = model.id;
+		logger.debug(`onChangeGroup(model=${model},value=${value},o=${o}): id → ${id}`);
         const group = model.get(this.statusField);
+		logger.debug(`onChangeGroup(model=${model},value=${value},o=${o}): group → ${group}`);
 
         this.subCollectionList.forEach(collection => {
             if (collection.get(id)) {
@@ -1282,6 +1407,7 @@ class KanbanRecordView extends ListRecordView {
                     dataItem = item;
                     groupItem.dataList.splice(j, 1);
 
+					logger.debug(`onChangeGroup(model=${model},value=${value},o=${o}): dataItem → ${dataItem}`);
                     break;
                 }
             }
@@ -1323,9 +1449,11 @@ class KanbanRecordView extends ListRecordView {
         if (!this.orderDisabled) {
             this.storeGroupOrder(group);
         }
+		logger.info(`<<< Exiting onChangeGroup(model=${model},value=${value},o=${o})`);
     }
 
     groupShowMore(group) {
+		logger.info(`>>> Entering groupShowMore(group=${group})`);
         let groupItem;
 
         for (const i in this.groupDataList) {
@@ -1338,6 +1466,7 @@ class KanbanRecordView extends ListRecordView {
             groupItem = null;
         }
 
+		logger.debug(`groupShowMore(group=${group}): groupItem → ${groupItem}`);
         if (!groupItem) {
             return;
         }
@@ -1352,6 +1481,7 @@ class KanbanRecordView extends ListRecordView {
         this.showMoreRecords({}, collection, $list, $showMore, () => {
             this.noRebuild = false;
 
+			logger.debug(`groupShowMore(group=${group}): this.noRebuild → ${this.noRebuild}`);
             collection.models.forEach((model) => {
                 if (this.collection.get(model.id)) {
                     return;
@@ -1365,6 +1495,7 @@ class KanbanRecordView extends ListRecordView {
                 });
             });
         });
+		logger.info(`<<< Exiting groupShowMore(group=${group})`);
     }
 
     /**
@@ -1373,23 +1504,29 @@ class KanbanRecordView extends ListRecordView {
      * @return {HTMLElement | null}
      */
     getDomRowItem(id) {
+		logger.info(`>>> Entering getDomRowItem(id=${id})`);
+		logger.info(`<<< Exiting getDomRowItem(id=${id})`);
         return this.element.querySelector(`.item[data-id="${id}"]`);
     }
 
     getRowContainerHtml(id) {
+		logger.info(`>>> Entering getRowContainerHtml(id=${id})`);
         const div = document.createElement('div');
         div.dataset.id = id;
+		logger.debug(`getRowContainerHtml(id=${id}): div → ${div}`);
         div.classList.add('item');
 
         if (this.isRecordStared(id)) {
             div.classList.add('starred');
         }
 
+		logger.info(`<<< Exiting getRowContainerHtml(id=${id})`);
         return div.outerHTML;
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionMoveOver(data) {
+		logger.info(`>>> Entering actionMoveOver(data=${data})`);
         const model = this.collection.get(data.id);
 
         this.createView('moveOverDialog', 'views/modals/kanban-move-over', {
@@ -1399,6 +1536,7 @@ class KanbanRecordView extends ListRecordView {
         }, view => {
             view.render();
         });
+		logger.info(`<<< Exiting actionMoveOver(data=${data})`);
     }
 
     /**
@@ -1407,6 +1545,7 @@ class KanbanRecordView extends ListRecordView {
      * @return {module:collection}
      */
     getGroupCollection(group) {
+		logger.info(`>>> Entering getGroupCollection(group=${group})`);
         let collection = null;
 
         this.subCollectionList.forEach(itemCollection => {
@@ -1415,6 +1554,7 @@ class KanbanRecordView extends ListRecordView {
             }
         });
 
+		logger.info(`<<< Exiting getGroupCollection(group=${group})`);
         return collection;
     }
 
@@ -1422,6 +1562,7 @@ class KanbanRecordView extends ListRecordView {
      * @param {string} group
      */
     showPlus(group) {
+		logger.info(`>>> Entering showPlus(group=${group})`);
         const $el = this.plusElementMap[group];
 
         if (!$el) {
@@ -1429,12 +1570,14 @@ class KanbanRecordView extends ListRecordView {
         }
 
         $el.removeClass('hidden');
+		logger.info(`<<< Exiting showPlus(group=${group})`);
     }
 
     /**
      * @param {string} group
      */
     hidePlus(group) {
+		logger.info(`>>> Entering hidePlus(group=${group})`);
         const $el = this.plusElementMap[group];
 
         if (!$el) {
@@ -1442,12 +1585,14 @@ class KanbanRecordView extends ListRecordView {
         }
 
         $el.addClass('hidden');
+		logger.info(`<<< Exiting hidePlus(group=${group})`);
     }
 
     /**
      * @param {string} group
      */
     async actionCreateInGroup(group) {
+		logger.info(`>>> Entering actionCreateInGroup(group=${group})`);
         if (this.createActionHandler) {
             this.createActionHandler(group);
 
@@ -1455,20 +1600,24 @@ class KanbanRecordView extends ListRecordView {
         }
 
         const getCreateAttributes = () => {
+			logger.info('>>> Entering getCreateAttributes()');
             if (this.getCreateAttributes) {
                 return this.getCreateAttributes(group);
             }
 
             const attributes = {[this.statusField]: group};
+			logger.debug(`getCreateAttributes(): attributes.pipelineId → ${attributes.pipelineId}`);
 
             if (this.usePipeline) {
                 attributes.pipelineId = this.currentPipelineId;
             }
 
+			logger.info('<<< Exiting getCreateAttributes()');
             return Promise.resolve(attributes);
         };
 
         const attributes = await getCreateAttributes();
+		logger.debug(`actionCreateInGroup(group=${group}): attributes → ${attributes}`);
 
         const helper = new RecordModal();
 
@@ -1477,6 +1626,9 @@ class KanbanRecordView extends ListRecordView {
             entityType: this.scope,
             afterSave: async model => {
                 if (this.orderDisabled) {
+					logger.debug(`actionCreateInGroup(group=${group}): helper → ${helper}`);
+					const _start_actionCreateInGroup_1450 = Date.now();
+					logger.debug(`actionCreateInGroup(group=${group}): API call took ${Date.now() - _start_actionCreateInGroup_1450} ms`);
                     await this.collection.fetch({maxSize: this.collection.maxSize});
 
                     return;
@@ -1489,6 +1641,7 @@ class KanbanRecordView extends ListRecordView {
                 view.getRecordView().setFieldReadOnly(this.statusField, true);
             },
         });
+		logger.info(`<<< Exiting actionCreateInGroup(group=${group})`);
     }
 
     /**
@@ -1496,9 +1649,13 @@ class KanbanRecordView extends ListRecordView {
      * @param {MouseEvent} e
      */
     initBackDrag(e) {
+		logger.info(`>>> Entering initBackDrag(e=${e})`);
         this.backDragStarted = true;
 
         const containerEl = this.$container.get(0);
+		logger.debug(`initBackDrag(e=${e}): containerEl → ${containerEl}`);
+		logger.debug(`initBackDrag(e=${e}): this.backDragStarted → ${this.backDragStarted}`);
+		logger.debug(`initBackDrag(e=${e}): containerEl.scrollLeft → ${containerEl.scrollLeft}`);
 
         containerEl.style.cursor = 'grabbing';
         containerEl.style.userSelect = 'none';
@@ -1520,24 +1677,30 @@ class KanbanRecordView extends ListRecordView {
         $document.one('mouseup.' + this.cid, () => {
             this.stopBackDrag();
         });
+		logger.info(`<<< Exiting initBackDrag(e=${e})`);
     }
 
     stopBackDrag() {
+		logger.info('>>> Entering stopBackDrag()');
         this.$container.get(0).style.cursor = 'default';
         this.$container.get(0).style.userSelect = 'none';
 
         $(document).off('mousemove.' + this.cid);
+		logger.info('<<< Exiting stopBackDrag()');
     }
 
     syncHeadScroll() {
+		logger.info('>>> Entering syncHeadScroll()');
         if (!this.$headContainer.hasClass('sticked')) {
             return;
         }
 
         this.$headContainer.get(0).scrollLeft = this.$container.get(0).scrollLeft;
+		logger.info('<<< Exiting syncHeadScroll()');
     }
 
     controlHorizontalScroll(e) {
+		logger.info(`>>> Entering controlHorizontalScroll(e=${e})`);
         if (!this.sortIsStarted) {
             return;
         }
@@ -1547,13 +1710,17 @@ class KanbanRecordView extends ListRecordView {
         }
 
         const draggableRect = this.$draggable.get(0).getBoundingClientRect();
+		logger.debug(`controlHorizontalScroll(e=${e}): draggableRect → ${draggableRect}`);
 
         const itemLeft = draggableRect.left;
         const itemRight = draggableRect.right;
 
         const containerEl = this.$container.get(0);
+		logger.debug(`controlHorizontalScroll(e=${e}): containerEl → ${containerEl}`);
+		logger.debug(`controlHorizontalScroll(e=${e}): containerEl.scrollLeft → ${containerEl.scrollLeft}`);
 
         const rect = containerEl.getBoundingClientRect();
+		logger.debug(`controlHorizontalScroll(e=${e}): rect → ${rect}`);
 
         const marginSens = 70;
         let step = 2;
@@ -1585,6 +1752,7 @@ class KanbanRecordView extends ListRecordView {
             if (containerEl.scrollLeft + containerEl.offsetWidth === containerEl.scrollWidth) {
                 this.blockScrollControl = false;
 
+				logger.debug(`controlHorizontalScroll(e=${e}): this.blockScrollControl → ${this.blockScrollControl}`);
                 return;
             }
 
@@ -1597,12 +1765,14 @@ class KanbanRecordView extends ListRecordView {
 
         if (isLeft && this.sortWasCentered) {
             const margin = -(rect.left - itemLeft);
+			logger.debug(`controlHorizontalScroll(e=${e}): margin → ${margin}`);
 
             if (margin < marginSens / marginSensStepRatio) {
                 step *= stepRatio;
             }
 
             const stepActual = Math.min(step, containerEl.scrollLeft);
+			logger.debug(`controlHorizontalScroll(e=${e}): stepActual → ${stepActual}`);
 
             containerEl.scrollLeft = containerEl.scrollLeft - stepActual;
 
@@ -1627,15 +1797,20 @@ class KanbanRecordView extends ListRecordView {
 
         if (!isLeft && !isRight) {
             this.sortWasCentered = true;
+			logger.debug(`controlHorizontalScroll(e=${e}): this.sortWasCentered → ${this.sortWasCentered}`);
         }
     }
 
     /** @inheritDoc */
     async afterSettingsChange(options) {
+		logger.info(`>>> Entering afterSettingsChange(options=${options})`);
         this._internalLayout = null;
 
+		const _start_afterSettingsChange_1634 = Date.now();
         if (options.action === 'toggleColumn' || options.action === 'resetToDefault') {
             const selectAttributes = await this.getSelectAttributeList();
+			logger.debug(`afterSettingsChange(options=${options}): selectAttributes → ${selectAttributes}`);
+			logger.debug(`afterSettingsChange(options=${options}): this._internalLayout → ${this._internalLayout}`);
 
             if (selectAttributes) {
                 this.collection.data.select = selectAttributes.join(',');
@@ -1646,7 +1821,9 @@ class KanbanRecordView extends ListRecordView {
 
         await this.collection.fetch({maxSize: this.collection.maxSize});
 
+		logger.debug(`afterSettingsChange(options=${options}): API call took ${Date.now() - _start_afterSettingsChange_1634} ms`);
         Espo.Ui.notify(false)
+		logger.info(`<<< Exiting afterSettingsChange(options=${options})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -1657,7 +1834,9 @@ class KanbanRecordView extends ListRecordView {
      * @sinc 8.4.0
      */
     setCanCreate(canCreate) {
+		logger.info(`>>> Entering setCanCreate(canCreate=${canCreate})`);
         this.isCreatable = canCreate;
+		logger.debug(`setCanCreate(canCreate=${canCreate}): this.isCreatable → ${this.isCreatable}`);
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -1668,7 +1847,9 @@ class KanbanRecordView extends ListRecordView {
      * @sinc 8.4.0
      */
     setCanReOrder(canReOrder) {
+		logger.info(`>>> Entering setCanReOrder(canReOrder=${canReOrder})`);
         this.orderDisabled = !canReOrder;
+		logger.debug(`setCanReOrder(canReOrder=${canReOrder}): this.orderDisabled → ${this.orderDisabled}`);
     }
 
     /**
@@ -1676,6 +1857,8 @@ class KanbanRecordView extends ListRecordView {
      * @return {string}
      */
     buildPipelineIdStorageKey() {
+		logger.info('>>> Entering buildPipelineIdStorageKey()');
+		logger.info('<<< Exiting buildPipelineIdStorageKey()');
         return 'kanban-pipelineId-' + this.scope;
     }
 }

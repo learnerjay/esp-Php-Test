@@ -28,6 +28,7 @@
 
 import RelationshipPanelView from 'views/record/panels/relationship';
 import RecordModal from 'helpers/record-modal';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class CampaignLogRecordsPanelView extends RelationshipPanelView {
@@ -44,6 +45,7 @@ export default class CampaignLogRecordsPanelView extends RelationshipPanelView {
     ]
 
     setup() {
+		logger.info('>>> Entering setup()');
         if (this.getAcl().checkScope('TargetList', 'create')) {
             this.actionList.push({
                 action: 'createTargetList',
@@ -62,20 +64,24 @@ export default class CampaignLogRecordsPanelView extends RelationshipPanelView {
         }
 
         super.setup();
+		logger.info('<<< Exiting setup()');
     }
 
     actionCreateTargetList() {
+		logger.info('>>> Entering actionCreateTargetList()');
         const attributes = {
             sourceCampaignId: this.model.id,
             sourceCampaignName: this.model.attributes.name,
         };
 
+		logger.debug(`actionCreateTargetList(): attributes.includingActionList → ${attributes.includingActionList}`);
         if (!this.collection.data.primaryFilter) {
             attributes.includingActionList = [];
         } else {
             const status = Espo.Utils.upperCaseFirst(this.collection.data.primaryFilter)
                 .replace(/([A-Z])/g, ' $1');
 
+			logger.debug(`actionCreateTargetList(): status → ${status}`);
             attributes.includingActionList = [status];
         }
 
@@ -88,10 +94,12 @@ export default class CampaignLogRecordsPanelView extends RelationshipPanelView {
             layoutName: 'createFromCampaignLog',
             afterSave: () => {
                 Espo.Ui.success(this.translate('Done'));
+				logger.debug(`actionCreateTargetList(): helper → ${helper}`);
             },
             beforeRender: view => {
                 view.getRecordView().setFieldRequired('includingActionList')
             },
         });
+				logger.info('<<< Exiting actionCreateTargetList()');
     }
 }

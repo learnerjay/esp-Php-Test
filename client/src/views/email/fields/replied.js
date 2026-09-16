@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import LinkFieldView from 'views/fields/link';
+const logger = console;
 
 export default class extends LinkFieldView {
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.mode === this.MODE_DETAIL) {
@@ -38,6 +40,7 @@ export default class extends LinkFieldView {
 
             if ($a.get(0)) {
                 $('<span class="fas fa-arrow-left fa-sm link-field-icon text-soft"></span>').insertBefore($a);
+				logger.info('<<< Exiting afterRender()');
             }
         }
     }

@@ -27,11 +27,13 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class PipelineStageMappedStatusFieldView extends EnumFieldView {
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         const entityType = this.model.attributes.entityType;
         const field = this.model.attributes.field;
 
@@ -48,6 +50,7 @@ export default class PipelineStageMappedStatusFieldView extends EnumFieldView {
         const optionsReference = params.optionsReference;
         /** @var string[] */
         let options = params.options ?? [];
+		logger.debug(`setupOptions(): options → ${options}`);
         const style = params.style;
 
         if (!optionsPath && optionsReference) {
@@ -68,9 +71,11 @@ export default class PipelineStageMappedStatusFieldView extends EnumFieldView {
         this.params.options = Espo.Utils.clone(options);
         this.styleMap = style ?? {};
 
+		logger.debug(`setupOptions(): this.styleMap → ${this.styleMap}`);
         const pairs = this.params.options
             .map(item => [item, this.getLanguage().translateOption(item, sourceField, sourceEntityType)])
 
         this.translatedOptions = Object.fromEntries(pairs);
+		logger.info('<<< Exiting setupOptions()');
     }
 }

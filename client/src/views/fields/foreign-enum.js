@@ -28,6 +28,7 @@
 
 import EnumFieldView from 'views/fields/enum';
 import Helper from 'helpers/misc/foreign-field';
+const logger = console;
 
 class ForeignEnumFieldView extends EnumFieldView {
 
@@ -40,8 +41,11 @@ class ForeignEnumFieldView extends EnumFieldView {
     foreignEntityType
 
     setup() {
+		logger.info('>>> Entering setup()');
         const helper = new Helper(this);
         const foreignParams = helper.getForeignParams();
+		logger.debug(`setup(): helper → ${helper}`);
+		logger.debug(`setup(): foreignParams → ${foreignParams}`);
 
         for (const param in foreignParams) {
             this.params[param] = foreignParams[param];
@@ -50,9 +54,11 @@ class ForeignEnumFieldView extends EnumFieldView {
         this.foreignEntityType = helper.getEntityType();
 
         super.setup();
+		logger.info('<<< Exiting setup()');
     }
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         const field = this.params.field;
         const link = this.params.link;
 
@@ -63,7 +69,9 @@ class ForeignEnumFieldView extends EnumFieldView {
         let optionsPath = this.params.optionsPath;
         const optionsReference = this.params.optionsReference;
         let options = this.params.options;
+		logger.debug(`setupOptions(): options → ${options}`);
         let style = this.params.style;
+		logger.debug(`setupOptions(): style → ${style}`);
 
         let sourceEntityType = this.foreignEntityType;
         let sourceField = field;
@@ -86,10 +94,12 @@ class ForeignEnumFieldView extends EnumFieldView {
         this.params.options = Espo.Utils.clone(options) ?? [];
         this.styleMap = style ?? {};
 
+		logger.debug(`setupOptions(): this.styleMap → ${this.styleMap}`);
         const pairs = this.params.options
             .map(item => [item, this.getLanguage().translateOption(item, sourceField, sourceEntityType)])
 
         this.translatedOptions = Object.fromEntries(pairs);
+		logger.info('<<< Exiting setupOptions()');
     }
 }
 

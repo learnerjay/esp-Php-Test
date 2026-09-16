@@ -29,6 +29,7 @@
 import {inject} from 'di';
 import Metadata from 'metadata';
 import Language from 'language';
+const logger = console;
 
 /**
  * @since 10.0.0
@@ -59,6 +60,7 @@ export default class OptionsProvider {
      * }[]}
      */
     get(entityType, field) {
+		logger.info(`>>> Entering get(entityType=${entityType},field=${field})`);
         /**
          * @type {{
          *     options?: string[],
@@ -75,6 +77,7 @@ export default class OptionsProvider {
         let sourceEntityType = entityType;
         let sourceField = field;
         let styleMap = params.style ?? {};
+		logger.debug(`get(entityType=${entityType},field=${field}): styleMap → ${styleMap}`);
 
         let optionsPath = params.optionsPath;
 
@@ -90,6 +93,7 @@ export default class OptionsProvider {
         }
 
         let options = params.options;
+		logger.debug(`get(entityType=${entityType},field=${field}): options → ${options}`);
 
         if (optionsPath) {
             options = this.metadata.get(optionsPath);
@@ -102,5 +106,6 @@ export default class OptionsProvider {
                 style: styleMap[it] ?? null,
             }
         });
+		logger.info(`<<< Exiting get(entityType=${entityType},field=${field})`);
     }
 }

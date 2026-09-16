@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import PersonNameFieldView from 'views/fields/person-name';
+const logger = console;
 
 export default class extends PersonNameFieldView {
 
@@ -34,9 +35,12 @@ export default class extends PersonNameFieldView {
     listLinkTemplate = 'user/fields/name/list-link'
 
     data() {
+		logger.info('>>> Entering data()');
         const model = /** @type {import('models/user').default} */this.model;
 
+		logger.debug(`data(): model → ${model}`);
         // noinspection JSValidateTypes
+		logger.info('<<< Exiting data()');
         return {
             ...super.data(),
             avatar: this.getAvatarHtml(),
@@ -46,6 +50,8 @@ export default class extends PersonNameFieldView {
     }
 
     getAvatarHtml() {
+		logger.info('>>> Entering getAvatarHtml()');
+		logger.info('<<< Exiting getAvatarHtml()');
         return this.getHelper().getAvatarHtml(this.model.id, 'small', 20, 'avatar-link');
     }
 }

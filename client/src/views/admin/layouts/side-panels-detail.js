@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import LayoutRowsView from 'views/admin/layouts/rows';
+const logger = console;
 
 class LayoutSidePanelsDetailView extends LayoutRowsView {
 
@@ -111,6 +112,7 @@ class LayoutSidePanelsDetailView extends LayoutRowsView {
     viewType = 'detail'
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.dataAttributesDefs = Espo.Utils.cloneDeep(this.dataAttributesDefs);
@@ -123,14 +125,17 @@ class LayoutSidePanelsDetailView extends LayoutRowsView {
         this.loadLayout(() => {
             this.wait(false);
         });
+		logger.info('<<< Exiting setup()');
     }
 
     loadLayout(callback) {
+		logger.info(`>>> Entering loadLayout(callback=${callback})`);
         this.getHelper().layoutManager.getOriginal(this.scope, this.type, this.setId, (layout) => {
             this.readDataFromLayout(layout);
 
             if (callback) {
                 callback();
+				logger.info(`<<< Exiting loadLayout(callback=${callback})`);
             }
         });
     }
@@ -151,6 +156,7 @@ class LayoutSidePanelsDetailView extends LayoutRowsView {
      * }}
      */
     getDataFromLayout(layout, type, hook) {
+		logger.info(`>>> Entering getDataFromLayout(layout=${layout},type=${type},hook=${hook})`);
         const panelListAll = [];
         const labels = {};
         const params = {};
@@ -166,6 +172,7 @@ class LayoutSidePanelsDetailView extends LayoutRowsView {
 
         if (hook) {
             const additional = hook();
+			logger.debug(`getDataFromLayout(layout=${layout},type=${type},hook=${hook}): additional → ${additional}`);
 
             if (additional.panelListAll) {
                 additional.panelListAll.forEach(it => panelListAll.push(it));
@@ -240,11 +247,14 @@ class LayoutSidePanelsDetailView extends LayoutRowsView {
             }
 
             if (disabled) {
+				logger.debug(`getDataFromLayout(layout=${layout},type=${type},hook=${hook}): labelText → ${labelText}`);
                 const o = {
                     name: item,
                     labelText: labelText,
                 };
 
+				logger.debug(`getDataFromLayout(layout=${layout},type=${type},hook=${hook}): o.notEditable → ${o.notEditable}`);
+				logger.debug(`getDataFromLayout(layout=${layout},type=${type},hook=${hook}): o.labelText → ${o.labelText}`);
                 if (o.name[0] === '_') {
 
                     if (o.name === '_delimiter_') {
@@ -325,6 +335,7 @@ class LayoutSidePanelsDetailView extends LayoutRowsView {
      * @param {Record.<string, Record>} layout
      */
     readDataFromLayout(layout) {
+		logger.info(`>>> Entering readDataFromLayout(layout=${layout})`);
         const data = this.getDataFromLayout(layout, 'sidePanels', () => {
             const panelListAll = [];
             const labels = {};
@@ -338,15 +349,21 @@ class LayoutSidePanelsDetailView extends LayoutRowsView {
                 labels['default'] = 'Default';
             }
 
+		logger.debug(`readDataFromLayout(layout=${layout}): data → ${data}`);
             return {panelListAll, labels};
         });
 
         this.disabledFields = data.disabledFields;
         this.rowLayout = data.rowLayout;
+		logger.debug(`readDataFromLayout(layout=${layout}): this.disabledFields → ${this.disabledFields}`);
         this.itemsData = data.itemsData;
+		logger.debug(`readDataFromLayout(layout=${layout}): this.itemsData → ${this.itemsData}`);
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_349 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_349} ms`);
         const layout = {};
 
         $('#layout ul.disabled > li').each((i, el) => {
@@ -360,12 +377,15 @@ class LayoutSidePanelsDetailView extends LayoutRowsView {
         $('#layout ul.enabled > li').each((i, el) => {
             const $el = $(el);
             const o = {};
+			logger.debug(`fetch(): o.index → ${o.index}`);
 
             const name = $el.attr('data-name');
+			logger.debug(`fetch(): name → ${name}`);
 
             const attributes = this.itemsData[name] || {};
 
             attributes.name = name;
+			logger.debug(`fetch(): attributes.name → ${attributes.name}`);
 
             this.dataAttributeList.forEach(attribute => {
                 if (attribute === 'name') {
@@ -382,6 +402,7 @@ class LayoutSidePanelsDetailView extends LayoutRowsView {
             layout[name] = o;
         })
 
+		logger.info('<<< Exiting fetch()');
         return layout;
     }
 }

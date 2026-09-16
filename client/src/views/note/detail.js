@@ -30,6 +30,7 @@ import MainView from 'views/main';
 import DebounceHelper from 'helpers/util/debounce';
 import {inject} from 'di';
 import WebSocketManager from 'web-socket-manager';
+const logger = console;
 
 export default class NoteDetailView extends MainView {
 
@@ -57,9 +58,11 @@ export default class NoteDetailView extends MainView {
     webSocketManager
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.scope = this.model.entityType;
 
         this.setupHeader();
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.setupRecord();
         this.setupWebSocket();
 
@@ -70,23 +73,27 @@ export default class NoteDetailView extends MainView {
         });
 
         this.addActionHandler('fullRefresh', () => this.actionFullRefresh());
+		logger.info('<<< Exiting setup()');
     }
 
     /**
      * @private
      */
     setupHeader() {
+		logger.info('>>> Entering setupHeader()');
         this.createView('header', 'views/header', {
             selector: '> .header',
             scope: this.scope,
             fontSizeFlexible: true,
         });
+		logger.info('<<< Exiting setupHeader()');
     }
 
     /**
      * @private
      */
     setupRecord() {
+		logger.info('>>> Entering setupRecord()');
         this.wait(
             (async () => {
                 this.collection = await this.getCollectionFactory().create(this.scope);
@@ -100,16 +107,19 @@ export default class NoteDetailView extends MainView {
 
                 if (this.webSocketDebounceHelper) {
                     this.listenTo(view, 'before:save', () => this.webSocketDebounceHelper.block());
+					logger.info('<<< Exiting setupRecord()');
                 }
             })()
         );
     }
 
     getHeader() {
+		logger.info('>>> Entering getHeader()');
         const parentType = this.model.attributes.parentType;
         const parentId = this.model.attributes.parentId;
 
         const typeText = document.createElement('span');
+		logger.debug(`getHeader(): typeText → ${typeText}`);
         typeText.textContent = this.getLanguage().translateOption(this.model.attributes.type, 'type', 'Note');
 
         if (this.model.attributes.deleted || this.isDeleted) {
@@ -125,12 +135,15 @@ export default class NoteDetailView extends MainView {
                 (() => {
                     const a = document.createElement('a');
                     a.href = `#${parentType}`;
+					logger.debug(`getHeader(): a.href → ${a.href}`);
                     a.textContent = this.translate(parentType, 'scopeNamesPlural');
 
                     return a;
                 })(),
                 (() => {
                     const a = document.createElement('a');
+					logger.debug(`getHeader(): a → ${a}`);
+					logger.debug(`getHeader(): a.textContent → ${a.textContent}`);
                     a.href = `#${parentType}/view/${parentId}`;
                     a.textContent = this.model.attributes.parentName || parentId;
 
@@ -146,6 +159,7 @@ export default class NoteDetailView extends MainView {
             ]);
         }
 
+		logger.info('<<< Exiting getHeader()');
         return this.buildHeaderHtml([
             (() => {
                 const span = document.createElement('span');
@@ -161,22 +175,29 @@ export default class NoteDetailView extends MainView {
      * @private
      */
     async actionFullRefresh() {
+		logger.info('>>> Entering actionFullRefresh()');
         Espo.Ui.notifyWait();
 
+		const _start_actionFullRefresh_163 = Date.now();
         await this.model.fetch();
 
+		logger.debug(`actionFullRefresh(): API call took ${Date.now() - _start_actionFullRefresh_163} ms`);
         Espo.Ui.notify();
+		logger.info('<<< Exiting actionFullRefresh()');
     }
 
     onRemove() {
+		logger.info('>>> Entering onRemove()');
         super.onRemove();
 
         if (this.webSocketManager.isEnabled()) {
             this.webSocketManager.unsubscribe(`recordUpdate.Note.${this.model.id}`);
+			logger.info('<<< Exiting onRemove()');
         }
     }
 
     setupWebSocket() {
+		logger.info('>>> Entering setupWebSocket()');
         if (!this.webSocketManager.isEnabled()) {
             return;
         }
@@ -188,12 +209,15 @@ export default class NoteDetailView extends MainView {
         const topic = `recordUpdate.Note.${this.model.id}`;
 
         this.webSocketManager.subscribe(topic, () => this.webSocketDebounceHelper.process());
+		logger.info('<<< Exiting setupWebSocket()');
     }
 
     /**
      * @private
      */
     async handleRecordUpdate() {
+		logger.info('>>> Entering handleRecordUpdate()');
         await this.model.fetch({highlight: true});
+		logger.info('<<< Exiting handleRecordUpdate()');
     }
 }

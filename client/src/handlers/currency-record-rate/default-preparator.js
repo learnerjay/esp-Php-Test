@@ -29,6 +29,7 @@
 import DefaultsPreparator from 'handlers/model/defaults-preparator';
 import {inject} from 'di';
 import Settings from 'models/settings';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends DefaultsPreparator {
@@ -41,6 +42,8 @@ export default class extends DefaultsPreparator {
     config
 
     async prepare(model) {
+		logger.info(`>>> Entering prepare(model=${model})`);
+		logger.info(`<<< Exiting prepare(model=${model})`);
         return {
             baseCode: this.config.get('baseCurrency'),
         };

@@ -28,6 +28,7 @@
 
 import ListBaseRecordView, {ListBaseRecordViewOptions, ListBaseRecordViewSchema} from 'views/record/list-base';
 import Model from 'model';
+const logger = console;
 
 /**
  * Mass-action definitions.
@@ -261,15 +262,19 @@ class ListRecordView<
 > extends ListBaseRecordView<ColumnDefs[], S> {
 
     protected setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
+		logger.info('<<< Exiting setup()');
     }
 
     /**
      * @internal
      */
     protected _convertLayout(listLayout: ColumnDefs[], model?: Model): any {
+		logger.info(`>>> Entering _convertLayout(listLayout=${listLayout},model=${model})`);
         model = model || this.collection.prepareModel();
 
+		logger.debug(`_convertLayout(listLayout=${listLayout},model=${model}): model → ${model}`);
         const layout = [];
 
         if (this.checkboxes) {
@@ -282,6 +287,7 @@ class ListRecordView<
 
         for (const col of listLayout) {
             const type = col.type || model.getFieldType(col.name) || 'base';
+			logger.debug(`_convertLayout(listLayout=${listLayout},model=${model}): type → ${type}`);
 
             if (!col.name) {
                 continue;
@@ -344,6 +350,7 @@ class ListRecordView<
             layout.push(this.getRowActionsDefs());
         }
 
+		logger.info(`<<< Exiting _convertLayout(listLayout=${listLayout},model=${model})`);
         return layout;
     }
 }

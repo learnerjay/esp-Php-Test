@@ -31,6 +31,7 @@
 import View from 'view';
 import Base64 from 'js-base64';
 import $ from 'jquery';
+const logger = console;
 
 class LoginView extends View {
 
@@ -94,6 +95,7 @@ class LoginView extends View {
         },
         /** @this LoginView */
         'keydown': function (e) {
+			logger.info(`>>> Entering keydown(e=${e})`);
             if (Espo.Utils.getKeyFromKeyEvent(e) === 'Control+Enter') {
                 e.preventDefault();
 
@@ -107,12 +109,15 @@ class LoginView extends View {
                 }
 
                 this.login();
+				logger.info(`<<< Exiting keydown(e=${e})`);
             }
         },
     }
 
     /** @inheritDoc */
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             logoSrc: this.getLogoSrc(),
             showForgotPassword: this.getConfig().get('passwordRecoveryEnabled'),
@@ -127,16 +132,21 @@ class LoginView extends View {
 
     /** @inheritDoc */
     setup() {
+		logger.info('>>> Entering setup()');
         this.addActionHandler('toggleShowPassword', () => this.toggleShowPassword());
 
         this.anotherUser = this.options.anotherUser || null;
 
+		logger.debug(`setup(): this.anotherUser → ${this.anotherUser}`);
         const loginData = this.getConfig().get('loginData') || {};
+		logger.debug(`setup(): loginData → ${loginData}`);
 
         this.fallback = !!loginData.fallback;
         this.method = loginData.method;
+		logger.debug(`setup(): this.fallback → ${this.fallback}`);
 
         if (loginData.handler) {
+			logger.debug(`setup(): this.method → ${this.method}`);
             this.wait(
                 Espo.loader
                     .requirePromise(loginData.handler)
@@ -159,6 +169,7 @@ class LoginView extends View {
         this.logInText = this.getLanguage().has('Log in', 'labels', 'Global') ?
             this.translate('Log in') :
             this.translate('Login');
+			logger.info('<<< Exiting setup()');
     }
 
     /**
@@ -166,18 +177,22 @@ class LoginView extends View {
      * @return {string}
      */
     getLogoSrc() {
+		logger.info('>>> Entering getLogoSrc()');
         const companyLogoId = this.getConfig().get('companyLogoId');
 
+		logger.debug(`getLogoSrc(): companyLogoId → ${companyLogoId}`);
         if (!companyLogoId) {
             return this.getBasePath() +
                 (this.getConfig().get('logoSrc') || 'client/img/logo.svg');
         }
 
+		logger.info('<<< Exiting getLogoSrc()');
         return this.getBasePath() + '?entryPoint=LogoImage&id=' + companyLogoId;
     }
 
     /** @inheritDoc */
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.$submit = this.$el.find('#btn-login');
         this.$signIn = this.$el.find('#sign-in');
         this.$username = this.$el.find('#field-userName');
@@ -191,11 +206,13 @@ class LoginView extends View {
             this.$username.closest('.cell').addClass('hidden');
             this.$password.closest('.cell').addClass('hidden');
             this.$submit.closest('.cell').addClass('hidden');
+			logger.info('<<< Exiting afterRender()');
         }
     }
 
     /** @private */
     signIn() {
+		logger.info('>>> Entering signIn()');
         this.disableForm();
 
         this.handler
@@ -206,15 +223,19 @@ class LoginView extends View {
             .catch(() => {
                 this.undisableForm();
             })
+			logger.info('<<< Exiting signIn()');
     }
 
     /** @private */
     login() {
+		logger.info('>>> Entering login()');
         let authString;
         let userName = this.$username.val();
+		logger.debug(`login(): userName → ${userName}`);
         const password = this.$password.val();
 
         const trimmedUserName = userName.trim();
+		logger.debug(`login(): trimmedUserName → ${trimmedUserName}`);
 
         if (trimmedUserName !== userName) {
             this.$username.val(trimmedUserName);
@@ -234,8 +255,10 @@ class LoginView extends View {
             authString = Base64.encode(userName  + ':' + password);
         }
         catch (e) {
+			logger.error('Exception in login():', e.message, e);
             Espo.Ui.error(this.translate('Error') + ': ' + e.message, true);
 
+			logger.debug(`login(): authString → ${authString}`);
             this.undisableForm();
 
             throw e;
@@ -247,6 +270,7 @@ class LoginView extends View {
         };
 
         this.proceed(headers, userName, password);
+		logger.info('<<< Exiting login()');
     }
 
     /**
@@ -312,6 +336,7 @@ class LoginView extends View {
      * @param {Object.<string, *>} data Data returned from the `App/user` request.
      */
     triggerLogin(userName, data) {
+		logger.info(`>>> Entering triggerLogin(userName=${userName},data=${data})`);
         if (this.anotherUser) {
             data.anotherUser = this.anotherUser;
         }
@@ -320,16 +345,21 @@ class LoginView extends View {
             userName = (data.user || {}).userName;
         }
 
+		logger.debug(`triggerLogin(userName=${userName},data=${data}): userName → ${userName}`);
         this.trigger('login', userName, data);
+		logger.info(`<<< Exiting triggerLogin(userName=${userName},data=${data})`);
     }
 
     /** @private */
     processEmptyUsername() {
+		logger.info('>>> Entering processEmptyUsername()');
         this.isPopoverDestroyed = false;
 
         const $el = this.$username;
+		logger.debug(`processEmptyUsername(): this.isPopoverDestroyed → ${this.isPopoverDestroyed}`);
 
         const message = this.getLanguage().translate('userCantBeEmpty', 'messages', 'User');
+		logger.debug(`processEmptyUsername(): message → ${message}`);
 
         $el
             .popover({
@@ -355,18 +385,23 @@ class LoginView extends View {
 
             this.isPopoverDestroyed = true;
         });
+		logger.info('<<< Exiting processEmptyUsername()');
     }
 
     /** @private */
     disableForm() {
+		logger.info('>>> Entering disableForm()');
         this.$submit.addClass('disabled').attr('disabled', 'disabled');
         this.$signIn.addClass('disabled').attr('disabled', 'disabled');
+		logger.info('<<< Exiting disableForm()');
     }
 
     /** @private */
     undisableForm() {
+		logger.info('>>> Entering undisableForm()');
         this.$submit.removeClass('disabled').removeAttr('disabled');
         this.$signIn.removeClass('disabled').removeAttr('disabled');
+		logger.info('<<< Exiting undisableForm()');
     }
 
     /**
@@ -384,20 +419,25 @@ class LoginView extends View {
 
     /** @private */
     onError() {
+		logger.info('>>> Entering onError()');
         this.onFail('loginError');
+		logger.info('<<< Exiting onError()');
     }
 
     /** @private */
     onWrongCredentials() {
+		logger.info('>>> Entering onWrongCredentials()');
         const msg = this.handler ?
             'failedToLogIn' :
             'wrongUsernamePassword';
 
         this.onFail(msg);
+		logger.info('<<< Exiting onWrongCredentials()');
     }
 
     /** @private */
     onFail(msg) {
+		logger.info(`>>> Entering onFail(msg=${msg})`);
         const $cell = $('#login .form-group');
 
         $cell.addClass('has-error');
@@ -407,10 +447,12 @@ class LoginView extends View {
         });
 
         Espo.Ui.error(this.translate(msg, 'messages', 'User'));
+		logger.info(`<<< Exiting onFail(msg=${msg})`);
     }
 
     /** @private */
     showFallback() {
+		logger.info('>>> Entering showFallback()');
         this.$el.find('[data-action="showFallback"]').addClass('hidden');
 
         this.$el.find('.panel-body').addClass('fallback-shown');
@@ -418,15 +460,19 @@ class LoginView extends View {
         this.$username.closest('.cell').removeClass('hidden');
         this.$password.closest('.cell').removeClass('hidden');
         this.$submit.closest('.cell').removeClass('hidden');
+		logger.info('<<< Exiting showFallback()');
     }
 
     /** @private */
     notifyLoading() {
+		logger.info('>>> Entering notifyLoading()');
         Espo.Ui.notifyWait();
+		logger.info('<<< Exiting notifyLoading()');
     }
 
     /** @private */
     showPasswordChangeRequest() {
+		logger.info('>>> Entering showPasswordChangeRequest()');
         this.notifyLoading();
 
         this.createView('passwordChangeRequest', 'views/modals/password-change-request', {
@@ -436,14 +482,19 @@ class LoginView extends View {
 
             Espo.Ui.notify(false);
         });
+		logger.info('<<< Exiting showPasswordChangeRequest()');
     }
 
     /**
      * @private
      */
     toggleShowPassword() {
+		logger.info('>>> Entering toggleShowPassword()');
         const input = this.element.querySelector('[id="field-password"]');
         const button = this.element.querySelector('[data-action="toggleShowPassword"]');
+		logger.debug(`toggleShowPassword(): input → ${input}`);
+		logger.debug(`toggleShowPassword(): button → ${button}`);
+		logger.debug(`toggleShowPassword(): input.type → ${input.type}`);
         const icon = button.children[0];
 
         if (!(input instanceof HTMLInputElement)) {
@@ -471,6 +522,7 @@ class LoginView extends View {
 
         input.focus();
         input.setSelectionRange(input.value.length, input.value.length);
+		logger.info('<<< Exiting toggleShowPassword()');
     }
 }
 

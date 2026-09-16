@@ -30,6 +30,7 @@ import View from 'view';
 import Model from 'model';
 import EnumFieldView from 'views/fields/enum';
 import ViewRecordHelper from 'view-record-helper';
+const logger = console;
 
 class RoleRecordTableView extends View {
 
@@ -151,6 +152,7 @@ class RoleRecordTableView extends View {
     fieldTableDataList
 
     data() {
+		logger.info('>>> Entering data()');
         const data = {};
 
         data.styleMap = this.styleMap;
@@ -175,6 +177,7 @@ class RoleRecordTableView extends View {
 
         data.hiddenFields = this.formRecordHelper.getHiddenFields();
 
+		logger.info('<<< Exiting data()');
         return data;
     }
 
@@ -213,6 +216,7 @@ class RoleRecordTableView extends View {
      * }|false)[]}
      */
     getTableDataList() {
+		logger.info('>>> Entering getTableDataList()');
         const aclData = this.acl.data;
         const aclDataList = [];
 
@@ -220,6 +224,7 @@ class RoleRecordTableView extends View {
 
         this.scopeList.forEach(scope => {
             const module = this.getMetadata().get(`scopes.${scope}.module`);
+			logger.debug(`getTableDataList(): module → ${module}`);
 
             if (currentModule !== module) {
                 currentModule = module;
@@ -228,6 +233,7 @@ class RoleRecordTableView extends View {
             }
 
             let access = 'not-set';
+			logger.debug(`getTableDataList(): access → ${access}`);
 
             if (this.final) {
                 access = 'enabled';
@@ -311,6 +317,7 @@ class RoleRecordTableView extends View {
             });
         });
 
+		logger.info('<<< Exiting getTableDataList()');
         return aclDataList;
     }
 
@@ -321,6 +328,7 @@ class RoleRecordTableView extends View {
      * @return {string[]}
      */
     getLevelList(scope, action) {
+		logger.info(`>>> Entering getLevelList(scope=${scope},action=${action})`);
         if (this.booleanActionList.includes(action)) {
             return this.booleanLevelList;
         }
@@ -335,10 +343,12 @@ class RoleRecordTableView extends View {
 
         const type = this.aclTypeMap[scope];
 
+		logger.info(`<<< Exiting getLevelList(scope=${scope},action=${action})`);
         return this.levelListMap[type] || [];
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.mode = this.options.mode || 'detail';
         this.final = this.options.final || false;
 
@@ -348,6 +358,9 @@ class RoleRecordTableView extends View {
         this.setupFormModel();
 
         this.listenTo(this.model, 'change:data change:fieldData', async () => {
+			logger.debug(`setup(): this.mode → ${this.mode}`);
+			logger.debug(`setup(): this.final → ${this.final}`);
+			logger.debug(`setup(): this.scopeLevelMemory → ${this.scopeLevelMemory}`);
             this.setupData();
             await this.setupFormModel();
 
@@ -367,6 +380,7 @@ class RoleRecordTableView extends View {
 
         this.template = 'role/table';
 
+		logger.debug(`setup(): this.template → ${this.template}`);
         if (this.mode === 'edit') {
             this.template = 'role/table-edit';
         }
@@ -377,12 +391,14 @@ class RoleRecordTableView extends View {
             $(window).off('scroll.field-' + this.cid);
             $(window).off('resize.field-' + this.cid);
         });
+		logger.info('<<< Exiting setup()');
     }
 
     /**
      * @private
      */
     async setupFormModel() {
+		logger.info('>>> Entering setupFormModel()');
         const defs = {fields: {}};
 
         this.formModel = new Model({}, {defs: defs});
@@ -390,6 +406,7 @@ class RoleRecordTableView extends View {
 
         this.enumViews = {};
 
+		logger.debug(`setupFormModel(): this.enumViews → ${this.enumViews}`);
         const promises = [];
 
         this.tableDataList.forEach(scopeItem => {
@@ -496,6 +513,7 @@ class RoleRecordTableView extends View {
             scopeItem.list.forEach(fieldItem => this.setupFormField(scopeItem.name, fieldItem));
         });
 
+		logger.info('<<< Exiting setupFormModel()');
         return Promise.all(promises);
     }
 
@@ -512,6 +530,7 @@ class RoleRecordTableView extends View {
      * }} fieldItem
      */
     async setupFormField(scope, fieldItem) {
+		logger.info(`>>> Entering setupFormField(scope=${scope},fieldItem=${fieldItem})`);
         const promises = [];
 
         const field = fieldItem.name;
@@ -520,6 +539,7 @@ class RoleRecordTableView extends View {
 
         fieldItem.list.forEach(actionItem => {
             const name = actionItem.name;
+			logger.debug(`setupFormField(scope=${scope},fieldItem=${fieldItem}): name → ${name}`);
 
             defs.fields[name] = {
                 type: 'enum',
@@ -538,6 +558,7 @@ class RoleRecordTableView extends View {
                 recordHelper: this.formRecordHelper,
             });
 
+			logger.debug(`setupFormField(scope=${scope},fieldItem=${fieldItem}): view → ${view}`);
             this.enumViews[name] = view;
 
             promises.push(
@@ -560,15 +581,18 @@ class RoleRecordTableView extends View {
         }
 
         await Promise.all(promises);
+		logger.info(`<<< Exiting setupFormField(scope=${scope},fieldItem=${fieldItem})`);
     }
 
     /**
      * @private
      */
     setupData() {
+		logger.info('>>> Entering setupData()');
         this.acl = {};
 
         if (this.options.acl) {
+			logger.debug(`setupData(): this.acl → ${this.acl}`);
             this.acl.data = this.options.acl.data;
         } else {
             this.acl.data = Espo.Utils.cloneDeep(this.model.attributes.data || {});
@@ -583,6 +607,7 @@ class RoleRecordTableView extends View {
         this.setupScopeList();
         this.tableDataList = this.getTableDataList();
         this.setupFieldTableDataList();
+		logger.info('<<< Exiting setupData()');
     }
 
     /**
@@ -590,9 +615,12 @@ class RoleRecordTableView extends View {
      * @return {string[]} scopeList
      */
     getSortedScopeList() {
+		logger.info('>>> Entering getSortedScopeList()');
         const moduleList = [null, 'Crm'];
 
+		logger.debug(`getSortedScopeList(): moduleList → ${moduleList}`);
         const scopes = /** @type {Object.<{module: string}>} */this.getMetadata().get('scopes');
+		logger.debug(`getSortedScopeList(): scopes → ${scopes}`);
 
         Object.keys(scopes).forEach(scope => {
             const module = scopes[scope].module;
@@ -627,15 +655,19 @@ class RoleRecordTableView extends View {
      * @private
      */
     setupScopeList() {
+		logger.info('>>> Entering setupScopeList()');
         this.aclTypeMap = {};
         this.scopeList = [];
 
+		logger.debug(`setupScopeList(): this.aclTypeMap → ${this.aclTypeMap}`);
         this.getSortedScopeList().forEach(scope => {
             if (this.getMetadata().get(`scopes.${scope}.disabled`)) {
+				logger.debug(`setupScopeList(): this.scopeList → ${this.scopeList}`);
                 return;
             }
 
             const acl = this.getMetadata().get(`scopes.${scope}.acl`);
+			logger.debug(`setupScopeList(): acl → ${acl}`);
 
             if (acl) {
                 this.scopeList.push(scope);
@@ -643,6 +675,7 @@ class RoleRecordTableView extends View {
 
                 if (acl === true) {
                     this.aclTypeMap[scope] = 'record';
+					logger.info('<<< Exiting setupScopeList()');
                 }
             }
         });
@@ -652,10 +685,13 @@ class RoleRecordTableView extends View {
      * @private
      */
     setupFieldTableDataList() {
+		logger.info('>>> Entering setupFieldTableDataList()');
         this.fieldTableDataList = [];
 
         this.scopeList.forEach(scope => {
+			logger.debug(`setupFieldTableDataList(): this.fieldTableDataList → ${this.fieldTableDataList}`);
             const defs = /** @type {Record} */this.getMetadata().get(`scopes.${scope}`) || {};
+			logger.debug(`setupFieldTableDataList(): defs → ${defs}`);
 
             if (!defs.entity || defs.aclFieldLevelDisabled) {
                 return;
@@ -680,6 +716,7 @@ class RoleRecordTableView extends View {
 
             const scopeData = this.acl.fieldData[scope];
             const fieldList = this.getFieldManager().getEntityTypeFieldList(scope);
+			logger.debug(`setupFieldTableDataList(): fieldList → ${fieldList}`);
 
             this.getLanguage().sortFieldList(scope, fieldList);
 
@@ -702,6 +739,7 @@ class RoleRecordTableView extends View {
                 });
 
                 if (this.mode === 'detail' && !list.length) {
+					logger.info('<<< Exiting setupFieldTableDataList()');
                     return;
                 }
 
@@ -724,6 +762,8 @@ class RoleRecordTableView extends View {
      * @return {boolean}
      */
     isAclFieldLevelDisabledForScope(scope) {
+		logger.info(`>>> Entering isAclFieldLevelDisabledForScope(scope=${scope})`);
+		logger.info(`<<< Exiting isAclFieldLevelDisabledForScope(scope=${scope})`);
         return !!this.getMetadata().get(`scopes.${scope}.aclFieldLevelDisabled`);
     }
 
@@ -732,6 +772,7 @@ class RoleRecordTableView extends View {
      * @return {Object.<string, Object.<string, string>|false|true>}
      */
     fetchScopeData(onlyScope) {
+		logger.info(`>>> Entering fetchScopeData(onlyScope=${onlyScope})`);
         const data = {};
 
         const scopeList = this.scopeList;
@@ -776,6 +817,7 @@ class RoleRecordTableView extends View {
             data[scope] = scopeData;
         }
 
+		logger.info(`<<< Exiting fetchScopeData(onlyScope=${onlyScope})`);
         return data;
     }
 
@@ -783,6 +825,7 @@ class RoleRecordTableView extends View {
      * @return {Object.<string, Object.<string, Record.<string, string>|false>>}
      */
     fetchFieldData() {
+		logger.info('>>> Entering fetchFieldData()');
         const data = {};
 
         this.fieldTableDataList.forEach(scopeData => {
@@ -811,15 +854,18 @@ class RoleRecordTableView extends View {
             data[scope] = scopeValueData;
         });
 
+		logger.info('<<< Exiting fetchFieldData()');
         return data;
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.$quickSearch = this.$el.find('input[data-name="quick-search"]');
 
         if (this.mode === 'edit' || this.mode === 'detail') {
             this.initStickyHeader('scope');
             this.initStickyHeader('field');
+			logger.info('<<< Exiting afterRender()');
         }
     }
 
@@ -831,6 +877,7 @@ class RoleRecordTableView extends View {
      * @param {boolean} [dontChange]
      */
     controlFieldEditSelect(scope, field, limitValue, dontChange) {
+		logger.info(`>>> Entering controlFieldEditSelect(scope=${scope},field=${field},limitValue=${limitValue},dontChange=${dontChange})`);
         const attribute = `${scope}-${field}-edit`;
 
         let value = this.formModel.attributes[attribute];
@@ -852,9 +899,11 @@ class RoleRecordTableView extends View {
         this.formRecordHelper.setFieldOptionList(attribute, options);
 
         const view = this.enumViews[attribute];
+		logger.debug(`controlFieldEditSelect(scope=${scope},field=${field},limitValue=${limitValue},dontChange=${dontChange}): view → ${view}`);
 
         if (view) {
             view.setOptionList(options);
+			logger.info(`<<< Exiting controlFieldEditSelect(scope=${scope},field=${field},limitValue=${limitValue},dontChange=${dontChange})`);
         }
     }
 
@@ -866,6 +915,7 @@ class RoleRecordTableView extends View {
      * @param {boolean} [dontChange]
      */
     controlSelect(scope, action, limitValue, dontChange) {
+		logger.info(`>>> Entering controlSelect(scope=${scope},action=${action},limitValue=${limitValue},dontChange=${dontChange})`);
         const attribute = `${scope}-${action}`;
 
         let value = this.formModel.attributes[attribute];
@@ -880,6 +930,7 @@ class RoleRecordTableView extends View {
         const options = this.getLevelList(scope, action)
             .filter(item => this.levelList.indexOf(item) >= this.levelList.indexOf(limitValue));
 
+		logger.debug(`controlSelect(scope=${scope},action=${action},limitValue=${limitValue},dontChange=${dontChange}): options → ${options}`);
         if (!dontChange && this.hasAction(scope, action)) {
             setTimeout(() => this.formModel.set(attribute, value), 0);
         }
@@ -887,9 +938,11 @@ class RoleRecordTableView extends View {
         this.formRecordHelper.setFieldOptionList(attribute, options);
 
         const view = this.enumViews[attribute];
+		logger.debug(`controlSelect(scope=${scope},action=${action},limitValue=${limitValue},dontChange=${dontChange}): view → ${view}`);
 
         if (view) {
             view.setOptionList(options);
+			logger.info(`<<< Exiting controlSelect(scope=${scope},action=${action},limitValue=${limitValue},dontChange=${dontChange})`);
         }
     }
 
@@ -900,10 +953,12 @@ class RoleRecordTableView extends View {
      * @return {boolean}
      */
     hasAction(scope, action) {
+		logger.info(`>>> Entering hasAction(scope=${scope},action=${action})`);
         if (this.tableDataList === false) {
             return false;
         }
 
+		logger.info(`<<< Exiting hasAction(scope=${scope},action=${action})`);
         return !!this.tableDataList
             ?.find(it => it.name === scope)
             ?.list
@@ -920,6 +975,8 @@ class RoleRecordTableView extends View {
      * @return {boolean}
      */
     hasFieldAction(scope, field, action) {
+		logger.info(`>>> Entering hasFieldAction(scope=${scope},field=${field},action=${action})`);
+		logger.info(`<<< Exiting hasFieldAction(scope=${scope},field=${field},action=${action})`);
         return !!this.fieldTableDataList
             ?.find(it => it.name === scope)
             ?.list
@@ -935,6 +992,7 @@ class RoleRecordTableView extends View {
      * @param {string} scope
      */
     showAddFieldModal(scope) {
+		logger.info(`>>> Entering showAddFieldModal(scope=${scope})`);
         const ignoreFieldList = Object.keys(this.acl.fieldData[scope] || {});
 
         this.createView('dialog', 'views/role/modals/add-field', {
@@ -943,6 +1001,7 @@ class RoleRecordTableView extends View {
             type: this.type,
         }, /** import('views/role/modals/add-field').default */view => {
             view.render();
+			logger.debug(`showAddFieldModal(scope=${scope}): ignoreFieldList → ${ignoreFieldList}`);
 
             this.listenTo(view, 'add-fields', async (/** string[] */fields) => {
                 view.close();
@@ -997,6 +1056,7 @@ class RoleRecordTableView extends View {
      * @param {string} field
      */
     async removeField(scope, field) {
+		logger.info(`>>> Entering removeField(scope=${scope},field=${field})`);
         const attributeRead = `${scope}-${field}-read`;
         const attributeEdit = `${scope}-${field}-edit`;
 
@@ -1013,6 +1073,7 @@ class RoleRecordTableView extends View {
         delete this.formModel.defs.fields[attributeEdit];
 
         const scopeData = this.fieldTableDataList.find(it => it.name === scope);
+		logger.debug(`removeField(scope=${scope},field=${field}): scopeData → ${scopeData}`);
 
         if (!scopeData) {
             return;
@@ -1029,14 +1090,17 @@ class RoleRecordTableView extends View {
         await this.reRenderPreserveSearch();
 
         this.trigger('change');
+		logger.info(`<<< Exiting removeField(scope=${scope},field=${field})`);
     }
 
     /**
      * @private
      */
     async reRenderPreserveSearch() {
+		logger.info('>>> Entering reRenderPreserveSearch()');
         const searchText = this.$quickSearch.val();
 
+		logger.debug(`reRenderPreserveSearch(): searchText → ${searchText}`);
         const scrollY = window.scrollY;
 
         await this.reRender();
@@ -1044,6 +1108,7 @@ class RoleRecordTableView extends View {
         window.scrollTo({top: scrollY});
 
         this.$quickSearch.val(searchText);
+		logger.info('<<< Exiting reRenderPreserveSearch()');
         this.processQuickSearch(searchText);
 
     }
@@ -1053,9 +1118,11 @@ class RoleRecordTableView extends View {
      * @param {string} type
      */
     initStickyHeader(type) {
+		logger.info(`>>> Entering initStickyHeader(type=${type})`);
         const $sticky = this.$el.find(`.sticky-header-${type}`);
 
         const screenWidthXs = this.getThemeManager().getParam('screenWidthXs');
+		logger.debug(`initStickyHeader(type=${type}): screenWidthXs → ${screenWidthXs}`);
 
         const $buttonContainer = $('.detail-button-container');
         const $table = this.$el.find(`table.${type}-level`);
@@ -1070,8 +1137,10 @@ class RoleRecordTableView extends View {
 
         const navbarHeight = this.getThemeManager().getParam('navbarHeight') *
             this.getThemeManager().getFontSizeFactor();
+			logger.debug(`initStickyHeader(type=${type}): navbarHeight → ${navbarHeight}`);
 
         const handle = () => {
+			logger.info('>>> Entering handle()');
             if (window.innerWidth < screenWidthXs) {
                 $sticky.addClass('hidden');
 
@@ -1080,16 +1149,20 @@ class RoleRecordTableView extends View {
 
             const stickTopPosition = $buttonContainer.get(0).getBoundingClientRect().top +
                 $buttonContainer.outerHeight();
+				logger.debug(`handle(): stickTopPosition → ${stickTopPosition}`);
 
             let topEdge = $table.position().top;
+			logger.debug(`handle(): topEdge → ${topEdge}`);
 
             topEdge -= $buttonContainer.height();
             topEdge += $table.find('tr > th').height();
             topEdge -= navbarHeight;
 
             const bottomEdge = topEdge + $table.outerHeight(true) - $buttonContainer.height();
+			logger.debug(`handle(): bottomEdge → ${bottomEdge}`);
             const scrollTop = window.scrollY;
             const width = $table.width();
+			logger.debug(`handle(): width → ${width}`);
 
             if (scrollTop > topEdge && scrollTop < bottomEdge) {
                 $sticky.css({
@@ -1104,6 +1177,7 @@ class RoleRecordTableView extends View {
             } else {
                 $sticky.addClass('hidden');
             }
+			logger.info('<<< Exiting handle()');
         };
 
         const $window = $(window);
@@ -1115,6 +1189,7 @@ class RoleRecordTableView extends View {
         $window.on(`resize.${type}-${this.cid}`, handle);
 
         handle();
+		logger.info(`<<< Exiting initStickyHeader(type=${type})`);
     }
 
     /**
@@ -1124,6 +1199,8 @@ class RoleRecordTableView extends View {
      * @return {EnumFieldView}
      */
     getScopeActionView(scope, action) {
+		logger.info(`>>> Entering getScopeActionView(scope=${scope},action=${action})`);
+		logger.info(`<<< Exiting getScopeActionView(scope=${scope},action=${action})`);
         return this.getView(`${scope}-${action}`);
     }
 
@@ -1132,8 +1209,10 @@ class RoleRecordTableView extends View {
      * @param {string} scope
      */
     hideScopeActions(scope) {
+		logger.info(`>>> Entering hideScopeActions(scope=${scope})`);
         this.actionList.forEach(action => {
             const view = this.getScopeActionView(scope, action);
+			logger.debug(`hideScopeActions(scope=${scope}): view → ${view}`);
 
             if (!view) {
                 return;
@@ -1142,9 +1221,11 @@ class RoleRecordTableView extends View {
             view.hide();
 
             const name = `${scope}-${action}`;
+			logger.debug(`hideScopeActions(scope=${scope}): name → ${name}`);
 
             this.formRecordHelper.setFieldStateParam(name, 'hidden', true);
         });
+		logger.info(`<<< Exiting hideScopeActions(scope=${scope})`);
     }
 
     /**
@@ -1152,8 +1233,10 @@ class RoleRecordTableView extends View {
      * @param {string} scope
      */
     showScopeActions(scope) {
+		logger.info(`>>> Entering showScopeActions(scope=${scope})`);
         this.actionList.forEach(action => {
             const view = this.getScopeActionView(scope, action);
+			logger.debug(`showScopeActions(scope=${scope}): view → ${view}`);
 
             if (!view) {
                 return;
@@ -1162,9 +1245,11 @@ class RoleRecordTableView extends View {
             view.show();
 
             const name = `${scope}-${action}`;
+			logger.debug(`showScopeActions(scope=${scope}): name → ${name}`);
 
             this.formRecordHelper.setFieldStateParam(name, 'hidden', false);
         });
+		logger.info(`<<< Exiting showScopeActions(scope=${scope})`);
     }
 
     /**
@@ -1172,10 +1257,12 @@ class RoleRecordTableView extends View {
      * @param {string} scope
      */
     onSelectAccess(scope) {
+		logger.info(`>>> Entering onSelectAccess(scope=${scope})`);
         const value = this.formModel.attributes[scope];
 
         if (value !== 'enabled') {
             const fetchedData = this.fetchScopeData(scope);
+			logger.debug(`onSelectAccess(scope=${scope}): fetchedData → ${fetchedData}`);
 
             this.hideScopeActions(scope);
 
@@ -1197,6 +1284,7 @@ class RoleRecordTableView extends View {
             const levelInMemory = memoryData[action];
 
             let level = levelInMemory || this.defaultLevels[action];
+			logger.debug(`onSelectAccess(scope=${scope}): level → ${level}`);
 
             if (!level) {
                 level = this.getLevelList(scope, action)[0];
@@ -1211,6 +1299,7 @@ class RoleRecordTableView extends View {
 
         // Need a timeout as it's processed within a change callback.
         setTimeout(() => this.formModel.set(attributes), 0);
+		logger.info(`<<< Exiting onSelectAccess(scope=${scope})`);
     }
 
     /**
@@ -1218,8 +1307,10 @@ class RoleRecordTableView extends View {
      * @param {string} text
      */
     processQuickSearch(text) {
+		logger.info(`>>> Entering processQuickSearch(text=${text})`);
         text = text.trim();
 
+		logger.debug(`processQuickSearch(text=${text}): text → ${text}`);
         if (!text) {
             this.$el.find('table tr.item-row').removeClass('hidden');
 
@@ -1229,6 +1320,7 @@ class RoleRecordTableView extends View {
         const matchedList = [];
 
         const lowerCaseText = text.toLowerCase();
+		logger.debug(`processQuickSearch(text=${text}): lowerCaseText → ${lowerCaseText}`);
 
         this.scopeList.forEach(item => {
             let matched = false;
@@ -1239,6 +1331,7 @@ class RoleRecordTableView extends View {
                 translation.toLowerCase().indexOf(lowerCaseText) === 0 ||
                 item.toLowerCase().indexOf(lowerCaseText) === 0
             ) {
+				logger.debug(`processQuickSearch(text=${text}): translation → ${translation}`);
                 matched = true;
             }
 
@@ -1246,6 +1339,7 @@ class RoleRecordTableView extends View {
                 const wordList = translation.split(' ')
                     .concat(translation.split(' '));
 
+				logger.debug(`processQuickSearch(text=${text}): wordList → ${wordList}`);
                 wordList.forEach((word) => {
                     if (word.toLowerCase().indexOf(lowerCaseText) === 0) {
                         matched = true;
@@ -1277,6 +1371,7 @@ class RoleRecordTableView extends View {
 
             $row.removeClass('hidden');
         });
+		logger.info(`<<< Exiting processQuickSearch(text=${text})`);
     }
 }
 

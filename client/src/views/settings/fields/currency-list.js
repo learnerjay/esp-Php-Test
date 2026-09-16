@@ -27,19 +27,23 @@
  ************************************************************************/
 
 import MultiEnumFieldView from 'views/fields/multi-enum';
+const logger = console;
 
 export default class extends MultiEnumFieldView {
 
     matchAnyWord = true
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         this.params.options = this.getMetadata().get(['app', 'currency', 'list']) || [];
         this.translatedOptions = {};
 
+		logger.debug(`setupOptions(): this.translatedOptions → ${this.translatedOptions}`);
         this.params.options.forEach(item => {
             let value = item;
 
             const name = this.getLanguage().get('Currency', 'names', item);
+			logger.debug(`setupOptions(): name → ${name}`);
 
             if (name) {
                 value += ' - ' + name;
@@ -47,5 +51,6 @@ export default class extends MultiEnumFieldView {
 
             this.translatedOptions[item] = value;
         });
+		logger.info('<<< Exiting setupOptions()');
     }
 }

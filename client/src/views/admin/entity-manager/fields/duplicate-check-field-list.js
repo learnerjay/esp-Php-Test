@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import MultiEnumFieldView from 'views/fields/multi-enum';
+const logger = console;
 
 class DuplicateFieldListCheckEntityManagerFieldView extends MultiEnumFieldView {
 
@@ -40,8 +41,10 @@ class DuplicateFieldListCheckEntityManagerFieldView extends MultiEnumFieldView {
     ]
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         let entityType = this.model.get('name');
 
+		logger.debug(`setupOptions(): entityType → ${entityType}`);
         let options =
             this.getFieldManager()
                 .getEntityTypeFieldList(entityType, {
@@ -57,11 +60,13 @@ class DuplicateFieldListCheckEntityManagerFieldView extends MultiEnumFieldView {
 
         this.translatedOptions = {};
 
+		logger.debug(`setupOptions(): this.translatedOptions → ${this.translatedOptions}`);
         options.forEach(item => {
             this.translatedOptions[item] = this.translate(item, 'fields', entityType);
         })
 
         this.params.options = options;
+		logger.info('<<< Exiting setupOptions()');
     }
 }
 

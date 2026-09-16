@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import Controller from 'controller';
+const logger = console;
 
 class DashboardController extends Controller {
 
@@ -34,11 +35,13 @@ class DashboardController extends Controller {
 
     // noinspection JSUnusedGlobalSymbols
     actionIndex() {
+		logger.info('>>> Entering actionIndex()');
         this.main('views/dashboard', {
             displayTitle: true,
         }, view => {
             view.render();
         });
+		logger.info('<<< Exiting actionIndex()');
     }
 }
 

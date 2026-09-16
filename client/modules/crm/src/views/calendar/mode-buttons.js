@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 /** @module modules/crm/views/calendar/mode-buttons */
 
@@ -37,13 +38,16 @@ class CalendarModeButtons extends View {
     visibleModeListCount = 3
 
     data() {
+		logger.info('>>> Entering data()');
         const scopeFilterList = Espo.Utils.clone(this.scopeList);
         scopeFilterList.unshift('all');
+		logger.debug(`data(): scopeFilterList → ${scopeFilterList}`);
 
         const scopeFilterDataList = [];
 
         this.scopeList.forEach(scope => {
             const o = {scope: scope};
+			logger.debug(`data(): o.disabled → ${o.disabled}`);
 
             if (!this.getCalendarParentView().enabledScopeList.includes(scope)) {
                 o.disabled = true;
@@ -52,6 +56,7 @@ class CalendarModeButtons extends View {
             scopeFilterDataList.push(o);
         });
 
+		logger.info('<<< Exiting data()');
         return {
             mode: this.mode,
             visibleModeDataList: this.getVisibleModeDataList(),
@@ -70,14 +75,19 @@ class CalendarModeButtons extends View {
      * }
      */
     getCalendarParentView() {
+		logger.info('>>> Entering getCalendarParentView()');
         // noinspection JSValidateTypes
+		logger.info('<<< Exiting getCalendarParentView()');
         return this.getParentView();
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.isCustomViewAvailable = this.options.isCustomViewAvailable;
         this.modeList = this.options.modeList;
         this.scopeList = this.options.scopeList;
+		logger.debug(`setup(): this.isCustomViewAvailable → ${this.isCustomViewAvailable}`);
+		logger.debug(`setup(): this.modeList → ${this.modeList}`);
         this.mode = this.options.mode;
     }
 
@@ -86,6 +96,7 @@ class CalendarModeButtons extends View {
      * @return {Object.<string, *>[]}
      */
     getModeDataList(originalOrder) {
+		logger.info(`>>> Entering getModeDataList(originalOrder=${originalOrder})`);
         const list = [];
 
         this.modeList.forEach(name => {
@@ -121,26 +132,34 @@ class CalendarModeButtons extends View {
             }
         });
 
+		logger.info(`<<< Exiting getModeDataList(originalOrder=${originalOrder})`);
         return list;
     }
 
     getVisibleModeDataList() {
+		logger.info('>>> Entering getVisibleModeDataList()');
         const fullList = this.getModeDataList();
 
+		logger.debug(`getVisibleModeDataList(): fullList → ${fullList}`);
         const current = fullList.find(it => it.mode === this.mode);
+		logger.debug(`getVisibleModeDataList(): current → ${current}`);
 
         const list = fullList.slice(0, this.visibleModeListCount);
+		logger.debug(`getVisibleModeDataList(): list → ${list}`);
 
         if (current && !list.find(it => it.mode === this.mode)) {
             list.push(current);
         }
 
+		logger.info('<<< Exiting getVisibleModeDataList()');
         return list;
     }
 
     getHiddenModeDataList() {
+		logger.info('>>> Entering getHiddenModeDataList()');
         const fullList = this.getModeDataList();
 
+		logger.debug(`getHiddenModeDataList(): fullList → ${fullList}`);
         const list = [];
 
         fullList.forEach((o, i) => {
@@ -151,6 +170,7 @@ class CalendarModeButtons extends View {
             list.push(o);
         });
 
+		logger.info('<<< Exiting getHiddenModeDataList()');
         return list;
     }
 }

@@ -34,6 +34,7 @@ import DetailRecordView, {
 } from 'views/record/detail';
 import {SaveOptions} from 'views/record/base';
 import Ui from 'ui';
+const logger = console;
 
 export interface EditRecordViewSchema extends DetailRecordViewSchema {
     options: EditRecordViewOptions;
@@ -93,13 +94,16 @@ class EditRecordView<S extends EditRecordViewSchema = EditRecordViewSchema> exte
     protected setupHandlerType: string = 'record/edit'
 
     protected async actionSave(data?: {options?: SaveOptions}): Promise<void> {
+		logger.info(`>>> Entering actionSave(data=${data})`);
         data = data || {};
 
+		logger.debug(`actionSave(data=${data}): data → ${data}`);
         const isNew = this.isNew;
 
         try {
             await this.save(data.options);
         } catch (reason) {
+			logger.error(`Exception in actionSave(data=${data}): ${(reason as Error).message}`, reason);
             return await Promise.reject(reason);
         }
 
@@ -107,29 +111,36 @@ class EditRecordView<S extends EditRecordViewSchema = EditRecordViewSchema> exte
             this.returnUrl = null;
         }
 
+		logger.debug(`actionSave(data=${data}): this.returnUrl → ${this.returnUrl}`);
         this.exit(isNew ? 'create' : 'save');
+		logger.info(`<<< Exiting actionSave(data=${data})`);
     }
 
     /**
      * A `cancel` action.
      */
     protected actionCancel() {
+		logger.info('>>> Entering actionCancel()');
         this.cancel();
+		logger.info('<<< Exiting actionCancel()');
     }
 
     /**
      * Cancel.
      */
     protected cancel() {
+		logger.info('>>> Entering cancel()');
         if (this.isChanged) {
             this.resetModelChanges();
         }
 
         this.setIsNotChanged();
         this.exit('cancel');
+		logger.info('<<< Exiting cancel()');
     }
 
     protected setupBeforeFinal() {
+		logger.info('>>> Entering setupBeforeFinal()');
         let promise: Promise<any> | undefined = undefined;
 
         if (this.model.isNew()) {
@@ -158,6 +169,7 @@ class EditRecordView<S extends EditRecordViewSchema = EditRecordViewSchema> exte
             })
         }
 
+		logger.debug(`setupBeforeFinal(): API call took ${Date.now() - _start_setupBeforeFinal_132} ms`);
         if (this.options.focusForCreate) {
             this.once('after:render', () => {
                 if (this.$el.closest('.modal').length) {
@@ -171,9 +183,11 @@ class EditRecordView<S extends EditRecordViewSchema = EditRecordViewSchema> exte
         }
 
         this.setupHighlight();
+		logger.info('<<< Exiting setupBeforeFinal()');
     }
 
     protected setupActionItems() {
+		logger.info('>>> Entering setupActionItems()');
         super.setupActionItems();
 
         if (
@@ -196,6 +210,7 @@ class EditRecordView<S extends EditRecordViewSchema = EditRecordViewSchema> exte
             this.entityType &&
             this.getAcl().checkScope(this.entityType, 'create')
         ) {
+			logger.info('<<< Exiting setupActionItems()');
             this.dropdownItemList.push({
                 name: 'saveAndNew',
                 label: 'Save & New',
@@ -209,9 +224,12 @@ class EditRecordView<S extends EditRecordViewSchema = EditRecordViewSchema> exte
      * A `save-and-create-new` action.
      */
     protected actionSaveAndNew(data?: {focusForCreate?: boolean, options?: SaveOptions}) {
+		logger.info(`>>> Entering actionSaveAndNew(data=${data})`);
         data = data || {};
 
+		logger.debug(`actionSaveAndNew(data=${data}): data → ${data}`);
         const proceedCallback = () => {
+			logger.info('>>> Entering proceedCallback()');
             Ui.success(this.translate('Created'));
 
             this.getRouter().dispatch(this.scope, 'create', {
@@ -220,22 +238,27 @@ class EditRecordView<S extends EditRecordViewSchema = EditRecordViewSchema> exte
             });
 
             this.getRouter().navigate(`#${this.scope}/create`, {trigger: false});
+			logger.info('<<< Exiting proceedCallback()');
         };
 
         this.save(data.options)
             .then(proceedCallback)
             .catch(() => {});
 
+		logger.error(`Exception in actionSaveAndNew(data=${data}): (no error binding)`);
         if (this.lastSaveCancelReason === 'notModified') {
              proceedCallback();
+			logger.info(`<<< Exiting actionSaveAndNew(data=${data})`);
         }
     }
 
     protected handleShortcutKeyEscape(event: KeyboardEvent) {
+		logger.info(`>>> Entering handleShortcutKeyEscape(event=${event})`);
         if (this.buttonsDisabled) {
             return;
         }
 
+		const _start_handleShortcutKeyEscape_234 = Date.now();
         if (this.buttonList.findIndex(item => item.name === 'cancel' && !item.hidden && !item.disabled) === -1) {
             return;
         }
@@ -244,6 +267,7 @@ class EditRecordView<S extends EditRecordViewSchema = EditRecordViewSchema> exte
         event.stopPropagation();
 
         const focusedFieldView = this.getFocusedFieldView();
+		logger.debug(`handleShortcutKeyEscape(event=${event}): focusedFieldView → ${focusedFieldView}`);
 
         if (focusedFieldView) {
             this.model.setMultiple(focusedFieldView.fetch());
@@ -253,13 +277,16 @@ class EditRecordView<S extends EditRecordViewSchema = EditRecordViewSchema> exte
             this.confirm({message: this.translate('confirmLeaveOutMessage', 'messages')})
                 .then(() => this.actionCancel());
 
+			logger.debug(`handleShortcutKeyEscape(event=${event}): API call took ${Date.now() - _start_handleShortcutKeyEscape_234} ms`);
             return;
         }
 
         this.actionCancel();
+		logger.info(`<<< Exiting handleShortcutKeyEscape(event=${event})`);
     }
 
     protected handleShortcutKeyCtrlAltEnter(event: KeyboardEvent) {
+		logger.info(`>>> Entering handleShortcutKeyCtrlAltEnter(event=${event})`);
         if (this.buttonsDisabled) {
             return;
         }
@@ -276,9 +303,11 @@ class EditRecordView<S extends EditRecordViewSchema = EditRecordViewSchema> exte
         }
 
         this.actionSaveAndNew({focusForCreate: true});
+		logger.info(`<<< Exiting handleShortcutKeyCtrlAltEnter(event=${event})`);
     }
 
     private setupHighlight() {
+		logger.info('>>> Entering setupHighlight()');
         if (!this.options.highlightFieldList) {
             return;
         }
@@ -291,6 +320,7 @@ class EditRecordView<S extends EditRecordViewSchema = EditRecordViewSchema> exte
                 .filter(view => view != null)
                 .forEach(view => view.highlight());
         });
+		logger.info('<<< Exiting setupHighlight()');
     }
 }
 

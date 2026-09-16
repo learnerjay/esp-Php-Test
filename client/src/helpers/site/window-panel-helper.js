@@ -28,6 +28,7 @@
 
 import {inject} from 'di';
 import ThemeManager from 'theme-manager';
+const logger = console;
 
 export default class WindowPanelHelper {
 
@@ -59,8 +60,11 @@ export default class WindowPanelHelper {
      * @param {import('view').default} view
      */
     constructor(view) {
+		logger.info(`>>> Entering constructor(view=${view})`);
         this.view = view;
 
+		logger.debug(`constructor(view=${view}): view → ${view}`);
+		logger.debug(`constructor(view=${view}): this.view → ${this.view}`);
         view.listenToOnce(view, 'remove', () => {
             window.removeEventListener('resize', this.onResizeBind)
 
@@ -71,6 +75,7 @@ export default class WindowPanelHelper {
             }
         });
 
+		logger.debug(`constructor(view=${view}): this.overflowWasHidden → ${this.overflowWasHidden}`);
         this.onResizeBind = this.onResize.bind(this);
 
         window.addEventListener('resize', this.onResizeBind);
@@ -80,17 +85,21 @@ export default class WindowPanelHelper {
         this.xsWidth = this.themeManager.getParam('screenWidthXs');
 
         this.onResize();
+		logger.info(`<<< Exiting constructor(view=${view})`);
     }
 
     /**
      * @private
      */
     onResize() {
+		logger.info('>>> Entering onResize()');
         const windowHeight = window.innerHeight;
         const windowWidth = window.innerWidth;
 
         const panelBody = this.view.element?.querySelector('.panel-body');
+		logger.debug(`onResize(): panelBody → ${panelBody}`);
         const heading = this.view.element?.querySelector('.panel-heading');
+		logger.debug(`onResize(): heading → ${heading}`);
 
         if (!(panelBody instanceof HTMLElement)) {
             return;
@@ -99,6 +108,9 @@ export default class WindowPanelHelper {
         const diffHeight = heading?.outerHeight ?? 0;
 
         const cssParams = {};
+		logger.debug(`onResize(): cssParams.overflow → ${cssParams.overflow}`);
+		logger.debug(`onResize(): cssParams.height → ${cssParams.height}`);
+		logger.debug(`onResize(): cssParams.maxHeight → ${cssParams.maxHeight}`);
 
         if (windowWidth <= this.xsWidth) {
             cssParams.height = (windowHeight - diffHeight) + 'px';
@@ -108,6 +120,7 @@ export default class WindowPanelHelper {
 
             this.overflowWasHidden = true;
         } else {
+			logger.debug(`onResize(): this.overflowWasHidden → ${this.overflowWasHidden}`);
             cssParams.height = 'unset';
             cssParams.overflow = 'none';
 
@@ -127,5 +140,6 @@ export default class WindowPanelHelper {
         for (const [param, value] of Object.entries(cssParams)) {
             panelBody.style[param] = value;
         }
+		logger.info('<<< Exiting onResize()');
     }
 }

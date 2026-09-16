@@ -29,6 +29,7 @@
 import RelationshipPanelView from 'views/record/panels/relationship';
 import MultiCollection from 'multi-collection';
 import RecordModal from 'helpers/record-modal';
+const logger = console;
 
 class ActivitiesPanelView extends RelationshipPanelView {
 
@@ -76,6 +77,7 @@ class ActivitiesPanelView extends RelationshipPanelView {
     BUTTON_MAX_COUNT = 3
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.scopeList = this.getConfig().get(this.name + 'EntityList') || [];
 
         this.buttonMaxCount = this.getConfig().get('activitiesCreateButtonMaxCount');
@@ -84,16 +86,20 @@ class ActivitiesPanelView extends RelationshipPanelView {
             this.buttonMaxCount = this.BUTTON_MAX_COUNT;
         }
 
+		logger.debug(`setup(): this.buttonMaxCount → ${this.buttonMaxCount}`);
         this.listLayout = Espo.Utils.cloneDeep(this.listLayout);
 
         this.defs.create = true;
 
         this.createAvailabilityHash = {};
         this.entityTypeLinkMap = {};
+		logger.debug(`setup(): this.createAvailabilityHash → ${this.createAvailabilityHash}`);
         this.createEntityTypeStatusMap = {};
 
+		logger.debug(`setup(): this.entityTypeLinkMap → ${this.entityTypeLinkMap}`);
         this.setupActionList();
         this.setupFinalActionList();
+		logger.debug(`setup(): this.createEntityTypeStatusMap → ${this.createEntityTypeStatusMap}`);
         this.setupSorting();
 
         this.scopeList.forEach(item => {
@@ -104,8 +110,10 @@ class ActivitiesPanelView extends RelationshipPanelView {
 
         this.url = this.serviceName + '/' + this.model.entityType + '/' + this.model.id + '/' + this.name;
 
+		logger.debug(`setup(): this.url → ${this.url}`);
         this.seeds = {};
 
+		logger.debug(`setup(): this.seeds → ${this.seeds}`);
         this.wait(true);
 
         let i = 0;
@@ -128,6 +136,7 @@ class ActivitiesPanelView extends RelationshipPanelView {
 
         this.filterList = [];
 
+		logger.debug(`setup(): this.filterList → ${this.filterList}`);
         /*this.scopeList.forEach(item => {
             if (!this.getAcl().check(item)) {
                 return;
@@ -180,29 +189,37 @@ class ActivitiesPanelView extends RelationshipPanelView {
         }
 
         this.listenTo(this.model, events, () => this.collection.fetch());
+		const _startApi_setup_78 = Date.now();
+		logger.debug(`setup(): API call took ${Date.now() - _startApi_setup_78} ms`);
 
         this.setFilter(this.filter);
 
         this.once('show', () => {
             if (!this.isRendered() && !this.isBeingRendered()) {
                 this.collection.fetch();
+				logger.info('<<< Exiting setup()');
             }
         });
     }
 
     translateFilter(name) {
+		logger.info(`>>> Entering translateFilter(name=${name})`);
         if (name === 'all') {
             return this.translate(name, 'presetFilters');
         }
 
+		logger.info(`<<< Exiting translateFilter(name=${name})`);
         return this.translate(name, 'scopeNamesPlural');
     }
 
     isCreateAvailable(scope) {
+		logger.info(`>>> Entering isCreateAvailable(scope=${scope})`);
+		logger.info(`<<< Exiting isCreateAvailable(scope=${scope})`);
         return this.createAvailabilityHash[scope];
     }
 
     setupActionList() {
+		logger.info('>>> Entering setupActionList()');
         if (this.name === 'activities' && this.buttonMaxCount) {
             this.buttonList.push({
                 action: 'composeEmail',
@@ -225,6 +242,7 @@ class ActivitiesPanelView extends RelationshipPanelView {
             }
 
             const label = (this.name === 'history' ? 'Log' : 'Schedule') + ' ' + scope;
+			logger.debug(`setupActionList(): label → ${label}`);
 
             const o = {
                 action: 'createActivity',
@@ -235,7 +253,9 @@ class ActivitiesPanelView extends RelationshipPanelView {
                 iconClass: 'fas fa-plus',
             };
 
+			logger.debug(`setupActionList(): o.data → ${o.data}`);
             const link = this.getMetadata().get(['clientDefs', scope, 'activityDefs', 'link']);
+			logger.debug(`setupActionList(): link → ${link}`);
 
             if (link) {
                 o.data.link = link;
@@ -252,6 +272,8 @@ class ActivitiesPanelView extends RelationshipPanelView {
                     this.model.entityType !== 'User' &&
                     !this.checkParentTypeAvailability(scope, this.model.entityType)
                 ) {
+					logger.info(`>>> Entering checkParentTypeAvailability(scope=${scope},parentType=${parentType})`);
+					logger.info(`<<< Exiting checkParentTypeAvailability(scope=${scope},parentType=${parentType})`);
                     return;
                 }
             }
@@ -262,6 +284,7 @@ class ActivitiesPanelView extends RelationshipPanelView {
 
             if (!o.data.status) {
                 const statusList = this.getMetadata().get(['scopes', scope, this.name + 'StatusList']);
+				logger.debug(`setupActionList(): statusList → ${statusList}`);
 
                 if (statusList && statusList.length) {
                     o.data.status = statusList[0];
@@ -276,20 +299,25 @@ class ActivitiesPanelView extends RelationshipPanelView {
                 this.buttonList.length < this.buttonMaxCount
             ) {
                 const ob = Espo.Utils.cloneDeep(o);
+				logger.debug(`setupActionList(): ob → ${ob}`);
+				logger.debug(`setupActionList(): ob.title → ${ob.title}`);
 
                 const iconClass = this.getMetadata().get(['clientDefs', scope, 'iconClass']);
+				logger.debug(`setupActionList(): iconClass → ${iconClass}`);
 
                 if (iconClass) {
                     ob.title = label;
                     ob.html = $('<span>').addClass(iconClass).get(0).outerHTML;
 
                     this.buttonList.push(ob);
+					logger.info('<<< Exiting setupActionList()');
                 }
             }
         });
     }
 
     setupFinalActionList() {
+		logger.info('>>> Entering setupFinalActionList()');
         this.scopeList.forEach((scope, i) => {
             if (i === 0 && this.actionList.length) {
                 this.actionList.push(false);
@@ -316,20 +344,27 @@ class ActivitiesPanelView extends RelationshipPanelView {
 
             this.actionList.push(o);
         });
+		logger.info('<<< Exiting setupFinalActionList()');
     }
 
     setFilter(filter) {
+		logger.info(`>>> Entering setFilter(filter=${filter})`);
         this.filter = filter;
 
+		logger.debug(`setFilter(filter=${filter}): filter → ${filter}`);
+		logger.debug(`setFilter(filter=${filter}): this.filter → ${this.filter}`);
         this.collection.data.entityType = null;
 
         if (filter && filter !== 'all') {
             this.collection.data.entityType = this.filter;
+			logger.info(`<<< Exiting setFilter(filter=${filter})`);
         }
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         const afterFetch = () => {
+			logger.info('>>> Entering afterFetch()');
             this.createView('list', 'views/record/list-expanded', {
                 selector: '> .list-container',
                 pagination: false,
@@ -340,11 +375,13 @@ class ActivitiesPanelView extends RelationshipPanelView {
                 multiListLayout: this.listLayout,
             }, (view) => {
                 view.render();
+				const _start_afterRender_331 = Date.now();
 
                 this.listenTo(view, 'after:save', () => {
                     this.model.trigger('update-related:activities')
                 });
             });
+			logger.info('<<< Exiting afterFetch()');
         };
 
         if (!this.disabled) {
@@ -353,7 +390,9 @@ class ActivitiesPanelView extends RelationshipPanelView {
                 .then(() => afterFetch());
         }
         else {
+			logger.debug(`afterRender(): API call took ${Date.now() - _start_afterRender_331} ms`);
             this.once('show', () => {
+				logger.info('<<< Exiting afterRender()');
                 this.collection
                     .fetch()
                     .then(() => afterFetch())
@@ -362,12 +401,18 @@ class ActivitiesPanelView extends RelationshipPanelView {
     }
 
     getCreateActivityAttributes(scope, data, callback) {
+		logger.info(`>>> Entering getCreateActivityAttributes(scope=${scope},data=${data},callback=${callback})`);
         data = data || {};
 
+		logger.debug(`getCreateActivityAttributes(scope=${scope},data=${data},callback=${callback}): data → ${data}`);
         const attributes = {
             status: data.status,
         };
 
+		logger.debug(`getCreateActivityAttributes(scope=${scope},data=${data},callback=${callback}): attributes.usersIds → ${attributes.usersIds}`);
+		logger.debug(`getCreateActivityAttributes(scope=${scope},data=${data},callback=${callback}): attributes.usersIdsNames → ${attributes.usersIdsNames}`);
+		logger.debug(`getCreateActivityAttributes(scope=${scope},data=${data},callback=${callback}): attributes.assignedUserId → ${attributes.assignedUserId}`);
+		logger.debug(`getCreateActivityAttributes(scope=${scope},data=${data},callback=${callback}): attributes.parentType → ${attributes.parentType}`);
         if (this.model.entityType === 'User') {
             const model = /** @type {module:models/user} */this.model;
 
@@ -383,6 +428,7 @@ class ActivitiesPanelView extends RelationshipPanelView {
                 attributes.assignedUserId = model.id;
                 attributes.assignedUserName = model.get('name');
             }
+			logger.info(`<<< Exiting getCreateActivityAttributes(scope=${scope},data=${data},callback=${callback})`);
         }
         else {
             if (this.model.entityType === 'Contact') {
@@ -441,13 +487,17 @@ class ActivitiesPanelView extends RelationshipPanelView {
 
     // noinspection JSUnusedGlobalSymbols
     actionCreateRelated(data) {
+		logger.info(`>>> Entering actionCreateRelated(data=${data})`);
         data.link = this.entityTypeLinkMap[data.scope];
 
+		logger.debug(`actionCreateRelated(data=${data}): data.link → ${data.link}`);
         if (this.createEntityTypeStatusMap[data.scope]) {
             data.status = this.createEntityTypeStatusMap[data.scope];
+			logger.debug(`actionCreateRelated(data=${data}): data.status → ${data.status}`);
         }
 
         this.actionCreateActivity(data);
+		logger.info(`<<< Exiting actionCreateRelated(data=${data})`);
     }
 
     /**
@@ -455,6 +505,7 @@ class ActivitiesPanelView extends RelationshipPanelView {
      * @param {Record} data
      */
     actionCreateActivity(data) {
+		logger.info(`>>> Entering actionCreateActivity(data=${data})`);
         const link = data.link;
         let foreignLink;
         let scope;
@@ -464,6 +515,7 @@ class ActivitiesPanelView extends RelationshipPanelView {
             foreignLink = this.model.getLinkParam(link, 'foreign');
         } else {
             scope = data.scope;
+			logger.debug(`actionCreateActivity(data=${data}): foreignLink → ${foreignLink}`);
         }
 
         Espo.Ui.notifyWait();
@@ -479,19 +531,24 @@ class ActivitiesPanelView extends RelationshipPanelView {
                 } : undefined,
                 attributes:  attributes,
                 afterSave: () => {
+					logger.debug(`actionCreateActivity(data=${data}): helper → ${helper}`);
                     this.model.trigger(`update-related:${link}`);
                     this.model.trigger('after:relate');
+					logger.info(`<<< Exiting actionCreateActivity(data=${data})`);
                 },
             });
         });
     }
 
     getComposeEmailAttributes(scope, data, callback) {
+		logger.info(`>>> Entering getComposeEmailAttributes(scope=${scope},data=${data},callback=${callback})`);
         const attributes = {
             status: 'Draft',
             to: this.model.get('emailAddress'),
         };
 
+		logger.debug(`getComposeEmailAttributes(scope=${scope},data=${data},callback=${callback}): attributes.parentType → ${attributes.parentType}`);
+		logger.debug(`getComposeEmailAttributes(scope=${scope},data=${data},callback=${callback}): attributes.parentId → ${attributes.parentId}`);
         if (this.model.entityType === 'Contact') {
             if (this.getConfig().get('b2cMode')) {
                 attributes.parentType = 'Contact';
@@ -595,12 +652,15 @@ class ActivitiesPanelView extends RelationshipPanelView {
         }
 
         callback.call(this, attributes);
+		logger.info(`<<< Exiting getComposeEmailAttributes(scope=${scope},data=${data},callback=${callback})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionComposeEmail(data) {
+		logger.info(`>>> Entering actionComposeEmail(data=${data})`);
         const scope = 'Email';
 
+		logger.debug(`actionComposeEmail(data=${data}): scope → ${scope}`);
         let relate = null;
 
         if ('emails' in this.model.defs['links']) {
@@ -629,42 +689,55 @@ class ActivitiesPanelView extends RelationshipPanelView {
     }
 
     actionSetHeld(data) {
+		logger.info(`>>> Entering actionSetHeld(data=${data})`);
         const id = data.id;
 
+		logger.debug(`actionSetHeld(data=${data}): id → ${id}`);
         if (!id) {
             return;
         }
 
         const model = this.collection.get(id);
+		logger.debug(`actionSetHeld(data=${data}): model → ${model}`);
 
         model.save({status: 'Held'}, {patch: true})
             .then(() => {
                 this.model.trigger(`update-related:activities`);
             });
+			logger.info(`<<< Exiting actionSetHeld(data=${data})`);
     }
 
     actionSetNotHeld(data) {
+		logger.info(`>>> Entering actionSetNotHeld(data=${data})`);
         const id = data.id;
 
+		logger.debug(`actionSetNotHeld(data=${data}): id → ${id}`);
         if (!id) {
             return;
         }
 
         const model = this.collection.get(id);
+		logger.debug(`actionSetNotHeld(data=${data}): model → ${model}`);
 
         model.save({status: 'Not Held'}, {patch: true})
             .then(() => {
                 this.model.trigger(`update-related:activities`);
             });
+			logger.info(`<<< Exiting actionSetNotHeld(data=${data})`);
     }
 
     actionViewRelatedList(data) {
+		logger.info(`>>> Entering actionViewRelatedList(data=${data})`);
         data.url = `Activities/${this.model.entityType}/${this.model.id}/${this.name}/list/${data.scope}`;
 
+		logger.debug(`actionViewRelatedList(data=${data}): data.url → ${data.url}`);
         data.title = this.translate(this.defs.label) +
             ' @right ' + this.translate(data.scope, 'scopeNamesPlural');
 
         const viewOptions = /** @type {Record.<string, *>} */data.viewOptions || {};
+		logger.debug(`actionViewRelatedList(data=${data}): viewOptions.massUnlinkDisabled → ${viewOptions.massUnlinkDisabled}`);
+		logger.debug(`actionViewRelatedList(data=${data}): viewOptions.fullFormUrl → ${viewOptions.fullFormUrl}`);
+		logger.debug(`actionViewRelatedList(data=${data}): viewOptions.createDisabled → ${viewOptions.createDisabled}`);
 
         const fullFormUrl = `#${this.model.entityType}/${this.name}/${this.model.id}/${data.scope}`;
 
@@ -673,8 +746,10 @@ class ActivitiesPanelView extends RelationshipPanelView {
         viewOptions.createDisabled = true;
 
         data.viewOptions = viewOptions;
+		logger.debug(`actionViewRelatedList(data=${data}): data.viewOptions → ${data.viewOptions}`);
 
         super.actionViewRelatedList(data);
+		logger.info(`<<< Exiting actionViewRelatedList(data=${data})`);
     }
 
     /**
@@ -682,8 +757,11 @@ class ActivitiesPanelView extends RelationshipPanelView {
      * @return {boolean}
      */
     isBasePlus() {
+		logger.info('>>> Entering isBasePlus()');
         const type = this.getMetadata().get(`scopes.${this.model.entityType}.type`);
 
+		logger.debug(`isBasePlus(): type → ${type}`);
+		logger.info('<<< Exiting isBasePlus()');
         return type === 'BasePlus';
     }
 }

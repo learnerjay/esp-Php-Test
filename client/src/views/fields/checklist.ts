@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ArrayFieldView, {ArrayOptions, ArrayParams} from 'views/fields/array';
+const logger = console;
 import {BaseViewSchema} from 'views/fields/base';
 
 export interface ChecklistParams extends ArrayParams {}
@@ -53,6 +54,8 @@ class ChecklistFieldView<
     protected isInversed = false
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             optionDataList: this.getOptionDataList(),
             ...super.data(),
@@ -60,16 +63,19 @@ class ChecklistFieldView<
     }
 
     protected setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.params.options = this.params.options ?? [];
 
         this.isInversed = this.options.isInversed ?? this.isInversed;
+		logger.debug(`setup(): this.isInversed → ${this.isInversed}`);
     }
 
     protected setupFieldEvents() {}
 
     protected afterRender() {
+		logger.info('>>> Entering afterRender()');
         if (this.isSearchMode()) {
             this.renderSearch();
         }
@@ -78,17 +84,22 @@ class ChecklistFieldView<
             this.$el.find('input').on('change', () => {
                 this.trigger('change');
             });
+			logger.info('<<< Exiting afterRender()');
         }
     }
 
     protected getOptionDataList(): Record<string, any> {
+		logger.info('>>> Entering getOptionDataList()');
         const valueList: string[] = (this.model.get(this.name) ?? []) as string[];
         const list: Record<string, any>[] = [];
 
         (this.params.options ?? []).forEach(item => {
             let isChecked = valueList.includes(item);
+			logger.debug(`getOptionDataList(): isChecked → ${isChecked}`);
             const dataName = item;
+			logger.debug(`getOptionDataList(): dataName → ${dataName}`);
             const id = this.cid + '-' + Espo.Utils.camelCaseToHyphen(item.replace(/\s+/g, '-'));
+			logger.debug(`getOptionDataList(): id → ${id}`);
 
             if (this.isInversed) {
                 isChecked = !isChecked;
@@ -103,16 +114,21 @@ class ChecklistFieldView<
             });
         });
 
+		logger.info('<<< Exiting getOptionDataList()');
         return list;
     }
 
     fetch(): Record<string, any> {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_109 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_109} ms`);
         const list: string[] = [];
 
         (this.params.options ?? []).forEach(item => {
             const $item = this.$el.find(`input[data-name="${item}"]`);
 
             let isChecked = $item.get(0) && $item.get(0).checked;
+			logger.debug(`fetch(): isChecked → ${isChecked}`);
 
             if (this.isInversed) {
                 isChecked = !isChecked;
@@ -123,34 +139,41 @@ class ChecklistFieldView<
             }
         });
 
+		logger.info('<<< Exiting fetch()');
         return {[this.name]: list};
     }
 
     validateRequired() {
+		logger.info('>>> Entering validateRequired()');
         if (!this.isRequired()) {
             return false;
         }
 
         const value = this.model.get(this.name);
+		logger.debug(`validateRequired(): value → ${value}`);
 
         if (!value || value.length === 0) {
             const msg = this.translate('fieldIsRequired', 'messages')
                 .replace('{field}', this.getLabelText());
 
+			logger.debug(`validateRequired(): msg → ${msg}`);
             this.showValidationMessage(msg, '.checklist-item-container:last-child input');
 
             return true;
         }
 
+		logger.info('<<< Exiting validateRequired()');
         return false;
     }
 
     validateMaxCount() {
+		logger.info('>>> Entering validateMaxCount()');
         if (!this.params.maxCount) {
             return false;
         }
 
         const itemList = this.model.get(this.name) ?? [];
+		logger.debug(`validateMaxCount(): itemList → ${itemList}`);
 
         if (itemList.length > this.params.maxCount) {
             const msg =
@@ -163,6 +186,7 @@ class ChecklistFieldView<
             return true;
         }
 
+		logger.info('<<< Exiting validateMaxCount()');
         return false;
     }
 }

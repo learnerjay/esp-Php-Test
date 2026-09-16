@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import SettingsEditRecordView from 'views/settings/record/edit';
+const logger = console;
 
 class SettingsAdminRecordView extends SettingsEditRecordView {
 
@@ -60,6 +61,7 @@ class SettingsAdminRecordView extends SettingsEditRecordView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         if (this.getHelper().getAppParam('isRestrictedMode') && !this.getUser().isSuperAdmin()) {
@@ -67,6 +69,7 @@ class SettingsAdminRecordView extends SettingsEditRecordView {
             this.hideField('maintenanceMode');
             this.setFieldReadOnly('useWebSocket');
             this.setFieldReadOnly('siteUrl');
+			logger.info('<<< Exiting setup()');
         }
     }
 }

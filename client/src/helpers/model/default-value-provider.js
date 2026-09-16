@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import DateTime from 'date-time';
+const logger = console;
 import {inject} from 'di';
 
 const nowExpression = /return this\.dateTime\.getNow\(([0-9]+)\);/;
@@ -48,11 +49,13 @@ export default class DefaultValueProvider {
      * @return {*}
      */
     get(key) {
+		logger.info(`>>> Entering get(key=${key})`);
         if (key === "return this.dateTime.getToday();") {
             return this.dateTime.getToday();
         }
 
         const matchNow = key.match(nowExpression);
+		logger.debug(`get(key=${key}): matchNow → ${matchNow}`);
 
         if (matchNow) {
             const multiplicity = parseInt(matchNow[1]);
@@ -61,6 +64,7 @@ export default class DefaultValueProvider {
         }
 
         const matchTodayShift = key.match(shiftTodayExpression);
+		logger.debug(`get(key=${key}): matchTodayShift → ${matchTodayShift}`);
 
         if (matchTodayShift) {
             const shift = parseInt(matchTodayShift[1]);
@@ -70,15 +74,19 @@ export default class DefaultValueProvider {
         }
 
         const matchNowShift = key.match(shiftNowExpression);
+		logger.debug(`get(key=${key}): matchNowShift → ${matchNowShift}`);
 
         if (matchNowShift) {
             const shift = parseInt(matchNowShift[1]);
+			logger.debug(`get(key=${key}): shift → ${shift}`);
             const unit = matchNowShift[2];
             const multiplicity = parseInt(matchNowShift[3]);
+			logger.debug(`get(key=${key}): multiplicity → ${multiplicity}`);
 
             return this.dateTime.getDateTimeShiftedFromNow(shift, unit, multiplicity);
         }
 
+		logger.info(`<<< Exiting get(key=${key})`);
         return undefined;
     }
 }

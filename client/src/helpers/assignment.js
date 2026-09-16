@@ -28,6 +28,7 @@
 
 import {inject} from 'di';
 import Metadata from 'metadata';
+const logger = console;
 
 /**
  * @since 10.0.0
@@ -46,6 +47,8 @@ export default class AssignmentHelper {
      * @return {boolean}
      */
     hasAssignedUserField(entityType) {
+		logger.info(`>>> Entering hasAssignedUserField(entityType=${entityType})`);
+		logger.info(`<<< Exiting hasAssignedUserField(entityType=${entityType})`);
         return this.metadata.get(`entityDefs.${entityType}.fields.assignedUser.type`) === 'link' &&
             !this.metadata.get(`entityDefs.${entityType}.fields.assignedUser.disabled`) &&
             this.metadata.get(`entityDefs.${entityType}.links.assignedUser.entity`) === 'User';
@@ -56,6 +59,8 @@ export default class AssignmentHelper {
      * @return {boolean}
      */
     hasAssignedUsersField(entityType) {
+		logger.info(`>>> Entering hasAssignedUsersField(entityType=${entityType})`);
+		logger.info(`<<< Exiting hasAssignedUsersField(entityType=${entityType})`);
         return this.metadata.get(`entityDefs.${entityType}.fields.assignedUsers.type`) === 'linkMultiple' &&
             this.metadata.get(`entityDefs.${entityType}.links.assignedUsers.entity`) === 'User';
     }
@@ -65,10 +70,12 @@ export default class AssignmentHelper {
      * @return {boolean}
      */
     hasCollaboratorsField(entityType) {
+		logger.info(`>>> Entering hasCollaboratorsField(entityType=${entityType})`);
         if (!this.metadata.get(`scopes.${entityType}.collaborators`)) {
             return false;
         }
 
+		logger.info(`<<< Exiting hasCollaboratorsField(entityType=${entityType})`);
         return this.metadata.get(`entityDefs.${entityType}.fields.collaborators.type`) === 'linkMultiple' &&
             this.metadata.get(`entityDefs.${entityType}.links.collaborators.entity`) === 'User';
     }

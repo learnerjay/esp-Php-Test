@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import Language from 'language';
+const logger = console;
 import {inject} from 'di';
 import {h, VNode, toVNode} from 'bullbone';
 
@@ -84,6 +85,7 @@ export class ButtonComponent {
     constructor(private options: ButtonOptions) {}
 
     node(): VNode {
+		logger.info('>>> Entering node()');
         const classes: any = {
             'btn': true,
             'disabled': this.options.disabled === true,
@@ -92,6 +94,7 @@ export class ButtonComponent {
         };
 
         const style = this.options.style ?? 'default';
+		logger.debug(`node(): style → ${style}`);
         classes['btn-' + style] = true;
 
         if (this.options.className) {
@@ -128,6 +131,7 @@ export class ButtonComponent {
             on.click = (event: MouseEvent) => this.options.onClick!(event)
         }
 
+		logger.info('<<< Exiting node()');
         return h(tag, {
             key: this.options.name ?? undefined,
             class: classes,

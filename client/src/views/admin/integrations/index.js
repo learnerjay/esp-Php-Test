@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 export default class IntegrationsIndexView extends View {
 
@@ -41,6 +42,8 @@ export default class IntegrationsIndexView extends View {
     integration = null
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             integrationDataList: this.getIntegrationDataList(),
             integration: this.integration,
@@ -48,6 +51,7 @@ export default class IntegrationsIndexView extends View {
     }
 
     setup () {
+		logger.info('>>> Entering setup()');
         this.addHandler('click', 'a.integration-link', (e, target) => {
             this.openIntegration(target.dataset.name);
         });
@@ -59,6 +63,7 @@ export default class IntegrationsIndexView extends View {
 
         this.integration = this.options.integration || null;
 
+		logger.debug(`setup(): this.integration → ${this.integration}`);
         if (this.integration) {
             this.createIntegrationView(this.integration);
         }
@@ -68,6 +73,7 @@ export default class IntegrationsIndexView extends View {
 
             if (!this.integration) {
                 this.renderDefaultPage();
+				logger.info('<<< Exiting setup()');
             }
         });
     }
@@ -76,12 +82,14 @@ export default class IntegrationsIndexView extends View {
      * @return {{name: string, active: boolean}[]}
      */
     getIntegrationDataList() {
+		logger.info('>>> Entering getIntegrationDataList()');
         return this.integrationList.map(it => {
             return {
                 name: it,
                 active: this.integration === it,
             };
         })
+		logger.info('<<< Exiting getIntegrationDataList()');
     }
 
     /**
@@ -89,10 +97,12 @@ export default class IntegrationsIndexView extends View {
      * @return {Promise<Bull.View>}
      */
     createIntegrationView(integration) {
+		logger.info(`>>> Entering createIntegrationView(integration=${integration})`);
         const viewName = this.getMetadata().get(`integrations.${integration}.view`) ||
             'views/admin/integrations/' +
             Espo.Utils.camelCaseToHyphen(this.getMetadata().get(`integrations.${integration}.authMethod`));
 
+		logger.info(`<<< Exiting createIntegrationView(integration=${integration})`);
         return this.createView('content', viewName, {
             fullSelector: '#integration-content',
             integration: integration,
@@ -103,8 +113,11 @@ export default class IntegrationsIndexView extends View {
      * @param {string} integration
      */
     async openIntegration(integration) {
+		logger.info(`>>> Entering openIntegration(integration=${integration})`);
         this.integration = integration;
 
+		logger.debug(`openIntegration(integration=${integration}): integration → ${integration}`);
+		logger.debug(`openIntegration(integration=${integration}): this.integration → ${this.integration}`);
         this.getRouter().navigate(`#Admin/integrations/name=${integration}`, {trigger: false});
 
         Espo.Ui.notifyWait();
@@ -116,13 +129,17 @@ export default class IntegrationsIndexView extends View {
 
         Espo.Ui.notify(false);
         $(window).scrollTop(0);
+		logger.info(`<<< Exiting openIntegration(integration=${integration})`);
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.$header = $('#integration-header');
+		logger.info('<<< Exiting afterRender()');
     }
 
     renderDefaultPage() {
+		logger.info('>>> Entering renderDefaultPage()');
         this.$header.html('').hide();
 
         let msg;
@@ -133,10 +150,13 @@ export default class IntegrationsIndexView extends View {
             msg = '<p class="lead">' + this.translate('noIntegrations', 'messages', 'Integration') + '</p>';
         }
 
+		logger.debug(`renderDefaultPage(): msg → ${msg}`);
         $('#integration-content').html(msg);
+		logger.info('<<< Exiting renderDefaultPage()');
     }
 
     renderHeader() {
+		logger.info('>>> Entering renderHeader()');
         if (!this.integration) {
             this.$header.html('');
 
@@ -144,9 +164,12 @@ export default class IntegrationsIndexView extends View {
         }
 
         this.$header.show().html(this.translate(this.integration, 'titles', 'Integration'));
+		logger.info('<<< Exiting renderHeader()');
     }
 
     updatePageTitle() {
+		logger.info('>>> Entering updatePageTitle()');
         this.setPageTitle(this.getLanguage().translate('Integrations', 'labels', 'Admin'));
+		logger.info('<<< Exiting updatePageTitle()');
     }
 }

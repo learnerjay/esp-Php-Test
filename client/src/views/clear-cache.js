@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class ClearCacheView extends View {
 
@@ -46,22 +47,28 @@ class ClearCacheView extends View {
     }
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             cacheIsEnabled: !!this.options.cache
         };
     }
 
     clearLocalCache() {
+		logger.info('>>> Entering clearLocalCache()');
         this.options.cache.clear();
 
         this.$el.find('.action[data-action="clearLocalCache"]').remove();
         this.$el.find('.message-container').removeClass('hidden');
         this.$el.find('.message-container span').html(this.translate('Cache has been cleared'));
         this.$el.find('.action[data-action="returnToApplication"]').removeClass('hidden');
+		logger.info('<<< Exiting clearLocalCache()');
     }
 
     returnToApplication() {
+		logger.info('>>> Entering returnToApplication()');
         this.getRouter().navigate('', {trigger: true});
+		logger.info('<<< Exiting returnToApplication()');
     }
 }
 

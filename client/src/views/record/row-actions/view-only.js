@@ -27,10 +27,13 @@
  ************************************************************************/
 
 import DefaultRowActionsView from 'views/record/row-actions/default';
+const logger = console;
 
 class ViewOnlyRowActionsView extends DefaultRowActionsView {
 
     getActionList() {
+		logger.info('>>> Entering getActionList()');
+		logger.info('<<< Exiting getActionList()');
         return [
             {
                 action: 'quickView',
