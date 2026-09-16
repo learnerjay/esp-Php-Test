@@ -27,10 +27,13 @@
  ************************************************************************/
 
 import ListView from 'views/list';
+const logger = console;
 
 export default class extends ListView {
 
     getCreateAttributes() {
+		logger.info('>>> Entering getCreateAttributes()');
+		logger.info('<<< Exiting getCreateAttributes()');
         return {
             type: 'api',
         };

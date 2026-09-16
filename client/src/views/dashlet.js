@@ -29,6 +29,7 @@
 /** @module views/dashlet */
 
 import View from 'view'
+const logger = console;
 
 /**
  * A dashlet container view.
@@ -62,8 +63,10 @@ class DashletView extends View {
 
     /** @inheritDoc */
     data() {
+		logger.info('>>> Entering data()');
         const bodyView = this.getBodyView();
 
+		logger.info('<<< Exiting data()');
         return {
             name: this.name,
             id: this.id,
@@ -103,31 +106,41 @@ class DashletView extends View {
     }
 
     controlDropdownShown($dropdownContainer) {
+		logger.info(`>>> Entering controlDropdownShown($dropdownContainer=${$dropdownContainer})`);
         const $panel = this.$el.children().first();
 
         const dropdownBottom = $dropdownContainer.find('.dropdown-menu')
             .get(0).getBoundingClientRect().bottom;
 
+		logger.debug(`controlDropdownShown($dropdownContainer=${$dropdownContainer}): dropdownBottom → ${dropdownBottom}`);
         const panelBottom = $panel.get(0).getBoundingClientRect().bottom;
+		logger.debug(`controlDropdownShown($dropdownContainer=${$dropdownContainer}): panelBottom → ${panelBottom}`);
 
         if (dropdownBottom < panelBottom) {
             return;
         }
 
         $panel.addClass('has-dropdown-opened');
+		logger.info(`<<< Exiting controlDropdownShown($dropdownContainer=${$dropdownContainer})`);
     }
 
     controlDropdownHide() {
+		logger.info('>>> Entering controlDropdownHide()');
         this.$el.children().first().removeClass('has-dropdown-opened');
+		logger.info('<<< Exiting controlDropdownHide()');
     }
 
     /** @inheritDoc */
     setup() {
+		logger.info('>>> Entering setup()');
         this.name = this.options.name;
         this.id = this.options.id;
 
+		logger.debug(`setup(): this.name → ${this.name}`);
         this.on('resize', () => {
             const bodyView = this.getView('body');
+			logger.debug(`setup(): bodyView → ${bodyView}`);
+			logger.debug(`setup(): this.id → ${this.id}`);
 
             if (!bodyView) {
                 return;
@@ -138,6 +151,7 @@ class DashletView extends View {
 
         const viewName = this.getMetadata().get(['dashlets', this.name, 'view']) ||
             'views/dashlets/' + Espo.Utils.camelCaseToHyphen(this.name);
+			logger.info('<<< Exiting setup()');
 
         this.createView('body', viewName, {
             selector: '.dashlet-body',
@@ -152,14 +166,18 @@ class DashletView extends View {
      * Refresh.
      */
     refresh() {
+		logger.info('>>> Entering refresh()');
         this.getBodyView().actionRefresh();
+		logger.info('<<< Exiting refresh()');
     }
 
     actionRefresh() {
         this.refresh();
+		logger.info('<<< Exiting actionRefresh()');
     }
 
     actionOptions() {
+		logger.info('>>> Entering actionOptions()');
         const optionsView =
             this.getMetadata().get(['dashlets', this.name, 'options', 'view']) ||
             this.optionsView ||
@@ -205,6 +223,8 @@ class DashletView extends View {
      * @returns {Object}
      */
     getOptionsData() {
+		logger.info('>>> Entering getOptionsData()');
+		logger.info('<<< Exiting getOptionsData()');
         return this.getBodyView().optionsData;
     }
 
@@ -215,6 +235,8 @@ class DashletView extends View {
      * @returns {*}
      */
     getOption(key) {
+		logger.info(`>>> Entering getOption(key=${key})`);
+		logger.info(`<<< Exiting getOption(key=${key})`);
         return this.getBodyView().getOption(key);
     }
 
@@ -224,6 +246,8 @@ class DashletView extends View {
      * @returns {string}
      */
     getTitle() {
+		logger.info('>>> Entering getTitle()');
+		logger.info('<<< Exiting getTitle()');
         return this.getBodyView().getTitle();
     }
 
@@ -231,16 +255,20 @@ class DashletView extends View {
      * @return {module:views/dashlets/abstract/base}
      */
     getBodyView() {
+		logger.info('>>> Entering getBodyView()');
+		logger.info('<<< Exiting getBodyView()');
         return this.getView('body');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionRemove() {
+		logger.info('>>> Entering actionRemove()');
         this.confirm(this.translate('confirmation', 'messages'), () => {
             this.trigger('remove-dashlet');
             this.$el.remove();
             this.remove();
         });
+		logger.info('<<< Exiting actionRemove()');
     }
 }
 

@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -33,6 +34,7 @@ define('crm:views/campaign/record/detail', ['views/record/detail'], function (De
         duplicateAction: true,
 
         setupActionItems: function () {
+			logger.info('>>> Entering setupActionItems()');
             Dep.prototype.setupActionItems.call(this);
             this.dropdownItemList.push({
                 'label': 'Generate Mail Merge PDF',
@@ -47,13 +49,17 @@ define('crm:views/campaign/record/detail', ['views/record/detail'], function (De
                     this.hideActionItem('generateMailMergePdf');
                 }
             }, this);
+			logger.info('<<< Exiting setupActionItems()');
         },
 
         afterRender: function () {
+			logger.info('>>> Entering afterRender()');
         	Dep.prototype.afterRender.call(this);
+			logger.info('<<< Exiting afterRender()');
         },
 
         isMailMergeAvailable: function () {
+			logger.info('>>> Entering isMailMergeAvailable()');
             if (this.model.get('type') !== 'Mail') {
                 return false;
             }
@@ -68,6 +74,7 @@ define('crm:views/campaign/record/detail', ['views/record/detail'], function (De
                 !this.model.get('accountsTemplateId') &&
                 !this.model.get('usersTemplateId')
             ) {
+			logger.info('<<< Exiting isMailMergeAvailable()');
                 return false;
             }
 
@@ -75,6 +82,7 @@ define('crm:views/campaign/record/detail', ['views/record/detail'], function (De
         },
 
         actionGenerateMailMergePdf: function () {
+			logger.info('>>> Entering actionGenerateMailMergePdf()');
             this.createView('dialog', 'crm:views/campaign/modals/mail-merge-pdf', {
                 model: this.model,
             }, function (view) {

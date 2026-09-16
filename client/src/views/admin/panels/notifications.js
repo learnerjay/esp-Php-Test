@@ -27,25 +27,31 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 export default class extends View {
 
     template = 'admin/panels/notifications'
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             notificationList: this.notificationList,
         };
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.notificationList = [];
 
         Espo.Ajax.getRequest('Admin/action/adminNotificationList').then(notificationList => {
             this.notificationList = notificationList;
+			logger.debug(`setup(): this.notificationList → ${this.notificationList}`);
 
             if (this.isRendered() || this.isBeingRendered()) {
                 this.reRender();
+				logger.info('<<< Exiting setup()');
             }
         });
     }

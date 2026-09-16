@@ -27,11 +27,13 @@
  ************************************************************************/
 
 import Controller from 'controller';
+const logger = console;
 
 class PasswordChangeRequestController extends Controller {
 
     // noinspection JSUnusedGlobalSymbols
     actionPasswordChange(options) {
+		logger.info(`>>> Entering actionPasswordChange(options=${options})`);
         options = options || {};
 
         if (!options.id) {
@@ -45,6 +47,7 @@ class PasswordChangeRequestController extends Controller {
         }, view => {
             view.render();
         });
+		logger.info(`<<< Exiting actionPasswordChange(options=${options})`);
     }
 }
 

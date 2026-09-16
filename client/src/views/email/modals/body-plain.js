@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -42,6 +43,7 @@ export default class extends ModalView {
     `
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.buttonList.push({
@@ -49,6 +51,7 @@ export default class extends ModalView {
             'label': 'Close',
         });
 
+		logger.info('<<< Exiting setup()');
         this.headerText = this.model.get('name');
 
         this.createView('bodyPlain', 'views/fields/text', {

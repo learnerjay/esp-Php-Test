@@ -29,6 +29,7 @@
 import BaseNotificationItemView from 'views/notification/items/base';
 import Ajax from 'ajax';
 import NotificationContainerFieldView from 'views/notification/fields/container';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class GroupNoteNotificationItemView extends BaseNotificationItemView {
@@ -66,10 +67,13 @@ export default class GroupNoteNotificationItemView extends BaseNotificationItemV
     `
 
     data() {
+		logger.info('>>> Entering data()');
         const relatedParentType = this.model.attributes.relatedParentType
         const iconClass = this.getMetadata().get(`clientDefs.${relatedParentType}.iconClass`);
+		logger.debug(`data(): iconClass → ${iconClass}`);
         const color = this.getMetadata().get(`clientDefs.${relatedParentType}.color`);
 
+		logger.info('<<< Exiting data()');
         return {
             ...super.data(),
             relatedParentId: this.model.attributes.relatedParentId,
@@ -81,6 +85,7 @@ export default class GroupNoteNotificationItemView extends BaseNotificationItemV
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         const relatedParentType = this.model.attributes.relatedParentType;
 
         if (relatedParentType) {
@@ -95,6 +100,7 @@ export default class GroupNoteNotificationItemView extends BaseNotificationItemV
 
         this.messageName = newCount > 1 ? 'groupUpdatesMultiple' : 'groupUpdatesOne';
 
+		logger.debug(`setup(): this.messageName → ${this.messageName}`);
         if (newCount === 0) {
             this.messageName = 'groupUpdates';
         }
@@ -105,12 +111,14 @@ export default class GroupNoteNotificationItemView extends BaseNotificationItemV
             '> .stream-head-container > .stream-head-text-container [data-key="entity"] a', () => {
                 this.markGroupRead();
             });
+			logger.info('<<< Exiting setup()');
     }
 
     /**
      * @private
      */
     async markGroupRead() {
+		logger.info('>>> Entering markGroupRead()');
         if (this.model.attributes.read) {
             return;
         }
@@ -120,18 +128,22 @@ export default class GroupNoteNotificationItemView extends BaseNotificationItemV
         this.model.set('read', true, {sync: true});
 
         this.triggerUpdateRead();
+		logger.info('<<< Exiting markGroupRead()');
     }
 
     /**
      * @private
      */
     triggerUpdateRead() {
+		logger.info('>>> Entering triggerUpdateRead()');
         const parentView = this.getParentView();
 
+		logger.debug(`triggerUpdateRead(): parentView → ${parentView}`);
         if (!(parentView instanceof NotificationContainerFieldView)) {
             return;
         }
 
         parentView.triggerUpdateRead();
+		logger.info('<<< Exiting triggerUpdateRead()');
     }
 }

@@ -48,6 +48,7 @@ import type NumberUtil from 'number-util';
 import type FieldManager from 'field-manager';
 import type BaseController from 'controllers/base';
 import type ThemeManager from 'theme-manager';
+const logger = console;
 
 export interface ConfirmOptions {
     message: string;
@@ -117,6 +118,7 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * @todo Move to Bull.View.
      */
     whenReady(): Promise<void> {
+		logger.info('>>> Entering whenReady()');
         if (this.isReady) {
             return Promise.resolve();
         }
@@ -124,6 +126,7 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
         return new Promise<void>(resolve => {
             this.once('ready', () => resolve());
         });
+		logger.info('<<< Exiting whenReady()');
     }
 
     /**
@@ -133,19 +136,24 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * @param handler A handler.
      */
     addActionHandler(action: string, handler: ActionHandlerCallback) {
+		logger.info(`>>> Entering addActionHandler(action=${action},handler=${handler})`);
         // The key should be in sync with one in Utils.handleAction.
         const fullAction = `click [data-action="${action}"]`;
+		logger.debug(`addActionHandler(action=${action},handler=${handler}): fullAction → ${fullAction}`);
 
         this.events[fullAction] = e => {
             // noinspection JSUnresolvedReference
             handler.call(this, e.originalEvent as MouseEvent, e.currentTarget as HTMLElement);
         };
+		logger.info(`<<< Exiting addActionHandler(action=${action},handler=${handler})`);
     }
 
     /**
      * Escape a string.
      */
     escapeString(string: string): string {
+		logger.info(`>>> Entering escapeString(string=${string})`);
+		logger.info(`<<< Exiting escapeString(string=${string})`);
         return Handlebars.Utils.escapeExpression(string);
     }
 
@@ -159,6 +167,7 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * @param {string} [scope]
      */
     notify(label: string | false, type: string, timeout: number, scope: string) {
+		logger.info(`>>> Entering notify(label=${label},type=${type},timeout=${timeout},scope=${scope})`);
         if (!label) {
             // @ts-ignore
             Ui.notify(false);
@@ -173,15 +182,19 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
         }
 
         const text = this.getLanguage().translate(label, 'labels', scope || undefined);
+		logger.debug(`notify(label=${label},type=${type},timeout=${timeout},scope=${scope}): text → ${text}`);
 
         // @ts-ignore
         Ui.notify(text, type, timeoutInternal);
+		logger.info(`<<< Exiting notify(label=${label},type=${type},timeout=${timeout},scope=${scope})`);
     }
 
     /**
      * Get a view-helper.
      */
     getHelper(): ViewHelper {
+		logger.info('>>> Entering getHelper()');
+		logger.info('<<< Exiting getHelper()');
         return this._helper as ViewHelper;
     }
 
@@ -189,7 +202,9 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * Get a current user.
      */
     getUser(): User {
+		logger.info('>>> Entering getUser()');
         // @ts-ignore
+		logger.info('<<< Exiting getUser()');
         return this._helper.user;
     }
 
@@ -197,7 +212,9 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * Get the preferences.
      */
     getPreferences(): Preferences {
+		logger.info('>>> Entering getPreferences()');
         // @ts-ignore
+		logger.info('<<< Exiting getPreferences()');
         return this._helper.preferences;
     }
 
@@ -205,7 +222,9 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * Get the config.
      */
     getConfig(): Settings {
+		logger.info('>>> Entering getConfig()');
         // @ts-ignore
+		logger.info('<<< Exiting getConfig()');
         return this._helper.settings;
     }
 
@@ -213,7 +232,9 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * Get the ACL.
      */
     getAcl(): AclManager {
+		logger.info('>>> Entering getAcl()');
         // @ts-ignore
+		logger.info('<<< Exiting getAcl()');
         return this._helper.acl;
     }
 
@@ -221,7 +242,9 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * Get the model factory.
      */
     getModelFactory(): ModelFactory {
+		logger.info('>>> Entering getModelFactory()');
         // @ts-ignore
+		logger.info('<<< Exiting getModelFactory()');
         return this._helper.modelFactory;
     }
 
@@ -229,7 +252,9 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * Get the collection factory.
      */
     getCollectionFactory(): CollectionFactory{
+		logger.info('>>> Entering getCollectionFactory()');
         // @ts-ignore
+		logger.info('<<< Exiting getCollectionFactory()');
         return this._helper.collectionFactory;
     }
 
@@ -237,7 +262,9 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * Get the router.
      */
     getRouter(): Router {
+		logger.info('>>> Entering getRouter()');
         // @ts-ignore
+		logger.info('<<< Exiting getRouter()');
         return this._helper.router;
     }
 
@@ -245,7 +272,9 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * Get the storage-util.
      */
     getStorage(): Storage {
+		logger.info('>>> Entering getStorage()');
         // @ts-ignore
+		logger.info('<<< Exiting getStorage()');
         return this._helper.storage;
     }
 
@@ -253,7 +282,9 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * Get the session-storage-util.
      */
     getSessionStorage(): SessionStorage{
+		logger.info('>>> Entering getSessionStorage()');
         // @ts-ignore
+		logger.info('<<< Exiting getSessionStorage()');
         return this._helper.sessionStorage;
     }
 
@@ -261,7 +292,9 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * Get the language-util.
      */
     getLanguage(): Language {
+		logger.info('>>> Entering getLanguage()');
         // @ts-ignore
+		logger.info('<<< Exiting getLanguage()');
         return this._helper.language;
     }
 
@@ -269,7 +302,9 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * Get metadata.
      */
     getMetadata(): Metadata {
+		logger.info('>>> Entering getMetadata()');
         // @ts-ignore
+		logger.info('<<< Exiting getMetadata()');
         return this._helper.metadata;
     }
 
@@ -277,7 +312,9 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * Get the cache-util.
      */
     getCache(): Cache {
+		logger.info('>>> Entering getCache()');
         // @ts-ignore
+		logger.info('<<< Exiting getCache()');
         return this._helper.cache;
     }
 
@@ -285,7 +322,9 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * Get the date-time util.
      */
     getDateTime(): DateTime {
+		logger.info('>>> Entering getDateTime()');
         // @ts-ignore
+		logger.info('<<< Exiting getDateTime()');
         return this._helper.dateTime;
     }
 
@@ -293,7 +332,9 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * Get the number-util.
      */
     getNumberUtil(): NumberUtil{
+		logger.info('>>> Entering getNumberUtil()');
         // @ts-ignore
+		logger.info('<<< Exiting getNumberUtil()');
         return this._helper.numberUtil;
     }
 
@@ -301,7 +342,9 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * Get the field manager.
      */
     getFieldManager(): FieldManager {
+		logger.info('>>> Entering getFieldManager()');
         // @ts-ignore
+		logger.info('<<< Exiting getFieldManager()');
         return this._helper.fieldManager;
     }
 
@@ -311,7 +354,9 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * @internal
      */
     getBaseController(): BaseController {
+		logger.info('>>> Entering getBaseController()');
         // @ts-ignore
+		logger.info('<<< Exiting getBaseController()');
         return this._helper.baseController;
     }
 
@@ -319,7 +364,9 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * Get the theme manager.
      */
     getThemeManager(): ThemeManager {
+		logger.info('>>> Entering getThemeManager()');
         // @ts-ignore
+		logger.info('<<< Exiting getThemeManager()');
         return this._helper.themeManager;
     }
 
@@ -327,9 +374,12 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * Update a page title. Supposed to be overridden if needed.
      */
     updatePageTitle() {
+		logger.info('>>> Entering updatePageTitle()');
         const title = this.getConfig().get('applicationName') || 'EspoCRM';
 
+		logger.debug(`updatePageTitle(): title → ${title}`);
         this.setPageTitle(title);
+		logger.info('<<< Exiting updatePageTitle()');
     }
 
     /**
@@ -338,7 +388,9 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * @param title A title.
      */
     protected setPageTitle(title: string) {
+		logger.info(`>>> Entering setPageTitle(title=${title})`);
         this.getHelper().pageTitle.setTitle(title);
+		logger.info(`<<< Exiting setPageTitle(title=${title})`);
     }
 
     /**
@@ -362,7 +414,9 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * Get a base path.
      */
     getBasePath(): string {
+		logger.info('>>> Entering getBasePath()');
         // @ts-ignore
+		logger.info('<<< Exiting getBasePath()');
         return this._helper.basePath || '';
     }
 
@@ -375,6 +429,7 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
      * @returns {Promise} To be resolved if confirmed.
      */
     confirm(options: ConfirmOptions, callback = undefined, context= undefined): Promise<any> {
+		logger.info(`>>> Entering confirm(options=${options},callback=${callback},context=${context})`);
         let message: string;
 
         let o: ConfirmOptions | Record<string, any>;
@@ -396,9 +451,12 @@ export default class View<S extends ViewSchema = ViewSchema> extends BullView<S[
         }
 
         const confirmText = options.confirmText || this.translate('Yes');
+		logger.debug(`confirm(options=${options},callback=${callback},context=${context}): confirmText → ${confirmText}`);
+		logger.debug(`confirm(options=${options},callback=${callback},context=${context}): message → ${message}`);
         const confirmStyle = options.confirmStyle || null;
         const cancelText = options.cancelText || this.translate('Cancel');
 
+		logger.info(`<<< Exiting confirm(options=${options},callback=${callback},context=${context})`);
         return Ui.confirm(message, {
             confirmText: confirmText,
             cancelText: cancelText,

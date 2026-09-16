@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import BaseNotificationItemView from 'views/notification/items/base';
+const logger = console;
 
 class SystemNotificationItemView extends BaseNotificationItemView {
 
     template = 'notification/items/system'
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             ...super.data(),
             message: this.model.get('message'),
@@ -40,9 +43,11 @@ class SystemNotificationItemView extends BaseNotificationItemView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         const data = this.model.get('data') || {};
 
         this.userId = data.userId;
+		logger.debug(`setup(): this.userId → ${this.userId}`);
     }
 }
 

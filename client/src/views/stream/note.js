@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class NoteStreamView extends View {
 
@@ -60,6 +61,8 @@ class NoteStreamView extends View {
     rowActionsView = 'views/stream/record/row-actions/default'
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             isUserStream: this.isUserStream,
             noEdit: this.options.noEdit,
@@ -70,17 +73,22 @@ class NoteStreamView extends View {
     }
 
     init() {
+		logger.info('>>> Entering init()');
         this.createField('createdAt', null, null, 'views/fields/datetime-short');
 
         /** @type {string} */
         this.listType = this.options.listType;
 
+		logger.debug(`init(): this.listType → ${this.listType}`);
         this.isUserStream = this.options.isUserStream;
         this.isThis = !this.isUserStream;
+		logger.debug(`init(): this.isUserStream → ${this.isUserStream}`);
 
         this.parentModel = this.options.parentModel;
+		logger.debug(`init(): this.isThis → ${this.isThis}`);
 
         if (!this.isUserStream) {
+			logger.debug(`init(): this.parentModel → ${this.parentModel}`);
             if (this.parentModel) {
                 if (
                     this.parentModel.entityType !== this.model.get('parentType') ||
@@ -95,6 +103,7 @@ class NoteStreamView extends View {
             this.isRemovable = true;
         }
 
+		logger.debug(`init(): this.isRemovable → ${this.isRemovable}`);
         if (this.messageName && this.isThis) {
             this.messageName += 'This';
         }
@@ -104,6 +113,7 @@ class NoteStreamView extends View {
         }
 
         const translatedEntityType = this.translateEntityType(this.model.get('parentType'));
+		logger.debug(`init(): translatedEntityType → ${translatedEntityType}`);
 
         this.messageData = {
             'user': 'field:createdBy',
@@ -111,9 +121,11 @@ class NoteStreamView extends View {
             'entityType': translatedEntityType,
         };
 
+		logger.debug(`init(): this.messageData → ${this.messageData}`);
         const rowActionsView = this.options.rowActionsView || this.rowActionsView;
 
         if (!this.options.noEdit && (this.isEditable || this.isRemovable)) {
+			logger.info('<<< Exiting init()');
             this.createView('right', rowActionsView, {
                 selector: '.right-container',
                 acl: this.options.acl,
@@ -129,26 +141,34 @@ class NoteStreamView extends View {
     }
 
     translateEntityType(entityType, isPlural) {
+		logger.info(`>>> Entering translateEntityType(entityType=${entityType},isPlural=${isPlural})`);
         let string = isPlural ?
             (this.translate(entityType, 'scopeNamesPlural') || '') :
             (this.translate(entityType, 'scopeNames') || '');
 
         if (!this.isToUpperCaseStringItems()) {
             string = string.toLowerCase();
+			logger.debug(`translateEntityType(entityType=${entityType},isPlural=${isPlural}): string → ${string}`);
         }
 
+		logger.info(`<<< Exiting translateEntityType(entityType=${entityType},isPlural=${isPlural})`);
         return string;
     }
 
     isToUpperCaseStringItems() {
+		logger.info('>>> Entering isToUpperCaseStringItems()');
         const language = this.getPreferences().get('language') || this.getConfig().get('language');
 
+		logger.debug(`isToUpperCaseStringItems(): language → ${language}`);
+		logger.info('<<< Exiting isToUpperCaseStringItems()');
         return ['de_DE', 'nl_NL'].includes(language);
     }
 
     createField(name, type, params, view, options) {
+		logger.info(`>>> Entering createField(name=${name},type=${type},params=${params},view=${view},options=${options})`);
         type = type || this.model.getFieldType(name) || 'base';
 
+		logger.debug(`createField(name=${name},type=${type},params=${params},view=${view},options=${options}): type → ${type}`);
         const o = {
             model: this.model,
             defs: {
@@ -166,20 +186,27 @@ class NoteStreamView extends View {
         }
 
         this.createView(name, view || this.getFieldManager().getViewName(type), o);
+		logger.info(`<<< Exiting createField(name=${name},type=${type},params=${params},view=${view},options=${options})`);
     }
 
     isMale() {
+		logger.info('>>> Entering isMale()');
+		logger.info('<<< Exiting isMale()');
         return this.model.get('createdByGender') === 'Male';
     }
 
     isFemale() {
+		logger.info('>>> Entering isFemale()');
+		logger.info('<<< Exiting isFemale()');
         return this.model.get('createdByGender') === 'Female';
     }
 
     createMessage() {
+		logger.info('>>> Entering createMessage()');
         if (!this.messageTemplate) {
             let isTranslated = false;
             const parentType = this.model.get('parentType') || null;
+			logger.debug(`createMessage(): parentType → ${parentType}`);
 
             if (this.isMale()) {
                 this.messageTemplate = this.translate(this.messageName, 'streamMessagesMale', parentType) || '';
@@ -207,6 +234,7 @@ class NoteStreamView extends View {
             this.messageData.entityTypeUcFirst = Espo.Utils.upperCaseFirst(this.messageData.entityType);
 
             this.messageTemplate = this.messageTemplate.replace('{entityType}', '{entityTypeUcFirst}');
+			logger.info('<<< Exiting createMessage()');
         }
 
         this.createView('message', 'views/stream/message', {
@@ -218,12 +246,15 @@ class NoteStreamView extends View {
     }
 
     getAvatarHtml() {
+		logger.info('>>> Entering getAvatarHtml()');
         let id = this.model.get('createdById');
 
+		logger.debug(`getAvatarHtml(): id → ${id}`);
         if (this.isSystemAvatar) {
             id = this.getHelper().getAppParam('systemUserId');
         }
 
+		logger.info('<<< Exiting getAvatarHtml()');
         return this.getHelper().getAvatarHtml(id, 'small', 20);
     }
 
@@ -234,6 +265,7 @@ class NoteStreamView extends View {
      * @return {string|null}
      */
     getIconHtml(scope, id) {
+		logger.info(`>>> Entering getIconHtml(scope=${scope},id=${id})`);
         if (!scope) {
             if (!this.model.attributes.parentType) {
                 return null;
@@ -243,6 +275,7 @@ class NoteStreamView extends View {
             id = this.model.attributes.parentId;
         }
 
+		logger.debug(`getIconHtml(scope=${scope},id=${id}): id → ${id}`);
         if (this.options.isInGroup) {
             return null;
         }
@@ -252,12 +285,15 @@ class NoteStreamView extends View {
         }
 
         const iconClass = this.getMetadata().get(`clientDefs.${scope}.iconClass`);
+		logger.debug(`getIconHtml(scope=${scope},id=${id}): iconClass → ${iconClass}`);
         const color = this.getMetadata().get(`clientDefs.${scope}.color`);
+		logger.debug(`getIconHtml(scope=${scope},id=${id}): color → ${color}`);
 
         if (!iconClass) {
             return null;
         }
 
+		logger.info(`<<< Exiting getIconHtml(scope=${scope},id=${id})`);
         return $('<span>')
             .addClass(iconClass)
             .addClass('action text-muted icon')

@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -43,6 +44,7 @@ define('crm:views/fields/ico', ['views/fields/base'], function (Dep) {
         {{~!}}`,
 
         data: function () {
+			logger.info('>>> Entering data()');
             return {
                 notRelationship: this.params.notRelationship,
                 viewLabel: this.translate('View'),
@@ -51,6 +53,7 @@ define('crm:views/fields/ico', ['views/fields/base'], function (Dep) {
                 iconClass: this.getMetadata().get(['clientDefs', this.model.entityType, 'iconClass']) ||
                     'far fa-calendar-times',
             };
+			logger.info('<<< Exiting data()');
         },
     });
 });

@@ -28,6 +28,7 @@
 
 import ModalView from 'views/modal';
 import Model from 'model';
+const logger = console;
 
 class UserSecurityModalView extends ModalView {
 
@@ -40,6 +41,7 @@ class UserSecurityModalView extends ModalView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.buttonList = [
             {
                 name: 'apply',
@@ -54,6 +56,7 @@ class UserSecurityModalView extends ModalView {
             }
         ];
 
+		const _start_setup_42 = Date.now();
         this.dropdownItemList = [
             {
                 name: 'reset',
@@ -63,6 +66,7 @@ class UserSecurityModalView extends ModalView {
             },
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.userModel = this.options.userModel;
 
         this.$header = $('<span>').append(
@@ -71,9 +75,15 @@ class UserSecurityModalView extends ModalView {
             $('<span>').text(this.userModel.get('userName'))
         );
 
+		logger.debug(`setup(): this.dropdownItemList → ${this.dropdownItemList}`);
         const model = this.model = new Model();
 
+		logger.debug(`setup(): this.userModel → ${this.userModel}`);
+		logger.debug(`setup(): model → ${model}`);
+		logger.debug(`setup(): model.id → ${model.id}`);
+		logger.debug(`setup(): model.url → ${model.url}`);
         model.name = 'UserSecurity';
+		logger.debug(`setup(): model.name → ${model.name}`);
         model.id = this.userModel.id;
         model.url = 'UserSecurity/' + this.userModel.id;
 
@@ -96,6 +106,7 @@ class UserSecurityModalView extends ModalView {
         this.wait(
             model.fetch().then(() => {
                 this.initialAttributes = Espo.Utils.cloneDeep(model.attributes);
+				logger.debug(`setup(): auth2FAMethodList → ${auth2FAMethodList}`);
 
                 if (model.get('auth2FA')) {
                     this.showActionItem('reset');
@@ -131,16 +142,19 @@ class UserSecurityModalView extends ModalView {
             })
         );
 
+		logger.debug(`setup(): API call took ${Date.now() - _start_setup_42} ms`);
         this.listenTo(this.model, 'change', () => {
             if (this.initialAttributes) {
                 this.isChanged() ?
                     this.showActionItem('apply') :
                     this.hideActionItem('apply');
+					logger.info('<<< Exiting setup()');
             }
         });
     }
 
     controlFieldsVisibility(view) {
+		logger.info(`>>> Entering controlFieldsVisibility(view=${view})`);
         if (this.model.get('auth2FA')) {
             view.showField('auth2FAMethod');
             view.setFieldRequired('auth2FAMethod');
@@ -148,30 +162,39 @@ class UserSecurityModalView extends ModalView {
         else {
             view.hideField('auth2FAMethod');
             view.setFieldNotRequired('auth2FAMethod');
+			logger.info(`<<< Exiting controlFieldsVisibility(view=${view})`);
         }
     }
 
     isChanged() {
+		logger.info('>>> Entering isChanged()');
         return this.initialAttributes.auth2FA !== this.model.get('auth2FA') ||
             this.initialAttributes.auth2FAMethod !== this.model.get('auth2FAMethod')
+			logger.info('<<< Exiting isChanged()');
     }
 
     reset() {
+		logger.info('>>> Entering reset()');
         this.confirm(this.translate('security2FaResetConfirmation', 'messages', 'User'), () => {
             this.apply(true);
         });
+		logger.info('<<< Exiting reset()');
     }
 
     /**
      * @return {module:views/record/edit}
      */
     getRecordView() {
+		logger.info('>>> Entering getRecordView()');
+		logger.info('<<< Exiting getRecordView()');
         return this.getView('record');
     }
 
     apply(reset) {
+		logger.info(`>>> Entering apply(reset=${reset})`);
         const data = this.getRecordView().processFetch();
 
+		logger.debug(`apply(reset=${reset}): data → ${data}`);
         if (!data) {
             return;
         }
@@ -193,13 +216,17 @@ class UserSecurityModalView extends ModalView {
                 });
             });
         }).then(() => this.processApply(reset));
+		logger.info(`<<< Exiting apply(reset=${reset})`);
     }
 
     processApply(reset) {
+		logger.info(`>>> Entering processApply(reset=${reset})`);
         if (this.model.get('auth2FA')) {
             const auth2FAMethod = this.model.get('auth2FAMethod');
+			logger.debug(`processApply(reset=${reset}): auth2FAMethod → ${auth2FAMethod}`);
 
             const view = this.getMetadata().get(['app', 'authentication2FAMethods', auth2FAMethod, 'userApplyView']);
+			logger.debug(`processApply(reset=${reset}): view → ${view}`);
 
             if (view) {
                 Espo.Ui.notifyWait();
@@ -244,9 +271,11 @@ class UserSecurityModalView extends ModalView {
         }
 
         this.processSave();
+		logger.info(`<<< Exiting processApply(reset=${reset})`);
     }
 
     processSave() {
+		logger.info('>>> Entering processSave()');
         this.hideActionItem('apply');
 
         this.model
@@ -257,6 +286,7 @@ class UserSecurityModalView extends ModalView {
                 Espo.Ui.success(this.translate('Done'));
             })
             .catch(() => this.showActionItem('apply'));
+			logger.info('<<< Exiting processSave()');
     }
 }
 

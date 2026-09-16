@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -31,6 +32,7 @@ define('crm:views/knowledge-base-article/fields/status', ['views/fields/enum'], 
     return Dep.extend({
 
         setup: function () {
+			logger.info('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
             var publishDateWasSet = false;
@@ -45,6 +47,7 @@ define('crm:views/knowledge-base-article/fields/status', ['views/fields/enum'], 
                 } else {
                     if (publishDateWasSet) {
                         this.model.set('publishDate', null);
+						logger.info('<<< Exiting setup()');
                     }
                 }
             });

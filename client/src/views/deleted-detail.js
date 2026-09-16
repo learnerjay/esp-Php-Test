@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import DetailView from 'views/detail';
+const logger = console;
 
 class DeletedDetailView extends DetailView {
 
@@ -35,14 +36,18 @@ class DeletedDetailView extends DetailView {
     menuDisabled = true
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         if (this.model.get('deleted')) {
             this.menuDisabled = true;
+			logger.debug(`setup(): this.menuDisabled → ${this.menuDisabled}`);
         }
     }
 
     getRecordViewName() {
+		logger.info('>>> Entering getRecordViewName()');
+		logger.info('<<< Exiting getRecordViewName()');
         return this.recordView;
     }
 }

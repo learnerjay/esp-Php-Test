@@ -27,19 +27,24 @@
  ************************************************************************/
 
 import EnumIntFieldView from 'views/fields/enum-int';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends EnumIntFieldView {
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         this.params.options = [];
         this.translatedOptions = {};
 
+		logger.debug(`setupOptions(): this.translatedOptions → ${this.translatedOptions}`);
         const monthNameList = this.getLanguage().get('Global', 'lists', 'monthNames') || [];
+		logger.debug(`setupOptions(): monthNameList → ${monthNameList}`);
 
         monthNameList.forEach((name, i) => {
             this.params.options.push(i);
             this.translatedOptions[i] = name;
         });
+		logger.info('<<< Exiting setupOptions()');
     }
 }

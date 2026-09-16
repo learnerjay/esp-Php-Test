@@ -27,13 +27,16 @@
  ************************************************************************/
 
 import AclPortal from 'acl-portal';
+const logger = console;
 
 class EmailAclPortal extends AclPortal {
 
     // noinspection JSUnusedGlobalSymbols
     checkModelRead(model, data, precise) {
+		logger.info(`>>> Entering checkModelRead(model=${model},data=${data},precise=${precise})`);
         const result = this.checkModel(model, data, 'read', precise);
 
+		logger.debug(`checkModelRead(model=${model},data=${data},precise=${precise}): result → ${result}`);
         if (result) {
             return true;
         }
@@ -57,6 +60,7 @@ class EmailAclPortal extends AclPortal {
             return null;
         }
 
+		logger.info(`<<< Exiting checkModelRead(model=${model},data=${data},precise=${precise})`);
         return result;
     }
 }

@@ -29,6 +29,7 @@
 import EnumFieldView from 'views/fields/enum';
 import {inject} from 'di';
 import AppParams from 'app-params';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class ExternalServiceFieldView extends EnumFieldView {
@@ -41,11 +42,14 @@ export default class ExternalServiceFieldView extends EnumFieldView {
     appParams
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         /** @type {{name: string}[]} */
         const list = this.appParams.get('meetingServices') ?? [];
+		logger.debug(`setupOptions(): list → ${list}`);
 
         this.params.options = list.map(it => it.name);
 
         this.params.options.unshift('')
+		logger.info('<<< Exiting setupOptions()');
     }
 }

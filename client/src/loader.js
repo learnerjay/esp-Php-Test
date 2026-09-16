@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -81,79 +82,108 @@
          * @param {int|null} [_cacheTimestamp=null]
          */
         constructor(_cacheTimestamp) {
+			logger.info(`>>> Entering constructor(_cacheTimestamp=${_cacheTimestamp})`);
             this._cacheTimestamp = _cacheTimestamp || null;
             /** @type {Object.<string, Loader~libData>} */
             this._libsConfig = {};
+			logger.debug(`constructor(_cacheTimestamp=${_cacheTimestamp}): _cacheTimestamp → ${_cacheTimestamp}`);
+			logger.debug(`constructor(_cacheTimestamp=${_cacheTimestamp}): this._cacheTimestamp → ${this._cacheTimestamp}`);
+			logger.debug(`constructor(_cacheTimestamp=${_cacheTimestamp}): this._libsConfig → ${this._libsConfig}`);
             this._loadCallbacks = {};
             this._pathsBeingLoaded = {};
             this._dataLoaded = {};
             this._definedMap = {};
+			logger.debug(`constructor(_cacheTimestamp=${_cacheTimestamp}): this._loadCallbacks → ${this._loadCallbacks}`);
             this._aliasMap = {};
             this._contextId = null;
+			logger.debug(`constructor(_cacheTimestamp=${_cacheTimestamp}): this._pathsBeingLoaded → ${this._pathsBeingLoaded}`);
             this._responseCache = null;
             this._basePath = '';
+			logger.debug(`constructor(_cacheTimestamp=${_cacheTimestamp}): this._dataLoaded → ${this._dataLoaded}`);
 
             this._internalModuleList = [];
+			logger.debug(`constructor(_cacheTimestamp=${_cacheTimestamp}): this._definedMap → ${this._definedMap}`);
             this._transpiledModuleList = [];
             this._internalModuleMap = {};
+			logger.debug(`constructor(_cacheTimestamp=${_cacheTimestamp}): this._aliasMap → ${this._aliasMap}`);
             this._isDeveloperMode = false;
 
+			logger.debug(`constructor(_cacheTimestamp=${_cacheTimestamp}): this._contextId → ${this._contextId}`);
             let baseUrl = window.location.origin + window.location.pathname;
 
+			logger.debug(`constructor(_cacheTimestamp=${_cacheTimestamp}): this._responseCache → ${this._responseCache}`);
             if (baseUrl.slice(-1) !== '/') {
                 baseUrl = window.location.pathname.includes('.') ?
                     baseUrl.slice(0, baseUrl.lastIndexOf('/')) + '/' :
+					logger.debug(`constructor(_cacheTimestamp=${_cacheTimestamp}): this._basePath → ${this._basePath}`);
+					logger.debug(`constructor(_cacheTimestamp=${_cacheTimestamp}): this._internalModuleList → ${this._internalModuleList}`);
                     baseUrl + '/';
             }
 
+			logger.debug(`constructor(_cacheTimestamp=${_cacheTimestamp}): this._transpiledModuleList → ${this._transpiledModuleList}`);
             this._baseUrl = baseUrl;
 
+			logger.debug(`constructor(_cacheTimestamp=${_cacheTimestamp}): this._internalModuleMap → ${this._internalModuleMap}`);
             this._isDeveloperModeIsSet = false;
             this._basePathIsSet = false;
+			logger.debug(`constructor(_cacheTimestamp=${_cacheTimestamp}): this._isDeveloperMode → ${this._isDeveloperMode}`);
             this._responseCacheIsSet = false;
             this._internalModuleListIsSet = false;
+			logger.debug(`constructor(_cacheTimestamp=${_cacheTimestamp}): this._baseUrl → ${this._baseUrl}`);
             this._bundleFileMap = {};
             this._bundleMapping = {};
+			logger.debug(`constructor(_cacheTimestamp=${_cacheTimestamp}): this._isDeveloperModeIsSet → ${this._isDeveloperModeIsSet}`);
             /** @type {Object.<string, string[]>} */
             this._bundleDependenciesMap = {};
+			logger.debug(`constructor(_cacheTimestamp=${_cacheTimestamp}): this._basePathIsSet → ${this._basePathIsSet}`);
             /** @type {Object.<string, Promise>} */
             this._bundlePromiseMap = {};
+			logger.debug(`constructor(_cacheTimestamp=${_cacheTimestamp}): this._responseCacheIsSet → ${this._responseCacheIsSet}`);
 
             this._addLibsConfigCallCount = 0;
+			logger.debug(`constructor(_cacheTimestamp=${_cacheTimestamp}): this._internalModuleListIsSet → ${this._internalModuleListIsSet}`);
             this._addLibsConfigCallMaxCount = 2;
 
+			logger.debug(`constructor(_cacheTimestamp=${_cacheTimestamp}): this._bundleFileMap → ${this._bundleFileMap}`);
             /** @type {Object.<string, string>} */
             this._urlIdMap = {};
+			logger.debug(`constructor(_cacheTimestamp=${_cacheTimestamp}): this._urlIdMap → ${this._urlIdMap}`);
         }
 
         /**
          * @param {boolean} isDeveloperMode
          */
         setIsDeveloperMode(isDeveloperMode) {
+			logger.info(`>>> Entering setIsDeveloperMode(isDeveloperMode=${isDeveloperMode})`);
             if (this._isDeveloperModeIsSet) {
                 throw new Error('Is-Developer-Mode is already set.');
             }
 
             this._isDeveloperMode = isDeveloperMode;
             this._isDeveloperModeIsSet = true;
+			logger.debug(`setIsDeveloperMode(isDeveloperMode=${isDeveloperMode}): this._isDeveloperModeIsSet → ${this._isDeveloperModeIsSet}`);
         }
 
         /**
          * @param {string} basePath
          */
         setBasePath(basePath) {
+			logger.info(`>>> Entering setBasePath(basePath=${basePath})`);
             if (this._basePathIsSet) {
                 throw new Error('Base path is already set.');
             }
 
             this._basePath = basePath;
             this._basePathIsSet = true;
+			logger.debug(`setBasePath(basePath=${basePath}): this._basePathIsSet → ${this._basePathIsSet}`);
         }
 
         /**
          * @returns {Number}
          */
         getCacheTimestamp() {
+			logger.info('>>> Entering getCacheTimestamp()');
+			logger.info('<<< Exiting getCacheTimestamp()');
             return this._cacheTimestamp;
         }
 
@@ -161,39 +191,48 @@
          * @param {Number} cacheTimestamp
          */
         setCacheTimestamp(cacheTimestamp) {
+			logger.info(`>>> Entering setCacheTimestamp(cacheTimestamp=${cacheTimestamp})`);
             this._cacheTimestamp = cacheTimestamp;
+			logger.debug(`setCacheTimestamp(cacheTimestamp=${cacheTimestamp}): this._cacheTimestamp → ${this._cacheTimestamp}`);
         }
 
         /**
          * @param {Cache} responseCache
          */
         setResponseCache(responseCache) {
+			logger.info(`>>> Entering setResponseCache(responseCache=${responseCache})`);
             if (this._responseCacheIsSet) {
                 throw new Error('Response-Cache is already set');
             }
 
             this._responseCache = responseCache;
             this._responseCacheIsSet = true;
+			logger.debug(`setResponseCache(responseCache=${responseCache}): this._responseCache → ${this._responseCache}`);
         }
 
         /**
          * @param {string[]} internalModuleList
          */
         setInternalModuleList(internalModuleList) {
+			logger.info(`>>> Entering setInternalModuleList(internalModuleList=${internalModuleList})`);
             if (this._internalModuleListIsSet) {
                 throw new Error('Internal-module-list is already set');
             }
 
             this._internalModuleList = internalModuleList;
             this._internalModuleMap = {};
+			logger.debug(`setInternalModuleList(internalModuleList=${internalModuleList}): this._internalModuleList → ${this._internalModuleList}`);
             this._internalModuleListIsSet = true;
+			logger.debug(`setInternalModuleList(internalModuleList=${internalModuleList}): this._internalModuleListIsSet → ${this._internalModuleListIsSet}`);
         }
 
         /**
          * @param {string[]} transpiledModuleList
          */
         setTranspiledModuleList(transpiledModuleList) {
+			logger.info(`>>> Entering setTranspiledModuleList(transpiledModuleList=${transpiledModuleList})`);
             this._transpiledModuleList = transpiledModuleList;
+			logger.debug(`setTranspiledModuleList(transpiledModuleList=${transpiledModuleList}): this._transpiledModuleList → ${this._transpiledModuleList}`);
         }
 
         /**
@@ -201,10 +240,12 @@
          * @param {string} id
          */
         _get(id) {
+			logger.info(`>>> Entering _get(id=${id})`);
             if (id in this._definedMap) {
                 return this._definedMap[id];
             }
 
+			logger.info(`<<< Exiting _get(id=${id})`);
             return void 0;
         }
 
@@ -214,17 +255,21 @@
          * @param {*} value
          */
         _set(id, value) {
+			logger.info(`>>> Entering _set(id=${id},value=${value})`);
             this._definedMap[id] = value;
 
             if (id.slice(0, 4) === 'lib!') {
                 const libName = id.slice(4);
+				logger.debug(`_set(id=${id},value=${value}): libName → ${libName}`);
 
                 const libsData = this._libsConfig[libName];
 
                 if (libsData && libsData.exposeAs) {
                     const key = libsData.exposeAs;
+					logger.warn(`_set(id=${id},value=${value}): key → ${key}`);
 
                     window[key] = value;
+					logger.info(`<<< Exiting _set(id=${id},value=${value})`);
                 }
             }
         }
@@ -235,6 +280,7 @@
          * @return {string}
          */
         _idToPath(id) {
+			logger.info(`>>> Entering _idToPath(id=${id})`);
             if (id.indexOf(':') === -1) {
                 return 'client/lib/transpiled/src/' + id + '.js';
             }
@@ -246,7 +292,9 @@
             }
 
             const transpiled = this._transpiledModuleList.includes(mod);
+			logger.debug(`_idToPath(id=${id}): transpiled → ${transpiled}`);
             const internal = this._isModuleInternal(mod);
+			logger.debug(`_idToPath(id=${id}): internal → ${internal}`);
 
             if (transpiled) {
                 if (internal) {
@@ -260,6 +308,7 @@
                 return 'client/modules/' + mod + '/src/' + namePart + '.js';
             }
 
+			logger.info(`<<< Exiting _idToPath(id=${id})`);
             return 'client/custom/modules/' + mod + '/src/' + namePart + '.js';
         }
 
@@ -269,6 +318,7 @@
          * @param {*} value
          */
         _executeLoadCallback(id, value) {
+			logger.info(`>>> Entering _executeLoadCallback(id=${id},value=${value})`);
             if (!(id in this._loadCallbacks)) {
                 return;
             }
@@ -276,6 +326,7 @@
             this._loadCallbacks[id].forEach(callback => callback(value));
 
             delete this._loadCallbacks[id];
+			logger.info(`<<< Exiting _executeLoadCallback(id=${id},value=${value})`);
         }
 
         /**
@@ -287,6 +338,7 @@
          *   passed as parameters. Should return a value to define the module.
          */
         define(id, dependencyIds, callback) {
+			logger.info(`>>> Entering define(id=${id},dependencyIds=${dependencyIds},callback=${callback})`);
             if (id) {
                 id = this._normalizeId(id);
             }
@@ -303,9 +355,12 @@
                 id = this._contextId;
             }
 
+			logger.debug(`define(id=${id},dependencyIds=${dependencyIds},callback=${callback}): id → ${id}`);
             this._contextId = null;
 
+			logger.debug(`define(id=${id},dependencyIds=${dependencyIds},callback=${callback}): this._contextId → ${this._contextId}`);
             const existing = this._get(id);
+			logger.debug(`define(id=${id},dependencyIds=${dependencyIds},callback=${callback}): existing → ${existing}`);
 
             if (typeof existing !== 'undefined') {
                 return;
@@ -318,11 +373,13 @@
             }
 
             const indexOfExports = dependencyIds.indexOf('exports');
+			logger.debug(`define(id=${id},dependencyIds=${dependencyIds},callback=${callback}): indexOfExports → ${indexOfExports}`);
 
             if (Array.isArray(dependencyIds)) {
                 dependencyIds = dependencyIds.map(depId => this._normalizeIdPath(depId, id));
             }
 
+			logger.debug(`define(id=${id},dependencyIds=${dependencyIds},callback=${callback}): dependencyIds → ${dependencyIds}`);
             this.require(dependencyIds, (...args) => {
                 this._defineProceed(callback, id, args, indexOfExports);
             });
@@ -336,6 +393,7 @@
          * @param {number} indexOfExports
          */
         _defineProceed(callback, id, args, indexOfExports) {
+			logger.info(`>>> Entering _defineProceed(callback=${callback},id=${id},args=${args},indexOfExports=${indexOfExports})`);
             let value = callback.apply(root, args);
 
             if (typeof value === 'undefined' && indexOfExports === -1 && id) {
@@ -358,6 +416,7 @@
 
             this._set(id, value);
             this._executeLoadCallback(id, value);
+			logger.info(`<<< Exiting _defineProceed(callback=${callback},id=${id},args=${args},indexOfExports=${indexOfExports})`);
         }
 
         /**
@@ -368,14 +427,17 @@
          * @param {Function|null} [errorCallback] An error callback.
          */
         require(id, callback, errorCallback) {
+			logger.info(`>>> Entering require(id=${id},callback=${callback},errorCallback=${errorCallback})`);
             let list;
 
             if (Object.prototype.toString.call(id) === '[object Array]') {
                 list = id;
 
+				logger.debug(`require(id=${id},callback=${callback},errorCallback=${errorCallback}): list → ${list}`);
                 list.forEach((item, i) => {
                     list[i] = this._normalizeId(item);
                 });
+				logger.info(`<<< Exiting require(id=${id},callback=${callback},errorCallback=${errorCallback})`);
             }
             else if (id) {
                 id = this._normalizeId(id);
@@ -416,6 +478,8 @@
                     });
                 });
 
+				logger.info(`>>> Entering _load(id=${id},callback=${callback},errorCallback=${errorCallback})`);
+				logger.info(`<<< Exiting _load(id=${id},callback=${callback},errorCallback=${errorCallback})`);
                 return;
             }
 
@@ -426,10 +490,12 @@
          * @private
          */
         _convertCamelCaseToHyphen(string) {
+			logger.info(`>>> Entering _convertCamelCaseToHyphen(string=${string})`);
             if (string === null) {
                 return string;
             }
 
+			logger.info(`<<< Exiting _convertCamelCaseToHyphen(string=${string})`);
             return string.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
         }
 
@@ -439,6 +505,7 @@
          * @private
          */
         _normalizeIdPath(id, subjectId) {
+			logger.info(`>>> Entering _normalizeIdPath(id=${id},subjectId=${subjectId})`);
             if (id.charAt(0) !== '.') {
                 return id;
             }
@@ -448,14 +515,17 @@
             }
 
             let outputPath = id;
+			logger.debug(`_normalizeIdPath(id=${id},subjectId=${subjectId}): outputPath → ${outputPath}`);
 
             const dirParts = subjectId.split('/').slice(0, -1);
+			logger.debug(`_normalizeIdPath(id=${id},subjectId=${subjectId}): dirParts → ${dirParts}`);
 
             if (id.slice(0, 2) === './') {
                 outputPath = dirParts.join('/') + '/' + id.slice(2);
             }
 
             const parts = outputPath.split('/');
+			logger.debug(`_normalizeIdPath(id=${id},subjectId=${subjectId}): parts → ${parts}`);
 
             let up = 0;
 
@@ -477,6 +547,7 @@
                 outputPath = dirParts.slice(0, -up).join('/') + '/' + outputPath.slice(3 * up);
             }
 
+			logger.info(`<<< Exiting _normalizeIdPath(id=${id},subjectId=${subjectId})`);
             return outputPath;
         }
 
@@ -486,12 +557,14 @@
          * @return {string}
          */
         _restoreId(id) {
+			logger.info(`>>> Entering _restoreId(id=${id})`);
             if (!id.includes(':')) {
                 return id;
             }
 
             const [mod, part] = id.split(':');
 
+			logger.info(`<<< Exiting _restoreId(id=${id})`);
             return `modules/${mod}/${part}`;
         }
 
@@ -501,6 +574,7 @@
          * @return {string}
          */
         _normalizeId(id) {
+			logger.info(`>>> Entering _normalizeId(id=${id})`);
             if (id in this._aliasMap) {
                 id = this._aliasMap[id];
             }
@@ -537,6 +611,7 @@
                 }
             }
 
+			logger.info(`<<< Exiting _normalizeId(id=${id})`);
             return id;
         }
 
@@ -546,11 +621,13 @@
          * @param {function(*)} callback
          */
         _addLoadCallback(id, callback) {
+			logger.info(`>>> Entering _addLoadCallback(id=${id},callback=${callback})`);
             if (!(id in this._loadCallbacks)) {
                 this._loadCallbacks[id] = [];
             }
 
             this._loadCallbacks[id].push(callback);
+			logger.info(`<<< Exiting _addLoadCallback(id=${id},callback=${callback})`);
         }
 
         /**
@@ -666,6 +743,8 @@
                         callback(value);
                     });
 
+					logger.info(`>>> Entering _requireBundle(name=${name})`);
+					logger.info(`<<< Exiting _requireBundle(name=${name})`);
                     return;
                 }
 
@@ -765,6 +844,8 @@
                     console.warn(`Could not obtain ${id}.`);
                 }, errorCallback);
 
+				logger.info(`>>> Entering _addScript(url=${url},callback=${callback},errorCallback=${errorCallback})`);
+				logger.info(`<<< Exiting _addScript(url=${url},callback=${callback},errorCallback=${errorCallback})`);
                 return;
             }
 
@@ -855,6 +936,7 @@
          * @return {Promise}
          */
         _addBundle(name) {
+			logger.info(`>>> Entering _addBundle(name=${name})`);
             let src = this._bundleFileMap[name];
 
             if (!src) {
@@ -870,8 +952,10 @@
             src = this._basePath + src;
 
             const script = document.createElement('script');
+			logger.debug(`_addBundle(name=${name}): script.async → ${script.async}`);
 
             script.src = src;
+			logger.debug(`_addBundle(name=${name}): script.src → ${script.src}`);
             script.async = true;
 
             script.addEventListener('error', event => {
@@ -883,6 +967,7 @@
 
                 script.addEventListener('load', () => resolve());
             });
+			logger.info(`<<< Exiting _addBundle(name=${name})`);
         }
 
         /**
@@ -890,6 +975,7 @@
          * @return {*}
          */
         _fetchObject(exportsTo, exportsAs) {
+			logger.info(`>>> Entering _fetchObject(exportsTo=${exportsTo},exportsAs=${exportsAs})`);
             let from = root;
 
             if (exportsTo === 'window') {
@@ -909,6 +995,7 @@
                 return from[exportsAs];
             }
 
+			logger.info(`<<< Exiting _fetchObject(exportsTo=${exportsTo},exportsAs=${exportsAs})`);
             return void 0;
         }
 
@@ -917,12 +1004,15 @@
          * @param {Loader~dto} dto
          */
         _processRequest(dto) {
+			logger.info(`>>> Entering _processRequest(dto=${dto})`);
             const url = dto.url;
             const errorCallback = dto.errorCallback;
+			const _start__processRequest_919 = Date.now();
             const path = dto.path;
             const useCache = dto.useCache;
 
             const urlObj = new URL(this._baseUrl + url);
+			logger.debug(`_processRequest(dto=${dto}): urlObj → ${urlObj}`);
 
             if (!useCache) {
                 urlObj.searchParams.append('_', Date.now().toString())
@@ -950,11 +1040,14 @@
                 })
                 .catch(() => {
                     if (typeof errorCallback === 'function') {
+						logger.error(`Exception in _processRequest(dto=${dto}): (no error binding)`);
                         errorCallback();
 
+						logger.debug(`_processRequest(dto=${dto}): API call took ${Date.now() - _start__processRequest_919} ms`);
                         return;
                     }
 
+				logger.info(`<<< Exiting _processRequest(dto=${dto})`);
                     throw new Error(`Could not fetch asset '${path}'.`);
                 });
         }
@@ -965,14 +1058,17 @@
          * @param {string} text
          */
         _handleResponseText(dto, text) {
+			logger.info(`>>> Entering _handleResponseText(dto=${dto},text=${text})`);
             const id = dto.id;
             const callback = dto.callback;
+			logger.debug(`_handleResponseText(dto=${dto},text=${text}): id → ${id}`);
 
             this._addLoadCallback(id, callback);
 
             this._dataLoaded[id] = text;
 
             this._executeLoadCallback(id, text);
+			logger.info(`<<< Exiting _handleResponseText(dto=${dto},text=${text})`);
         }
 
         /**
@@ -980,6 +1076,7 @@
          * @internal
          */
         addLibsConfig(data) {
+			logger.info(`>>> Entering addLibsConfig(data=${data})`);
             if (this._addLibsConfigCallCount === this._addLibsConfigCallMaxCount) {
                 throw new Error("Not allowed to call addLibsConfig.");
             }
@@ -987,23 +1084,28 @@
             this._addLibsConfigCallCount++;
 
             this._libsConfig = {...this._libsConfig, ...data};
+			logger.debug(`addLibsConfig(data=${data}): this._libsConfig → ${this._libsConfig}`);
         }
 
         /**
          * @param {Object.<string, string>} map
          */
         setAliasMap(map) {
+			logger.info(`>>> Entering setAliasMap(map=${map})`);
             this._aliasMap = map;
+			logger.debug(`setAliasMap(map=${map}): this._aliasMap → ${this._aliasMap}`);
         }
 
         /**
          * @private
          */
         _isModuleInternal(moduleName) {
+			logger.info(`>>> Entering _isModuleInternal(moduleName=${moduleName})`);
             if (!(moduleName in this._internalModuleMap)) {
                 this._internalModuleMap[moduleName] = this._internalModuleList.indexOf(moduleName) !== -1;
             }
 
+			logger.info(`<<< Exiting _isModuleInternal(moduleName=${moduleName})`);
             return this._internalModuleMap[moduleName];
         }
 
@@ -1013,7 +1115,9 @@
          * @internal
          */
         mapBundleFile(name, file) {
+			logger.info(`>>> Entering mapBundleFile(name=${name},file=${file})`);
             this._bundleFileMap[name] = file;
+			logger.info(`<<< Exiting mapBundleFile(name=${name},file=${file})`);
         }
 
         /**
@@ -1022,7 +1126,9 @@
          * @internal
          */
         mapBundleDependencies(name, list) {
+			logger.info(`>>> Entering mapBundleDependencies(name=${name},list=${list})`);
             this._bundleDependenciesMap[name] = list;
+			logger.info(`<<< Exiting mapBundleDependencies(name=${name},list=${list})`);
         }
 
         /**
@@ -1038,7 +1144,9 @@
          * @internal
          */
         setContextId(id) {
+			logger.info(`>>> Entering setContextId(id=${id})`);
             this._contextId = id;
+			logger.debug(`setContextId(id=${id}): this._contextId → ${this._contextId}`);
         }
 
         /**
@@ -1048,6 +1156,7 @@
          * @returns {Promise<*>}
          */
         requirePromise(id) {
+			logger.info(`>>> Entering requirePromise(id=${id})`);
             return new Promise((resolve, reject) => {
                 this.require(
                     id,
@@ -1055,6 +1164,7 @@
                     () => reject()
                 );
             });
+			logger.info(`<<< Exiting requirePromise(id=${id})`);
         }
     }
 
@@ -1113,6 +1223,7 @@
          */
         define: function (id, dependencyIds, callback) {
             loader.define(id, dependencyIds, callback);
+			logger.info(`<<< Exiting define(id=${id},dependencyIds=${dependencyIds},callback=${callback})`);
         },
 
         /**
@@ -1190,11 +1301,14 @@
      * @deprecated Use `Espo.loader.require` instead.
      */
     root.require = Espo.require = function (id, callback, context, errorCallback) {
+		logger.info(`>>> Entering require(id=${id},callback=${callback},context=${context},errorCallback=${errorCallback})`);
         if (context) {
             callback = callback.bind(context);
         }
 
+		logger.debug(`require(id=${id},callback=${callback},context=${context},errorCallback=${errorCallback}): callback → ${callback}`);
         loader.require(id, callback, errorCallback);
+		logger.info(`<<< Exiting require(id=${id},callback=${callback},context=${context},errorCallback=${errorCallback})`);
     };
 
     /**
@@ -1212,8 +1326,10 @@
      * @param {Loader~requireCallback} [arg3] A callback with resolved dependencies.
      */
     root.define = Espo.define = function (arg1, arg2, arg3) {
+		logger.info(`>>> Entering define(arg1=${arg1},arg2=${arg2},arg3=${arg3})`);
         let id = null;
         let depIds = null;
+		logger.debug(`define(arg1=${arg1},arg2=${arg2},arg3=${arg3}): id → ${id}`);
         let callback;
 
         if (typeof arg1 === 'function') {
@@ -1233,6 +1349,7 @@
             callback = arg3;
         }
 
+		logger.debug(`define(arg1=${arg1},arg2=${arg2},arg3=${arg3}): callback → ${callback}`);
         loader.define(id, depIds, callback);
     };
 

@@ -27,14 +27,17 @@
  ************************************************************************/
 
 import Acl from 'acl';
+const logger = console;
 
 class PreferencesAcl extends Acl {
 
     checkIsOwner(model) {
+		logger.info(`>>> Entering checkIsOwner(model=${model})`);
         if (this.getUser().id === model.id) {
             return true;
         }
 
+		logger.info(`<<< Exiting checkIsOwner(model=${model})`);
         return false;
     }
 }

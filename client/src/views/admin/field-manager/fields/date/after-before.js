@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 export default class extends VarcharFieldView {
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         super.setupOptions();
 
         if (!this.options.scope) {
@@ -44,6 +46,7 @@ export default class extends VarcharFieldView {
             }
         );
 
+		logger.debug(`setupOptions(): list → ${list}`);
         if (this.model.get('name')) {
             list = list.filter(item => {
                 return item !== this.model.get('name');
@@ -51,5 +54,6 @@ export default class extends VarcharFieldView {
         }
 
         this.params.options = list;
+		logger.info('<<< Exiting setupOptions()');
     }
 }

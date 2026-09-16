@@ -32,6 +32,7 @@ import AttachmentInsertSourceFromHelper from 'helpers/misc/attachment-insert-fro
 import {BaseViewSchema, FieldValidator} from 'views/fields/base';
 import View from 'view';
 import Model from 'model';
+const logger = console;
 
 export interface FileParams extends LinkParams {
     /**
@@ -130,6 +131,7 @@ class FileFieldView<
     private $attachment: JQuery
 
     protected data(): Record<string, any> {
+		logger.info('>>> Entering data()');
         const data = {
             ...super.data(),
             id: this.model.get(this.idName),
@@ -147,18 +149,22 @@ class FileFieldView<
     }
 
     showValidationMessage(msg: string, selector: string, view?: View) {
+		logger.info(`>>> Entering showValidationMessage(msg=${msg},selector=${selector},view=${view})`);
         const $label = this.$el.find('label');
 
         const title = $label.attr('title');
+		logger.debug(`showValidationMessage(msg=${msg},selector=${selector},view=${view}): title → ${title}`);
 
         $label.attr('title', '');
 
         super.showValidationMessage(msg, selector, view);
 
         $label.attr('title', title);
+		logger.info(`<<< Exiting showValidationMessage(msg=${msg},selector=${selector},view=${view})`);
     }
 
     validateRequired(): boolean {
+		logger.info('>>> Entering validateRequired()');
         if (!this.isRequired()) {
             return false;
         }
@@ -167,6 +173,7 @@ class FileFieldView<
             const msg = this.translate('fieldIsRequired', 'messages')
                 .replace('{field}', this.getLabelText());
 
+			logger.debug(`validateRequired(): msg → ${msg}`);
             let $target: any;
 
             if (this.isUploading) {
@@ -180,26 +187,31 @@ class FileFieldView<
             return true;
         }
 
+		logger.info('<<< Exiting validateRequired()');
         return false;
     }
 
     // noinspection JSUnusedGlobalSymbols
     validateReady(): boolean {
+		logger.info('>>> Entering validateReady()');
         if (this.isUploading) {
             const $target = this.$el.find('.gray-box');
 
             const msg = this.translate('fieldIsUploading', 'messages')
                 .replace('{field}', this.getLabelText());
 
+			logger.debug(`validateReady(): msg → ${msg}`);
             this.showValidationMessage(msg, $target);
 
             return true;
         }
 
+		logger.info('<<< Exiting validateReady()');
         return false;
     }
 
     protected setup() {
+		logger.info('>>> Entering setup()');
         this.addHandler('click', 'a.remove-attachment', (_e, target) => this.removeAttachmentHandler(target));
         this.addHandler('change', 'input.file', (_e, target) => this.handeInputChange(target as HTMLInputElement));
         this.addActionHandler('showImagePreview', (e) => this.showPreviewHandler(e))
@@ -208,15 +220,21 @@ class FileFieldView<
 
         this.nameName = this.name + 'Name';
         this.idName = this.name + 'Id';
+		logger.debug(`setup(): this.nameName → ${this.nameName}`);
         this.typeName = this.name + 'Type';
         this.foreignScope = 'Attachment';
+		logger.debug(`setup(): this.idName → ${this.idName}`);
 
         this.previewSize = this.options.previewSize || this.params.previewSize || this.previewSize;
+		logger.debug(`setup(): this.typeName → ${this.typeName}`);
 
         this.previewTypeList = this.getMetadata().get(['app', 'image', 'previewFileTypeList']) || [];
+		logger.debug(`setup(): this.foreignScope → ${this.foreignScope}`);
         this.imageSizes = this.getMetadata().get(['app', 'image', 'sizes']) || {};
 
+		logger.debug(`setup(): this.previewSize → ${this.previewSize}`);
         const sourceDefs = this.getMetadata().get(['clientDefs', 'Attachment', 'sourceDefs']) || {};
+		logger.debug(`setup(): sourceDefs → ${sourceDefs}`);
 
         this.sourceList = Espo.Utils.clone(this.params.sourceList || []);
 
@@ -242,6 +260,7 @@ class FileFieldView<
 
                 if (defs.configCheck) {
                     const arr = defs.configCheck.split('.');
+					logger.debug(`setup(): arr → ${arr}`);
 
                     if (!this.getConfig().getByPath(arr)) {
                         return false;
@@ -255,10 +274,12 @@ class FileFieldView<
             this.showPreview = this.params.showPreview as boolean;
         }
 
+		logger.debug(`setup(): this.showPreview → ${this.showPreview}`);
         if ('accept' in this.params) {
             this.accept = this.params.accept as string[];
         }
 
+		logger.debug(`setup(): this.accept → ${this.accept}`);
         if (this.accept && this.accept.length) {
             this.acceptAttribute = this.accept.join(', ');
         }
@@ -272,19 +293,25 @@ class FileFieldView<
         this.on('inline-edit-off', () => {
             this.isUploading = false;
         });
+		logger.info('<<< Exiting setup()');
     }
 
     private keydownAttachFileLabelHandler(e: Event) {
+		logger.info(`>>> Entering keydownAttachFileLabelHandler(e=${e})`);
         const key = Espo.Utils.getKeyFromKeyEvent(e as KeyboardEvent);
 
+		logger.warn(`keydownAttachFileLabelHandler(e=${e}): key → ${key}`);
         if (key === 'Enter') {
             const input = this.element.querySelector<HTMLInputElement>('input.file');
+			logger.debug(`keydownAttachFileLabelHandler(e=${e}): input → ${input}`);
 
             input?.click();
+			logger.info(`<<< Exiting keydownAttachFileLabelHandler(e=${e})`);
         }
     }
 
     private showPreviewHandler(e: MouseEvent) {
+		logger.info(`>>> Entering showPreviewHandler(e=${e})`);
         e.preventDefault();
 
         const id = this.model.get(this.idName);
@@ -296,9 +323,11 @@ class FileFieldView<
         }).then(view => {
             view.render();
         });
+		logger.info(`<<< Exiting showPreviewHandler(e=${e})`);
     }
 
     private handeInputChange(input: HTMLInputElement) {
+		logger.info(`>>> Entering handeInputChange(input=${input})`);
         const files = input.files;
 
         if (!files?.length) {
@@ -308,6 +337,7 @@ class FileFieldView<
         this.uploadFile(files[0]);
 
         input.value = '';
+		logger.debug(`handeInputChange(input=${input}): input.value → ${input.value}`);
 
         // @todo Test.
         // @todo The same in multiple.
@@ -315,9 +345,11 @@ class FileFieldView<
         // Note: Event listeners are not cloned.
         const newInput = input.cloneNode(true);
         input.replaceWith(newInput);
+		logger.debug(`handeInputChange(input=${input}): newInput → ${newInput}`);
     }
 
     private removeAttachmentHandler(target: HTMLElement) {
+		logger.info(`>>> Entering removeAttachmentHandler(target=${target})`);
         const div = target.parentElement;
 
         this.deleteAttachment();
@@ -325,21 +357,27 @@ class FileFieldView<
         div?.parentElement?.remove();
 
         const input = this.element.querySelector<HTMLInputElement>('input.file');
+		logger.debug(`removeAttachmentHandler(target=${target}): input → ${input}`);
+		logger.debug(`removeAttachmentHandler(target=${target}): input.value → ${input.value}`);
 
         if (input) {
             input.value = '';
         }
 
         setTimeout(() => this.focusOnUploadButton(), 10);
+		logger.info(`<<< Exiting removeAttachmentHandler(target=${target})`);
     }
 
     protected afterRender() {
+		logger.info('>>> Entering afterRender()');
         if (this.mode === this.MODE_EDIT) {
             this.$attachment = this.$el.find('div.attachment');
 
             const name = this.model.get(this.nameName);
+			logger.debug(`afterRender(): name → ${name}`);
             const type = this.model.get(this.typeName) || this.defaultType;
             const id = this.model.get(this.idName);
+			logger.debug(`afterRender(): id → ${id}`);
 
             if (id) {
                 this.addAttachmentBox(name, type, id);
@@ -375,6 +413,7 @@ class FileFieldView<
 
         if (this.mode === this.MODE_SEARCH) {
             const type = this.$el.find('select.search-type').val();
+			logger.debug(`afterRender(): type → ${type}`);
 
             this.handleSearchType(type);
         }
@@ -384,43 +423,55 @@ class FileFieldView<
                 this.handleResize();
                 this.resizeIsBeingListened = true;
 
+				logger.debug(`afterRender(): this.resizeIsBeingListened → ${this.resizeIsBeingListened}`);
                 $(window).on('resize.' + this.cid, () => {
                     this.handleResize();
                 });
+				logger.info('<<< Exiting afterRender()');
             }
         }
     }
 
     focusOnInlineEdit() {
+		logger.info('>>> Entering focusOnInlineEdit()');
         this.focusOnUploadButton();
+		logger.info('<<< Exiting focusOnInlineEdit()');
     }
 
     focusOnUploadButton() {
+		logger.info('>>> Entering focusOnUploadButton()');
         const $element = this.$el.find('.attach-file-label');
 
         if ($element.length) {
             $element.focus();
+			logger.info('<<< Exiting focusOnUploadButton()');
         }
     }
 
     handleResize() {
+		logger.info('>>> Entering handleResize()');
         const width = this.$el.width();
 
+		logger.debug(`handleResize(): width → ${width}`);
         this.$el.find('img.image-preview').css('maxWidth', width + 'px');
+		logger.info('<<< Exiting handleResize()');
     }
 
     protected getDetailPreview(name: string, type: string, id: string): string {
+		logger.info(`>>> Entering getDetailPreview(name=${name},type=${type},id=${id})`);
         if (!this.previewTypeList.includes(type)) {
             return name;
         }
 
         let previewSize = this.previewSize;
+		logger.debug(`getDetailPreview(name=${name},type=${type},id=${id}): previewSize → ${previewSize}`);
 
         if (this.isListMode()) {
             previewSize = this.params.listPreviewSize || 'small';
         }
 
         const src = this.getBasePath() + '?entryPoint=image&size=' + previewSize + '&id=' + id;
+		logger.debug(`getDetailPreview(name=${name},type=${type},id=${id}): src → ${src}`);
 
         let maxHeight: number | string = (this.imageSizes[previewSize] || {})[1];
 
@@ -448,6 +499,7 @@ class FileFieldView<
                 ?.outerHTML as string;
         }
 
+		logger.info(`<<< Exiting getDetailPreview(name=${name},type=${type},id=${id})`);
         return $('<a>')
             .attr('data-action', 'showImagePreview')
             .attr('data-id', id)
@@ -459,11 +511,13 @@ class FileFieldView<
     }
 
     protected getEditPreview(name: string, type: string, id: string): string | null {
+		logger.info(`>>> Entering getEditPreview(name=${name},type=${type},id=${id})`);
         if (!this.previewTypeList.includes(type)) {
             return null;
         }
 
         // noinspection HtmlRequiredAltAttribute,RequiredAttributes
+		logger.info(`<<< Exiting getEditPreview(name=${name},type=${type},id=${id})`);
         return $('<img>')
             .attr('src', this.getImageUrl(id, 'small'))
             .attr('title', name)
@@ -478,13 +532,17 @@ class FileFieldView<
     }
 
     protected getValueForDisplay(): any {
+		logger.info('>>> Entering getValueForDisplay()');
         if (! (this.isDetailMode() || this.isListMode())) {
             return '';
         }
 
         const name = this.model.get(this.nameName);
+		logger.debug(`getValueForDisplay(): name → ${name}`);
         const type = this.model.get(this.typeName) || this.defaultType;
+		logger.debug(`getValueForDisplay(): type → ${type}`);
         const id = this.model.get(this.idName);
+		logger.debug(`getValueForDisplay(): id → ${id}`);
 
         if (!id) {
             return false;
@@ -525,21 +583,27 @@ class FileFieldView<
         }
 
         const container = document.createElement('div');
+		logger.debug(`getValueForDisplay(): container → ${container}`);
         container.classList.add('attachment-block');
 
         container.append(
             (() => {
                 const span = document.createElement('span');
+				logger.debug(`getValueForDisplay(): span → ${span}`);
                 span.classList.add('fas', 'fa-paperclip', 'text-soft', 'small');
 
                 return span;
             })(),
             (() => {
                 const a = document.createElement('a');
+				logger.debug(`getValueForDisplay(): a → ${a}`);
+				logger.debug(`getValueForDisplay(): a.textContent → ${a.textContent}`);
                 a.target = '_blank';
+				logger.debug(`getValueForDisplay(): a.target → ${a.target}`);
                 a.textContent = name;
                 a.href = this.getDownloadUrl(id);
 
+		logger.info('<<< Exiting getValueForDisplay()');
                 return a;
             })(),
         );
@@ -548,8 +612,10 @@ class FileFieldView<
     }
 
     protected getImageUrl(id: string, size?: string): string {
+		logger.info(`>>> Entering getImageUrl(id=${id},size=${size})`);
         let url = this.getBasePath() + '?entryPoint=image&id=' + id;
 
+		logger.debug(`getImageUrl(id=${id},size=${size}): url → ${url}`);
         if (size) {
             url += '&size=' + size;
         }
@@ -558,22 +624,28 @@ class FileFieldView<
             url += '&portalId=' + this.getUser().get('portalId');
         }
 
+		logger.info(`<<< Exiting getImageUrl(id=${id},size=${size})`);
         return url;
     }
 
     protected getDownloadUrl(id: string): string {
+		logger.info(`>>> Entering getDownloadUrl(id=${id})`);
         let url = `${this.getBasePath()}?entryPoint=download&id=${id}`;
 
+		logger.debug(`getDownloadUrl(id=${id}): url → ${url}`);
         if (this.getUser().get('portalId')) {
             url += '&portalId=' + this.getUser().get('portalId');
         }
 
+		logger.info(`<<< Exiting getDownloadUrl(id=${id})`);
         return url;
     }
 
     private deleteAttachment() {
+		logger.info('>>> Entering deleteAttachment()');
         const id = this.model.get(this.idName);
 
+		logger.debug(`deleteAttachment(): id → ${id}`);
         const o = {} as any;
 
         o[this.idName] = null;
@@ -591,23 +663,30 @@ class FileFieldView<
             attachment.id = id;
             attachment.destroy();
         });
+		logger.info('<<< Exiting deleteAttachment()');
     }
 
     protected setAttachment(attachment: Model, ui?: boolean) {
+		logger.info(`>>> Entering setAttachment(attachment=${attachment},ui=${ui})`);
         const attributes = {} as Record<string, any>;
 
         attributes[this.idName] = attachment.id;
         attributes[this.nameName] = attachment.get('name');
 
         this.model.setMultiple(attributes, {ui: ui});
+		logger.info(`<<< Exiting setAttachment(attachment=${attachment},ui=${ui})`);
     }
 
     protected getMaxFileSize(): number {
+		logger.info('>>> Entering getMaxFileSize()');
         let maxFileSize = this.params.maxFileSize || 0;
 
         const noChunk = !this.getConfig().get('attachmentUploadChunkSize');
+		logger.debug(`getMaxFileSize(): noChunk → ${noChunk}`);
         const attachmentUploadMaxSize = this.getConfig().get('attachmentUploadMaxSize') || 0;
+		logger.debug(`getMaxFileSize(): attachmentUploadMaxSize → ${attachmentUploadMaxSize}`);
         const appMaxUploadSize = this.getHelper().getAppParam('maxUploadSize') || 0;
+		logger.debug(`getMaxFileSize(): appMaxUploadSize → ${appMaxUploadSize}`);
 
         if (!maxFileSize || maxFileSize > attachmentUploadMaxSize) {
             maxFileSize = attachmentUploadMaxSize;
@@ -617,15 +696,21 @@ class FileFieldView<
             maxFileSize = appMaxUploadSize;
         }
 
+		logger.debug(`getMaxFileSize(): maxFileSize → ${maxFileSize}`);
+		logger.info('<<< Exiting getMaxFileSize()');
         return maxFileSize;
     }
 
     protected uploadFile(file: File) {
+		logger.info(`>>> Entering uploadFile(file=${file})`);
         let isCanceled = false;
 
+		logger.debug(`uploadFile(file=${file}): isCanceled → ${isCanceled}`);
         let exceedsMaxFileSize = false;
+		logger.debug(`uploadFile(file=${file}): exceedsMaxFileSize → ${exceedsMaxFileSize}`);
 
         const maxFileSize = this.getMaxFileSize();
+		logger.debug(`uploadFile(file=${file}): maxFileSize → ${maxFileSize}`);
 
         if (maxFileSize && file.size > maxFileSize * 1024 * 1024) {
             exceedsMaxFileSize = true;
@@ -643,7 +728,9 @@ class FileFieldView<
 
         this.isUploading = true;
 
+		logger.debug(`uploadFile(file=${file}): this.isUploading → ${this.isUploading}`);
         const uploadHelper = new FileUpload();
+		logger.debug(`uploadFile(file=${file}): uploadHelper → ${uploadHelper}`);
 
         this.getModelFactory().create('Attachment').then(attachment => {
             const $attachmentBox = this.addAttachmentBox(file.name, file.type);
@@ -710,6 +797,7 @@ class FileFieldView<
                     })
                     .catch(() => {
                         if (mediator.isCanceled) {
+							logger.error(`Exception in uploadFile(file=${file}): (no error binding)`);
                             return;
                         }
 
@@ -725,10 +813,13 @@ class FileFieldView<
     }
 
     protected handleUploadingFile(file: File): Promise<File> {
+		logger.info(`>>> Entering handleUploadingFile(file=${file})`);
+		logger.info(`<<< Exiting handleUploadingFile(file=${file})`);
         return new Promise(resolve => resolve(file));
     }
 
     private getBoxPreviewHtml(name: string, type: string, id?: string) {
+		logger.info(`>>> Entering getBoxPreviewHtml(name=${name},type=${type},id=${id})`);
         const $text = $('<span>').text(name);
 
         if (!id) {
@@ -737,6 +828,7 @@ class FileFieldView<
 
         if (this.showPreview) {
             const html = this.getEditPreview(name, type, id);
+			logger.debug(`getBoxPreviewHtml(name=${name},type=${type},id=${id}): html → ${html}`);
 
             if (html) {
                 return html;
@@ -745,6 +837,8 @@ class FileFieldView<
 
         const url = this.getBasePath() + '?entryPoint=download&id=' + id;
 
+		logger.debug(`getBoxPreviewHtml(name=${name},type=${type},id=${id}): url → ${url}`);
+		logger.info(`<<< Exiting getBoxPreviewHtml(name=${name},type=${type},id=${id})`);
         return $('<a>')
             .attr('href', url)
             .attr('target', '_BLANK')
@@ -753,6 +847,7 @@ class FileFieldView<
     }
 
     private addAttachmentBox(name: string, type: string, id?: string): JQuery {
+		logger.info(`>>> Entering addAttachmentBox(name=${name},type=${type},id=${id})`);
         this.$attachment.empty();
 
         const $remove = $('<a>')
@@ -790,8 +885,10 @@ class FileFieldView<
 
         $att.on('ready', () => {
             const id = this.model.get(this.idName);
+			logger.debug(`addAttachmentBox(name=${name},type=${type},id=${id}): id → ${id}`);
 
             const previewHtml = this.getBoxPreviewHtml(name, type, id);
+			logger.debug(`addAttachmentBox(name=${name},type=${type},id=${id}): previewHtml → ${previewHtml}`);
 
             $att.find('.preview').html(previewHtml);
 
@@ -802,25 +899,32 @@ class FileFieldView<
             }
         });
 
+		logger.info(`<<< Exiting addAttachmentBox(name=${name},type=${type},id=${id})`);
         return $att;
     }
 
     private insertFromSource(source: string) {
+		logger.info(`>>> Entering insertFromSource(source=${source})`);
         const helper = new AttachmentInsertSourceFromHelper(this);
 
         helper.insert({
             source: source,
             onInsert: models => {
                 models.forEach(model => this.setAttachment(model));
+				logger.info(`<<< Exiting insertFromSource(source=${source})`);
             },
         });
     }
 
     fetch(): Record<string, unknown> {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_819 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_819} ms`);
         const data = {} as any;
 
         data[this.idName] = this.model.get(this.idName);
 
+		logger.info('<<< Exiting fetch()');
         return data;
     }
 }

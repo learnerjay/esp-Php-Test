@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 export default class extends View {
 
@@ -37,24 +38,29 @@ export default class extends View {
     FOLDER_DRAFTS = 'drafts'
 
     data() {
+		logger.info('>>> Entering data()');
         const data = {};
 
         data.selectedFolderId = this.selectedFolderId;
         data.showEditLink = this.options.showEditLink;
         data.scope = this.scope;
 
+		logger.info('<<< Exiting data()');
         return data;
     }
 
     actionSelectFolder(id) {
+		logger.info(`>>> Entering actionSelectFolder(id=${id})`);
         this.$el.find('li.selected').removeClass('selected');
 
         this.selectFolder(id);
 
         this.$el.find(`li[data-id="${id}"]`).addClass('selected');
+		logger.info(`<<< Exiting actionSelectFolder(id=${id})`);
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.addActionHandler('selectFolder', (e, target) => {
             e.preventDefault();
 
@@ -63,16 +69,20 @@ export default class extends View {
 
         this.scope = 'EmailFolder';
         this.selectedFolderId = this.options.selectedFolderId || this.FOLDER_ALL;
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.emailCollection = this.options.emailCollection;
 
+		logger.debug(`setup(): this.selectedFolderId → ${this.selectedFolderId}`);
         this.loadNotReadCounts();
 
+		logger.debug(`setup(): this.emailCollection → ${this.emailCollection}`);
         this.listenTo(this.emailCollection, 'sync', this.loadNotReadCounts);
         this.listenTo(this.emailCollection, 'folders-update', this.loadNotReadCounts);
 
         this.listenTo(this.emailCollection, 'all-marked-read', () => {
             this.countsData = this.countsData || {};
 
+			logger.debug(`setup(): this.countsData → ${this.countsData}`);
             for (const id in this.countsData) {
                 if (id === this.FOLDER_DRAFTS) {
                     continue;
@@ -100,6 +110,7 @@ export default class extends View {
 
         this.listenTo(this.emailCollection, 'model-removing', id => {
             const model = this.emailCollection.get(id);
+			logger.debug(`setup(): model → ${model}`);
 
             if (!model) {
                 return;
@@ -139,9 +150,11 @@ export default class extends View {
 
             this.manageModelRetrieving(model);
         });
+		logger.info('<<< Exiting setup()');
     }
 
     manageModelRemoving(model) {
+		logger.info(`>>> Entering manageModelRemoving(model=${model})`);
         if (model.get('status') === 'Draft') {
             this.decreaseNotReadCount(this.FOLDER_DRAFTS);
             this.renderCounts();
@@ -159,13 +172,16 @@ export default class extends View {
 
         let folderId = model.get('groupFolderId') ?
             ('group:' + model.get('groupFolderId')) :
+			logger.debug(`manageModelRemoving(model=${model}): folderId → ${folderId}`);
             (model.get('folderId') || this.FOLDER_INBOX);
 
         this.decreaseNotReadCount(folderId);
         this.renderCounts();
+		logger.info(`<<< Exiting manageModelRemoving(model=${model})`);
     }
 
     manageModelRetrieving(model) {
+		logger.info(`>>> Entering manageModelRetrieving(model=${model})`);
         if (!model.get('isUsers')) {
             return;
         }
@@ -176,19 +192,23 @@ export default class extends View {
 
         const folderId = model.get('groupFolderId') ?
             ('group:' + model.get('groupFolderId')) :
+			logger.debug(`manageModelRetrieving(model=${model}): folderId → ${folderId}`);
             (model.get('folderId') || this.FOLDER_INBOX);
 
         this.increaseNotReadCount(folderId);
         this.renderCounts();
+		logger.info(`<<< Exiting manageModelRetrieving(model=${model})`);
     }
 
     manageCountsDataAfterModelChanged(model) {
+		logger.info(`>>> Entering manageCountsDataAfterModelChanged(model=${model})`);
         if (!model.get('isUsers')) {
             return;
         }
 
         const folderId = model.get('groupFolderId') ?
             ('group:' + model.get('groupFolderId')) :
+			logger.debug(`manageCountsDataAfterModelChanged(model=${model}): folderId → ${folderId}`);
             (model.get('folderId') || this.FOLDER_INBOX);
 
         !model.get('isRead') ?
@@ -196,48 +216,61 @@ export default class extends View {
             this.decreaseNotReadCount(folderId);
 
         this.renderCounts();
+		logger.info(`<<< Exiting manageCountsDataAfterModelChanged(model=${model})`);
     }
 
     increaseNotReadCount(folderId) {
+		logger.info(`>>> Entering increaseNotReadCount(folderId=${folderId})`);
         this.countsData = this.countsData || {};
         this.countsData[folderId] = this.countsData[folderId] || 0;
         this.countsData[folderId]++;
+		logger.debug(`increaseNotReadCount(folderId=${folderId}): this.countsData → ${this.countsData}`);
     }
 
     decreaseNotReadCount(folderId) {
+		logger.info(`>>> Entering decreaseNotReadCount(folderId=${folderId})`);
         this.countsData = this.countsData || {};
 
         this.countsData[folderId] = this.countsData[folderId] || 0;
+		logger.debug(`decreaseNotReadCount(folderId=${folderId}): this.countsData → ${this.countsData}`);
 
         if (this.countsData[folderId]) {
             this.countsData[folderId]--;
+			logger.info(`<<< Exiting decreaseNotReadCount(folderId=${folderId})`);
         }
     }
 
     selectFolder(id) {
+		logger.info(`>>> Entering selectFolder(id=${id})`);
         this.emailCollection.reset();
         this.emailCollection.abortLastFetch();
 
         this.selectedFolderId = id;
         this.trigger('select', id);
+		logger.debug(`selectFolder(id=${id}): this.selectedFolderId → ${this.selectedFolderId}`);
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         if (this.countsData) {
             this.renderCounts();
+			logger.info('<<< Exiting afterRender()');
         }
     }
 
     loadNotReadCounts() {
+		logger.info('>>> Entering loadNotReadCounts()');
         if (this.countsIsBeingLoaded) {
             return;
         }
 
         this.countsIsBeingLoaded = true;
 
+		logger.debug(`loadNotReadCounts(): this.countsIsBeingLoaded → ${this.countsIsBeingLoaded}`);
         Espo.Ajax.getRequest('Email/inbox/notReadCounts').then(data => {
             this.countsData = data;
 
+			logger.debug(`loadNotReadCounts(): this.countsData → ${this.countsData}`);
             if (this.isRendered()) {
                 this.renderCounts();
                 this.countsIsBeingLoaded = false;
@@ -253,16 +286,19 @@ export default class extends View {
     }
 
     renderCounts() {
+		logger.info('>>> Entering renderCounts()');
         const data = this.countsData;
 
         for (const id in data) {
             let value = '';
+			logger.debug(`renderCounts(): value → ${value}`);
 
             if (data[id]) {
                 value = data[id].toString();
             }
 
             this.$el.find(`li a.count[data-id="${id}"]`).text(value);
+			logger.info('<<< Exiting renderCounts()');
         }
     }
 }

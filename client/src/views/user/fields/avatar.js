@@ -29,34 +29,43 @@
 import ImageFieldView from 'views/fields/image';
 import Model from 'model';
 import ColorpickerFieldView from 'views/fields/colorpicker';
+const logger = console;
 
 class UserAvatarFieldView extends ImageFieldView {
 
     getAttributeList() {
+		logger.info('>>> Entering getAttributeList()');
         if (this.isEditMode()) {
             return [...super.getAttributeList(), 'avatarColor'];
         }
 
+		logger.info('<<< Exiting getAttributeList()');
         return [];
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.on('after:inline-save', () => {
             this.suspendCache = true;
 
+			logger.debug(`setup(): this.suspendCache → ${this.suspendCache}`);
             this.reRender();
         });
 
         this.setupSub();
+		logger.info('<<< Exiting setup()');
     }
 
     setupSub() {
+		logger.info('>>> Entering setupSub()');
         this.subModel = new Model();
 
         const syncModels = () => {
+			logger.info('>>> Entering syncModels()');
             this.subModel.set({color: this.model.attributes.avatarColor});
+			logger.info('<<< Exiting syncModels()');
         };
 
         syncModels();
@@ -70,11 +79,13 @@ class UserAvatarFieldView extends ImageFieldView {
         this.listenTo(this.subModel, 'change', (m, o) => {
             if (o.ui) {
                 this.trigger('change');
+				logger.info('<<< Exiting setupSub()');
             }
         });
     }
 
     onEditModeSet() {
+		logger.info('>>> Entering onEditModeSet()');
         if (!this.hasColor()) {
             return;
         }
@@ -86,14 +97,17 @@ class UserAvatarFieldView extends ImageFieldView {
             mode: 'edit',
         });
 
+		logger.info('<<< Exiting onEditModeSet()');
         return this.assignView('colorField', this.colorView, '[data-sub-field="color"]')
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.isEditMode()) {
             const colorEl = document.createElement('div');
+			logger.debug(`afterRender(): colorEl → ${colorEl}`);
             colorEl.setAttribute('data-sub-field', 'color');
             colorEl.classList.add('avatar-field-color');
 
@@ -104,20 +118,25 @@ class UserAvatarFieldView extends ImageFieldView {
                 this.colorView.render()
                     .then(() => {
                         const el = this.colorView.element.querySelector('input');
+						logger.debug(`afterRender(): el → ${el}`);
 
                         el.placeholder = this.translate('avatarColor', 'fields', 'User');
                     });
+					logger.info('<<< Exiting afterRender()');
             }
         }
     }
 
     hasColor() {
+		logger.info('>>> Entering hasColor()');
         if (this.recordHelper && this.recordHelper.getFieldStateParam('avatarColor', 'readOnly')) {
             return false;
         }
 
         const userType = this.model.get('type');
+		logger.debug(`hasColor(): userType → ${userType}`);
 
+		logger.info('<<< Exiting hasColor()');
         return [
             'regular',
             'admin',
@@ -126,11 +145,14 @@ class UserAvatarFieldView extends ImageFieldView {
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
         if (!this.hasColor()) {
+			const _start_fetch_128 = Date.now();
             return super.fetch();
         }
 
         // noinspection JSValidateTypes
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_128} ms`);
         return {
             ...super.fetch(),
             avatarColor: this.subModel.attributes.color,
@@ -143,12 +165,15 @@ class UserAvatarFieldView extends ImageFieldView {
      * @return {Promise<unknown>}
      */
     handleUploadingFile(file) {
+		logger.info(`>>> Entering handleUploadingFile(file=${file})`);
         return new Promise((resolve, reject) => {
             const fileReader = new FileReader();
 
             fileReader.onload = (e) => {
+				logger.debug(`handleUploadingFile(file=${file}): fileReader → ${fileReader}`);
                 this.createView('crop', 'views/modals/image-crop', {contents: e.target.result})
                     .then(view => {
+					logger.info(`<<< Exiting handleUploadingFile(file=${file})`);
                         view.render();
 
                         let cropped = false;
@@ -167,6 +192,7 @@ class UserAvatarFieldView extends ImageFieldView {
                             }, 10);
                         });
 
+						logger.debug(`handleUploadingFile(file=${file}): API call took ${Date.now() - _start_handleUploadingFile_145} ms`);
                         this.listenToOnce(view, 'remove', () => {
                             if (!cropped) {
                                 setTimeout(() => this.render(), 10);
@@ -184,14 +210,18 @@ class UserAvatarFieldView extends ImageFieldView {
     }
 
     getValueForDisplay() {
+		logger.info('>>> Entering getValueForDisplay()');
         if (!this.isReadMode()) {
             return '';
         }
 
         const id = this.model.get(this.idName);
+		logger.debug(`getValueForDisplay(): id → ${id}`);
         const userId = this.model.id;
+		logger.debug(`getValueForDisplay(): userId → ${userId}`);
 
         let t = this.cacheTimestamp = this.cacheTimestamp || Date.now();
+		logger.debug(`getValueForDisplay(): t → ${t}`);
 
         if (this.suspendCache) {
             t = Date.now();
@@ -216,6 +246,7 @@ class UserAvatarFieldView extends ImageFieldView {
             }
 
             const src = `${this.getBasePath()}?entryPoint=avatar&size=${this.previewSize}&id=${userId}&t=${t}`;
+			logger.debug(`getValueForDisplay(): src → ${src}`);
 
             $img
                 .attr('width', '16')
@@ -229,6 +260,7 @@ class UserAvatarFieldView extends ImageFieldView {
                 .outerHTML;
         }
 
+		logger.info('<<< Exiting getValueForDisplay()');
         return $('<a>')
             .attr('data-id', id)
             .attr('data-action', 'showImagePreview')

@@ -27,15 +27,19 @@
  ************************************************************************/
 
 import DynamicLogicConditionsStringItemBaseView from 'views/admin/dynamic-logic/conditions-string/item-base';
+const logger = console;
 
 export default class extends DynamicLogicConditionsStringItemBaseView {
 
     template = 'admin/dynamic-logic/conditions-string/item-base'
 
     createValueFieldView() {
+		logger.info('>>> Entering createValueFieldView()');
         const key = this.getValueViewKey();
 
+		logger.warn(`createValueFieldView(): key → ${key}`);
         const viewName = 'views/fields/varchar';
+		logger.info('<<< Exiting createValueFieldView()');
 
         this.createView('value', viewName, {
             model: this.model,

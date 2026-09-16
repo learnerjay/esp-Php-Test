@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import NoteStreamView from 'views/stream/note';
+const logger = console;
 
 /** @module views/stream/notes/create */
 
@@ -38,6 +39,8 @@ class CreateNoteStreamView extends NoteStreamView {
     isRemovable = false
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             ...super.data(),
             statusText: this.statusText,
@@ -47,11 +50,13 @@ class CreateNoteStreamView extends NoteStreamView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         if (this.model.get('data')) {
             this.setupData();
         }
 
         this.createMessage();
+		logger.info('<<< Exiting setup()');
     }
 
     /**
@@ -66,7 +71,9 @@ class CreateNoteStreamView extends NoteStreamView {
      */
 
     setupData() {
+		logger.info('>>> Entering setupData()');
         /** @type {module:views/stream/notes/create~data} */
+		logger.info('<<< Exiting setupData()');
         const data = this.model.get('data') || {};
 
         this.setupUsersData();
@@ -75,6 +82,7 @@ class CreateNoteStreamView extends NoteStreamView {
 
         if (data.statusValue != null) {
             const statusField = this.statusField = this.getMetadata().get(`scopes.${parentType}.statusField`) ?? '';
+			logger.debug(`setupData(): statusField → ${statusField}`);
             const statusValue = data.statusValue;
 
             this.statusStyle = this.getMetadata()
@@ -87,6 +95,10 @@ class CreateNoteStreamView extends NoteStreamView {
     }
 
     setupUsersData() {
+		logger.info('>>> Entering setupUsersData()');
+		logger.debug(`setupUsersData(): this.assignedUserId → ${this.assignedUserId}`);
+		logger.debug(`setupUsersData(): this.messageName → ${this.messageName}`);
+		logger.debug(`setupUsersData(): this.assignedUserName → ${this.assignedUserName}`);
         /** @type {module:views/stream/notes/create~data} */
         const data = this.model.get('data') || {};
 
@@ -145,11 +157,15 @@ class CreateNoteStreamView extends NoteStreamView {
                 }
             }
         }
+		logger.info('<<< Exiting setupUsersData()');
     }
 
     setupUsersDataMulti() {
+		logger.info('>>> Entering setupUsersDataMulti()');
         this.messageName = 'createAssigned';
+		logger.debug(`setupUsersDataMulti(): this.messageName → ${this.messageName}`);
 
+		logger.info('<<< Exiting setupUsersDataMulti()');
         /** @type {module:views/stream/notes/create~data} */
         const data = this.model.get('data') || {};
 
@@ -162,17 +178,24 @@ class CreateNoteStreamView extends NoteStreamView {
      * @return {HTMLElement}
      */
     createUsersElement(users) {
+		logger.info(`>>> Entering createUsersElement(users=${users})`);
         const wrapper = document.createElement('span');
 
+		logger.debug(`createUsersElement(users=${users}): wrapper → ${wrapper}`);
         users.forEach((it, i) => {
             const a = document.createElement('a');
+			logger.debug(`createUsersElement(users=${users}): a → ${a}`);
+			logger.debug(`createUsersElement(users=${users}): a.text → ${a.text}`);
             a.href = `#User/view/${it.id}`;
+			logger.debug(`createUsersElement(users=${users}): a.href → ${a.href}`);
             a.text = it.name || it.id;
             a.dataset.id = it.id;
             a.dataset.scope = 'User';
 
             const span = document.createElement('span');
+			logger.debug(`createUsersElement(users=${users}): span → ${span}`);
             span.className = 'nowrap name-avatar';
+			logger.debug(`createUsersElement(users=${users}): span.className → ${span.className}`);
             span.innerHTML = this.getHelper().getAvatarHtml(it.id, 'small', 16, 'avatar-link');
             span.appendChild(a);
 
@@ -183,6 +206,7 @@ class CreateNoteStreamView extends NoteStreamView {
             }
         });
 
+		logger.info(`<<< Exiting createUsersElement(users=${users})`);
         return wrapper;
     }
 }

@@ -27,10 +27,13 @@
  ************************************************************************/
 
 import RelationshipRowActionsView from 'views/record/row-actions/relationship';
+const logger = console;
 
 class RelationshipViewOnlyActionsView extends RelationshipRowActionsView {
 
     getActionList() {
+		logger.info('>>> Entering getActionList()');
+		logger.info('<<< Exiting getActionList()');
         return [
             {
                 action: 'viewRelated',

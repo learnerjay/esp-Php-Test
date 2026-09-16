@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 export default class extends BaseFieldView {
 
@@ -34,14 +35,17 @@ export default class extends BaseFieldView {
     detailTemplate = 'email/fields/has-attachment/detail'
 
     data() {
+		logger.info('>>> Entering data()');
         const data = super.data();
 
         data.isSmall = this.mode === this.MODE_LIST;
 
+		logger.info('<<< Exiting data()');
         return data;
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.addActionHandler('show', e => {
@@ -49,12 +53,14 @@ export default class extends BaseFieldView {
 
             this.show();
         });
+		logger.info('<<< Exiting setup()');
     }
 
     /**
      * @private
      */
     show() {
+		logger.info('>>> Entering show()');
         Espo.Ui.notifyWait();
 
         this.createView('dialog', 'views/email/modals/attachments', {model: this.model})
@@ -63,5 +69,6 @@ export default class extends BaseFieldView {
 
                 Espo.Ui.notify(false);
             });
+			logger.info('<<< Exiting show()');
     }
 }

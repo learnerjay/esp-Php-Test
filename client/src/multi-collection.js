@@ -30,6 +30,7 @@
 
 import Collection from 'collection';
 import _ from 'underscore';
+const logger = console;
 
 /**
  * A collection that can contain entities of different entity types.
@@ -46,12 +47,14 @@ class MultiCollection extends Collection {
 
     /** @inheritDoc */
     prepareAttributes(response, options) {
+		logger.info(`>>> Entering prepareAttributes(response=${response},options=${options})`);
         if (Array.isArray(response)) {
             throw new Error("Bad response.");
         }
 
         this.total = response.total;
 
+		logger.debug(`prepareAttributes(response=${response},options=${options}): this.total → ${this.total}`);
         if (!('list' in response)) {
             throw new Error("No 'list' in response.");
         }
@@ -63,6 +66,7 @@ class MultiCollection extends Collection {
             const entityType = attributes._scope;
 
             if (!entityType) {
+				logger.info(`<<< Exiting prepareAttributes(response=${response},options=${options})`);
                 throw new Error("No '_scope' attribute.");
             }
 
@@ -79,9 +83,13 @@ class MultiCollection extends Collection {
 
     /** @inheritDoc */
     clone(options) {
+		logger.info(`>>> Entering clone(options=${options})`);
         const collection = super.clone(options);
         collection.seeds = this.seeds;
+		logger.debug(`clone(options=${options}): collection → ${collection}`);
+		logger.debug(`clone(options=${options}): collection.seeds → ${collection.seeds}`);
 
+		logger.info(`<<< Exiting clone(options=${options})`);
         return collection;
     }
 }

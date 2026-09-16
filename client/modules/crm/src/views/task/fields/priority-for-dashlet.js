@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -31,12 +32,14 @@ define('crm:views/task/fields/priority-for-dashlet', ['views/fields/enum'], func
     return Dep.extend({
 
         data: function () {
+			logger.info('>>> Entering data()');
             var data = Dep.prototype.data.call(this);
 
             if (!data.style || data.style === 'default') {
                 data.isNotEmpty = false;
             }
 
+			logger.info('<<< Exiting data()');
             return data;
         },
     });

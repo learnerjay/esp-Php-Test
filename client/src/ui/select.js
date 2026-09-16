@@ -29,6 +29,7 @@
 /** @module module:ui/select */
 
 import Selectize from 'lib!selectize';
+const logger = console;
 
 /**
  * @typedef module:ui/select~Options
@@ -83,12 +84,14 @@ const Select = {
      * @param {module:ui/select~Options} [options] Options.
      */
     init: function (element, options = {}) {
+		logger.info(`>>> Entering init(element=${element},options=${options})`);
         const score = options.score;
         const $el = $(element);
 
         options = Select.applyDefaultOptions(options || {});
 
         const plugins = [];
+		logger.debug(`init(element=${element},options=${options}): options → ${options}`);
 
         Select.loadEspoSelectPlugin();
 
@@ -107,6 +110,7 @@ const Select = {
         });
 
         let $relativeParent = null;
+		logger.debug(`init(element=${element},options=${options}): allowedValues → ${allowedValues}`);
 
         const $modalBody = $el.closest('.modal-body');
 
@@ -142,6 +146,8 @@ const Select = {
                 if (result.color !== undefined) {
                     prefixElement = document.createElement('span');
                     prefixElement.className = 'color-icon fas fa-square text-soft';
+					logger.debug(`init(element=${element},options=${options}): prefixElement → ${prefixElement}`);
+					logger.debug(`init(element=${element},options=${options}): prefixElement.className → ${prefixElement.className}`);
 
                     if (result.color) {
                         prefixElement.style.color = result.color;
@@ -166,10 +172,14 @@ const Select = {
             $relativeParent: $relativeParent,
             render: {
                 item: function (data) {
+					logger.info(`>>> Entering item(data=${data})`);
                     const item = prepareItem(data);
 
                     const div = document.createElement('div');
+						logger.debug(`item(data=${data}): div → ${div}`);
+						logger.debug(`item(data=${data}): div.textContent → ${div.textContent}`);
                         div.className = item.className;
+						logger.debug(`item(data=${data}): div.className → ${div.className}`);
                         div.classList.add('item');
                         div.textContent = item.text;
 
@@ -177,13 +187,19 @@ const Select = {
                         div.prepend(item.prefixElement);
                     }
 
+					logger.info(`<<< Exiting item(data=${data})`);
                     return div.outerHTML;
                 },
                 option: function (data) {
+					logger.info(`>>> Entering option(data=${data})`);
                     const item = prepareItem(data);
 
                     const div = document.createElement('div');
+					logger.debug(`option(data=${data}): div → ${div}`);
+					logger.debug(`option(data=${data}): div.textContent → ${div.textContent}`);
+					logger.debug(`option(data=${data}): div.innerHTML → ${div.innerHTML}`);
                     div.className = item.className;
+					logger.debug(`option(data=${data}): div.className → ${div.className}`);
                     div.classList.add('option');
 
                     div.textContent = item.text;
@@ -201,10 +217,12 @@ const Select = {
                         div.prepend(item.prefixElement);
                     }
 
+					logger.info(`<<< Exiting option(data=${data})`);
                     return div.outerHTML;
                 },
             },
             onDelete: function (values) {
+				logger.info(`>>> Entering onDelete(values=${values})`);
                 while (values.length) {
                     this.removeItem(values.pop(), true);
                 }
@@ -213,6 +231,7 @@ const Select = {
                 this.showInput();
                 this.positionDropdown();
                 this.refreshOptions(true);
+				logger.info(`<<< Exiting onDelete(values=${values})`);
             },
         };
 
@@ -225,16 +244,19 @@ const Select = {
         if (!options.matchAnyWord) {
             /** @this Selectize */
             selectizeOptions.score = function (search) {
+				logger.info(`>>> Entering score(search=${search})`);
                 // noinspection JSUnresolvedReference
                 const score = this.getScoreFunction(search);
 
                 search = search.toLowerCase();
 
+				logger.debug(`score(search=${search}): search → ${search}`);
                 return function (item) {
                     if (item.text.toLowerCase().indexOf(search) === 0) {
                         return score(item);
                     }
 
+					logger.info(`<<< Exiting score(search=${search})`);
                     return 0;
                 };
             };
@@ -273,6 +295,7 @@ const Select = {
         }
 
         $el.selectize(selectizeOptions);
+		logger.info(`<<< Exiting init(element=${element},options=${options})`);
     },
 
     /**
@@ -282,6 +305,7 @@ const Select = {
      * @param {{noTrigger?: boolean}} [options] Options.
      */
     focus: function (element, options) {
+		logger.info(`>>> Entering focus(element=${element},options=${options})`);
         const $el = $(element);
 
         options = options || {};
@@ -294,6 +318,7 @@ const Select = {
         }
 
         const selectize = $el[0].selectize;
+		logger.debug(`focus(element=${element},options=${options}): selectize.focusNoTrigger → ${selectize.focusNoTrigger}`);
 
         if (options.noTrigger) {
             selectize.focusNoTrigger = true;
@@ -303,6 +328,7 @@ const Select = {
 
         if (options.noTrigger) {
             setTimeout(() => selectize.focusNoTrigger = false, 100);
+			logger.info(`<<< Exiting focus(element=${element},options=${options})`);
         }
     },
 
@@ -314,12 +340,15 @@ const Select = {
      * @param {{value: string, text: string}[]} options Options.
      */
     setOptions: function (element, options) {
+		logger.info(`>>> Entering setOptions(element=${element},options=${options})`);
         const $el = $(element);
 
         const selectize = $el.get(0).selectize;
+		logger.debug(`setOptions(element=${element},options=${options}): selectize → ${selectize}`);
 
         selectize.clearOptions(true);
         selectize.load(callback => {
+			logger.info(`<<< Exiting setOptions(element=${element},options=${options})`);
             callback(
                 options.map(item => {
                     return {
@@ -353,6 +382,7 @@ const Select = {
      * @param {HTMLElement|JQuery} element An element.
      */
     destroy: function (element) {
+		logger.info(`>>> Entering destroy(element=${element})`);
         if (!element) {
             return;
         }
@@ -361,11 +391,13 @@ const Select = {
             element = $(element).get(0);
         }
 
+		logger.debug(`destroy(element=${element}): element → ${element}`);
         if (!element || !element.selectize) {
             return;
         }
 
         element.selectize.destroy();
+		logger.info(`<<< Exiting destroy(element=${element})`);
     },
 
     /**
@@ -374,8 +406,10 @@ const Select = {
      * @return {module:ui/select~Options}
      */
     applyDefaultOptions: function (options) {
+		logger.info(`>>> Entering applyDefaultOptions(options=${options})`);
         options = Espo.Utils.clone(options);
 
+		logger.debug(`applyDefaultOptions(options=${options}): options → ${options}`);
         const defaults = {
             selectOnTab: false,
             matchAnyWord: false,
@@ -391,6 +425,7 @@ const Select = {
             options[key] = defaults[key];
         }
 
+		logger.info(`<<< Exiting applyDefaultOptions(options=${options})`);
         return options;
     },
 
@@ -398,11 +433,13 @@ const Select = {
      * @private
      */
     loadEspoSelectPlugin: function () {
+		logger.info('>>> Entering loadEspoSelectPlugin()');
         if ('espo_select' in Selectize.plugins) {
             return;
         }
 
         const IS_MAC = /Mac/.test(navigator.userAgent);
+		logger.debug(`loadEspoSelectPlugin(): IS_MAC → ${IS_MAC}`);
         const KEY_BACKSPACE = 8;
 
         Selectize.define('espo_select', function () {
@@ -415,6 +452,7 @@ const Select = {
                     original.apply(this, arguments);
 
                     self.selectedValue = self.items[0];
+					logger.debug(`loadEspoSelectPlugin(): self.selectedValue → ${self.selectedValue}`);
 
                     self.$dropdown
                         .on('mouseup', '[data-selectable]', function () {
@@ -437,11 +475,14 @@ const Select = {
             })();
 
             this.focusOnControlSilently = function () {
+				logger.info('>>> Entering focusOnControlSilently()');
                 self.preventReOpenOnFocus = true;
                 self.$control_input[0].focus();
                 self.preventReOpenOnFocus = false;
+				logger.info('<<< Exiting focusOnControlSilently()');
             };
 
+			logger.debug(`loadEspoSelectPlugin(): self.preventReOpenOnFocus → ${self.preventReOpenOnFocus}`);
             /*this.positionDropdown = (function () {
                 let original = self.positionDropdown;
 
@@ -496,6 +537,7 @@ const Select = {
                 return function (e) {
                     if (e.type === 'mousedown' || e.type === 'click') {
                         self.preventClose = true;
+						logger.debug(`loadEspoSelectPlugin(): self.preventClose → ${self.preventClose}`);
                         setTimeout(() => self.preventClose = false, 100);
 
                         return;
@@ -552,6 +594,7 @@ const Select = {
 
                     if (self.isOpen) {
                         self.closedByMouseDown = true;
+						logger.debug(`loadEspoSelectPlugin(): self.closedByMouseDown → ${self.closedByMouseDown}`);
                     }
 
                     return original.apply(this, arguments);
@@ -579,14 +622,17 @@ const Select = {
             })();
 
             this.restoreSelectedValue = function () {
+				logger.info('>>> Entering restoreSelectedValue()');
                 if (this.preventRevertLoop) {
                     return;
                 }
 
                 this.preventRevertLoop = true;
                 setTimeout(() => this.preventRevertLoop = false, 10);
+				logger.debug(`loadEspoSelectPlugin(): this.preventRevertLoop → ${this.preventRevertLoop}`);
 
                 this.setValue(this.selectedValue, true);
+				logger.debug(`restoreSelectedValue(): this.preventRevertLoop → ${this.preventRevertLoop}`);
             };
 
             this.onBlur = (function() {
@@ -714,6 +760,7 @@ const Select = {
                 }
             })();
         });
+		logger.info('<<< Exiting loadEspoSelectPlugin()');
     },
 };
 

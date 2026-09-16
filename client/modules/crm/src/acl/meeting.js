@@ -27,22 +27,29 @@
  ************************************************************************/
 
 import Acl from 'acl';
+const logger = console;
 
 class MeetingAcl extends Acl {
 
     // noinspection JSUnusedGlobalSymbols
     checkModelRead(model, data, precise) {
+		logger.info(`>>> Entering checkModelRead(model=${model},data=${data},precise=${precise})`);
+		logger.info(`<<< Exiting checkModelRead(model=${model},data=${data},precise=${precise})`);
         return this._checkModelCustom('read', model, data, precise);
     }
 
     // noinspection JSUnusedGlobalSymbols
     checkModelStream(model, data, precise) {
+		logger.info(`>>> Entering checkModelStream(model=${model},data=${data},precise=${precise})`);
+		logger.info(`<<< Exiting checkModelStream(model=${model},data=${data},precise=${precise})`);
         return this._checkModelCustom('stream', model, data, precise);
     }
 
     _checkModelCustom(action, model, data, precise) {
+		logger.info(`>>> Entering _checkModelCustom(action=${action},model=${model},data=${data},precise=${precise})`);
         let result = this.checkModel(model, data, action, precise);
 
+		logger.debug(`_checkModelCustom(action=${action},model=${model},data=${data},precise=${precise}): result → ${result}`);
         if (result) {
             return true;
         }
@@ -66,6 +73,7 @@ class MeetingAcl extends Acl {
             return null;
         }
 
+		logger.info(`<<< Exiting _checkModelCustom(action=${action},model=${model},data=${data},precise=${precise})`);
         return result;
     }
 }

@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         this.params.options =
             Espo.Utils.clone(this.getMetadata().get(['app', 'language', 'list']) || [])
                 .sort((v1, v2) => {
@@ -45,6 +47,8 @@ export default class extends EnumFieldView {
         const defaultTranslated = this.translatedOptions[this.getConfig().get('language')] ||
             this.getConfig().get('language');
 
+		logger.debug(`setupOptions(): defaultTranslated → ${defaultTranslated}`);
         this.translatedOptions[''] = `${this.translate('Default')} · ${defaultTranslated}`;
+		logger.info('<<< Exiting setupOptions()');
     }
 }

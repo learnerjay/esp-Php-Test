@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import ArrayFieldView from 'views/fields/array';
+const logger = console;
 
 export default class SettingsQuickCreateListFieldView extends ArrayFieldView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.params.options =  Object.keys(this.getMetadata().get('scopes'))
             .filter(scope => {
                 if (this.getMetadata().get(`scopes.${scope}.disabled`)) {
@@ -46,5 +48,6 @@ export default class SettingsQuickCreateListFieldView extends ArrayFieldView {
             });
 
         super.setup();
+		logger.info('<<< Exiting setup()');
     }
 }

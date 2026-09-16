@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import SelectRelatedHandler from 'handlers/select-related';
+const logger = console;
 
 export default class extends SelectRelatedHandler {
 
@@ -35,9 +36,11 @@ export default class extends SelectRelatedHandler {
      * @return {Promise<module:handlers/select-related~filters>}
      */
     async getFilters(model) {
+		logger.info(`>>> Entering getFilters(model=${model})`);
         const acl = this.viewHelper.acl;
 
         const permission = acl.getPermissionLevel('assignment');
+		logger.warn(`getFilters(model=${model}): permission → ${permission}`);
 
         /** @type {string[]} */
         const boolFilterList = [];
@@ -48,6 +51,7 @@ export default class extends SelectRelatedHandler {
             boolFilterList.push('onlyMe');
         }
 
+		logger.info(`<<< Exiting getFilters(model=${model})`);
         return {bool: boolFilterList};
     }
 }

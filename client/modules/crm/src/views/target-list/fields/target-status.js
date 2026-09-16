@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -31,10 +32,12 @@ define('crm:views/target-list/fields/target-status', ['views/fields/base'], func
     return Dep.extend({
 
         getValueForDisplay: function () {
+			logger.info('>>> Entering getValueForDisplay()');
             if (this.model.get('isOptedOut')) {
                 return this.getLanguage().translateOption('Opted Out', 'targetStatus', 'TargetList');
             }
 
+			logger.info('<<< Exiting getValueForDisplay()');
             return this.getLanguage().translateOption('Listed', 'targetStatus', 'TargetList');
         }
     });

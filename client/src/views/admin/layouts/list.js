@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import LayoutRowsView from 'views/admin/layouts/rows';
+const logger = console;
 
 class LayoutListView extends LayoutRowsView {
 
@@ -129,17 +130,20 @@ class LayoutListView extends LayoutRowsView {
     defaultWidth = 16
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.wait(
             new Promise(resolve => this.loadLayout(() => resolve()))
         );
+		logger.info('<<< Exiting setup()');
     }
 
     /**
      * @inheritDoc
      */
     loadLayout(callback) {
+		logger.info(`>>> Entering loadLayout(callback=${callback})`);
         this.getModelFactory().create(Espo.Utils.hyphenToUpperCamelCase(this.scope), model => {
             this.getHelper().layoutManager.getOriginal(this.scope, this.type, this.setId, layout => {
                 this.readDataFromLayout(model, layout);
@@ -150,6 +154,7 @@ class LayoutListView extends LayoutRowsView {
     }
 
     readDataFromLayout(model, layout) {
+		logger.info(`>>> Entering readDataFromLayout(model=${model},layout=${layout})`);
         const allFields = [];
 
         for (const field in model.defs.fields) {
@@ -165,10 +170,13 @@ class LayoutListView extends LayoutRowsView {
 
         this.enabledFieldsList = [];
 
+		logger.debug(`readDataFromLayout(model=${model},layout=${layout}): this.enabledFieldsList → ${this.enabledFieldsList}`);
         this.enabledFields = [];
         this.disabledFields = [];
+		logger.debug(`readDataFromLayout(model=${model},layout=${layout}): this.enabledFields → ${this.enabledFields}`);
 
         const labelList = [];
+		logger.debug(`readDataFromLayout(model=${model},layout=${layout}): this.disabledFields → ${this.disabledFields}`);
         const duplicateLabelList = [];
 
         for (const item of layout) {
@@ -208,7 +216,10 @@ class LayoutListView extends LayoutRowsView {
                 labelText: label,
             };
 
+			logger.debug(`readDataFromLayout(model=${model},layout=${layout}): item.notSortable → ${item.notSortable}`);
+			logger.debug(`readDataFromLayout(model=${model},layout=${layout}): item.width → ${item.width}`);
             const fieldType = this.getMetadata().get(['entityDefs', this.scope, 'fields', fieldName, 'type']);
+			logger.debug(`readDataFromLayout(model=${model},layout=${layout}): fieldType → ${fieldType}`);
 
             this.itemsData[fieldName] = this.itemsData[fieldName] || {};
 
@@ -239,6 +250,7 @@ class LayoutListView extends LayoutRowsView {
 
         this.rowLayout = layout;
 
+		logger.debug(`readDataFromLayout(model=${model},layout=${layout}): this.rowLayout → ${this.rowLayout}`);
         for (const it of this.rowLayout) {
             let label = this.getLanguage().translate(it.name, 'fields', this.scope);
 
@@ -250,15 +262,19 @@ class LayoutListView extends LayoutRowsView {
 
             it.labelText = label;
             this.itemsData[it.name] = Espo.Utils.cloneDeep(it);
+			logger.info(`<<< Exiting readDataFromLayout(model=${model},layout=${layout})`);
         }
     }
 
     // noinspection JSUnusedLocalSymbols
     checkFieldType(type) {
+		logger.info(`>>> Entering checkFieldType(type=${type})`);
+		logger.info(`<<< Exiting checkFieldType(type=${type})`);
         return true;
     }
 
     isFieldEnabled(model, name) {
+		logger.info(`>>> Entering isFieldEnabled(model=${model},name=${name})`);
         if (this.ignoreList.indexOf(name) !== -1) {
             return false;
         }
@@ -269,8 +285,10 @@ class LayoutListView extends LayoutRowsView {
 
         /** @type {string[]|null} */
         const layoutList = model.getFieldParam(name, 'layoutAvailabilityList');
+		logger.debug(`isFieldEnabled(model=${model},name=${name}): layoutList → ${layoutList}`);
 
         let realType = this.realType;
+		logger.debug(`isFieldEnabled(model=${model},name=${name}): realType → ${realType}`);
 
         if (realType === 'listSmall') {
             realType = 'list';
@@ -285,11 +303,13 @@ class LayoutListView extends LayoutRowsView {
         }
 
         const layoutIgnoreList = model.getFieldParam(name, 'layoutIgnoreList') || [];
+		logger.debug(`isFieldEnabled(model=${model},name=${name}): layoutIgnoreList → ${layoutIgnoreList}`);
 
         if (layoutIgnoreList.includes(realType) || layoutIgnoreList.includes(this.type)) {
             return false;
         }
 
+		logger.info(`<<< Exiting isFieldEnabled(model=${model},name=${name})`);
         return !model.getFieldParam(name, 'disabled') &&
             !model.getFieldParam(name, 'utility') &&
             !model.getFieldParam(name, 'layoutListDisabled');

@@ -27,23 +27,29 @@
  ************************************************************************/
 
 import LinkMultipleFieldView from 'views/fields/link-multiple';
+const logger = console;
 
 class TeamsFieldView extends LinkMultipleFieldView {
 
     init() {
+		logger.info('>>> Entering init()');
         this.assignmentPermission = this.getAcl().getPermissionLevel('assignmentPermission');
 
         super.init();
+		logger.info('<<< Exiting init()');
     }
 
     getSelectBoolFilterList() {
+		logger.info('>>> Entering getSelectBoolFilterList()');
         if (this.assignmentPermission === 'team' || this.assignmentPermission === 'no') {
+			logger.info('<<< Exiting getSelectBoolFilterList()');
             return ['onlyMy'];
         }
     }
 
     /** @inheritDoc */
     getOnEmptyAutocomplete() {
+		logger.info('>>> Entering getOnEmptyAutocomplete()');
         if (this.autocompleteOnEmpty) {
             return undefined;
         }
@@ -54,6 +60,7 @@ class TeamsFieldView extends LinkMultipleFieldView {
 
         /** @type {Record} */
         const names = this.getUser().get('teamsNames') || {};
+		logger.debug(`getOnEmptyAutocomplete(): names → ${names}`);
 
         const list = this.getUser().getTeamIdList()
             .filter(id => !this.ids.includes(id))
@@ -62,6 +69,8 @@ class TeamsFieldView extends LinkMultipleFieldView {
                 name: names[id] || id,
             }));
 
+		logger.debug(`getOnEmptyAutocomplete(): list → ${list}`);
+		logger.info('<<< Exiting getOnEmptyAutocomplete()');
         return Promise.resolve(list);
     }
 }

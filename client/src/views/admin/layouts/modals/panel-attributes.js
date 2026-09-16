@@ -28,6 +28,7 @@
 
 import ModalView from 'views/modal';
 import Model from 'model';
+const logger = console;
 
 export default class LayoutPanelAttributesView extends ModalView {
 
@@ -59,6 +60,7 @@ export default class LayoutPanelAttributesView extends ModalView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.buttonList = [
             {
                 name: 'save',
@@ -71,12 +73,16 @@ export default class LayoutPanelAttributesView extends ModalView {
             },
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         const model = new Model();
+		logger.debug(`setup(): model → ${model}`);
 
         model.name = 'LayoutManager';
+		logger.debug(`setup(): model.name → ${model.name}`);
         model.set(this.options.attributes || {});
 
         const attributeList = this.options.attributeList;
+		logger.info('<<< Exiting setup()');
         const attributeDefs = this.options.attributeDefs;
 
         this.createView('edit', 'views/admin/layouts/record/edit-attributes', {
@@ -89,10 +95,15 @@ export default class LayoutPanelAttributesView extends ModalView {
     }
 
     actionSave() {
+		logger.info('>>> Entering actionSave()');
+		const _start_actionSave_91 = Date.now();
+		logger.debug(`actionSave(): API call took ${Date.now() - _start_actionSave_91} ms`);
         const editView = /** @type {import('views/record/edit').default} */
             this.getView('edit');
 
         const attrs = editView.fetch();
+		logger.debug(`actionSave(): editView → ${editView}`);
+		logger.debug(`actionSave(): attrs → ${attrs}`);
 
         editView.model.set(attrs, {silent: true});
 
@@ -104,6 +115,7 @@ export default class LayoutPanelAttributesView extends ModalView {
 
         this.trigger('after:save', attributes);
 
+		logger.info('<<< Exiting actionSave()');
         return true;
     }
 }

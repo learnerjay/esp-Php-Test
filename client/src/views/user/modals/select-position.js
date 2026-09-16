@@ -30,6 +30,7 @@ import ModalView from 'views/modal';
 import Model from 'model';
 import EditForModalRecordView from 'views/record/edit-for-modal';
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class UserSelectPositionModalView extends ModalView {
 
@@ -49,12 +50,15 @@ export default class UserSelectPositionModalView extends ModalView {
      */
     constructor(options) {
         super(options);
+		logger.info(`>>> Entering constructor(options=${options})`);
 
         /** @private */
         this.props = options;
+		logger.debug(`constructor(options=${options}): this.props → ${this.props}`);
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.headerText =
             this.translate('changePosition', 'actions', 'User') + ' · ' +
             this.props.name;
@@ -72,6 +76,7 @@ export default class UserSelectPositionModalView extends ModalView {
             }
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.model = new Model();
         this.model.setMultiple({position: this.props.position});
 
@@ -105,25 +110,30 @@ export default class UserSelectPositionModalView extends ModalView {
 
             this.apply();
         }
+		logger.info('<<< Exiting setup()');
     }
 
     /**
      * @private
      */
     apply() {
+		logger.info('>>> Entering apply()');
         if (this.recordView.validate()) {
             return;
         }
 
         this.props.onApply(this.model.attributes.position);
         this.close();
+		logger.info('<<< Exiting apply()');
     }
 
     onBackdropClick() {
+		logger.info('>>> Entering onBackdropClick()');
         if (this.recordView.hasChanged()) {
             return;
         }
 
         this.close();
+		logger.info('<<< Exiting onBackdropClick()');
     }
 }

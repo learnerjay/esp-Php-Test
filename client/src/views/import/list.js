@@ -27,12 +27,14 @@
  ************************************************************************/
 
 import ListView from 'views/list';
+const logger = console;
 
 class ImportListView extends ListView {
 
     createButton = false
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.menu.buttons.unshift({
@@ -41,6 +43,7 @@ class ImportListView extends ListView {
             link: '#Import',
             acl: 'edit',
         });
+		logger.info('<<< Exiting setup()');
     }
 }
 

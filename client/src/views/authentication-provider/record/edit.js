@@ -28,6 +28,7 @@
 
 import Helper from 'helpers/misc/authentication-provider';
 import EditRecordView from 'views/record/edit';
+const logger = console;
 
 export default class extends EditRecordView {
 
@@ -42,12 +43,15 @@ export default class extends EditRecordView {
     hasModifyDetailLayout = true;
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.helper = new Helper(this);
 
         super.setup();
+		logger.info('<<< Exiting setup()');
     }
 
     setupDynamicBehavior() {
+		logger.info('>>> Entering setupDynamicBehavior()');
         this.dynamicLogicDefs = this.helper.setupMethods();
 
         super.setupDynamicBehavior();
@@ -55,10 +59,13 @@ export default class extends EditRecordView {
         this.helper.setupPanelsVisibility(() => {
             this.processDynamicLogic();
         });
+		logger.info('<<< Exiting setupDynamicBehavior()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     modifyDetailLayout(layout) {
+		logger.info(`>>> Entering modifyDetailLayout(layout=${layout})`);
         this.helper.modifyDetailLayout(layout);
+		logger.info(`<<< Exiting modifyDetailLayout(layout=${layout})`);
     }
 }

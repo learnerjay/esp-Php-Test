@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import RelatedListModalView from 'views/modals/related-list';
+const logger = console;
 
 export default class {
 
@@ -35,10 +36,13 @@ export default class {
     constructor(/** import('views/record/detail').default */view) {
         this.view = view;
         this.metadata = /** @type {module:metadata} */view.getMetadata();
+		logger.debug(`constructor(view=${view}): view → ${view}`);
+		logger.debug(`constructor(view=${view}): this.view → ${this.view}`);
         this.entityType = this.view.entityType;
         this.model = this.view.model;
 
         const level = this.view.getAcl().getPermissionLevel('user');
+		logger.debug(`constructor(view=${view}): level → ${level}`);
 
         this.toShow = (level === 'all' || level === 'team') &&
             (
@@ -46,15 +50,21 @@ export default class {
                 this.metadata.get(`scopes.${this.entityType}.acl`)
             )
             this.view.getAcl().checkScope('User');
+			logger.debug(`constructor(view=${view}): this.entityType → ${this.entityType}`);
+			logger.debug(`constructor(view=${view}): this.model → ${this.model}`);
     }
 
     isAvailable() {
+		logger.info('>>> Entering isAvailable()');
+		logger.info('<<< Exiting isAvailable()');
         return this.toShow;
     }
 
     async show() {
+		logger.info('>>> Entering show()');
         const actionList = this.getActionList();
 
+		logger.debug(`show(): actionList → ${actionList}`);
         /** @type {Record[]} */
         const listLayout = [
             {
@@ -91,8 +101,10 @@ export default class {
             filter: 'active',
         });
 
+		logger.debug(`show(): view → ${view}`);
         await this.view.assignView('dialog', view);
         await view.render();
+		logger.info('<<< Exiting show()');
     }
 
     /**
@@ -100,8 +112,10 @@ export default class {
      * @return {string[]}
      */
     getActionList() {
+		logger.info('>>> Entering getActionList()');
         /** @type {string[]} */
         let actionList = this.metadata.get(`scopes.${this.entityType}.aclActionList`);
+		logger.debug(`getActionList(): actionList → ${actionList}`);
 
         if (!actionList) {
             actionList = [
@@ -115,6 +129,7 @@ export default class {
             }
         }
 
+		logger.info('<<< Exiting getActionList()');
         return actionList.filter(it => it !== 'create');
     }
 }

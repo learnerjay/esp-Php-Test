@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -35,12 +36,15 @@ class LayoutTemplateBundler {
      * @return {string}
      */
     bundle() {
+		logger.info('>>> Entering bundle()');
         const path = 'client/res/layout-types';
 
+		logger.debug(`bundle(): path → ${path}`);
         /** @var {string[]} */
         const files = globSync(path + '/*.tpl')
             .map(file => file.replaceAll('\\', '/'));
 
+		logger.debug(`bundle(): files → ${files}`);
         const map = {};
 
         files.forEach(file => {
@@ -48,11 +52,14 @@ class LayoutTemplateBundler {
                 .substring(path.length + 1)
                 .slice(0, -4);
 
+			logger.debug(`bundle(): name → ${name}`);
             map[name] = fs.readFileSync(file, 'utf8');
         });
 
         const mapPart = JSON.stringify(map);
+		logger.debug(`bundle(): mapPart → ${mapPart}`);
 
+		logger.info('<<< Exiting bundle()');
         return `\nEspo.layoutTemplates = ${mapPart};\n`;
     }
 }

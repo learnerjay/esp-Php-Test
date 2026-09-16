@@ -30,6 +30,7 @@ import SiteNavbarItemView from 'views/site/navbar/item';
 import View from 'view';
 import ListRecordView from 'views/record/list';
 import WindowPanelHelper from 'helpers/site/window-panel-helper';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class LastViewedSiteNavbarItemView extends SiteNavbarItemView {
@@ -52,30 +53,39 @@ export default class LastViewedSiteNavbarItemView extends SiteNavbarItemView {
     panelElement = null
 
     isAvailable() {
+		logger.info('>>> Entering isAvailable()');
+		logger.info('<<< Exiting isAvailable()');
         return !this.getConfig().get('actionHistoryDisabled');
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.addActionHandler('showLastViewed', () => this.showPanel());
 
         this.onMouseUpBind = this.onMouseUp.bind(this);
         this.onClickBind = this.onClick.bind(this);
+		logger.info('<<< Exiting setup()');
     }
 
     /**
      * @private
      */
     async showPanel() {
+		logger.info('>>> Entering showPanel()');
         const container = this.element.querySelector('.last-viewed-panel-container');
 
+		logger.debug(`showPanel(): container → ${container}`);
         if (!(container instanceof HTMLDivElement)) {
             this.panelElement = null;
 
+			logger.debug(`showPanel(): this.panelElement → ${this.panelElement}`);
             throw Error("No last-viewed-panel-container container.");
         }
 
         const panel = document.createElement('div');
+		logger.debug(`showPanel(): panel → ${panel}`);
         panel.id = 'last-viewed-panel';
+		logger.debug(`showPanel(): panel.id → ${panel.id}`);
 
         this.panelElement = panel;
 
@@ -85,6 +95,7 @@ export default class LastViewedSiteNavbarItemView extends SiteNavbarItemView {
             onClose: () => this.closePanel(),
         });
 
+		logger.debug(`showPanel(): view → ${view}`);
         await this.assignView('panel', view, '#last-viewed-panel');
         await view.render();
 
@@ -96,12 +107,14 @@ export default class LastViewedSiteNavbarItemView extends SiteNavbarItemView {
         this.element.classList.add('open');
 
         await view.processFetch();
+		logger.info('<<< Exiting showPanel()');
     }
 
     /**
      * @private
      */
     closePanel() {
+		logger.info('>>> Entering closePanel()');
         if (this.hasView('panel')) {
             this.getView('panel').remove();
         }
@@ -112,6 +125,7 @@ export default class LastViewedSiteNavbarItemView extends SiteNavbarItemView {
 
         document.removeEventListener('mouseup', this.onMouseUpBind);
         document.removeEventListener('click', this.onClickBind);
+		logger.info('<<< Exiting closePanel()');
     }
 
     /**
@@ -119,6 +133,7 @@ export default class LastViewedSiteNavbarItemView extends SiteNavbarItemView {
      * @private
      */
     onMouseUp(e) {
+		logger.info(`>>> Entering onMouseUp(e=${e})`);
         if (e.button !== 0) {
             return;
         }
@@ -135,6 +150,7 @@ export default class LastViewedSiteNavbarItemView extends SiteNavbarItemView {
             target.classList.contains('modal') ||
             target.closest('.dialog.modal')
         ) {
+		logger.info(`<<< Exiting onMouseUp(e=${e})`);
             return;
         }
 
@@ -146,6 +162,7 @@ export default class LastViewedSiteNavbarItemView extends SiteNavbarItemView {
      * @private
      */
     onClick(e) {
+		logger.info(`>>> Entering onClick(e=${e})`);
         const target = e.target;
 
         if (!(target instanceof HTMLAnchorElement)) {
@@ -160,6 +177,7 @@ export default class LastViewedSiteNavbarItemView extends SiteNavbarItemView {
         }
 
         setTimeout(() => this.closePanel(), 100);
+		logger.info(`<<< Exiting onClick(e=${e})`);
     }
 }
 
@@ -198,8 +216,10 @@ class PanelView extends View {
      */
     constructor(options) {
         super(options);
+		logger.info(`>>> Entering constructor(options=${options})`);
 
         this.options = options;
+		logger.debug(`constructor(options=${options}): this.options → ${this.options}`);
     }
 
     setup() {
@@ -211,16 +231,22 @@ class PanelView extends View {
     }
 
     onRemove() {
+		logger.info('>>> Entering onRemove()');
         this.collection?.abortLastFetch();
+		logger.info('<<< Exiting onRemove()');
     }
 
     async processFetch() {
+		logger.info('>>> Entering processFetch()');
         const collection = await this.getCollectionFactory().create('ActionHistoryRecord');
         collection.maxSize = this.getConfig().get('globalSearchMaxSize') ?? 10;
+		logger.debug(`processFetch(): collection → ${collection}`);
         collection.url = 'LastViewed';
+		logger.debug(`processFetch(): collection.url → ${collection.url}`);
 
         this.collection = collection;
 
+		logger.debug(`processFetch(): this.collection → ${this.collection}`);
         await collection.fetch();
 
         const view = new ListRecordView({
@@ -237,7 +263,10 @@ class PanelView extends View {
             layoutAclDisabled: true,
         });
 
+		const _startApi_processFetch_217 = Date.now();
+		logger.debug(`processFetch(): API call took ${Date.now() - _startApi_processFetch_217} ms`);
         await this.assignView('list', view, '.list-container');
         await view.render();
+		logger.info('<<< Exiting processFetch()');
     }
 }

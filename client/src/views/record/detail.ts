@@ -45,6 +45,7 @@ import Ui from 'ui';
 import DynamicHandler from 'dynamic-handler';
 import type Collection from 'collection';
 import DetailRecordButtonsView from 'views/record/detail/buttons';
+const logger = console;
 
 type ReturnDispatchParams = Record<string, unknown> & {
     controller?: string;
@@ -760,6 +761,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             this.handleShortcutKeyCtrlSpace(e);
         },
         'Escape': function (this: DetailRecordView, e: KeyboardEvent) {
+			logger.info(`>>> Entering Escape(this=${this},e=${e})`);
             this.handleShortcutKeyEscape(e);
         },
         'Control+Backslash': function (this: DetailRecordView, e: KeyboardEvent) {
@@ -778,6 +780,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * An `edit` action.
      */
     protected actionEdit() {
+		logger.info('>>> Entering actionEdit()');
         if (!this.editModeDisabled) {
             this.setEditMode();
 
@@ -794,6 +797,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
 
         if (this.model.collection) {
             const index = this.model.collection.indexOf(this.model);
+			logger.debug(`actionEdit(): options.rootUrl → ${options.rootUrl}`);
 
             if (index > -1) {
                 options.model.collection = this.model.collection;
@@ -813,11 +817,14 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
 
         this.getRouter().navigate(`#${this.scope}/edit/${this.model.id}`, {trigger: false});
         this.getRouter().dispatch(this.scope, 'edit', options);
+		logger.info('<<< Exiting actionEdit()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionDelete() {
+		logger.info('>>> Entering actionDelete()');
         this.delete();
+		logger.info('<<< Exiting actionDelete()');
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -827,6 +834,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * @param data Data.
      */
     protected actionSave(data?: {options?: SaveOptions}): Promise<void> {
+		logger.info(`>>> Entering actionSave(data=${data})`);
         data = data || {};
 
         const modeBeforeSave = this.mode;
@@ -837,6 +845,8 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
                     modeBeforeSave === this.MODE_EDIT &&
                     ['error', 'cancel'].includes(reason)
                 ) {
+					logger.error(`Exception in actionSave(data=${data}): (no error binding)`);
+					logger.debug(`actionSave(data=${data}): promise → ${promise}`);
                     this.setEditMode();
                 }
 
@@ -850,21 +860,27 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             $(window).scrollTop(0);
         }
 
+		logger.info(`<<< Exiting actionSave(data=${data})`);
         return promise;
     }
 
     protected actionCancelEdit() {
+		logger.info('>>> Entering actionCancelEdit()');
         this.cancelEdit();
 
         this.focusOnFirstDiv();
         $(window).scrollTop(0);
+		logger.info('<<< Exiting actionCancelEdit()');
     }
 
     protected focusOnFirstDiv() {
+		logger.info('>>> Entering focusOnFirstDiv()');
         const element = /** @type {HTMLElement} */this.$el.find('> div').get(0);
 
+		logger.debug(`focusOnFirstDiv(): element → ${element}`);
         if (element) {
             element.focus({preventScroll: true});
+			logger.info('<<< Exiting focusOnFirstDiv()');
         }
     }
 
@@ -872,10 +888,13 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * A `save-and-continue-editing` action.
      */
     protected actionSaveAndContinueEditing(data?: {options?: SaveOptions}) {
+		logger.info(`>>> Entering actionSaveAndContinueEditing(data=${data})`);
         data = data || {};
 
+		logger.info(`<<< Exiting actionSaveAndContinueEditing(data=${data})`);
         this.save(data.options)
             .catch(() => {});
+			logger.error(`Exception in actionSaveAndContinueEditing(data=${data}): (no error binding)`);
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -883,6 +902,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * A `self-assign` action.
      */
     protected actionSelfAssign() {
+		logger.info('>>> Entering actionSelfAssign()');
         const attributes = {
             assignedUserId: this.getUser().id,
             assignedUserName: this.getUser().get('name'),
@@ -890,6 +910,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
 
         if ('getSelfAssignAttributes' in this) {
             const attributesAdditional = this.getSelfAssignAttributes();
+			logger.debug(`actionSelfAssign(): attributesAdditional → ${attributesAdditional}`);
 
             if (attributesAdditional) {
                 for (const i in attributesAdditional) {
@@ -903,6 +924,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             .then(() => {
                 Ui.success(this.translate('Self-Assigned'));
             });
+			logger.info('<<< Exiting actionSelfAssign()');
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -910,6 +932,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * A `convert-currency` action.
      */
     protected actionConvertCurrency() {
+		logger.info('>>> Entering actionConvertCurrency()');
         this.createView('modalConvertCurrency', 'views/modals/convert-currency', {
             entityType: this.entityType,
             model: this.model,
@@ -940,12 +963,15 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
                     });
             });
         });
+		logger.debug(`actionConvertCurrency(): API call took ${Date.now() - _start_actionConvertCurrency_912} ms`);
     }
 
     /**
      * Compose attribute values for a self-assignment.
      */
     protected getSelfAssignAttributes(): Record<string, unknown> | null {
+		logger.info('>>> Entering getSelfAssignAttributes()');
+		logger.info('<<< Exiting getSelfAssignAttributes()');
         return null;
     }
 
@@ -953,9 +979,11 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * Set up action items.
      */
     protected setupActionItems() {
+		logger.info('>>> Entering setupActionItems()');
         if (this.model.isNew()) {
             this.isNew = true;
 
+			logger.debug(`setupActionItems(): this.isNew → ${this.isNew}`);
             this.removeActionItem('delete');
         } else if (this.scope && this.getMetadata().get(['clientDefs', this.scope, 'removeDisabled'])) {
             this.removeActionItem('delete');
@@ -1008,6 +1036,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
                     .indexOf(this.entityType)
             ) {
                 printPdfAction = false;
+				logger.debug(`setupActionItems(): printPdfAction → ${printPdfAction}`);
             }
 
             if (printPdfAction) {
@@ -1034,6 +1063,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
                     acl: 'edit',
                 });
 
+			logger.debug(`setupActionItems(): currencyFieldList → ${currencyFieldList}`);
             if (currencyFieldList.length) {
                 this.addDropdownItem({
                     label: 'Convert Currency',
@@ -1069,6 +1099,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         }
 
         const actionItemSetup = new ActionItemSetup();
+		logger.debug(`setupActionItems(): actionItemSetup → ${actionItemSetup}`);
 
         if (this.type === this.TYPE_DETAIL) {
             actionItemSetup.setup({
@@ -1128,20 +1159,25 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
                 disableFunc: name => this.disableActionItem(name),
             });
         }
+		logger.info('<<< Exiting setupActionItems()');
     }
 
     /**
      * Disable action items.
      */
     disableActionItems() {
+		logger.info('>>> Entering disableActionItems()');
         this.disableButtons();
+		logger.info('<<< Exiting disableActionItems()');
     }
 
     /**
      * Enable action items.
      */
     enableActionItems() {
+		logger.info('>>> Entering enableActionItems()');
         this.enableButtons();
+		logger.info('<<< Exiting enableActionItems()');
     }
 
     /**
@@ -1150,6 +1186,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * @param name A name.
      */
     hideActionItem(name: string) {
+		logger.info(`>>> Entering hideActionItem(name=${name})`);
         let changed = false;
 
         for (const list of this.getActionGroups()) {
@@ -1171,9 +1208,12 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         if (this.isRendered()) {
             this.reRenderButtons();
         }
+		logger.info(`<<< Exiting hideActionItem(name=${name})`);
     }
 
     private getActionGroups(): (Button[]|DropdownItem[])[] {
+		logger.info('>>> Entering getActionGroups()');
+		logger.info('<<< Exiting getActionGroups()');
         return [
             this.buttonList,
             this.dropdownItemList,
@@ -1190,6 +1230,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * @param name A name.
      */
     showActionItem(name: string) {
+		logger.info(`>>> Entering showActionItem(name=${name})`);
         let changed: any = false;
 
         for (const list of this.getActionGroups()) {
@@ -1211,6 +1252,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         if (this.isRendered()) {
             this.reRenderButtons();
         }
+		logger.info(`<<< Exiting showActionItem(name=${name})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -1220,6 +1262,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * @param name A name.
      */
     disableActionItem(name: string) {
+		logger.info(`>>> Entering disableActionItem(name=${name})`);
         let changed = false;
 
         for (const list of this.getActionGroups()) {
@@ -1250,6 +1293,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * @param name A name.
      */
     enableActionItem(name: string) {
+		logger.info(`>>> Entering enableActionItem(name=${name})`);
         let changed: any = false;
 
         for (const list of this.getActionGroups()) {
@@ -1279,6 +1323,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * @param name An action item name.
      */
     hasAvailableActionItem(name: string) {
+		logger.info(`>>> Entering hasAvailableActionItem(name=${name})`);
         if (this.allActionItemsDisabled) {
             return false;
         }
@@ -1302,6 +1347,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
 
         for (const list of groups) {
             const has = list.findIndex((item: Button | DropdownItem) => {
+			logger.debug(`hasAvailableActionItem(name=${name}): has → ${has}`);
                 return item.name === name && !item.disabled && !item.hidden;
             }) !== -1
 
@@ -1310,6 +1356,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             }
         }
 
+		logger.info(`<<< Exiting hasAvailableActionItem(name=${name})`);
         return false;
     }
 
@@ -1320,13 +1367,16 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * @param softLockedType A soft-locked type.
      */
     showPanel(name: string, softLockedType: PanelSoftLockedType = 'default') {
+		logger.info(`>>> Entering showPanel(name=${name},softLockedType=${softLockedType})`);
         if (this.recordHelper.getPanelStateParam(name, 'hiddenLocked')) {
             return;
         }
 
         softLockedType = softLockedType || 'default';
 
+		logger.debug(`showPanel(name=${name},softLockedType=${softLockedType}): softLockedType → ${softLockedType}`);
         const softLockedParam = 'hidden' + Utils.upperCaseFirst(softLockedType) + 'Locked'
+		logger.debug(`showPanel(name=${name},softLockedType=${softLockedType}): softLockedParam → ${softLockedParam}`);
 
         this.recordHelper.setPanelStateParam(name, softLockedParam, false);
 
@@ -1345,6 +1395,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             }
 
             const iParam = 'hidden' + Utils.upperCaseFirst(iType) + 'Locked';
+			logger.debug(`showPanel(name=${name},softLockedType=${softLockedType}): iParam → ${iParam}`);
 
             if (this.recordHelper.getPanelStateParam(name, iParam)) {
                 return;
@@ -1352,12 +1403,14 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         }
 
         const middleView = this.getMiddleView();
+		logger.debug(`showPanel(name=${name},softLockedType=${softLockedType}): middleView → ${middleView}`);
 
         if (middleView) {
             middleView.showPanelInternal(name);
         }
 
         const bottomView = this.getBottomView();
+		logger.debug(`showPanel(name=${name},softLockedType=${softLockedType}): bottomView → ${bottomView}`);
 
         if (bottomView) {
             if ('showPanel' in bottomView) {
@@ -1384,6 +1437,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         }
 
         const sideView = this.getSideView();
+		logger.debug(`showPanel(name=${name},softLockedType=${softLockedType}): sideView → ${sideView}`);
 
         if (sideView) {
             if ('showPanel' in sideView) {
@@ -1392,8 +1446,10 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         } else if (this.sideView) {
             this.once('ready', () => {
                 const view = this.getSideView();
+				logger.debug(`showPanel(name=${name},softLockedType=${softLockedType}): view → ${view}`);
 
                 if (!view) {
+					logger.info(`<<< Exiting showPanel(name=${name},softLockedType=${softLockedType})`);
                     return;
                 }
 
@@ -1428,13 +1484,16 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      *   A soft-locked type.
      */
     hidePanel(name: string, locked?: boolean, softLockedType: PanelSoftLockedType = 'default') {
+		logger.info(`>>> Entering hidePanel(name=${name},locked=${locked},softLockedType=${softLockedType})`);
         softLockedType = softLockedType || 'default';
 
+		logger.debug(`hidePanel(name=${name},locked=${locked},softLockedType=${softLockedType}): softLockedType → ${softLockedType}`);
         if (locked) {
             this.recordHelper.setPanelStateParam(name, 'hiddenLocked', true);
         }
 
         const softLockedParam = 'hidden' + Utils.upperCaseFirst(softLockedType) + 'Locked'
+		logger.debug(`hidePanel(name=${name},locked=${locked},softLockedType=${softLockedType}): softLockedParam → ${softLockedParam}`);
 
         this.recordHelper.setPanelStateParam(name, softLockedParam, true);
 
@@ -1446,12 +1505,14 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         }
 
         const middleView = this.getMiddleView();
+		logger.debug(`hidePanel(name=${name},locked=${locked},softLockedType=${softLockedType}): middleView → ${middleView}`);
 
         if (middleView) {
             middleView.hidePanelInternal(name);
         }
 
         const bottomView = this.getBottomView();
+		logger.debug(`hidePanel(name=${name},locked=${locked},softLockedType=${softLockedType}): bottomView → ${bottomView}`);
 
         if (bottomView) {
             if ('hidePanel' in bottomView) {
@@ -1477,6 +1538,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         }
 
         const sideView = this.getSideView();
+		logger.debug(`hidePanel(name=${name},locked=${locked},softLockedType=${softLockedType}): sideView → ${sideView}`);
 
         if (sideView) {
             if ('hidePanel' in sideView) {
@@ -1485,8 +1547,10 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         } else if (this.sideView) {
             this.once('ready', () => {
                 const view = this.getSideView();
+				logger.debug(`hidePanel(name=${name},locked=${locked},softLockedType=${softLockedType}): view → ${view}`);
 
                 if (!view) {
+					logger.info(`<<< Exiting hidePanel(name=${name},locked=${locked},softLockedType=${softLockedType})`);
                     return;
                 }
 
@@ -1512,6 +1576,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
     }
 
     protected afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.$middle = this.$el.find('.middle').first();
 
         if (this.bottomView) {
@@ -1522,11 +1587,14 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
 
         this.initStickableButtonsContainer();
         this.initFieldsControlBehaviour();
+		logger.info('<<< Exiting afterRender()');
     }
 
     private initFieldsControlBehaviour() {
+		logger.info('>>> Entering initFieldsControlBehaviour()');
         const fields = this.getFieldViews();
 
+		logger.debug(`initFieldsControlBehaviour(): fields → ${fields}`);
         let fieldInEditMode: BaseFieldView | null = null;
 
         for (const field in fields) {
@@ -1544,6 +1612,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
                 this.inlineEditModeIsOn = true;
             });
 
+			logger.debug(`initFieldsControlBehaviour(): this.inlineEditModeIsOn → ${this.inlineEditModeIsOn}`);
             this.listenTo(fieldView, 'inline-edit-off', (o) => {
                 o = o || {};
 
@@ -1559,12 +1628,14 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             this.listenTo(fieldView, 'after:inline-edit-off', o => {
                 if (this.updatedAttributes && !o.noReset) {
                     this.resetModelChanges();
+					logger.info('<<< Exiting initFieldsControlBehaviour()');
                 }
             });
         }
     }
 
     private initStickableButtonsContainer() {
+		logger.info('>>> Entering initStickableButtonsContainer()');
         const helper = new StickyBarHelper(
             this,
             this.stickButtonsFormBottomSelector,
@@ -1572,36 +1643,47 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             this.numId
         );
 
+		logger.debug(`initStickableButtonsContainer(): helper → ${helper}`);
         helper.init();
+		logger.info('<<< Exiting initStickableButtonsContainer()');
     }
 
     fetch(): Record<string, unknown> {
+		logger.info('>>> Entering fetch()');
         let data = super.fetch();
 
+		const _start_fetch_1578 = Date.now();
         if (this.hasView('side')) {
             const view = this.getSideView();
 
             if ('fetch' in view) {
                 data = _.extend(data, view.fetch());
             }
+			logger.info('>>> Entering data()');
+			logger.info('<<< Exiting data()');
         }
 
         if (this.hasView('bottom')) {
             const view = this.getBottomView();
+			logger.debug(`fetch(): view → ${view}`);
 
             if ('fetch' in view) {
                 data = _.extend(data, view.fetch());
             }
         }
 
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_1578} ms`);
+		logger.info('<<< Exiting fetch()');
         return data;
     }
 
     setEditMode() {
+		logger.info('>>> Entering setEditMode()');
         this.trigger('before:set-edit-mode');
 
         this.inlineEditModeIsOn = false;
 
+		logger.debug(`setEditMode(): this.inlineEditModeIsOn → ${this.inlineEditModeIsOn}`);
         this.$el.find('.record-buttons').addClass('hidden');
         this.$el.find('.edit-buttons').removeClass('hidden');
 
@@ -1611,7 +1693,10 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             const promiseList = [];
 
             for (const field in fields) {
+				logger.debug(`setEditMode(): fields → ${fields}`);
                 const fieldView = fields[field];
+				logger.info('<<< Exiting setEditMode()');
+				logger.debug(`setEditMode(): fieldView → ${fieldView}`);
 
                 if (fieldView.readOnly) {
                     continue;
@@ -1642,6 +1727,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
     }
 
     setDetailMode() {
+		logger.info('>>> Entering setDetailMode()');
         this.trigger('before:set-detail-mode');
 
         this.$el.find('.edit-buttons').addClass('hidden');
@@ -1649,13 +1735,16 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
 
         this.inlineEditModeIsOn = false;
 
+		logger.debug(`setDetailMode(): this.inlineEditModeIsOn → ${this.inlineEditModeIsOn}`);
         return new Promise(resolve => {
             const fields = this.getFieldViews(true);
 
             const promiseList = [];
 
             for (const field in fields) {
+				logger.debug(`setDetailMode(): fields → ${fields}`);
                 const fieldView = fields[field];
+				logger.info('<<< Exiting setDetailMode()');
 
                 if (!fieldView.isDetailMode()) {
                     if (fieldView.isEditMode()) {
@@ -1682,34 +1771,44 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
     }
 
     cancelEdit() {
+		logger.info('>>> Entering cancelEdit()');
         this.resetModelChanges();
 
         this.setDetailMode();
         this.setIsNotChanged();
+		logger.info('<<< Exiting cancelEdit()');
     }
 
     /**
      * Whether in edit mode.
      */
     isEditMode(): boolean {
+		logger.info('>>> Entering isEditMode()');
+		logger.info('<<< Exiting isEditMode()');
         return this.mode === 'edit';
     }
 
     protected resetModelChanges() {
+		logger.info('>>> Entering resetModelChanges()');
         let skipReRender = true;
 
+		logger.debug(`resetModelChanges(): skipReRender → ${skipReRender}`);
         if (this.updatedAttributes) {
             this.attributes = this.updatedAttributes;
             this.updatedAttributes = null;
+			logger.debug(`resetModelChanges(): this.attributes → ${this.attributes}`);
 
             skipReRender = false;
+			logger.debug(`resetModelChanges(): this.updatedAttributes → ${this.updatedAttributes}`);
         }
 
         const attributes = this.model.attributes;
+		logger.debug(`resetModelChanges(): attributes → ${attributes}`);
 
         for (const attr in attributes) {
             if (!(attr in this.attributes)) {
                 this.model.unset(attr);
+				logger.info('<<< Exiting resetModelChanges()');
             }
         }
 
@@ -1723,6 +1822,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * Delete the record.
      */
     async delete() {
+		logger.info('>>> Entering delete()');
         await this.confirm({
             message: this.translate('removeRecordConfirmation', 'messages', this.scope),
             confirmText: this.translate('Remove'),
@@ -1749,6 +1849,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
 
         this.trigger('after:delete');
         this.exit('delete');
+		logger.info('<<< Exiting delete()');
     }
 
     /**
@@ -1757,6 +1858,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * @param withHidden With hidden.
      */
     getFieldViews(withHidden = false): Record<string, BaseFieldView> {
+		logger.info(`>>> Entering getFieldViews(withHidden=${withHidden})`);
         const fields = {};
 
         if (this.hasView('middle')) {
@@ -1777,6 +1879,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             }
         }
 
+		logger.info(`<<< Exiting getFieldViews(withHidden=${withHidden})`);
         return fields;
     }
 
@@ -1786,6 +1889,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * @param name A field name.
      */
     getFieldView(name: string): BaseFieldView | null {
+		logger.info(`>>> Entering getFieldView(name=${name})`);
         let view : any;
 
         if (this.hasView('middle')) {
@@ -1800,14 +1904,19 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             view = (this.getBottomView().getFieldViews(true) || {})[name];
         }
 
+		logger.info(`<<< Exiting getFieldView(name=${name})`);
         return (view ?? null) as BaseFieldView | null;
     }
 
     protected data(): Record<string, any> {
+		logger.info('>>> Entering data()');
         let navigateButtonsEnabled = !this.navigateButtonsDisabled && !!this.model.collection;
 
+		logger.debug(`data(): navigateButtonsEnabled → ${navigateButtonsEnabled}`);
         let previousButtonEnabled = false;
+		logger.debug(`data(): previousButtonEnabled → ${previousButtonEnabled}`);
         let nextButtonEnabled = false;
+		logger.debug(`data(): nextButtonEnabled → ${nextButtonEnabled}`);
 
         if (navigateButtonsEnabled) {
             const collection = this.model.collection as Collection;
@@ -1818,6 +1927,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
 
             const total = collection.total !== undefined ?
                 collection.total : collection.length;
+				logger.debug(`data(): total → ${total}`);
 
             if (this.indexOfRecord < total - 1 - collection.offset) {
                 nextButtonEnabled = true;
@@ -1837,6 +1947,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         }
 
         const hasMiddleTabs = this.hasTabs();
+		logger.debug(`data(): hasMiddleTabs → ${hasMiddleTabs}`);
         const middleTabDataList = hasMiddleTabs ? this.getMiddleTabDataList() : [];
 
         return {
@@ -1852,9 +1963,11 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             hasMiddleTabs: hasMiddleTabs,
             middleTabDataList: middleTabDataList,
         };
+		logger.info('<<< Exiting data()');
     }
 
     private getDropdownItemDataList(type: 'detail' | 'edit' = 'detail'): (DropdownItem | false)[] {
+		logger.info(`>>> Entering getDropdownItemDataList(type=${type})`);
         const dropdownGroups: DropdownItem[][] = [];
 
         const list = type === 'edit' ?
@@ -1878,30 +1991,40 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         const dropdownItemList: (DropdownItem | false)[] = [];
 
         dropdownGroups.forEach(list => {
+			logger.debug(`getDropdownItemDataList(type=${type}): list → ${list}`);
             list.forEach(it => dropdownItemList.push(it));
 
             dropdownItemList.push(false);
         });
 
+		logger.info(`<<< Exiting getDropdownItemDataList(type=${type})`);
         return dropdownItemList;
     }
 
     protected init() {
+		logger.info('>>> Entering init()');
         this.entityType = this.model.entityType || this.model.name || 'Common';
         this.scope = this.options.scope || this.entityType;
 
+		logger.debug(`init(): this.entityType → ${this.entityType}`);
         this.layoutName = this.options.layoutName || this.layoutName;
         this.detailLayout = this.options.detailLayout || this.detailLayout;
+		logger.debug(`init(): this.scope → ${this.scope}`);
 
         this.type = this.options.type || this.type;
+		logger.debug(`init(): this.layoutName → ${this.layoutName}`);
 
         this.buttonList = this.options.buttonList || this.buttonList;
+		logger.debug(`init(): this.detailLayout → ${this.detailLayout}`);
         this.dropdownItemList = this.options.dropdownItemList || this.dropdownItemList;
 
+		logger.debug(`init(): this.type → ${this.type}`);
         this.buttonList = Utils.cloneDeep(this.buttonList);
         this.buttonEditList = Utils.cloneDeep(this.buttonEditList);
+		logger.debug(`init(): this.buttonList → ${this.buttonList}`);
         this.dropdownItemList = Utils.cloneDeep(this.dropdownItemList);
         this.dropdownEditItemList = Utils.cloneDeep(this.dropdownEditItemList);
+		logger.debug(`init(): this.dropdownItemList → ${this.dropdownItemList}`);
         this.sideButtonList = Utils.cloneDeep(this.sideButtonList);
         this.sideButtonEditList = Utils.cloneDeep(this.sideButtonEditList);
 
@@ -1910,14 +2033,19 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         this.returnUrl = this.options.returnUrl || this.returnUrl;
         this.returnDispatchParams = this.options.returnDispatchParams || this.returnDispatchParams;
 
+		logger.debug(`init(): this.returnAfterCreate → ${this.returnAfterCreate}`);
         this.exit = this.options.exit || this.exit;
 
+		logger.debug(`init(): this.returnUrl → ${this.returnUrl}`);
         if (this.shortcutKeys) {
             this.shortcutKeys = Utils.cloneDeep(this.shortcutKeys);
+			logger.info('<<< Exiting init()');
+			logger.debug(`init(): this.returnDispatchParams → ${this.returnDispatchParams}`);
         }
     }
 
     protected setup() {
+		logger.info('>>> Entering setup()');
         this.setupEventHandlers();
 
         if (typeof this.model === 'undefined') {
@@ -1945,13 +2073,16 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
                 this.indexOfRecord = this.options.indexOfRecord!;
             } else {
                 this.indexOfRecord = collection.indexOf(this.model);
+				logger.debug(`setup(): this.indexOfRecord → ${this.indexOfRecord}`);
             }
         }
 
         this.middlePanelDefs = {};
         this.middlePanelDefsList = [];
+		logger.debug(`setup(): this.middlePanelDefs → ${this.middlePanelDefs}`);
 
         if (this.getUser().isPortal() && !this.portalLayoutDisabled) {
+			logger.debug(`setup(): this.middlePanelDefsList → ${this.middlePanelDefsList}`);
             if (
                 this.getMetadata()
                     .get(['clientDefs', this.scope ?? '_', 'additionalLayouts', `${this.layoutName}Portal`])
@@ -1985,10 +2116,13 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             }
         }
 
+		logger.debug(`setup(): this.editModeDisabled → ${this.editModeDisabled}`);
         this.confirmLeaveDisabled = this.options.confirmLeaveDisabled || this.confirmLeaveDisabled;
 
+		logger.debug(`setup(): this.confirmLeaveDisabled → ${this.confirmLeaveDisabled}`);
         this.buttonsDisabled = this.options.buttonsDisabled || this.buttonsDisabled;
 
+		logger.debug(`setup(): this.buttonsDisabled → ${this.buttonsDisabled}`);
         // for backward compatibility
         // @todo remove
         if ('buttonsPosition' in this.options && !this.options.buttonsPosition) {
@@ -1999,45 +2133,58 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             this.isWide = this.options.isWide as boolean;
         }
 
+		logger.debug(`setup(): this.isWide → ${this.isWide}`);
         if ('sideView' in this.options) {
             this.sideView = this.options.sideView as string;
         }
 
+		logger.debug(`setup(): this.sideView → ${this.sideView}`);
         if ('bottomView' in this.options) {
             this.bottomView = this.options.bottomView as string;
         }
 
+		logger.debug(`setup(): this.bottomView → ${this.bottomView}`);
         this.sideDisabled = this.options.sideDisabled || this.sideDisabled;
         this.bottomDisabled = this.options.bottomDisabled || this.bottomDisabled;
+		logger.debug(`setup(): this.sideDisabled → ${this.sideDisabled}`);
 
         this.readOnly = this.options.readOnly || this.readOnly;
+		logger.debug(`setup(): this.bottomDisabled → ${this.bottomDisabled}`);
 
         if (!this.readOnly && !this.isNew) {
             this.readOnly = this.getMetadata().get(['clientDefs', this.scope ?? '_', 'editDisabled']) || false;
+			logger.debug(`setup(): this.readOnly → ${this.readOnly}`);
         }
 
         if (this.getMetadata().get(['clientDefs', this.scope ?? '_', 'createDisabled'])) {
             this.duplicateAction = false;
         }
 
+		logger.debug(`setup(): this.duplicateAction → ${this.duplicateAction}`);
         if ((this.getConfig().get('currencyList') || []).length <= 1) {
             this.convertCurrencyAction = false;
         }
 
+		logger.debug(`setup(): this.convertCurrencyAction → ${this.convertCurrencyAction}`);
         this.readOnlyLocked = this.readOnly;
 
         this.inlineEditDisabled = this.inlineEditDisabled ||
             this.getMetadata().get(['clientDefs', this.scope ?? '_', 'inlineEditDisabled']) ||
             false;
+			logger.debug(`setup(): this.readOnlyLocked → ${this.readOnlyLocked}`);
 
         this.inlineEditDisabled = this.options.inlineEditDisabled || this.inlineEditDisabled;
+			logger.debug(`setup(): this.inlineEditDisabled → ${this.inlineEditDisabled}`);
         this.navigateButtonsDisabled = this.options.navigateButtonsDisabled || this.navigateButtonsDisabled;
         this.dynamicLogicDefs = this.options.dynamicLogicDefs ?? this.dynamicLogicDefs;
 
+		logger.debug(`setup(): this.navigateButtonsDisabled → ${this.navigateButtonsDisabled}`);
         this.dataObject = this.options.dataObject || {};
         this.rootData = this.options.rootData || {};
+		logger.debug(`setup(): this.dynamicLogicDefs → ${this.dynamicLogicDefs}`);
 
         this.setupActionItems();
+		logger.debug(`setup(): this.dataObject → ${this.dataObject}`);
         this.setupBeforeFinal();
         this.setupDynamicBehavior();
 
@@ -2052,6 +2199,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             this.webSocketManager.isEnabled() &&
             this.getMetadata().get(['scopes', this.entityType ?? '_', 'object'])
         ) {
+			logger.debug(`setup(): this.rootData → ${this.rootData}`);
             this.subscribeToWebSocket();
 
             this.once('remove', () => {
@@ -2069,11 +2217,14 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
 
         this.forcePatchAttributeDependencyMap =
             this.getMetadata().get(['clientDefs', this.scope ?? '_', 'forcePatchAttributeDependencyMap']) ?? {};
+			logger.info('<<< Exiting setup()');
     }
 
     private setupEventHandlers() {
+		logger.info('>>> Entering setupEventHandlers()');
         this.addHandler('click', '.button-container .action', (event, target) => {
             let actionItems = undefined;
+			logger.debug(`setupEventHandlers(): actionItems → ${actionItems}`);
 
             if (target.classList.contains('detail-action-item')) {
                 actionItems = [...this.buttonList, ...this.dropdownItemList]
@@ -2093,9 +2244,11 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         this.addHandler('click', '.middle-tabs > button', (_, target) => {
             this.selectTab(parseInt(target.dataset.tab as string));
         });
+		logger.info('<<< Exiting setupEventHandlers()');
     }
 
     protected setupBeforeFinal() {
+		logger.info('>>> Entering setupBeforeFinal()');
         if (!this.accessControlDisabled) {
             this.manageAccess();
         }
@@ -2125,6 +2278,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
 
             if (this.mode === this.MODE_EDIT || this.inlineEditModeIsOn) {
                 this.setIsChanged();
+				logger.info('<<< Exiting setupBeforeFinal()');
             }
         });
     }
@@ -2133,35 +2287,43 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * @protected
      */
     setupDynamicBehavior() {
+		logger.info('>>> Entering setupDynamicBehavior()');
         const dependencyDefs =
             Utils.clone(this.getMetadata().get(['clientDefs', this.entityType ?? '_', 'formDependency']) || {});
 
+		logger.debug(`setupDynamicBehavior(): dependencyDefs → ${dependencyDefs}`);
         // noinspection JSDeprecatedSymbols
         this.dependencyDefs = _.extend(dependencyDefs, this.dependencyDefs);
 
         this.initDependency();
 
         const dynamicLogic = {...this.getMetadata().get(`logicDefs.${this.entityType}`, {})};
+		logger.debug(`setupDynamicBehavior(): dynamicLogic → ${dynamicLogic}`);
 
         this.dynamicLogicDefs = _.extend(dynamicLogic, this.dynamicLogicDefs);
 
         this.initDynamicLogic();
         this.setupFieldLevelSecurity();
         this.initDynamicHandler();
+		logger.info('<<< Exiting setupDynamicBehavior()');
     }
 
     /**
      * @private
      */
     _initInlineEditSave() {
+		logger.info('>>> Entering _initInlineEditSave()');
         this.listenTo(this.recordHelper, 'inline-edit-save', (field, o) => {
             this.inlineEditSave(field, o);
         });
+		logger.info('<<< Exiting _initInlineEditSave()');
     }
 
     private inlineEditSave(field: string, options?: SaveOptions) {
+		logger.info(`>>> Entering inlineEditSave(field=${field},options=${options})`);
         const view = this.getFieldView(field);
 
+		logger.debug(`inlineEditSave(field=${field},options=${options}): view → ${view}`);
         if (!view) {
             throw new Error(`No field '${field}'.`);
         }
@@ -2190,6 +2352,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             })
             .catch(reason => {
                 if (reason === 'notModified') {
+					logger.error(`Exception in inlineEditSave(field=${field},options=${options}): (no error binding)`);
                     if (options.bypassClose) {
                         return;
                     }
@@ -2206,6 +2369,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
 
                     const initialAttributes = {...view.initialAttributes};
 
+					logger.info(`<<< Exiting inlineEditSave(field=${field},options=${options})`);
                     view.inlineEdit()
                         .then(() => view.initialAttributes = initialAttributes);
                 }
@@ -2213,9 +2377,12 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
     }
 
     private initInlineEditDynamicWithLogicInteroperability() {
+		logger.info('>>> Entering initInlineEditDynamicWithLogicInteroperability()');
         let blockEdit = false;
 
+		logger.debug(`initInlineEditDynamicWithLogicInteroperability(): blockEdit → ${blockEdit}`);
         const process = (type: string, field: string) => {
+			logger.info(`>>> Entering process(type=${type},field=${field})`);
             if (!this.inlineEditModeIsOn || this.editModeDisabled) {
                 return;
             }
@@ -2226,6 +2393,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
 
             if (type === 'required') {
                 const fieldView = this.getFieldView(field);
+				logger.debug(`process(type=${type},field=${field}): fieldView → ${fieldView}`);
 
                 if (fieldView && fieldView.validateRequired) {
                     fieldView.suspendValidationMessage();
@@ -2235,9 +2403,11 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
                             return;
                         }
                     } catch (e) {}
+					logger.error('Exception in initInlineEditDynamicWithLogicInteroperability():', (e as Error).message, e);
                 }
             }
 
+			logger.error(`Exception in process(type=${type},field=${field}): ${(e as Error).message}`, e);
             blockEdit = true;
 
             setTimeout(() => blockEdit = false, 300);
@@ -2248,18 +2418,22 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
                 this.getFieldViewList()
                     .forEach(view => view.removeInlineEditLinks());
             }, 10);
+			logger.info(`<<< Exiting process(type=${type},field=${field})`);
         };
 
         this.on('set-field-required', field => process('required', field));
         this.on('set-field-option-list', field => process('options', field));
         this.on('reset-field-option-list', field => process('options', field));
+		logger.info('<<< Exiting initInlineEditDynamicWithLogicInteroperability()');
     }
 
     private initDynamicHandler() {
+		logger.info('>>> Entering initDynamicHandler()');
         const dynamicHandlerClassName = this.dynamicHandlerClassName ||
             this.getMetadata().get(['clientDefs', this.scope ?? '_', 'dynamicHandler']);
 
         const init = (dynamicHandler: DynamicHandler) => {
+			logger.info(`>>> Entering init(dynamicHandler=${dynamicHandler})`);
             this.listenTo(this.model, 'change', (model, o) => {
                 if ('onChange' in dynamicHandler) {
                     (dynamicHandler as any).onChange.call(dynamicHandler, model, o);
@@ -2280,6 +2454,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
 
             if ('init' in dynamicHandler) {
                 (dynamicHandler as any).init();
+				logger.info(`<<< Exiting init(dynamicHandler=${dynamicHandler})`);
             }
         };
 
@@ -2322,6 +2497,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
                     });
                 })
             );
+			logger.info('<<< Exiting initDynamicHandler()');
         }
     }
 
@@ -2329,48 +2505,59 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * @private
      */
     initShortcuts() {
+		logger.info('>>> Entering initShortcuts()');
         if (this.shortcutKeys && this.options.shortcutKeysEnabled) {
             this.shortcutManager.add(this, this.shortcutKeys);
 
             this.once('remove', () => {
                 this.shortcutManager.remove(this);
             });
+			logger.info('<<< Exiting initShortcuts()');
         }
     }
 
     protected setupFinal() {
+		logger.info('>>> Entering setupFinal()');
         this.build();
 
         this.initShortcuts();
 
         if (!this.options.focusForCreate) {
             this.once('after:render', () => this.focusOnFirstDiv());
+			logger.info('<<< Exiting setupFinal()');
         }
     }
 
     protected setIsChanged() {
+		logger.info('>>> Entering setIsChanged()');
         this.isChanged = true;
         this.recordHelper.setIsChanged(true);
 
+		logger.debug(`setIsChanged(): this.isChanged → ${this.isChanged}`);
         if (this.confirmLeaveDisabled) {
             return;
         }
 
         this.setConfirmLeaveOut(true);
+		logger.info('<<< Exiting setIsChanged()');
     }
 
     protected setIsNotChanged() {
+		logger.info('>>> Entering setIsNotChanged()');
         this.isChanged = false;
         this.recordHelper.setIsChanged(false);
 
+		logger.debug(`setIsNotChanged(): this.isChanged → ${this.isChanged}`);
         if (this.confirmLeaveDisabled) {
             return;
         }
 
         this.setConfirmLeaveOut(false);
+		logger.info('<<< Exiting setIsNotChanged()');
     }
 
     protected switchToModelByIndex(indexOfRecord: number) {
+		logger.info(`>>> Entering switchToModelByIndex(indexOfRecord=${indexOfRecord})`);
         const collection = this.model.collection;
 
         if (!collection) {
@@ -2378,6 +2565,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         }
 
         const model = collection.at(indexOfRecord);
+		logger.debug(`switchToModelByIndex(indexOfRecord=${indexOfRecord}): model → ${model}`);
 
         if (!model) {
             console.error("Model is not found in collection by index.");
@@ -2386,6 +2574,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         }
 
         const id = model.id;
+		logger.debug(`switchToModelByIndex(indexOfRecord=${indexOfRecord}): id → ${id}`);
         const scope = this.entityType || this.scope;
 
         this.getRouter().navigate(`#${scope}/view/${id}`, {trigger: false});
@@ -2396,11 +2585,14 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             indexOfRecord: indexOfRecord,
             rootUrl: this.options.rootUrl,
         });
+		logger.info(`<<< Exiting switchToModelByIndex(indexOfRecord=${indexOfRecord})`);
     }
 
     actionPrevious() {
+		logger.info('>>> Entering actionPrevious()');
         this.model.abortLastFetch();
 
+		const _start_actionPrevious_2401 = Date.now();
         if (!this.model.collection) {
             return;
         }
@@ -2432,17 +2624,21 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
                     this.switchToModelByIndex(indexOfRecord);
                 });
 
+			logger.debug(`actionPrevious(): API call took ${Date.now() - _start_actionPrevious_2401} ms`);
             return;
         }
 
         const indexOfRecord = this.indexOfRecord - 1;
 
         this.switchToModelByIndex(indexOfRecord);
+		logger.info('<<< Exiting actionPrevious()');
     }
 
     actionNext() {
+		logger.info('>>> Entering actionNext()');
         this.model.abortLastFetch();
 
+		const _start_actionNext_2443 = Date.now();
         if (!this.model.collection) {
             return;
         }
@@ -2462,6 +2658,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         if (indexOfRecord <= collection.length - 1 - collection.offset) {
             this.switchToModelByIndex(indexOfRecord);
 
+			logger.debug(`actionNext(): API call took ${Date.now() - _start_actionNext_2443} ms`);
             return;
         }
 
@@ -2473,10 +2670,12 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             .then(() => {
                 this.switchToModelByIndex(indexOfRecord);
             });
+			logger.info('<<< Exiting actionNext()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     protected actionViewPersonalData() {
+		logger.info('>>> Entering actionViewPersonalData()');
         this.createView('viewPersonalData', 'views/personal-data/modals/personal-data', {
             model: this.model
         }). then(view => {
@@ -2487,10 +2686,12 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
                 this.model.fetch();
             });
         });
+		logger.debug(`actionViewPersonalData(): API call took ${Date.now() - _start_actionViewPersonalData_2479} ms`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     protected actionViewFollowers(data: Record<string, any>) {
+		logger.info(`>>> Entering actionViewFollowers(data=${data})`);
         if (!this.entityType) {
             return;
         }
@@ -2500,6 +2701,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             this.getMetadata().get(['clientDefs', 'User', 'modalViews', 'relatedList']) ||
             'views/modals/followers-list';
 
+		logger.debug(`actionViewFollowers(data=${data}): viewName → ${viewName}`);
         const selectDisabled =
             !this.getUser().isAdmin() &&
             this.getAcl().getPermissionLevel('followerManagementPermission') === 'no' &&
@@ -2542,6 +2744,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
                 this.model.fetch();
             });
 
+			logger.debug(`actionViewFollowers(data=${data}): API call took ${Date.now() - _start_actionViewFollowers_2493} ms`);
             view.listenTo(this.model, 'after:unrelate:followers', () => {
                 this.model.fetch();
             });
@@ -2550,6 +2753,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
 
     // noinspection JSUnusedGlobalSymbols
     async actionPrintPdf() {
+		logger.info('>>> Entering actionPrintPdf()');
         const view = new SelectTemplateModalView({
             entityType: this.entityType,
             onSelect: (models: Model[]) => {
@@ -2562,12 +2766,15 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             },
         });
 
+		logger.debug(`actionPrintPdf(): view → ${view}`);
         await this.assignView('modal', view);
 
         await view.render();
+		logger.info('<<< Exiting actionPrintPdf()');
     }
 
     afterSave() {
+		logger.info('>>> Entering afterSave()');
         if (this.isNew) {
             Ui.success(this.translate('Created'));
         } else {
@@ -2581,35 +2788,47 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         setTimeout(() => {
             this.unblockUpdateWebSocket();
         }, this.blockUpdateWebSocketPeriod);
+		logger.info('<<< Exiting afterSave()');
     }
 
     beforeSave() {
+		logger.info('>>> Entering beforeSave()');
         Ui.notify(this.translate('saving', 'messages'));
 
         this.blockUpdateWebSocket();
+		logger.info('<<< Exiting beforeSave()');
     }
 
     beforeBeforeSave() {
+		logger.info('>>> Entering beforeBeforeSave()');
         this.disableActionItems();
+		logger.info('<<< Exiting beforeBeforeSave()');
     }
 
     afterSaveError() {
+		logger.info('>>> Entering afterSaveError()');
         this.enableActionItems();
+		logger.info('<<< Exiting afterSaveError()');
     }
 
     afterNotModified() {
+		logger.info('>>> Entering afterNotModified()');
         const msg = this.translate('notModified', 'messages');
 
+		logger.debug(`afterNotModified(): msg → ${msg}`);
         Ui.warning(msg);
 
         this.enableActionItems();
         this.setIsNotChanged();
+		logger.info('<<< Exiting afterNotModified()');
     }
 
     afterNotValid() {
+		logger.info('>>> Entering afterNotValid()');
         Ui.error(this.translate('Not valid'))
 
         this.enableActionItems();
+		logger.info('<<< Exiting afterNotValid()');
     }
 
     /**
@@ -2648,17 +2867,20 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             this.listenToOnce(view, 'cancel', () => reject('cancel'));
         });
 
+		logger.info(`<<< Exiting errorHandlerDuplicate(duplicates=${duplicates},options=${options},resolve=${resolve},reject=${reject})`);
         return true;
     }
 
     // noinspection JSUnusedGlobalSymbols
     protected errorHandlerModified(data: Record<string, any>, options: Record<string, any>) {
+		logger.info(`>>> Entering errorHandlerModified(data=${data},options=${options})`);
         Ui.notify(false);
 
         const versionNumber = data.versionNumber as number;
         const values = data.values || {};
 
         const attributeList = Object.keys(values);
+		logger.debug(`errorHandlerModified(data=${data},options=${options}): attributeList → ${attributeList}`);
 
         const diffAttributeList: string[] = [];
 
@@ -2704,6 +2926,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
                 }
             });
         });
+		logger.info(`<<< Exiting errorHandlerModified(data=${data},options=${options})`);
     }
 
     /**
@@ -2711,6 +2934,8 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      *
      */
     getMiddleView(): import('views/record/detail-middle').default {
+		logger.info('>>> Entering getMiddleView()');
+		logger.info('<<< Exiting getMiddleView()');
         return this.getView('middle') as any;
     }
 
@@ -2718,6 +2943,8 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * Get a side view.
      */
     protected getSideView(): import('views/record/detail-side').default {
+		logger.info('>>> Entering getSideView()');
+		logger.info('<<< Exiting getSideView()');
         return this.getView('side') as any;
     }
 
@@ -2725,21 +2952,27 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * Get a bottom view.
      */
     protected getBottomView(): import('views/record/detail-bottom').default {
+		logger.info('>>> Entering getBottomView()');
+		logger.info('<<< Exiting getBottomView()');
         return this.getView('bottom') as any;
     }
 
     setReadOnly() {
+		logger.info('>>> Entering setReadOnly()');
         if (!this.readOnlyLocked) {
             this.readOnly = true;
         }
 
+		logger.debug(`setReadOnly(): this.readOnly → ${this.readOnly}`);
         const bottomView = this.getBottomView();
+		logger.debug(`setReadOnly(): bottomView → ${bottomView}`);
 
         if (bottomView && 'setReadOnly' in bottomView) {
             bottomView.setReadOnly();
         }
 
         const sideView = this.getSideView();
+		logger.debug(`setReadOnly(): sideView → ${sideView}`);
 
         if (sideView && 'setReadOnly' in sideView) {
             sideView.setReadOnly();
@@ -2748,20 +2981,25 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         this.getFieldList().forEach((field) => {
             this.setFieldReadOnly(field);
         });
+		logger.info('<<< Exiting setReadOnly()');
     }
 
     setNotReadOnly(onlyNotSetAsReadOnly: boolean = false) {
+		logger.info(`>>> Entering setNotReadOnly(onlyNotSetAsReadOnly=${onlyNotSetAsReadOnly})`);
         if (!this.readOnlyLocked) {
             this.readOnly = false;
         }
 
+		logger.debug(`setNotReadOnly(onlyNotSetAsReadOnly=${onlyNotSetAsReadOnly}): this.readOnly → ${this.readOnly}`);
         const bottomView = this.getBottomView();
+		logger.debug(`setNotReadOnly(onlyNotSetAsReadOnly=${onlyNotSetAsReadOnly}): bottomView → ${bottomView}`);
 
         if (bottomView && 'setNotReadOnly' in bottomView) {
             bottomView.setNotReadOnly(onlyNotSetAsReadOnly);
         }
 
         const sideView = this.getSideView();
+		logger.debug(`setNotReadOnly(onlyNotSetAsReadOnly=${onlyNotSetAsReadOnly}): sideView → ${sideView}`);
 
         if (sideView && 'setNotReadOnly' in sideView) {
             sideView.setNotReadOnly(onlyNotSetAsReadOnly);
@@ -2776,18 +3014,22 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
 
             this.setFieldNotReadOnly(field);
         });
+		logger.info(`<<< Exiting setNotReadOnly(onlyNotSetAsReadOnly=${onlyNotSetAsReadOnly})`);
     }
 
     private manageAccessEdit(second: boolean = false) {
+		logger.info(`>>> Entering manageAccessEdit(second=${second})`);
         if (this.isNew) {
             return;
         }
 
         const editAccess = this.getAcl().checkModel(this.model, 'edit', true);
+		logger.debug(`manageAccessEdit(second=${second}): editAccess → ${editAccess}`);
 
         if (!editAccess || this.readOnlyLocked) {
             this.readOnly = true;
 
+			logger.debug(`manageAccessEdit(second=${second}): this.readOnly → ${this.readOnly}`);
             this.hideActionItem('edit');
 
             if (this.selfAssignAction) {
@@ -2826,14 +3068,17 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
                 this.manageAccessEdit(true);
             });
         }
+		logger.info(`<<< Exiting manageAccessEdit(second=${second})`);
     }
 
     private manageAccessDelete() {
+		logger.info('>>> Entering manageAccessDelete()');
         if (this.isNew) {
             return;
         }
 
         const deleteAccess = this.getAcl().checkModel(this.model, 'delete', true);
+		logger.debug(`manageAccessDelete(): deleteAccess → ${deleteAccess}`);
 
         if (!deleteAccess) {
             this.hideActionItem('delete');
@@ -2844,9 +3089,11 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         if (deleteAccess === null) {
             this.listenToOnce(this.model, 'sync', () => this.manageAccessDelete());
         }
+		logger.info('<<< Exiting manageAccessDelete()');
     }
 
     private manageAccessStream() {
+		logger.info('>>> Entering manageAccessStream()');
         if (this.isNew) {
             return;
         }
@@ -2861,6 +3108,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         }
 
         const streamAccess = this.getAcl().checkModel(this.model, 'stream', true);
+		logger.debug(`manageAccessStream(): streamAccess → ${streamAccess}`);
 
         if (!streamAccess) {
             this.hideActionItem('viewFollowers');
@@ -2871,12 +3119,15 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         if (streamAccess === null) {
             this.listenToOnce(this.model, 'sync', () => this.manageAccessStream());
         }
+		logger.info('<<< Exiting manageAccessStream()');
     }
 
     manageAccess() {
+		logger.info('>>> Entering manageAccess()');
         this.manageAccessEdit();
         this.manageAccessDelete();
         this.manageAccessStream();
+		logger.info('<<< Exiting manageAccess()');
     }
 
     /**
@@ -2884,8 +3135,10 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      *
      */
     addButton(item: Button, toBeginning: boolean = false) {
+		logger.info(`>>> Entering addButton(item=${item},toBeginning=${toBeginning})`);
         const name = item.name;
 
+		logger.debug(`addButton(item=${item},toBeginning=${toBeginning}): name → ${name}`);
         if (!name) {
             return;
         }
@@ -2899,18 +3152,21 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         toBeginning ?
             this.buttonList.unshift(item) :
             this.buttonList.push(item);
+			logger.info(`<<< Exiting addButton(item=${item},toBeginning=${toBeginning})`);
     }
 
     /**
      * Add a dropdown item.
      */
     addDropdownItem(item: DropdownItem, toBeginning: boolean = false) {
+		logger.info(`>>> Entering addDropdownItem(item=${item},toBeginning=${toBeginning})`);
         if (!item) {
             // For bc.
             return;
         }
 
         const name = item.name;
+		logger.debug(`addDropdownItem(item=${item},toBeginning=${toBeginning}): name → ${name}`);
 
         if (!name) {
             return;
@@ -2925,6 +3181,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         toBeginning ?
             this.dropdownItemList.unshift(item) :
             this.dropdownItemList.push(item);
+			logger.info(`<<< Exiting addDropdownItem(item=${item},toBeginning=${toBeginning})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -2935,8 +3192,10 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * @param [toBeginning]
      */
     addButtonEdit(item: Button, toBeginning = false) {
+		logger.info(`>>> Entering addButtonEdit(item=${item},toBeginning=${toBeginning})`);
         const name = item.name;
 
+		logger.debug(`addButtonEdit(item=${item},toBeginning=${toBeginning}): name → ${name}`);
         if (!name) {
             return;
         }
@@ -2950,6 +3209,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         toBeginning ?
             this.buttonEditList.unshift(item) :
             this.buttonEditList.push(item);
+			logger.info(`<<< Exiting addButtonEdit(item=${item},toBeginning=${toBeginning})`);
     }
 
 
@@ -2959,8 +3219,10 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * @deprecated Use `enableActionItems`.
      */
     enableButtons() {
+		logger.info('>>> Entering enableButtons()');
         this.allActionItemsDisabled = false;
         this.reRenderButtons();
+		logger.debug(`enableButtons(): this.allActionItemsDisabled → ${this.allActionItemsDisabled}`);
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -2968,9 +3230,11 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * @deprecated Use `disableActionItems`.
      */
     disableButtons() {
+		logger.info('>>> Entering disableButtons()');
         this.allActionItemsDisabled = true;
 
         this.reRenderButtons();
+		logger.debug(`disableButtons(): this.allActionItemsDisabled → ${this.allActionItemsDisabled}`);
     }
 
     /**
@@ -2979,7 +3243,9 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * @param {string} name A name.
      */
     removeActionItem(name: string) {
+		logger.info(`>>> Entering removeActionItem(name=${name})`);
         this.removeButton(name);
+		logger.info(`<<< Exiting removeActionItem(name=${name})`);
     }
 
     /**
@@ -2988,6 +3254,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * @param {string} name A name.
      */
     removeButton(name: string) {
+		logger.info(`>>> Entering removeButton(name=${name})`);
         for (const [i, item] of this.buttonList.entries()) {
             if (item.name === name) {
                 this.buttonList.splice(i, 1);
@@ -3009,6 +3276,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         }
 
         this.reRenderButtons();
+		logger.info(`<<< Exiting removeButton(name=${name})`);
     }
 
     /**
@@ -3017,9 +3285,11 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * @param layout A detail layout.
      */
     protected convertDetailLayout(layout: PanelDefs[]): Record<string, any>[] {
+		logger.info(`>>> Entering convertDetailLayout(layout=${layout})`);
         this.panelFieldListMap = {};
         this.underShowMoreDetailPanelList = [];
 
+		logger.debug(`convertDetailLayout(layout=${layout}): this.panelFieldListMap → ${this.panelFieldListMap}`);
         return new LayoutConverter().convert(layout, {
             selector: this.getSelector() as string,
             id: this.id,
@@ -3055,6 +3325,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
                 layout: this.convertDetailLayout(this.detailLayout),
             };
 
+			logger.debug(`getGridLayout(callback=${callback}): this.gridLayout → ${this.gridLayout}`);
             callback(this.gridLayout);
 
             return;
@@ -3069,6 +3340,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
 
             this.detailLayout = detailLayout as PanelDefs[];
 
+			logger.debug(`getGridLayout(callback=${callback}): this.detailLayout → ${this.detailLayout}`);
             this.gridLayout = {
                 type: this.gridLayoutType,
                 layout: this.convertDetailLayout(this.detailLayout),
@@ -3082,6 +3354,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * Create a side view.
      */
     protected createSideView() {
+		logger.info('>>> Entering createSideView()');
         const el = this.getSelector() || '#' + (this.id);
 
         this.createView('side', this.sideView!, {
@@ -3096,6 +3369,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             isReturn: this.options.isReturn,
             dataObject: this.dataObject,
         });
+		logger.info('<<< Exiting createSideView()');
     }
 
     /**
@@ -3104,6 +3378,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      */
     protected createMiddleView(callback?: (view: import('views/record/detail-middle').default) => void) {
         const el = this.getSelector() || '#' + (this.id);
+		logger.debug(`createMiddleView(callback=${callback}): el → ${el}`);
 
         this.waitForView('middle');
 
@@ -3137,6 +3412,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      *
      */
     protected createBottomView() {
+		logger.info('>>> Entering createBottomView()');
         const el = this.getSelector() || '#' + (this.id);
 
         this.createView('bottom', this.bottomView!, {
@@ -3152,6 +3428,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             isReturn: this.options.isReturn,
             dataObject: this.dataObject,
         });
+		logger.info('<<< Exiting createBottomView()');
     }
 
     /**
@@ -3180,6 +3457,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * @return True if redirecting is processed.
      */
     exitAfterCreate(): boolean {
+		logger.info('>>> Entering exitAfterCreate()');
         if (!this.returnAfterCreate && this.model.id) {
             const url = `#${this.scope}/view/${this.model.id}`;
 
@@ -3195,6 +3473,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             return true;
         }
 
+		logger.info('<<< Exiting exitAfterCreate()');
         return false;
     }
 
@@ -3204,12 +3483,15 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * @param [after] Name of an action after which #exit is invoked.
      */
     protected exit(after?: string | 'create' | 'save' | 'cancel' | 'delete') {
+		logger.info(`>>> Entering exit(after=${after})`);
         if (after) {
             const methodName = 'exitAfter' + Utils.upperCaseFirst(after);
+			logger.debug(`exit(after=${after}): methodName → ${methodName}`);
 
             if (methodName in this) {
                 // @ts-ignore
                 const result = this[methodName]();
+				logger.debug(`exit(after=${after}): result → ${result}`);
 
                 if (result) {
                     return;
@@ -3264,6 +3546,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             const controller = this.returnDispatchParams.controller;
             const action = this.returnDispatchParams.action;
             options = this.returnDispatchParams.options || {};
+			logger.debug(`exit(after=${after}): options.rootUrl → ${options.rootUrl}`);
 
             this.getRouter().navigate(url, {trigger: false});
             this.getRouter().dispatch(controller, action, options);
@@ -3275,15 +3558,19 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
     }
 
     protected subscribeToWebSocket() {
+		logger.info('>>> Entering subscribeToWebSocket()');
         const topic = `recordUpdate.${this.entityType}.${this.model.id}`;
 
         this.recordUpdateWebSocketTopic = topic;
         this.isSubscribedToWebSocket = true;
+		logger.debug(`subscribeToWebSocket(): this.recordUpdateWebSocketTopic → ${this.recordUpdateWebSocketTopic}`);
 
         this.webSocketManager.subscribe(topic, () => this._webSocketDebounceHelper.process());
+		logger.debug(`subscribeToWebSocket(): this.isSubscribedToWebSocket → ${this.isSubscribedToWebSocket}`);
     }
 
     protected unsubscribeFromWebSocket() {
+		logger.info('>>> Entering unsubscribeFromWebSocket()');
         if (!this.isSubscribedToWebSocket) {
             return;
         }
@@ -3291,15 +3578,19 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         this.webSocketManager.unsubscribe(this.recordUpdateWebSocketTopic);
 
         this.isSubscribedToWebSocket = false;
+		logger.debug(`unsubscribeFromWebSocket(): this.isSubscribedToWebSocket → ${this.isSubscribedToWebSocket}`);
     }
 
     private async handleRecordUpdate() {
+		logger.info('>>> Entering handleRecordUpdate()');
         if (this.updateWebSocketIsBlocked) {
             return;
         }
 
+		const _start_handleRecordUpdate_3296 = Date.now();
         if (this.inlineEditModeIsOn || this.mode === this.MODE_EDIT) {
             const m = this.model.clone();
+			logger.debug(`handleRecordUpdate(): m → ${m}`);
 
             await m.fetch();
 
@@ -3307,10 +3598,12 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
                 this.updatedAttributes = Utils.cloneDeep(m.attributes);
             }
 
+			logger.debug(`handleRecordUpdate(): API call took ${Date.now() - _start_handleRecordUpdate_3296} ms`);
             return;
         }
 
         await this.model.fetch({highlight: true});
+		logger.info('<<< Exiting handleRecordUpdate()');
     }
 
     /**
@@ -3318,37 +3611,46 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * @param [toUnblock]
      */
     blockUpdateWebSocket(toUnblock: boolean = false) {
+		logger.info(`>>> Entering blockUpdateWebSocket(toUnblock=${toUnblock})`);
         this.updateWebSocketIsBlocked = true;
 
         if (toUnblock) {
+			logger.debug(`blockUpdateWebSocket(toUnblock=${toUnblock}): this.updateWebSocketIsBlocked → ${this.updateWebSocketIsBlocked}`);
             setTimeout(() => {
                 this.unblockUpdateWebSocket();
             }, this.blockUpdateWebSocketPeriod);
+			logger.info(`<<< Exiting blockUpdateWebSocket(toUnblock=${toUnblock})`);
         }
     }
 
     private unblockUpdateWebSocket() {
+		logger.info('>>> Entering unblockUpdateWebSocket()');
         this.updateWebSocketIsBlocked = false;
+		logger.debug(`unblockUpdateWebSocket(): this.updateWebSocketIsBlocked → ${this.updateWebSocketIsBlocked}`);
     }
 
     /**
      * Show more detail panels.
      */
     protected showMoreDetailPanels() {
+		logger.info('>>> Entering showMoreDetailPanels()');
         this.hidePanel('showMoreDelimiter');
 
         this.underShowMoreDetailPanelList.forEach(item => {
             this.showPanel(item);
         });
+		logger.info('<<< Exiting showMoreDetailPanels()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     protected getTabCount(): number {
+		logger.info('>>> Entering getTabCount()');
         if (!this.hasTabs()) {
             return 0;
         }
 
         let count = 1;
+		logger.debug(`getTabCount(): count → ${count}`);
 
         (this.detailLayout || []).forEach(item => {
             if (item.tabBreak) {
@@ -3356,10 +3658,12 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             }
         });
 
+		logger.info('<<< Exiting getTabCount()');
         return count;
     }
 
     protected hasTabs(): boolean {
+		logger.info('>>> Entering hasTabs()');
         if (typeof this._hasMiddleTabs !== 'undefined') {
             return this._hasMiddleTabs;
         }
@@ -3372,20 +3676,24 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             if (item.tabBreak) {
                 this._hasMiddleTabs = true;
 
+				logger.debug(`hasTabs(): this._hasMiddleTabs → ${this._hasMiddleTabs}`);
                 return true;
             }
         }
 
         this._hasMiddleTabs = false;
 
+		logger.info('<<< Exiting hasTabs()');
         return false;
     }
 
     private getMiddleTabDataList(): {label: string}[] {
+		logger.info('>>> Entering getMiddleTabDataList()');
         const currentTab = this.currentTab;
 
         const panelDataList = this.middlePanelDefsList;
 
+		logger.info('<<< Exiting getMiddleTabDataList()');
         return panelDataList
             .filter((item, i) => i === 0 || item.tabBreak)
             .map((item, i) => {
@@ -3421,9 +3729,11 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * Select a tab.
      */
     protected selectTab(tab: number) {
+		logger.info(`>>> Entering selectTab(tab=${tab})`);
         this.currentTab = tab;
 
         $('.popover.in').removeClass('in');
+		logger.debug(`selectTab(tab=${tab}): this.currentTab → ${this.currentTab}`);
 
         this.whenRendered().then(() => {
             this.$el.find('.middle-tabs > button').removeClass('active');
@@ -3437,33 +3747,46 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         });
 
         this.storeTab();
+		logger.info(`<<< Exiting selectTab(tab=${tab})`);
     }
 
     private storeTab() {
+		logger.info('>>> Entering storeTab()');
         const key = 'tab_middle';
         const keyRecord = 'tab_middle_record';
+		logger.warn(`storeTab(): key → ${key}`);
+		logger.debug(`storeTab(): keyRecord → ${keyRecord}`);
 
         this.getSessionStorage().set(key, this.currentTab);
         this.getSessionStorage().set(keyRecord, `${this.entityType}_${this.model.id}`);
+		logger.info('<<< Exiting storeTab()');
     }
 
     private selectStoredTab() {
+		logger.info('>>> Entering selectStoredTab()');
         const key = 'tab_middle';
 
+		logger.warn(`selectStoredTab(): key → ${key}`);
         const tab = this.getSessionStorage().get(key);
+		logger.debug(`selectStoredTab(): tab → ${tab}`);
 
         if (tab > 0) {
             this.selectTab(tab);
+			logger.info('<<< Exiting selectStoredTab()');
         }
     }
 
     private isStoredTabForThisRecord() {
+		logger.info('>>> Entering isStoredTabForThisRecord()');
         const keyRecord = 'tab_middle_record';
 
+		logger.debug(`isStoredTabForThisRecord(): keyRecord → ${keyRecord}`);
+		logger.info('<<< Exiting isStoredTabForThisRecord()');
         return this.getSessionStorage().get(keyRecord) === `${this.entityType}_${this.model.id}`;
     }
 
     protected onInvalid(invalidFieldList: string[]) {
+		logger.info(`>>> Entering onInvalid(invalidFieldList=${invalidFieldList})`);
         if (!this.hasTabs()) {
             return;
         }
@@ -3472,6 +3795,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
 
         for (const field of invalidFieldList) {
             const view = this.getMiddleView().getFieldView(field);
+			logger.debug(`onInvalid(invalidFieldList=${invalidFieldList}): view → ${view}`);
 
             if (!view) {
                 continue;
@@ -3482,6 +3806,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
                 .attr('data-tab');
 
             const tab = parseInt(tabString);
+			logger.debug(`onInvalid(invalidFieldList=${invalidFieldList}): tab → ${tab}`);
 
             if (tabList.indexOf(tab) !== -1) {
                 continue;
@@ -3509,6 +3834,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
 
 
     private controlTabVisibilityShow(tab: number) {
+		logger.info(`>>> Entering controlTabVisibilityShow(tab=${tab})`);
         if (!this.hasTabs() || tab === 0) {
             return;
         }
@@ -3520,9 +3846,11 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         }
 
         this.$el.find(`.middle-tabs > [data-tab="${tab.toString()}"]`).removeClass('hidden');
+		logger.info(`<<< Exiting controlTabVisibilityShow(tab=${tab})`);
     }
 
     private controlTabVisibilityHide(tab: number) {
+		logger.info(`>>> Entering controlTabVisibilityHide(tab=${tab})`);
         if (!this.hasTabs() || tab === 0) {
             return;
         }
@@ -3534,6 +3862,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         }
 
         const panelList = this.middlePanelDefsList.filter(panel => panel.tabNumber === tab);
+		logger.debug(`controlTabVisibilityHide(tab=${tab}): panelList → ${panelList}`);
 
         const allIsHidden = panelList
             .findIndex(panel => !this.recordHelper.getPanelStateParam(panel.name, 'hidden')) === -1;
@@ -3549,9 +3878,11 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         if (this.currentTab === tab) {
             this.selectTab(0);
         }
+		logger.info(`<<< Exiting controlTabVisibilityHide(tab=${tab})`);
     }
 
     private adjustMiddlePanels() {
+		logger.info('>>> Entering adjustMiddlePanels()');
         if (!this.isRendered() || !this.$middle.length) {
             return;
         }
@@ -3601,23 +3932,29 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
                 $el.addClass('first');
             }
         });
+		logger.info('<<< Exiting adjustMiddlePanels()');
     }
 
     protected focusForEdit() {
+		logger.info('>>> Entering focusForEdit()');
         this.$el
             .find('.field:not(.hidden) .form-control:not([disabled])')
             .first()
             .focus();
+			logger.info('<<< Exiting focusForEdit()');
     }
 
     protected focusForCreate() {
+		logger.info('>>> Entering focusForCreate()');
         this.$el
             .find('.form-control:not([disabled])')
             .first()
             .focus();
+			logger.info('<<< Exiting focusForCreate()');
     }
 
     protected handleShortcutKeyCtrlEnter(event: KeyboardEvent) {
+		logger.info(`>>> Entering handleShortcutKeyCtrlEnter(event=${event})`);
         const action = this.shortcutKeyCtrlEnterAction;
 
         if (this.inlineEditModeIsOn || this.buttonsDisabled || !action) {
@@ -3644,12 +3981,15 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         }
 
         const methodName = 'action' + Utils.upperCaseFirst(action);
+		logger.debug(`handleShortcutKeyCtrlEnter(event=${event}): methodName → ${methodName}`);
 
         // @ts-ignore
         this[methodName]();
+		logger.info(`<<< Exiting handleShortcutKeyCtrlEnter(event=${event})`);
     }
 
     protected handleShortcutKeyCtrlS(event: KeyboardEvent) {
+		logger.info(`>>> Entering handleShortcutKeyCtrlS(event=${event})`);
         if (this.inlineEditModeIsOn || this.buttonsDisabled) {
             return;
         }
@@ -3670,9 +4010,11 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         }
 
         this.actionSaveAndContinueEditing();
+		logger.info(`<<< Exiting handleShortcutKeyCtrlS(event=${event})`);
     }
 
     private handleShortcutKeyCtrlSpace(e: KeyboardEvent) {
+		logger.info(`>>> Entering handleShortcutKeyCtrlSpace(e=${e})`);
         if (this.inlineEditModeIsOn || this.buttonsDisabled) {
             return;
         }
@@ -3697,13 +4039,16 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         if (!this.editModeDisabled) {
             setTimeout(() => this.focusForEdit(), 200);
         }
+		logger.info(`<<< Exiting handleShortcutKeyCtrlSpace(e=${e})`);
     }
 
     protected handleShortcutKeyEscape(event: KeyboardEvent) {
+		logger.info(`>>> Entering handleShortcutKeyEscape(event=${event})`);
         if (this.inlineEditModeIsOn || this.buttonsDisabled) {
             return;
         }
 
+		const _start_handleShortcutKeyEscape_3702 = Date.now();
         if (this.type !== this.TYPE_DETAIL || this.mode !== this.MODE_EDIT) {
             return;
         }
@@ -3718,21 +4063,26 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             this.confirm({message: this.translate('confirmLeaveOutMessage', 'messages')})
                 .then(() => this.actionCancelEdit());
 
+			logger.debug(`handleShortcutKeyEscape(event=${event}): API call took ${Date.now() - _start_handleShortcutKeyEscape_3702} ms`);
             return;
         }
 
         this.actionCancelEdit();
+		logger.info(`<<< Exiting handleShortcutKeyEscape(event=${event})`);
     }
 
     protected handleShortcutKeyCtrlAltEnter(event: KeyboardEvent) {
+		logger.info(`>>> Entering handleShortcutKeyCtrlAltEnter(event=${event})`);
         // noinspection BadExpressionStatementJS
         event;
+		logger.info(`<<< Exiting handleShortcutKeyCtrlAltEnter(event=${event})`);
     }
 
     /**
      * @internal
      */
     handleShortcutKeyControlBackslash(event: KeyboardEvent) {
+		logger.info(`>>> Entering handleShortcutKeyControlBackslash(event=${event})`);
         if (!this.hasTabs()) {
             return;
         }
@@ -3757,6 +4107,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         const $tab = $($buttons.get(index));
 
         const tab = parseInt($tab.attr('data-tab') ?? '0');
+		logger.debug(`handleShortcutKeyControlBackslash(event=${event}): tab → ${tab}`);
 
         this.selectTab(tab);
 
@@ -3774,9 +4125,11 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         this.$el
             .find(`.middle-tabs button[data-tab="${tab}"]`)
             .trigger('focus');
+			logger.info(`<<< Exiting handleShortcutKeyControlBackslash(event=${event})`);
     }
 
     protected handleShortcutKeyControlArrowLeft(event: KeyboardEvent) {
+		logger.info(`>>> Entering handleShortcutKeyControlArrowLeft(event=${event})`);
         if (this.inlineEditModeIsOn || this.buttonsDisabled) {
             return;
         }
@@ -3803,9 +4156,11 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         event.stopPropagation();
 
         this.actionPrevious();
+		logger.info(`<<< Exiting handleShortcutKeyControlArrowLeft(event=${event})`);
     }
 
     protected handleShortcutKeyControlArrowRight(event: KeyboardEvent) {
+		logger.info(`>>> Entering handleShortcutKeyControlArrowRight(event=${event})`);
         if (this.inlineEditModeIsOn || this.buttonsDisabled) {
             return;
         }
@@ -3832,6 +4187,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
         event.stopPropagation();
 
         this.actionNext();
+		logger.info(`<<< Exiting handleShortcutKeyControlArrowRight(event=${event})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -3841,6 +4197,8 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * @since 8.0.0
      */
     getMode(): 'detail' | 'edit' {
+		logger.info('>>> Entering getMode()');
+		logger.info('<<< Exiting getMode()');
         return this.mode;
     }
 
@@ -3849,10 +4207,13 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
      * @since 9.2.0
      */
     setupReuse() {
+		logger.info('>>> Entering setupReuse()');
         this.initShortcuts();
+		logger.info('<<< Exiting setupReuse()');
     }
 
     protected setupButtons() {
+		logger.info('>>> Entering setupButtons()');
         if (this.buttonsDisabled) {
             return;
         }
@@ -3869,6 +4230,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
             actionClassName: 'detail-action-item',
         });
 
+		logger.debug(`setupButtons(): buttonsView → ${buttonsView}`);
         this.assignView('buttons', buttonsView);
 
         if (this.type === 'detail') {
@@ -3884,6 +4246,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
                 actionClassName: 'edit-action-item',
             });
 
+			logger.debug(`setupButtons(): editButtonsView → ${editButtonsView}`);
             this.assignView('editButtons', editButtonsView);
 
             const editSideButtonsView = new DetailRecordButtonsView({
@@ -3898,6 +4261,7 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
                 actionClassName: 'edit-side-action-item',
             });
 
+			logger.debug(`setupButtons(): editSideButtonsView → ${editSideButtonsView}`);
             this.assignView('editSideButtons', editSideButtonsView);
         }
 
@@ -3914,39 +4278,53 @@ class DetailRecordView<S extends DetailRecordViewSchema = DetailRecordViewSchema
                 actionClassName: 'side-action-item',
             });
 
+			logger.debug(`setupButtons(): sideButtonsView → ${sideButtonsView}`);
             this.assignView('sideButtons', sideButtonsView);
         }
+		logger.info('<<< Exiting setupButtons()');
     }
 
     private getButtonsView(): DetailRecordButtonsView | null {
+		logger.info('>>> Entering getButtonsView()');
+		logger.info('<<< Exiting getButtonsView()');
         return this.getView<DetailRecordButtonsView>('buttons');
     }
 
     private getEditButtonsView(): DetailRecordButtonsView | null {
+		logger.info('>>> Entering getEditButtonsView()');
+		logger.info('<<< Exiting getEditButtonsView()');
         return this.getView<DetailRecordButtonsView>('editButtons');
     }
 
     private getSideButtonsView(): DetailRecordButtonsView | null {
+		logger.info('>>> Entering getSideButtonsView()');
+		logger.info('<<< Exiting getSideButtonsView()');
         return this.getView<DetailRecordButtonsView>('sideButtons');
     }
 
     private getEditSideButtonsView(): DetailRecordButtonsView | null {
+		logger.info('>>> Entering getEditSideButtonsView()');
+		logger.info('<<< Exiting getEditSideButtonsView()');
         return this.getView<DetailRecordButtonsView>('editSideButtons');
     }
 
     private reRenderButtons() {
+		logger.info('>>> Entering reRenderButtons()');
         this.getButtonsView()?.reRender({buffer: true});
         this.getEditButtonsView()?.reRender({buffer: true});
         this.getSideButtonsView()?.reRender({buffer: true});
         this.getEditSideButtonsView()?.reRender({buffer: true});
+		logger.info('<<< Exiting reRenderButtons()');
     }
 
     /**
      * @internal
      */
     protected modifyDetailLayout(layout: any) {
+		logger.info(`>>> Entering modifyDetailLayout(layout=${layout})`);
         // noinspection BadExpressionStatementJS
         layout;
+		logger.info(`<<< Exiting modifyDetailLayout(layout=${layout})`);
     }
 }
 

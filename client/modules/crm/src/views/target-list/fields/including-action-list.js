@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -31,12 +32,15 @@ define('crm:views/target-list/fields/including-action-list', ['views/fields/mult
     return Dep.extend({
 
         setupOptions: function () {
+			logger.info('>>> Entering setupOptions()');
             this.params.options = this.getMetadata().get('entityDefs.CampaignLogRecord.fields.action.options') || [];
             this.translatedOptions = {};
 
+			logger.debug(`setupOptions(): this.translatedOptions → ${this.translatedOptions}`);
             this.params.options.forEach(item => {
                 this.translatedOptions[item] = this.getLanguage().translateOption(item, 'action', 'CampaignLogRecord');
             });
+			logger.info('<<< Exiting setupOptions()');
         },
     });
 });

@@ -34,6 +34,7 @@ import Ui from 'ui';
 import Utils from 'utils';
 import Model from 'model';
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 import {Xhr} from 'util/ajax';
 
 /**
@@ -177,6 +178,8 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
 
     constructor(options: S['options'] & {model: S['model']}) {
         super(options);
+		logger.info(`>>> Entering constructor(options=${options})`);
+		logger.info(`<<< Exiting constructor(options=${options})`);
     }
 
     /**
@@ -185,6 +188,8 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @since 10.0.0
      */
     getPreSaveAttributes(): Record<string, unknown> {
+		logger.info('>>> Entering getPreSaveAttributes()');
+		logger.info('<<< Exiting getPreSaveAttributes()');
         return Utils.cloneDeep(this.attributes ?? {});
     }
 
@@ -195,6 +200,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @param [locked] To lock. Won't be able to un-hide.
      */
     hideField(name: string, locked: boolean = false) {
+		logger.info(`>>> Entering hideField(name=${name},locked=${locked})`);
         this.recordHelper.setFieldStateParam(name, 'hidden', true);
 
         if (locked) {
@@ -202,8 +208,10 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
         }
 
         const processHtml = () => {
+			logger.info('>>> Entering processHtml()');
             const fieldView = this.getFieldView(name);
 
+			logger.debug(`processHtml(): fieldView → ${fieldView}`);
             if (fieldView) {
                 const $field = fieldView.$el;
                 const $cell = $field.closest('.cell[data-name="' + name + '"]');
@@ -216,6 +224,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
                 this.$el.find('.cell[data-name="' + name + '"]').addClass('hidden-cell');
                 this.$el.find('.field[data-name="' + name + '"]').addClass('hidden');
                 this.$el.find('label.control-label[data-name="' + name + '"]').addClass('hidden');
+				logger.info('<<< Exiting processHtml()');
             }
         };
 
@@ -228,9 +237,11 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
         }
 
         const view = this.getFieldView(name);
+		logger.debug(`hideField(name=${name},locked=${locked}): view → ${view}`);
 
         if (view) {
             view.setDisabled(locked);
+			logger.info(`<<< Exiting hideField(name=${name},locked=${locked})`);
         }
     }
 
@@ -240,6 +251,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @param name A field name.
      */
     showField(name: string) {
+		logger.info(`>>> Entering showField(name=${name})`);
         if (this.recordHelper.getFieldStateParam(name, 'hiddenLocked')) {
             return;
         }
@@ -275,10 +287,12 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
         }
 
         const view = this.getFieldView(name);
+		logger.debug(`showField(name=${name}): view → ${view}`);
 
         if (view && !view.disabledLocked) {
             view.setNotDisabled();
         }
+		logger.info(`<<< Exiting showField(name=${name})`);
     }
 
     /**
@@ -288,8 +302,10 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @param [locked] To lock. Won't be able to un-set.
      */
     setFieldReadOnly(name: string, locked: boolean = false) {
+		logger.info(`>>> Entering setFieldReadOnly(name=${name},locked=${locked})`);
         const previousValue = this.recordHelper.getFieldStateParam(name, 'readOnly');
 
+		logger.debug(`setFieldReadOnly(name=${name},locked=${locked}): previousValue → ${previousValue}`);
         this.recordHelper.setFieldStateParam(name, 'readOnly', true);
 
         if (locked) {
@@ -303,6 +319,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
                 .catch(() => {});
         }
 
+		logger.error(`Exception in setFieldReadOnly(name=${name},locked=${locked}): (no error binding)`);
         if (!previousValue) {
             this.trigger('set-field-read-only', name);
         }
@@ -323,7 +340,9 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
                     !view.readOnly &&
                     this.recordHelper.getFieldStateParam(name, 'readOnly')
                 ) {
+					logger.debug(`setFieldReadOnly(name=${name},locked=${locked}): view → ${view}`);
                     view.setReadOnly(locked);
+					logger.info(`<<< Exiting setFieldReadOnly(name=${name},locked=${locked})`);
                 }
             })
         }
@@ -335,8 +354,10 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @param name A field name.
      */
     setFieldNotReadOnly(name: string) {
+		logger.info(`>>> Entering setFieldNotReadOnly(name=${name})`);
         const previousValue = this.recordHelper.getFieldStateParam(name, 'readOnly');
 
+		logger.debug(`setFieldNotReadOnly(name=${name}): previousValue → ${previousValue}`);
         this.recordHelper.setFieldStateParam(name, 'readOnly', false);
 
         if (this.readOnly) {
@@ -369,10 +390,12 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
                     view.readOnly &&
                     !this.recordHelper.getFieldStateParam(name, 'readOnly')
                 ) {
+					logger.debug(`setFieldNotReadOnly(name=${name}): view → ${view}`);
                     view.setNotReadOnly();
                 }
             })
         }
+		logger.info(`<<< Exiting setFieldNotReadOnly(name=${name})`);
     }
 
     /**
@@ -381,11 +404,14 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @param name A field name.
      */
     setFieldRequired(name: string) {
+		logger.info(`>>> Entering setFieldRequired(name=${name})`);
         const previousValue = this.recordHelper.getFieldStateParam(name, 'required');
 
+		logger.debug(`setFieldRequired(name=${name}): previousValue → ${previousValue}`);
         this.recordHelper.setFieldStateParam(name, 'required', true);
 
         const view = this.getFieldView(name);
+		logger.debug(`setFieldRequired(name=${name}): view → ${view}`);
 
         if (view) {
             view.setRequired();
@@ -393,6 +419,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
 
         if (!previousValue) {
             this.trigger('set-field-required', name);
+			logger.info(`<<< Exiting setFieldRequired(name=${name})`);
         }
     }
 
@@ -402,11 +429,14 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @param name A field name.
      */
     setFieldNotRequired(name: string) {
+		logger.info(`>>> Entering setFieldNotRequired(name=${name})`);
         const previousValue = this.recordHelper.getFieldStateParam(name, 'required');
 
+		logger.debug(`setFieldNotRequired(name=${name}): previousValue → ${previousValue}`);
         this.recordHelper.setFieldStateParam(name, 'required', false);
 
         const view = this.getFieldView(name);
+		logger.debug(`setFieldNotRequired(name=${name}): view → ${view}`);
 
         if (view) {
             view.setNotRequired();
@@ -414,6 +444,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
 
         if (previousValue) {
             this.trigger('set-field-not-required', name);
+			logger.info(`<<< Exiting setFieldNotRequired(name=${name})`);
         }
     }
 
@@ -424,19 +455,26 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @param list Options.
      */
     setFieldOptionList(name: string, list: string[]) {
+		logger.info(`>>> Entering setFieldOptionList(name=${name},list=${list})`);
         const had = this.recordHelper.hasFieldOptionList(name);
         const previousList = this.recordHelper.getFieldOptionList(name);
+		logger.debug(`setFieldOptionList(name=${name},list=${list}): had → ${had}`);
+		logger.debug(`setFieldOptionList(name=${name},list=${list}): previousList → ${previousList}`);
 
         this.recordHelper.setFieldOptionList(name, list);
 
         const view = this.getFieldView(name);
+		logger.debug(`setFieldOptionList(name=${name},list=${list}): view → ${view}`);
 
         if (view && hasSetOptionList(view)) {
             view.setOptionList(list);
+			logger.info(`>>> Entering hasSetOptionList(view=${view})`);
+			logger.info(`<<< Exiting hasSetOptionList(view=${view})`);
         }
 
         if (!had || !_(previousList).isEqual(list)) {
             this.trigger('set-field-option-list', name, list);
+			logger.info(`<<< Exiting setFieldOptionList(name=${name},list=${list})`);
         }
     }
 
@@ -446,18 +484,24 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @param name A field name.
      */
     resetFieldOptionList(name: string) {
+		logger.info(`>>> Entering resetFieldOptionList(name=${name})`);
         const had = this.recordHelper.hasFieldOptionList(name);
 
+		logger.debug(`resetFieldOptionList(name=${name}): had → ${had}`);
         this.recordHelper.clearFieldOptionList(name);
 
         const view = this.getFieldView(name);
+		logger.debug(`resetFieldOptionList(name=${name}): view → ${view}`);
 
         if (view && hasResetOptionList(view)) {
             view.resetOptionList();
+			logger.info(`>>> Entering hasResetOptionList(view=${view})`);
+			logger.info(`<<< Exiting hasResetOptionList(view=${view})`);
         }
 
         if (had) {
             this.trigger('reset-field-option-list', name);
+			logger.info(`<<< Exiting resetFieldOptionList(name=${name})`);
         }
     }
 
@@ -468,6 +512,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @param [softLockedType] Omitted.
      */
     showPanel(name: string, softLockedType?: PanelSoftLockedType) {
+		logger.info(`>>> Entering showPanel(name=${name},softLockedType=${softLockedType})`);
         // noinspection BadExpressionStatementJS
         softLockedType;
 
@@ -475,6 +520,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
 
         if (this.isRendered()) {
             this.$el.find('.panel[data-name="'+name+'"]').removeClass('hidden');
+			logger.info(`<<< Exiting showPanel(name=${name},softLockedType=${softLockedType})`);
         }
     }
 
@@ -486,6 +532,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @param [softLockedType='default']
      */
     hidePanel(name: string, locked: boolean = false, softLockedType?: PanelSoftLockedType) {
+		logger.info(`>>> Entering hidePanel(name=${name},locked=${locked},softLockedType=${softLockedType})`);
         // noinspection BadExpressionStatementJS
         locked;
         // noinspection BadExpressionStatementJS
@@ -495,6 +542,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
 
         if (this.isRendered()) {
             this.$el.find('.panel[data-name="'+name+'"]').addClass('hidden');
+			logger.info(`<<< Exiting hidePanel(name=${name},locked=${locked},softLockedType=${softLockedType})`);
         }
     }
 
@@ -504,13 +552,16 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @param {string} name A panel name.
      */
     stylePanel(name: string) {
+		logger.info(`>>> Entering stylePanel(name=${name})`);
         this.recordHelper.setPanelStateParam(name, 'styled', true);
 
         const process = () => {
+			logger.info('>>> Entering process()');
             const $panel = this.$el.find('.panel[data-name="' + name + '"]');
             const $btn = $panel.find('> .panel-heading .btn');
 
             const style = $panel.attr('data-style');
+			logger.debug(`process(): style → ${style}`);
 
             if (!style) {
                 return;
@@ -532,6 +583,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
         this.once('after:render', () => {
             process();
         });
+		logger.info(`<<< Exiting stylePanel(name=${name})`);
     }
 
     /**
@@ -540,6 +592,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @param name A panel name.
      */
     unstylePanel(name: string) {
+		logger.info(`>>> Entering unstylePanel(name=${name})`);
         this.recordHelper.setPanelStateParam(name, 'styled', false);
 
         const process = () => {
@@ -568,6 +621,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
         this.once('after:render', () => {
             process();
         });
+		logger.info(`<<< Exiting unstylePanel(name=${name})`);
     }
 
     /**
@@ -576,6 +630,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @param value True sets a required confirmation.
      */
     setConfirmLeaveOut(value: boolean) {
+		logger.info(`>>> Entering setConfirmLeaveOut(value=${value})`);
         if (!this.getRouter()) {
             return;
         }
@@ -585,6 +640,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
         } else {
             this.getRouter().removeLeaveOutObject(this);
         }
+		logger.info(`<<< Exiting setConfirmLeaveOut(value=${value})`);
     }
 
     /**
@@ -593,6 +649,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @param [withHidden] With hidden.
      */
     getFieldViews(withHidden: boolean = false): Record<string, BaseFieldView> {
+		logger.info(`>>> Entering getFieldViews(withHidden=${withHidden})`);
         // noinspection BadExpressionStatementJS
         withHidden;
 
@@ -600,12 +657,14 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
 
         this.fieldList?.forEach(item => {
             const view = this.getFieldView(item);
+			logger.debug(`getFieldViews(withHidden=${withHidden}): view → ${view}`);
 
             if (view) {
                 fields[item] = view;
             }
         });
 
+		logger.info(`<<< Exiting getFieldViews(withHidden=${withHidden})`);
         return fields;
     }
 
@@ -615,6 +674,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @param name A field name.
      */
     getFieldView(name: string): BaseFieldView<any, any> | null {
+		logger.info(`>>> Entering getFieldView(name=${name})`);
         let view = this.getView<BaseFieldView<any, any>>(`${name}Field`) || null;
 
         // @todo Remove.
@@ -622,6 +682,8 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
             view = this.getView(name) || null;
         }
 
+		logger.debug(`getFieldView(name=${name}): view → ${view}`);
+		logger.info(`<<< Exiting getFieldView(name=${name})`);
         return view;
     }
 
@@ -629,6 +691,8 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @deprecated Use `getFieldView`.
      */
     getField(name: string): BaseFieldView | null {
+		logger.info(`>>> Entering getField(name=${name})`);
+		logger.info(`<<< Exiting getField(name=${name})`);
         return this.getFieldView(name);
     }
 
@@ -636,6 +700,8 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * Get a field list.
      */
     getFieldList(): string[] {
+		logger.info('>>> Entering getFieldList()');
+		logger.info('<<< Exiting getFieldList()');
         return Object.keys(this.getFieldViews());
     }
 
@@ -643,12 +709,16 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * Get a field view list.
      */
     getFieldViewList(): BaseFieldView[] {
+		logger.info('>>> Entering getFieldViewList()');
+		logger.info('<<< Exiting getFieldViewList()');
         return this.getFieldList()
             .map(field => this.getFieldView(field))
             .filter(view => view !== null);
     }
 
     protected data(): Record<string, any> {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             scope: this.scope,
             entityType: this.entityType,
@@ -662,17 +732,21 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @internal
      */
     protected handleDataBeforeRender(data: Record<string, any>) {
+		logger.info(`>>> Entering handleDataBeforeRender(data=${data})`);
         this.getFieldList().forEach((field) => {
             const viewKey = field + 'Field';
+			logger.debug(`handleDataBeforeRender(data=${data}): viewKey → ${viewKey}`);
 
             data[field] = data[viewKey];
         });
+		logger.info(`<<< Exiting handleDataBeforeRender(data=${data})`);
     }
 
     /**
      * Warning. Is not called by record/detail.
      */
     protected setup() {
+		logger.info('>>> Entering setup()');
         if (typeof this.model === 'undefined') {
             throw new Error('Model has not been injected into record view.');
         }
@@ -681,6 +755,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
 
         this.dynamicLogicDefs = this.options.dynamicLogicDefs || this.dynamicLogicDefs;
 
+		logger.debug(`setup(): this.dynamicLogicDefs → ${this.dynamicLogicDefs}`);
         this.on('remove', () => {
             if (this.isChanged) {
                 this.resetModelChanges();
@@ -691,10 +766,13 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
 
         this.entityType = this.model.entityType || this.model.name || 'Common';
         this.scope = this.options.scope || this.entityType;
+		logger.debug(`setup(): this.entityType → ${this.entityType}`);
 
         this.fieldList = this.options.fieldList || this.fieldList || [];
+		logger.debug(`setup(): this.scope → ${this.scope}`);
 
         this.numId = Math.floor((Math.random() * 10000) + 1).toString();
+		logger.debug(`setup(): this.fieldList → ${this.fieldList}`);
 
         this.id = Utils.toDom(this.entityType) + '-' + Utils.toDom(this.type) + '-' + this.numId;
 
@@ -702,13 +780,16 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
             this.isNew = true;
         }
 
+		logger.debug(`setup(): this.isNew → ${this.isNew}`);
         this.setupBeforeFinal();
+		logger.info('<<< Exiting setup()');
     }
 
     /**
      * Set up before final.
      */
     protected setupBeforeFinal() {
+		logger.info('>>> Entering setupBeforeFinal()');
         this.attributes = this.model.getClonedAttributes();
 
         this.listenTo(this.model, 'change', (m, o) => {
@@ -741,6 +822,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
 
         this.initDependency();
         this.initDynamicLogic();
+		logger.info('<<< Exiting setupBeforeFinal()');
     }
 
     /**
@@ -750,11 +832,14 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @param value A value.
      */
     protected setInitialAttributeValue(attribute: string, value: unknown) {
+		logger.info(`>>> Entering setInitialAttributeValue(attribute=${attribute},value=${value})`);
         if (!this.attributes) {
             this.attributes = {};
         }
 
+		logger.debug(`setInitialAttributeValue(attribute=${attribute},value=${value}): this.attributes → ${this.attributes}`);
         this.attributes[attribute] = value;
+		logger.info(`<<< Exiting setInitialAttributeValue(attribute=${attribute},value=${value})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -765,6 +850,8 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @return {boolean}
      */
     protected checkAttributeIsChanged(name: string): boolean {
+		logger.info(`>>> Entering checkAttributeIsChanged(name=${name})`);
+		logger.info(`<<< Exiting checkAttributeIsChanged(name=${name})`);
         return !_.isEqual(this.attributes?.[name], this.model.get(name));
     }
 
@@ -772,13 +859,17 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * Reset model changes.
      */
     protected resetModelChanges() {
+		logger.info('>>> Entering resetModelChanges()');
         if (this.updatedAttributes) {
             this.attributes = this.updatedAttributes;
 
+			logger.debug(`resetModelChanges(): this.attributes → ${this.attributes}`);
             this.updatedAttributes = null;
         }
 
+		logger.debug(`resetModelChanges(): this.updatedAttributes → ${this.updatedAttributes}`);
         const attributes = this.model.attributes;
+		logger.debug(`resetModelChanges(): attributes → ${attributes}`);
 
         const preSaveAttributes = this.attributes ?? {};
 
@@ -789,12 +880,14 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
         }
 
         this.model.setMultiple(preSaveAttributes, {skipReRenderInEditMode: true});
+		logger.info('<<< Exiting resetModelChanges()');
     }
 
     /**
      * Init dynamic logic.
      */
     protected initDynamicLogic() {
+		logger.info('>>> Entering initDynamicLogic()');
         this.dynamicLogicDefs = Utils.clone(this.dynamicLogicDefs || {});
         this.dynamicLogicDefs.fields = Utils.clone(this.dynamicLogicDefs.fields);
         this.dynamicLogicDefs.panels = Utils.clone(this.dynamicLogicDefs.panels);
@@ -820,6 +913,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
         });
 
         this.processDynamicLogic();
+		logger.info('<<< Exiting initDynamicLogic()');
     }
 
     /**
@@ -832,13 +926,16 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
             action?: string | 'ui',
         } = {}
     ) {
+		logger.info(`>>> Entering processDynamicLogic(options=${options})`);
         this.dynamicLogic.process(options);
+		logger.info(`<<< Exiting processDynamicLogic(options=${options})`);
     }
 
     /**
      * @internal
      */
     protected initDependency() {
+		logger.info('>>> Entering initDependency()');
         Object.keys((this as any).dependencyDefs || {}).forEach((attr) => {
             this.listenTo(this.model, 'change:' + attr, () => {
                 this._handleDependencyAttribute(attr);
@@ -846,37 +943,46 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
         });
 
         this._handleDependencyAttributes();
+		logger.info('<<< Exiting initDependency()');
     }
 
     /**
      * Set up a field level security.
      */
     protected setupFieldLevelSecurity() {
+		logger.info('>>> Entering setupFieldLevelSecurity()');
         if (!this.entityType) {
             return;
         }
 
         const forbiddenFieldList = this.getAcl().getScopeForbiddenFieldList(this.entityType, 'read');
+		logger.debug(`setupFieldLevelSecurity(): forbiddenFieldList → ${forbiddenFieldList}`);
 
         forbiddenFieldList.forEach(field => this.hideField(field, true));
 
         const readOnlyFieldList = this.getAcl().getScopeForbiddenFieldList(this.entityType, 'edit');
+		logger.debug(`setupFieldLevelSecurity(): readOnlyFieldList → ${readOnlyFieldList}`);
 
         readOnlyFieldList.forEach(field => this.setFieldReadOnly(field, true));
+		logger.info('<<< Exiting setupFieldLevelSecurity()');
     }
 
     /**
      * Set is changed.
      */
     protected setIsChanged() {
+		logger.info('>>> Entering setIsChanged()');
         this.isChanged = true;
+		logger.debug(`setIsChanged(): this.isChanged → ${this.isChanged}`);
     }
 
     /**
      * Set is not changed.
      */
     protected setIsNotChanged() {
+		logger.info('>>> Entering setIsNotChanged()');
         this.isChanged = false;
+		logger.debug(`setIsNotChanged(): this.isChanged → ${this.isChanged}`);
     }
 
     /**
@@ -906,8 +1012,10 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @param invalidFieldList Invalid fields.
      */
     protected onInvalid(invalidFieldList: string[]) {
+		logger.info(`>>> Entering onInvalid(invalidFieldList=${invalidFieldList})`);
         // noinspection BadExpressionStatementJS
         invalidFieldList;
+		logger.info(`<<< Exiting onInvalid(invalidFieldList=${invalidFieldList})`);
     }
 
     /**
@@ -990,6 +1098,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * Processed after save.
      */
     protected afterSave() {
+		logger.info('>>> Entering afterSave()');
         if (this.isNew) {
             Ui.success(this.translate('Created'));
         } else {
@@ -997,6 +1106,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
         }
 
         this.setIsNotChanged();
+		logger.info('<<< Exiting afterSave()');
     }
 
     /**
@@ -1008,7 +1118,9 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * Processed before save.
      */
     protected beforeSave() {
+		logger.info('>>> Entering beforeSave()');
         Ui.notify(this.translate('saving', 'messages'));
+		logger.info('<<< Exiting beforeSave()');
     }
 
     /**
@@ -1020,16 +1132,20 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * Processed after save a not modified record.
      */
     protected afterNotModified() {
+		logger.info('>>> Entering afterNotModified()');
         Ui.warning(this.translate('notModified', 'messages'));
 
         this.setIsNotChanged();
+		logger.info('<<< Exiting afterNotModified()');
     }
 
     /**
      * Processed after save not valid.
      */
     protected afterNotValid() {
+		logger.info('>>> Entering afterNotValid()');
         Ui.error(this.translate('Not valid'));
+		logger.info('<<< Exiting afterNotValid()');
     }
 
     /**
@@ -1038,8 +1154,10 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @param attributeList
      */
     protected getChangedAttributes(attributeList: string[] | null = null): Record<string, unknown> {
+		logger.info(`>>> Entering getChangedAttributes(attributeList=${attributeList})`);
         const attributes = this.model.getClonedAttributes();
 
+		logger.debug(`getChangedAttributes(attributeList=${attributeList}): attributes → ${attributes}`);
         if (this.model.isNew()) {
             return attributes;
         }
@@ -1068,12 +1186,14 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
             const depAttributes = map[attr];
 
             const treatAsChanged = !!depAttributes.find(attr => attr in setAttributes);
+			logger.debug(`getChangedAttributes(attributeList=${attributeList}): treatAsChanged → ${treatAsChanged}`);
 
             if (treatAsChanged) {
                 setAttributes[attr] = attributes[attr];
             }
         }
 
+		logger.info(`<<< Exiting getChangedAttributes(attributeList=${attributeList})`);
         return setAttributes;
     }
 
@@ -1083,14 +1203,17 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @param [options] Options.
      */
     save(options?: Record<string, any> & SaveOptions): Promise<void> {
+		logger.info(`>>> Entering save(options=${options})`);
         options = options || {};
 
         const headers = options.headers || {};
 
         const model = this.model;
+		logger.debug(`save(options=${options}): model → ${model}`);
 
         this.lastSaveCancelReason = null;
 
+		logger.debug(`save(options=${options}): this.lastSaveCancelReason → ${this.lastSaveCancelReason}`);
         this.beforeBeforeSave();
 
         // A model is supposed to always contain actual values.
@@ -1098,10 +1221,14 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
         // We resort to fetching the entire form.
 
         const fetchedAttributes = this.fetch();
+		const _startApi_save_1085 = Date.now();
+		logger.debug(`save(options=${options}): API call took ${Date.now() - _startApi_save_1085} ms`);
+		logger.debug(`save(options=${options}): fetchedAttributes → ${fetchedAttributes}`);
 
         this.model.setMultiple(fetchedAttributes, {silent: true});
 
         const setAttributes = this.getChangedAttributes(Object.keys(fetchedAttributes));
+		logger.debug(`save(options=${options}): setAttributes → ${setAttributes}`);
 
         if (Object.keys(setAttributes).length === 0) {
             if (!options.skipNotModifiedWarning) {
@@ -1164,6 +1291,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
                         this.isNew = false;
                     }
 
+					logger.debug(`save(options=${options}): this.isNew → ${this.isNew}`);
                     this.trigger('after:save');
                     model.trigger('after:save');
 
@@ -1177,6 +1305,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
                     this.handleSaveError(xhr, options, resolve, reject)
                         .then(skipReject => {
                             if (skipReject) {
+								logger.error(`Exception in save(options=${options}): (no error binding)`);
                                 return;
                             }
 
@@ -1191,6 +1320,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
                     this.trigger('cancel:save', {reason: 'error'});
                 });
         });
+		logger.info(`<<< Exiting save(options=${options})`);
     }
 
     /**
@@ -1207,11 +1337,13 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
         saveResolve?: () => void,
         saveReject?: () => void
     ): Promise<boolean> {
+	logger.info(`>>> Entering handleSaveError(xhr=${xhr},options=${options},saveResolve=${saveResolve},saveReject=${saveReject})`);
 
         let handlerData: any = null;
 
         if ([409, 500].includes(xhr.status)) {
             const statusReason = xhr.getResponseHeader('X-Status-Reason');
+			logger.debug(`handleSaveError(xhr=${xhr},options=${options},saveResolve=${saveResolve},saveReject=${saveReject}): statusReason → ${statusReason}`);
 
             if (!statusReason) {
                 return Promise.resolve(false);
@@ -1220,6 +1352,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
             try {
                 handlerData = JSON.parse(statusReason);
             } catch (e) {}
+			logger.error(`Exception in handleSaveError(xhr=${xhr},options=${options},saveResolve=${saveResolve},saveReject=${saveReject}): ${(e as Error).message}`, e);
 
             if (!handlerData) {
                 handlerData = {
@@ -1227,6 +1360,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
                 };
 
                 if (xhr.responseText) {
+					logger.debug(`handleSaveError(xhr=${xhr},options=${options},saveResolve=${saveResolve},saveReject=${saveReject}): handlerData → ${handlerData}`);
                     let data: any;
 
                     try {
@@ -1234,6 +1368,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
                     } catch (e) {
                         console.error('Could not parse error response body.');
 
+						logger.info(`<<< Exiting handleSaveError(xhr=${xhr},options=${options},saveResolve=${saveResolve},saveReject=${saveReject})`);
                         return Promise.resolve(false);
                     }
 
@@ -1265,6 +1400,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
                 });
 
                 xhr.errorIsHandled = true;
+				logger.debug(`handleSaveError(xhr=${xhr},options=${options},saveResolve=${saveResolve},saveReject=${saveReject}): xhr.errorIsHandled → ${xhr.errorIsHandled}`);
 
                 return;
             }
@@ -1272,10 +1408,12 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
             const methodName = 'errorHandler' + Utils.upperCaseFirst(reason);
 
             if (methodName in this) {
+				logger.debug(`handleSaveError(xhr=${xhr},options=${options},saveResolve=${saveResolve},saveReject=${saveReject}): methodName → ${methodName}`);
                 xhr.errorIsHandled = true;
 
                 // @ts-ignore
                 const skipReject = this[methodName](handlerData.data, options, saveResolve, saveReject);
+				logger.debug(`handleSaveError(xhr=${xhr},options=${options},saveResolve=${saveResolve},saveReject=${saveReject}): skipReject → ${skipReject}`);
 
                 resolve(skipReject || false);
 
@@ -1290,8 +1428,11 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * Fetch data from the form.
      */
     fetch(): Record<string, unknown> {
+		logger.info('>>> Entering fetch()');
         let data = {};
         const fieldViews = this.getFieldViews();
+		const _start_fetch_1292 = Date.now();
+		logger.debug(`fetch(): fieldViews → ${fieldViews}`);
 
         for (const i in fieldViews) {
             const view = fieldViews[i];
@@ -1305,6 +1446,8 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
             }
         }
 
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_1292} ms`);
+		logger.info('<<< Exiting fetch()');
         return data;
     }
 
@@ -1312,14 +1455,18 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * Process fetch. Returns null if not valid.
      */
     processFetch(): Record<string, unknown> | null {
+		logger.info('>>> Entering processFetch()');
         const data = this.fetch();
 
+		const _start_processFetch_1314 = Date.now();
         this.model.setMultiple(data);
 
         if (this.validate()) {
             return null;
         }
 
+		logger.debug(`processFetch(): API call took ${Date.now() - _start_processFetch_1314} ms`);
+		logger.info('<<< Exiting processFetch()');
         return data;
     }
 
@@ -1328,6 +1475,8 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @todo Remove in v11.0.
      */
     protected populateDefaults(): Promise<void> | undefined {
+		logger.info('>>> Entering populateDefaults()');
+		logger.info('<<< Exiting populateDefaults()');
         return undefined;
     }
 
@@ -1341,6 +1490,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
         resolve: () => void,
         reject: (reason: 'error' | 'cancel') => void,
     ) {
+		logger.info(`>>> Entering errorHandlerDuplicate(duplicates=${duplicates},options=${options},resolve=${resolve},reject=${reject})`);
         // noinspection BadExpressionStatementJS
         duplicates;
         // noinspection BadExpressionStatementJS
@@ -1349,19 +1499,24 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
         resolve;
         // noinspection BadExpressionStatementJS
         reject;
+		logger.info(`<<< Exiting errorHandlerDuplicate(duplicates=${duplicates},options=${options},resolve=${resolve},reject=${reject})`);
     }
 
     private _handleDependencyAttributes() {
+		logger.info('>>> Entering _handleDependencyAttributes()');
         // noinspection JSDeprecatedSymbols
         Object.keys((this as any).dependencyDefs || {}).forEach(attr => {
             this._handleDependencyAttribute(attr);
         });
+		logger.info('<<< Exiting _handleDependencyAttributes()');
     }
 
     protected _handleDependencyAttribute(attr: string) {
+		logger.info(`>>> Entering _handleDependencyAttribute(attr=${attr})`);
         // noinspection JSDeprecatedSymbols
         const data = (this as any).dependencyDefs[attr];
         const value = this.model.get(attr);
+		logger.debug(`_handleDependencyAttribute(attr=${attr}): value → ${value}`);
 
         if (value in (data.map || {})) {
             (data.map[value] || []).forEach((item: any) => {
@@ -1382,9 +1537,11 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * Legacy.
      */
     private _doDependencyAction(data: any) {
+		logger.info(`>>> Entering _doDependencyAction(data=${data})`);
         const action = data.action;
 
         const methodName = 'dependencyAction' + Utils.upperCaseFirst(action);
+		logger.debug(`_doDependencyAction(data=${data}): methodName → ${methodName}`);
 
         // @ts-ignore
         if (methodName in this && typeof this.methodName === 'function') {
@@ -1446,6 +1603,7 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
                     this.setFieldNotReadOnly(field);
                 });
 
+				logger.info(`<<< Exiting _doDependencyAction(data=${data})`);
                 break;
         }
     }
@@ -1521,12 +1679,14 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
         if (this.fieldList && !this.fieldList.includes(name)) {
             this.fieldList.push(name);
         }
+		logger.info(`<<< Exiting createField(name=${name},view=${view},params=${params},mode=${mode},readOnly=${readOnly},options=${options})`);
     }
 
     /**
      * Get a currently focused field view.
      */
     getFocusedFieldView(): BaseFieldView | null {
+		logger.info('>>> Entering getFocusedFieldView()');
         const activeElement = window.document.activeElement;
 
         if (!activeElement) {
@@ -1534,17 +1694,20 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
         }
 
         const fieldElement = activeElement.closest<HTMLElement>('.field');
+		logger.debug(`getFocusedFieldView(): fieldElement → ${fieldElement}`);
 
         if (!fieldElement) {
             return null;
         }
 
         const name = fieldElement.dataset.name;
+		logger.debug(`getFocusedFieldView(): name → ${name}`);
 
         if (!name) {
             return null;
         }
 
+		logger.info('<<< Exiting getFocusedFieldView()');
         return this.getFieldView(name);
     }
 
@@ -1554,8 +1717,10 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @param [after] An exit parameter.
      */
     protected exit(after?: string) {
+		logger.info(`>>> Entering exit(after=${after})`);
         // noinspection BadExpressionStatementJS
         after;
+		logger.info(`<<< Exiting exit(after=${after})`);
     }
 
     /**
@@ -1564,6 +1729,8 @@ class BaseRecordView<S extends BaseRecordViewSchema = BaseRecordViewSchema> exte
      * @since 10.0.0
      */
     public hasChanged(): boolean {
+		logger.info('>>> Entering hasChanged()');
+		logger.info('<<< Exiting hasChanged()');
         return this.isChanged
     }
 }
@@ -1575,6 +1742,8 @@ type HasSetOptionList = {
 };
 
 function hasSetOptionList(view: any): view is HasSetOptionList {
+	logger.info(`>>> Entering hasSetOptionList(view=${view})`);
+	logger.info(`<<< Exiting hasSetOptionList(view=${view})`);
     return typeof view?.setOptionList === 'function';
 }
 
@@ -1583,5 +1752,7 @@ type HasResetOptionList = {
 };
 
 function hasResetOptionList(view: any): view is HasResetOptionList {
+	logger.info(`>>> Entering hasResetOptionList(view=${view})`);
+	logger.info(`<<< Exiting hasResetOptionList(view=${view})`);
     return typeof view?.resetOptionList === 'function';
 }

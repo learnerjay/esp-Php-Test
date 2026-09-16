@@ -28,6 +28,7 @@
 
 import {inject} from 'di';
 import AppParams from 'app-params';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class MeetingExternalServiceHandler{
@@ -43,18 +44,23 @@ export default class MeetingExternalServiceHandler{
      * @param {import('views/record/detail').default} view
      */
     constructor(view) {
+		logger.info(`>>> Entering constructor(view=${view})`);
         this.view = view;
+		logger.debug(`constructor(view=${view}): view → ${view}`);
     }
 
     process() {
+		logger.info('>>> Entering process()');
         this.controlField();
         this.view.listenTo(this.view.model, 'change:externalService', () => this.controlField());
+		logger.info('<<< Exiting process()');
     }
 
     /**
      * @private
      */
     controlField() {
+		logger.info('>>> Entering controlField()');
         const model = this.view.model;
 
         if (model.attributes.externalService) {
@@ -64,9 +70,11 @@ export default class MeetingExternalServiceHandler{
         }
 
         const list = this.appParams.get('meetingServices') ?? [];
+		logger.debug(`controlField(): list → ${list}`);
 
         if (!list.length) {
             this.view.hideField('externalService');
         }
+		logger.info('<<< Exiting controlField()');
     }
 }

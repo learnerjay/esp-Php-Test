@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 let JsBarcode;
 let QRCode;
@@ -39,6 +40,7 @@ class BarcodeFieldView extends VarcharFieldView {
     detailTemplate = 'fields/barcode/detail'
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.validations.push('valid');
 
         let maxLength = 255;
@@ -75,6 +77,7 @@ class BarcodeFieldView extends VarcharFieldView {
             );
         }
         else {
+			logger.debug(`setup(): this.isSvg → ${this.isSvg}`);
             this.wait(
                 Espo.loader.requirePromise('lib!qrcodejs')
                     .then(lib => QRCode = lib)
@@ -92,27 +95,34 @@ class BarcodeFieldView extends VarcharFieldView {
         });
 
         this.listenTo(this.recordHelper, 'panel-show', () => this.controlWidth());
+		logger.info('<<< Exiting setup()');
     }
 
 
     data() {
+		logger.info('>>> Entering data()');
         const data = super.data();
 
         data.isSvg = this.isSvg;
 
         // noinspection JSValidateTypes
+		logger.info('<<< Exiting data()');
         return data;
     }
 
     onRemove() {
+		logger.info('>>> Entering onRemove()');
         $(window).off('resize.' + this.cid);
+		logger.info('<<< Exiting onRemove()');
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.isListMode() || this.isDetailMode()) {
             const value = this.model.get(this.name);
+			logger.debug(`afterRender(): value → ${value}`);
 
             if (value) {
                 // noinspection SpellCheckingInspection
@@ -137,10 +147,12 @@ class BarcodeFieldView extends VarcharFieldView {
             }
 
             this.controlWidth();
+			logger.info('<<< Exiting afterRender()');
         }
     }
 
     initQrcode(value) {
+		logger.info(`>>> Entering initQrcode(value=${value})`);
         let size = 128;
 
         if (value.length > 192) {
@@ -152,6 +164,7 @@ class BarcodeFieldView extends VarcharFieldView {
         }
 
         const containerWidth = this.$el.width();
+		logger.debug(`initQrcode(value=${value}): containerWidth → ${containerWidth}`);
 
         if (containerWidth < size && containerWidth) {
             size = containerWidth;
@@ -160,6 +173,7 @@ class BarcodeFieldView extends VarcharFieldView {
         const $barcode = this.$el.find('.barcode');
 
         const init = (level) => {
+			logger.info(`>>> Entering init(level=${level})`);
             const options = {
                 text: value,
                 width: size,
@@ -170,6 +184,7 @@ class BarcodeFieldView extends VarcharFieldView {
             };
 
             new QRCode($barcode.get(0), options);
+			logger.info(`<<< Exiting init(level=${level})`);
         };
 
         try {
@@ -183,13 +198,16 @@ class BarcodeFieldView extends VarcharFieldView {
             }
             catch (e) {
                 console.error(this.name + ': ' + e.message);
+				logger.info(`<<< Exiting initQrcode(value=${value})`);
             }
         }
     }
 
     initBarcode(value) {
+		logger.info(`>>> Entering initBarcode(value=${value})`);
         const factor = this.getThemeManager().getFontSizeFactor();
 
+		logger.debug(`initBarcode(value=${value}): factor → ${factor}`);
         try {
             JsBarcode(this.getSelector() + ' .barcode', value, {
                 format: this.params.codeType,
@@ -201,20 +219,25 @@ class BarcodeFieldView extends VarcharFieldView {
         }
         catch (e) {
             console.error(this.name, e);
+			logger.info(`<<< Exiting initBarcode(value=${value})`);
         }
     }
 
     controlWidth() {
+		logger.info('>>> Entering controlWidth()');
         this.$el.find('.barcode').css('max-width', this.$el.width() + 'px');
+		logger.info('<<< Exiting controlWidth()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     validateValid() {
+		logger.info('>>> Entering validateValid()');
         if (this.params.codeType === 'QRcode') {
             return;
         }
 
         const value = this.model.get(this.name);
+		logger.debug(`validateValid(): value → ${value}`);
 
         if (!value) {
             return;
@@ -230,6 +253,7 @@ class BarcodeFieldView extends VarcharFieldView {
             });
         }
         catch (e) {
+			logger.error('Exception in validateValid():', e.message, e);
             return true;
         }
 
@@ -241,8 +265,10 @@ class BarcodeFieldView extends VarcharFieldView {
             .replace('{field}', this.getLabelText())
             .replace('{type}', this.params.codeType);
 
+		logger.debug(`validateValid(): msg → ${msg}`);
         this.showValidationMessage(msg);
 
+		logger.info('<<< Exiting validateValid()');
         return true;
     }
 }

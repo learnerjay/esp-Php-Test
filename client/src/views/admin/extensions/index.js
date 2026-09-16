@@ -28,6 +28,7 @@
 
 import View from 'view';
 import SelectProvider from 'helpers/list/select-provider';
+const logger = console;
 
 class IndexExtensionsView extends View {
 
@@ -88,6 +89,7 @@ class IndexExtensionsView extends View {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         const selectProvider = new SelectProvider();
 
         this.wait(
@@ -95,6 +97,7 @@ class IndexExtensionsView extends View {
                 .create('Extension')
                 .then(collection => {
                     this.collection = collection;
+					logger.debug(`setup(): selectProvider → ${selectProvider}`);
                     this.collection.maxSize = this.getConfig().get('recordsPerPage');
                 })
                 .then(() => selectProvider.get('Extension'))
@@ -108,26 +111,33 @@ class IndexExtensionsView extends View {
                         selector: '> .list-container',
                     });
 
+					const _startApi_setup_90 = Date.now();
+					logger.debug(`setup(): API call took ${Date.now() - _startApi_setup_90} ms`);
                     if (this.collection.length === 0) {
                         this.once('after:render', () => {
                             this.$el.find('.list-container').addClass('hidden');
                         });
+						logger.info('<<< Exiting setup()');
                     }
                 })
         );
     }
 
     selectFile(file) {
+		logger.info(`>>> Entering selectFile(file=${file})`);
         const fileReader = new FileReader();
 
+		logger.debug(`selectFile(file=${file}): fileReader → ${fileReader}`);
         fileReader.onload = (e) => {
             this.packageContents = e.target.result;
 
+			logger.debug(`selectFile(file=${file}): this.packageContents → ${this.packageContents}`);
             this.$el.find('button[data-action="upload"]')
                 .removeClass('disabled')
                 .removeAttr('disabled');
 
             const maxSize = this.getHelper().getAppParam('maxUploadSize') || 0;
+			logger.debug(`selectFile(file=${file}): maxSize → ${maxSize}`);
 
             if (file.size > maxSize * 1024 * 1024) {
                 const body = this.translate('fileExceedsMaxUploadSize', 'messages', 'Extension')
@@ -143,19 +153,25 @@ class IndexExtensionsView extends View {
                         },
                     ],
                 }).show();
+				logger.debug(`selectFile(file=${file}): body → ${body}`);
             }
         };
 
         fileReader.readAsDataURL(file);
+		logger.info(`<<< Exiting selectFile(file=${file})`);
     }
 
     showError(msg) {
+		logger.info(`>>> Entering showError(msg=${msg})`);
         msg = this.translate(msg, 'errors', 'Admin');
 
+		logger.debug(`showError(msg=${msg}): msg → ${msg}`);
         this.$el.find('.message-container').html(msg);
+		logger.info(`<<< Exiting showError(msg=${msg})`);
     }
 
     showErrorNotification(msg) {
+		logger.info(`>>> Entering showErrorNotification(msg=${msg})`);
         if (!msg) {
             this.$el.find('.notify-text').addClass('hidden');
 
@@ -164,11 +180,14 @@ class IndexExtensionsView extends View {
 
         msg = this.translate(msg, 'errors', 'Admin');
 
+		logger.debug(`showErrorNotification(msg=${msg}): msg → ${msg}`);
         this.$el.find('.notify-text').html(msg);
         this.$el.find('.notify-text').removeClass('hidden');
+		logger.info(`<<< Exiting showErrorNotification(msg=${msg})`);
     }
 
     upload() {
+		logger.info('>>> Entering upload()');
         this.$el.find('button[data-action="upload"]').addClass('disabled').attr('disabled', 'disabled');
 
         Espo.Ui.notify(this.translate('Uploading...'));
@@ -207,12 +226,15 @@ class IndexExtensionsView extends View {
             })
             .catch(xhr => {
                 this.showError(xhr.getResponseHeader('X-Status-Reason'));
+				logger.error('Exception in upload()');
 
                 Espo.Ui.notify(false);
             });
+			logger.info('<<< Exiting upload()');
     }
 
     run(id, version, name) {
+		logger.info(`>>> Entering run(id=${id},version=${version},name=${name})`);
         Espo.Ui.notify(this.translate('pleaseWait', 'messages'));
 
         this.showError(false);
@@ -222,6 +244,7 @@ class IndexExtensionsView extends View {
             .postRequest('Extension/action/install', {id: id}, {timeout: 0, bypassAppReload: true})
             .then(() => {
                 const cache = this.getCache();
+				logger.debug(`run(id=${id},version=${version},name=${name}): cache → ${cache}`);
 
                 if (cache) {
                     cache.clear();
@@ -233,8 +256,10 @@ class IndexExtensionsView extends View {
                 }, view => {
                     if (this.collection.length) {
                         this.collection.fetch({bypassAppReload: true});
+						const _start_run_215 = Date.now();
                     }
 
+					logger.debug(`run(id=${id}, version=${version}, name=${name}): API call took ${Date.now() - _start_run_215} ms`);
                     this.$el.find('.list-container').removeClass('hidden');
                     this.$el.find('.panel.upload').removeClass('hidden');
 
@@ -245,11 +270,14 @@ class IndexExtensionsView extends View {
             })
             .catch(xhr => {
                 this.$el.find('.panel.upload').removeClass('hidden');
+				logger.error(`Exception in run(id=${id},version=${version},name=${name}): (no error binding)`);
 
                 const msg = xhr.getResponseHeader('X-Status-Reason');
+				logger.debug(`run(id=${id},version=${version},name=${name}): msg → ${msg}`);
 
                 this.showErrorNotification(this.translate('Error') + ': ' + msg);
             });
+			logger.info(`<<< Exiting run(id=${id},version=${version},name=${name})`);
     }
 }
 

@@ -27,11 +27,13 @@
  ************************************************************************/
 
 import SidePanelView from 'views/record/panels/side';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends SidePanelView {
 
     controlStatsFields() {
+		logger.info('>>> Entering controlStatsFields()');
         const type = this.model.attributes.type;
 
         let fieldList;
@@ -81,6 +83,7 @@ export default class extends SidePanelView {
         }
 
         if (!this.getConfig().get('massEmailOpenTracking')) {
+			logger.debug(`controlStatsFields(): fieldList → ${fieldList}`);
             const i = fieldList.indexOf('openedCount');
 
             if (i > -1) {
@@ -102,10 +105,12 @@ export default class extends SidePanelView {
 
         if (!this.getAcl().checkScope('Opportunity')) {
             this.options.recordViewObject.hideField('revenue', true);
+			logger.info('<<< Exiting controlStatsFields()');
         }
     }
 
     setupFields() {
+		logger.info('>>> Entering setupFields()');
         this.fieldList = [
             'sentCount',
             'openedCount',
@@ -117,14 +122,18 @@ export default class extends SidePanelView {
             'revenue',
         ];
 
+		logger.debug(`setupFields(): this.fieldList → ${this.fieldList}`);
         this.statsFieldList = this.fieldList;
+		logger.debug(`setupFields(): this.statsFieldList → ${this.statsFieldList}`);
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.controlStatsFields();
 
         this.listenTo(this.model, 'change:type', () => this.controlStatsFields());
+		logger.info('<<< Exiting setup()');
     }
 }

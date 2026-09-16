@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 export default class TemplateManagerIndexView extends View {
 
     template = 'admin/template-manager/index'
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             templateDataList: this.templateDataList,
         };
@@ -50,9 +53,12 @@ export default class TemplateManagerIndexView extends View {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.templateDataList = [];
 
         const templateList = Object.keys(this.getMetadata().get(['app', 'templates']) || {});
+		logger.debug(`setup(): templateList → ${templateList}`);
+		logger.debug(`setup(): this.templateDataList → ${this.templateDataList}`);
 
         templateList.sort((v1, v2) => {
             return this.translate(v1, 'templates', 'Admin')
@@ -95,17 +101,21 @@ export default class TemplateManagerIndexView extends View {
 
         this.selectedTemplate = this.options.name;
 
+		logger.debug(`setup(): this.selectedTemplate → ${this.selectedTemplate}`);
         if (this.selectedTemplate) {
             this.once('after:render', () => {
                 this.selectTemplate(this.selectedTemplate, true);
             });
+			logger.info('<<< Exiting setup()');
         }
     }
 
     selectTemplate(name) {
+		logger.info(`>>> Entering selectTemplate(name=${name})`);
         this.selectedTemplate = name;
 
         this.getRouter().navigate('#Admin/templateManager/name=' + this.selectedTemplate, {trigger: false});
+		logger.debug(`selectTemplate(name=${name}): this.selectedTemplate → ${this.selectedTemplate}`);
 
         this.createRecordView();
 
@@ -113,12 +123,14 @@ export default class TemplateManagerIndexView extends View {
             .removeClass('disabled')
             .removeAttr('disabled');
 
+		logger.info(`<<< Exiting selectTemplate(name=${name})`);
         this.$el.find(`[data-name="${name}"][data-action="selectTemplate"]`)
             .addClass('disabled')
             .attr('disabled', 'disabled');
     }
 
     createRecordView() {
+		logger.info('>>> Entering createRecordView()');
         Espo.Ui.notifyWait();
 
         this.createView('record', 'views/admin/template-manager/edit', {
@@ -130,9 +142,12 @@ export default class TemplateManagerIndexView extends View {
             Espo.Ui.notify(false);
             $(window).scrollTop(0);
         });
+		logger.info('<<< Exiting createRecordView()');
     }
 
     updatePageTitle() {
+		logger.info('>>> Entering updatePageTitle()');
         this.setPageTitle(this.getLanguage().translate('Template Manager', 'labels', 'Admin'));
+		logger.info('<<< Exiting updatePageTitle()');
     }
 }

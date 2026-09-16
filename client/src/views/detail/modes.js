@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class DetailModesView extends View {
 
@@ -58,22 +59,29 @@ class DetailModesView extends View {
      */
     constructor(options) {
         super(options);
+		logger.info(`>>> Entering constructor(options=${options})`);
 
         /** @private */
         this.modeList = options.modeList;
         /** @private */
         this.mode = options.mode;
+		logger.debug(`constructor(options=${options}): this.modeList → ${this.modeList}`);
         /** @private */
         this.scope = options.scope;
+		logger.debug(`constructor(options=${options}): this.mode → ${this.mode}`);
+		logger.debug(`constructor(options=${options}): this.scope → ${this.scope}`);
 
         /**
          * @private
          * @type {Object.<string, boolean>}
          */
         this.hiddenMap = {};
+		logger.debug(`constructor(options=${options}): this.hiddenMap → ${this.hiddenMap}`);
     }
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             disabled: this.disabled,
             modeDataList: this.modeList
@@ -93,8 +101,11 @@ class DetailModesView extends View {
      * @return {Promise}
      */
     changeMode(mode) {
+		logger.info(`>>> Entering changeMode(mode=${mode})`);
         this.mode = mode;
 
+		logger.debug(`changeMode(mode=${mode}): mode → ${mode}`);
+		logger.debug(`changeMode(mode=${mode}): this.mode → ${this.mode}`);
         return this.reRender();
     }
 
@@ -104,9 +115,11 @@ class DetailModesView extends View {
      * @param {string} mode
      */
     async hideMode(mode) {
+		logger.info(`>>> Entering hideMode(mode=${mode})`);
         this.hiddenMap[mode] = true;
 
         await this.reRender();
+		logger.info(`<<< Exiting hideMode(mode=${mode})`);
     }
 
     /**
@@ -115,9 +128,11 @@ class DetailModesView extends View {
      * @param {string} mode
      */
     async showMode(mode) {
+		logger.info(`>>> Entering showMode(mode=${mode})`);
         delete this.hiddenMap[mode];
 
         await this.reRender();
+		logger.info(`<<< Exiting showMode(mode=${mode})`);
     }
 
     /**
@@ -126,8 +141,10 @@ class DetailModesView extends View {
      * @return {Promise}
      */
     disable() {
+		logger.info('>>> Entering disable()');
         this.disabled = true;
 
+		logger.debug(`disable(): this.disabled → ${this.disabled}`);
         return this.reRender();
     }
 
@@ -137,8 +154,10 @@ class DetailModesView extends View {
      * @return {Promise}
      */
     enable() {
+		logger.info('>>> Entering enable()');
         this.disabled = false
 
+		logger.info('<<< Exiting enable()');
         return this.reRender();
     }
 }

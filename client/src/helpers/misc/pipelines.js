@@ -29,6 +29,7 @@
 import {inject} from 'di';
 import AppParams from 'app-params';
 import Metadata from 'metadata';
+const logger = console;
 
 /**
  * @since 10.0.0
@@ -63,6 +64,8 @@ export default class PipelinesHelper {
      * }[]}
      */
     get(entityType) {
+		logger.info(`>>> Entering get(entityType=${entityType})`);
+		logger.info(`<<< Exiting get(entityType=${entityType})`);
         return (this.appParams.get('pipelines') ?? {})[entityType] ?? [];
     }
 
@@ -71,6 +74,8 @@ export default class PipelinesHelper {
      * @return {boolean}
      */
     isEnabled(entityType) {
+		logger.info(`>>> Entering isEnabled(entityType=${entityType})`);
+		logger.info(`<<< Exiting isEnabled(entityType=${entityType})`);
         return this.metadata.get(`scopes.${entityType}.pipelines`) === true;
     }
 }

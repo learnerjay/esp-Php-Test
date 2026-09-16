@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -33,12 +34,15 @@ export default class {
      * @param {module:views/record/detail} view A view.
      */
     constructor(view) {
+		logger.info(`>>> Entering constructor(view=${view})`);
         /**
          * @private
          * @type {module:views/record/detail}
          */
         this.view = view;
 
+		logger.debug(`constructor(view=${view}): view → ${view}`);
+		logger.debug(`constructor(view=${view}): this.view → ${this.view}`);
         this.metadata = view.getMetadata();
 
         /**
@@ -47,8 +51,10 @@ export default class {
          */
         this.model = view.model;
 
+		logger.debug(`constructor(view=${view}): this.model → ${this.model}`);
         /** @var {Object.<string, Object.<string, *>>} defs */
         const defs = view.getMetadata().get(['authenticationMethods']) || {};
+		logger.debug(`constructor(view=${view}): defs → ${defs}`);
 
         /**
          * @private
@@ -57,6 +63,7 @@ export default class {
         this.methodList = Object.keys(defs).filter(item => {
             /** @var {Object.<string, *>} */
             const data = defs[item].provider || {};
+			logger.debug(`constructor(view=${view}): data → ${data}`);
 
             return data.isAvailable;
         });
@@ -64,20 +71,25 @@ export default class {
         /** @private */
         this.authFields = {};
 
+		logger.debug(`constructor(view=${view}): this.authFields → ${this.authFields}`);
         /** @private */
+		logger.info(`<<< Exiting constructor(view=${view})`);
         this.dynamicLogicDefs = {
             fields: {},
             panels: {},
         };
+		logger.debug(`constructor(view=${view}): this.dynamicLogicDefs → ${this.dynamicLogicDefs}`);
     }
 
     /**
      * @param {function(): void} callback
      */
     setupPanelsVisibility(callback) {
+		logger.info(`>>> Entering setupPanelsVisibility(callback=${callback})`);
         this.handlePanelsVisibility(callback);
 
         this.view.listenTo(this.model, 'change:method', () => this.handlePanelsVisibility(callback));
+		logger.info(`<<< Exiting setupPanelsVisibility(callback=${callback})`);
     }
 
     /**
@@ -87,6 +99,8 @@ export default class {
      * @return {*}
      */
     getFromMetadata(method, param) {
+		logger.info(`>>> Entering getFromMetadata(method=${method},param=${param})`);
+		logger.info(`<<< Exiting getFromMetadata(method=${method},param=${param})`);
         return this.metadata
             .get(['authenticationMethods', method, 'provider', param]) ||
         this.metadata
@@ -97,8 +111,10 @@ export default class {
      * @return {Object}
      */
     setupMethods() {
+		logger.info('>>> Entering setupMethods()');
         this.methodList.forEach(method => this.setupMethod(method));
 
+		logger.info('<<< Exiting setupMethods()');
         return this.dynamicLogicDefs;
     }
 
@@ -106,14 +122,17 @@ export default class {
      * @private
      */
     setupMethod(method) {
+		logger.info(`>>> Entering setupMethod(method=${method})`);
         /** @var {string[]} */
         let fieldList = this.getFromMetadata(method, 'fieldList') || [];
 
         fieldList = fieldList.filter(item => this.model.hasField(item));
+		logger.debug(`setupMethod(method=${method}): fieldList → ${fieldList}`);
 
         this.authFields[method] = fieldList;
 
         const mDynamicLogicFieldsDefs = (this.getFromMetadata(method, 'dynamicLogic') || {}).fields || {};
+		logger.debug(`setupMethod(method=${method}): mDynamicLogicFieldsDefs → ${mDynamicLogicFieldsDefs}`);
 
         for (const f in mDynamicLogicFieldsDefs) {
             if (!fieldList.includes(f)) {
@@ -121,8 +140,10 @@ export default class {
             }
 
             const defs = this.modifyDynamicLogic(mDynamicLogicFieldsDefs[f]);
+			logger.debug(`setupMethod(method=${method}): defs → ${defs}`);
 
             this.dynamicLogicDefs.fields[f] = Espo.Utils.cloneDeep(defs);
+			logger.info(`<<< Exiting setupMethod(method=${method})`);
         }
     }
 
@@ -130,6 +151,7 @@ export default class {
      * @private
      */
     modifyDynamicLogic(defs) {
+		logger.info(`>>> Entering modifyDynamicLogic(defs=${defs})`);
         defs = Espo.Utils.clone(defs);
 
         if (Array.isArray(defs)) {
@@ -141,6 +163,7 @@ export default class {
 
             for (const property in defs) {
                 let value = defs[property];
+				logger.debug(`modifyDynamicLogic(defs=${defs}): value → ${value}`);
 
                 if (property === 'attribute' && value === 'authenticationMethod') {
                     value = 'method';
@@ -149,15 +172,20 @@ export default class {
                 o[property] = this.modifyDynamicLogic(value);
             }
 
+		logger.debug(`modifyDynamicLogic(defs=${defs}): defs → ${defs}`);
             return o;
         }
 
+		logger.info(`<<< Exiting modifyDynamicLogic(defs=${defs})`);
         return defs;
     }
 
     modifyDetailLayout(layout) {
+		logger.info(`>>> Entering modifyDetailLayout(layout=${layout})`);
         this.methodList.forEach(method => {
             let mLayout = this.getFromMetadata(method, 'layout');
+			logger.debug(`modifyDetailLayout(layout=${layout}): mLayout → ${mLayout}`);
+			logger.debug(`modifyDetailLayout(layout=${layout}): mLayout.name → ${mLayout.name}`);
 
             if (!mLayout) {
                 return;
@@ -170,9 +198,11 @@ export default class {
 
             layout.push(mLayout);
         });
+		logger.info(`<<< Exiting modifyDetailLayout(layout=${layout})`);
     }
 
     prepareLayout(layout, method) {
+		logger.info(`>>> Entering prepareLayout(layout=${layout},method=${method})`);
         layout.rows.forEach(row => {
             row
                 .filter(item => !item.noLabel && !item.labelText && item.name)
@@ -206,6 +236,7 @@ export default class {
                 return cell;
             })
 
+		logger.info(`<<< Exiting prepareLayout(layout=${layout},method=${method})`);
             return row;
         });
     }
@@ -215,10 +246,13 @@ export default class {
      * @param {function(): void} callback
      */
     handlePanelsVisibility(callback) {
+		logger.info(`>>> Entering handlePanelsVisibility(callback=${callback})`);
         const authenticationMethod = this.model.get('method');
 
+		logger.debug(`handlePanelsVisibility(callback=${callback}): authenticationMethod → ${authenticationMethod}`);
         this.methodList.forEach(method => {
             const fieldList = (this.authFields[method] || []);
+			logger.debug(`handlePanelsVisibility(callback=${callback}): fieldList → ${fieldList}`);
 
             if (method !== authenticationMethod) {
                 this.view.hidePanel(method);
@@ -236,5 +270,6 @@ export default class {
 
             callback();
         });
+		logger.info(`<<< Exiting handlePanelsVisibility(callback=${callback})`);
     }
 }

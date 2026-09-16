@@ -39,6 +39,7 @@ import Autocomplete from 'ui/autocomplete';
 import MultiSelect from 'ui/multi-select';
 import Ajax from 'ajax';
 import Ui from 'ui';
+const logger = console;
 
 export interface VarcharParams extends BaseParams {
     /**
@@ -130,10 +131,12 @@ class VarcharFieldView<
     private originalOptionList: string[] | null = null
 
     protected setup() {
+		logger.info('>>> Entering setup()');
         this.setupOptions();
 
         this.noSpellCheck = this.noSpellCheck || this.params.noSpellCheck || false;
 
+		logger.debug(`setup(): this.noSpellCheck → ${this.noSpellCheck}`);
         if (this.params.optionsPath) {
             this.params.options = Espo.Utils.clone(
                 this.getMetadata().get(this.params.optionsPath) || []);
@@ -152,6 +155,7 @@ class VarcharFieldView<
         this.on('remove', () => {
             this.searchMultiSelectInputElement = undefined;
         });
+		logger.info('<<< Exiting setup()');
     }
 
     /**
@@ -165,15 +169,18 @@ class VarcharFieldView<
      * @param optionList Options.
      */
     setOptionList(optionList: string[]) {
+		logger.info(`>>> Entering setOptionList(optionList=${optionList})`);
         if (!this.originalOptionList) {
             this.originalOptionList = this.params.options || [];
         }
 
+		logger.debug(`setOptionList(optionList=${optionList}): this.originalOptionList → ${this.originalOptionList}`);
         this.params.options = Espo.Utils.clone(optionList);
 
         if (this.isEditMode()) {
             if (this.isRendered()) {
                 this.reRender();
+				logger.info(`<<< Exiting setOptionList(optionList=${optionList})`);
             }
         }
     }
@@ -182,6 +189,7 @@ class VarcharFieldView<
      * Reset options.
      */
     resetOptionList() {
+		logger.info('>>> Entering resetOptionList()');
         if (this.originalOptionList) {
             this.params.options = Espo.Utils.clone(this.originalOptionList);
         }
@@ -189,6 +197,7 @@ class VarcharFieldView<
         if (this.isEditMode()) {
             if (this.isRendered()) {
                 this.reRender();
+				logger.info('<<< Exiting resetOptionList()');
             }
         }
     }
@@ -197,11 +206,14 @@ class VarcharFieldView<
      * @protected
      */
     copyToClipboard() {
+		logger.info('>>> Entering copyToClipboard()');
         const value = this.model.get(this.name);
 
+		logger.debug(`copyToClipboard(): value → ${value}`);
         navigator.clipboard.writeText(value).then(() => {
             Ui.success(this.translate('Copied to clipboard'));
         });
+		logger.info('<<< Exiting copyToClipboard()');
     }
 
     // noinspection JSUnusedLocalSymbols
@@ -212,9 +224,11 @@ class VarcharFieldView<
      * @return {string} A URL.
      */
     getAutocompleteUrl(query: string): string {
+		logger.info(`>>> Entering getAutocompleteUrl(query=${query})`);
         // noinspection BadExpressionStatementJS
         query;
 
+		logger.info(`<<< Exiting getAutocompleteUrl(query=${query})`);
         return '';
     }
 
@@ -239,12 +253,15 @@ class VarcharFieldView<
     }
 
     setupSearch() {
+		logger.info('>>> Entering setupSearch()');
         this.addHandler('change', 'select.search-type', (_e, target: HTMLElement) => {
             this.handleSearchType((target as HTMLInputElement).value);
         });
+		logger.info('<<< Exiting setupSearch()');
     }
 
     protected data() {
+		logger.info('>>> Entering data()');
         const data = super.data();
 
         if (
@@ -275,12 +292,16 @@ class VarcharFieldView<
         data.copyToClipboard = this.params.copyToClipboard;
         data.textClass = null;
 
+		logger.info('<<< Exiting data()');
         return data;
     }
 
     protected handleSearchType(type: string) {
+		logger.info(`>>> Entering handleSearchType(type=${type})`);
         const mainElement = this.element.querySelector('input.main-element');
         const multiSelectContainer = this.element.querySelector('div[data-role="multi-select-container"]');
+		logger.debug(`handleSearchType(type=${type}): mainElement → ${mainElement}`);
+		logger.debug(`handleSearchType(type=${type}): multiSelectContainer → ${multiSelectContainer}`);
 
         if (['isEmpty', 'isNotEmpty', 'anyOf', 'noneOf'].includes(type)) {
             mainElement?.classList.add('hidden');
@@ -293,15 +314,18 @@ class VarcharFieldView<
                 multiSelectContainer.classList.remove('hidden');
             } else {
                 multiSelectContainer.classList.add('hidden');
+				logger.info(`<<< Exiting handleSearchType(type=${type})`);
             }
         }
     }
 
     protected afterRender() {
+		logger.info('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.isSearchMode()) {
             const type = this.$el.find('select.search-type').val();
+			logger.debug(`afterRender(): type → ${type}`);
 
             this.handleSearchType(type);
             this.initSearchMultiSelect();
@@ -315,10 +339,12 @@ class VarcharFieldView<
             )
         ) {
             let lookupFunction = this.getAutocompleteLookupFunction() as any ;
+			logger.debug(`afterRender(): lookupFunction → ${lookupFunction}`);
 
             if (this.useAutocompleteUrl) {
                 lookupFunction = async (query: string) => {
                     const response = await Ajax.getRequest(this.getAutocompleteUrl(query));
+					logger.debug(`afterRender(): response → ${response}`);
 
                     return this.transformAutocompleteResult(response);
                 };
@@ -335,6 +361,7 @@ class VarcharFieldView<
                 lookupFunction: lookupFunction,
             });
 
+			logger.debug(`afterRender(): autocomplete → ${autocomplete}`);
             this.once('render remove', () => autocomplete.dispose());
         }
 
@@ -344,13 +371,16 @@ class VarcharFieldView<
             });
 
             this.$element?.on('input', () => this.trigger('change'));
+			logger.info('<<< Exiting afterRender()');
         }
     }
 
     // noinspection JSUnusedGlobalSymbols
     protected validatePattern(): boolean {
+		logger.info('>>> Entering validatePattern()');
         const pattern = this.params.pattern;
 
+		logger.info('<<< Exiting validatePattern()');
         return this.fieldValidatePattern(this.name, pattern);
     }
 
@@ -360,41 +390,55 @@ class VarcharFieldView<
      * @internal
      */
     fieldValidatePattern(name: string, pattern?: string) {
+		logger.info(`>>> Entering fieldValidatePattern(name=${name},pattern=${pattern})`);
         pattern = pattern || this.model.getFieldParam(name, 'pattern');
         /** @var {string|null} value */
         const value = this.model.get(name);
+		logger.debug(`fieldValidatePattern(name=${name},pattern=${pattern}): pattern → ${pattern}`);
+		logger.debug(`fieldValidatePattern(name=${name},pattern=${pattern}): value → ${value}`);
 
         if (!pattern) {
             return false;
         }
 
         const helper = new RegExpPattern();
+		logger.debug(`fieldValidatePattern(name=${name},pattern=${pattern}): helper → ${helper}`);
         const result = helper.validate(pattern, value, name, this.entityType ?? undefined);
+		logger.debug(`fieldValidatePattern(name=${name},pattern=${pattern}): result → ${result}`);
 
         if (!result) {
             return false;
         }
 
         const message = result.message.replace('{field}', this.getLanguage().translate(this.getLabelText()));
+		logger.debug(`fieldValidatePattern(name=${name},pattern=${pattern}): message → ${message}`);
 
         this.showValidationMessage(message, '[data-name="' + name + '"]');
 
+		logger.info(`<<< Exiting fieldValidatePattern(name=${name},pattern=${pattern})`);
         return true;
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_385 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_385} ms`);
         const data = {} as Record<string, any>;
 
         const value = (this.$element?.val() as string)?.trim();
+		logger.debug(`fetch(): value → ${value}`);
 
         data[this.name] = value || null;
 
+		logger.info('<<< Exiting fetch()');
         return data;
     }
 
     fetchSearch(): Record<string, unknown> | null {
+		logger.info('>>> Entering fetchSearch()');
         const type = this.fetchSearchType() || 'startsWith';
 
+		logger.debug(`fetchSearch(): type → ${type}`);
         if (['isEmpty', 'isNotEmpty'].includes(type)) {
             if (type === 'isEmpty') {
                 return {
@@ -447,6 +491,7 @@ class VarcharFieldView<
 
             if (list.length === 1 && list[0] === '') {
                 list = [];
+				logger.debug(`fetchSearch(): list → ${list}`);
             }
 
             if (type === 'anyOf') {
@@ -502,11 +547,13 @@ class VarcharFieldView<
         }
 
         const value = this.$element?.val()?.toString()?.trim();
+		logger.debug(`fetchSearch(): value → ${value}`);
 
         if (!value) {
             return null;
         }
 
+		logger.info('<<< Exiting fetchSearch()');
         return {
             value: value,
             type: type,
@@ -517,6 +564,8 @@ class VarcharFieldView<
     }
 
     protected getSearchType(): string | null {
+		logger.info('>>> Entering getSearchType()');
+		logger.info('<<< Exiting getSearchType()');
         return this.getSearchParamsData()?.type ?? this.searchParams?.typeFront ??
             this.searchParams?.type ?? null;
     }
@@ -529,6 +578,7 @@ class VarcharFieldView<
     }
 
     private initSearchMultiSelect() {
+		logger.info('>>> Entering initSearchMultiSelect()');
         this.searchMultiSelectInputElement =
             this.element?.querySelector('input[data-role="multi-select-input"]') as HTMLInputElement;
 
@@ -548,6 +598,7 @@ class VarcharFieldView<
             values: this.getSearchParamsData().valueList || [],
         });
 
+		logger.info('<<< Exiting initSearchMultiSelect()');
         this.element.querySelector('.selectize-dropdown-content')
             ?.classList.add('small');
     }

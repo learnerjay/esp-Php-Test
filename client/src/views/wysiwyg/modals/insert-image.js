@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 export default class WysiwygInsertImageModal extends ModalView {
 
@@ -59,20 +60,26 @@ export default class WysiwygInsertImageModal extends ModalView {
     }
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             labels: this.options.labels || {},
         };
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         const labels = this.options.labels || {};
 
         this.headerText = labels.insert;
 
+		logger.debug(`setup(): this.headerText → ${this.headerText}`);
         this.buttonList = [];
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         const $files = this.$el.find('[data-name="files"]');
 
         $files.replaceWith(
@@ -83,24 +90,31 @@ export default class WysiwygInsertImageModal extends ModalView {
                 })
                 .val('')
         );
+		logger.info('<<< Exiting afterRender()');
     }
 
     controlInsertButton() {
+		logger.info('>>> Entering controlInsertButton()');
         const value = this.$el.find('[data-name="url"]').val().trim();
 
+		logger.debug(`controlInsertButton(): value → ${value}`);
         const $button = this.$el.find('[data-name="insert"]');
 
         if (value) {
             $button.removeClass('disabled').removeAttr('disabled');
         } else {
             $button.addClass('disabled').attr('disabled', 'disabled');
+			logger.info('<<< Exiting controlInsertButton()');
         }
     }
 
     actionInsert() {
+		logger.info('>>> Entering actionInsert()');
         const url = this.$el.find('[data-name="url"]').val().trim();
 
+		logger.debug(`actionInsert(): url → ${url}`);
         this.trigger('insert', url);
         this.close();
+		logger.info('<<< Exiting actionInsert()');
     }
 }

@@ -28,6 +28,7 @@
 
 import ModalView from 'views/modal';
 import Model from 'model';
+const logger = console;
 
 class ExportModalView extends ModalView {
 
@@ -40,6 +41,7 @@ class ExportModalView extends ModalView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.buttonList = [
             {
                 name: 'export',
@@ -53,16 +55,19 @@ class ExportModalView extends ModalView {
             }
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.model = new Model();
         this.model.name = 'Export';
 
         this.scope = this.options.scope;
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         if (this.options.fieldList) {
             const fieldList = this.options.fieldList
                 .filter(field => {
                     /** @type {Record} */
                     const defs = this.getMetadata().get(`entityDefs.${this.scope}.fields.${field}`) || {};
+					logger.debug(`setup(): defs → ${defs}`);
 
                     return !defs.exportDisabled && !defs.utility;
                 });
@@ -77,6 +82,7 @@ class ExportModalView extends ModalView {
             this.getMetadata().get(['scopes', this.scope, 'exportFormatList']) ||
             this.getMetadata().get('app.export.formatList');
 
+		logger.info('<<< Exiting setup()');
         this.model.set('format', formatList[0]);
 
         this.createView('record', 'views/export/record/record', {
@@ -91,15 +97,21 @@ class ExportModalView extends ModalView {
      * @return {import('views/record/edit').default}
      */
     getRecordView() {
+		logger.info('>>> Entering getRecordView()');
+		logger.info('<<< Exiting getRecordView()');
         return this.getView('record');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionExport() {
+		logger.info('>>> Entering actionExport()');
         const recordView = this.getRecordView();
 
+		const _start_actionExport_98 = Date.now();
+		logger.debug(`actionExport(): recordView → ${recordView}`);
         const data = recordView.fetch();
 
+		logger.debug(`actionExport(): data → ${data}`);
         this.model.set(data);
 
         if (recordView.validate()) {
@@ -111,6 +123,9 @@ class ExportModalView extends ModalView {
             format: data.format,
         };
 
+		logger.debug(`actionExport(): returnData.attributeList → ${returnData.attributeList}`);
+		logger.debug(`actionExport(): returnData.fieldList → ${returnData.fieldList}`);
+		logger.debug(`actionExport(): returnData.params → ${returnData.params}`);
         if (!data.exportAllFields) {
             const attributeList = [];
 
@@ -122,6 +137,7 @@ class ExportModalView extends ModalView {
                 }
 
                 const type = this.getMetadata().get(['entityDefs', this.scope, 'fields', item, 'type']);
+				logger.debug(`actionExport(): type → ${type}`);
 
                 if (type) {
                     this.getFieldManager().getAttributeList(type, item)
@@ -145,8 +161,10 @@ class ExportModalView extends ModalView {
             const name = recordView.modifyParamName(data.format, param);
 
             const fieldView = recordView.getFieldView(name);
+			logger.debug(`actionExport(): fieldView → ${fieldView}`);
 
             if (!fieldView || fieldView.disabled) {
+				logger.debug(`actionExport(): API call took ${Date.now() - _start_actionExport_98} ms`);
                 return;
             }
 
@@ -161,6 +179,7 @@ class ExportModalView extends ModalView {
 
         this.trigger('proceed', returnData);
         this.close();
+		logger.info('<<< Exiting actionExport()');
     }
 }
 

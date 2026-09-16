@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import DynamicLogicConditionsStringGroupBaseView from 'views/admin/dynamic-logic/conditions-string/group-base';
+const logger = console;
 
 export default class DynamicLogicConditionsStringGroupNotView extends DynamicLogicConditionsStringGroupBaseView {
 
     template = 'admin/dynamic-logic/conditions-string/group-not'
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             viewKey: this.viewKey,
             operator: this.operator,
@@ -40,17 +43,24 @@ export default class DynamicLogicConditionsStringGroupNotView extends DynamicLog
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.level = this.options.level || 0;
         this.number = this.options.number || 0;
         this.scope = this.options.scope;
+		logger.debug(`setup(): this.level → ${this.level}`);
         this.operator = this.options.operator || this.operator;
         this.itemData = this.options.itemData || {};
+		logger.debug(`setup(): this.number → ${this.number}`);
         this.viewList = [];
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         const i = 0;
         const key = `view-${this.level.toString()}-${this.number.toString()}-${i.toString()}`;
+		logger.warn(`setup(): key → ${key}`);
+		logger.debug(`setup(): this.operator → ${this.operator}`);
 
         this.createItemView(i, key, this.itemData.value);
         this.viewKey = key;
+		logger.debug(`setup(): this.viewKey → ${this.viewKey}`);
     }
 }

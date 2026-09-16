@@ -29,6 +29,7 @@
 /** @module views/dashlets/abstract/base */
 
 import View from 'view';
+const logger = console;
 
 /**
  * A base dashlet view. All dashlets should extend it.
@@ -124,7 +125,9 @@ class BaseDashletView extends View {
      * Refresh.
      */
     actionRefresh() {
+		logger.info('>>> Entering actionRefresh()');
         this.render();
+		logger.info('<<< Exiting actionRefresh()');
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -134,11 +137,14 @@ class BaseDashletView extends View {
     actionOptions() {}
 
     init() {
+		logger.info('>>> Entering init()');
         this.name = this.options.name || this.name;
         this.id = this.options.id;
 
         this.defaultOptions = this.getMetadata().get(['dashlets', this.name, 'options', 'defaults']) ||
             this.defaultOptions || {};
+			logger.debug(`init(): this.name → ${this.name}`);
+			logger.debug(`init(): this.id → ${this.id}`);
 
         this.defaultOptions = {
             title: this.getLanguage().translate(this.name, 'dashlets'),
@@ -146,6 +152,7 @@ class BaseDashletView extends View {
         };
 
         this.defaultOptions = Espo.Utils.clone(this.defaultOptions);
+		logger.debug(`init(): this.defaultOptions → ${this.defaultOptions}`);
 
         this.optionsFields = this.getMetadata().get(['dashlets', this.name, 'options', 'fields']) ||
             this.optionsFields || {};
@@ -155,6 +162,7 @@ class BaseDashletView extends View {
         this.setupDefaultOptions();
 
         const options = Espo.Utils.cloneDeep(this.defaultOptions);
+		logger.debug(`init(): options → ${options}`);
 
         for (const key in options) {
             if (typeof options[key] == 'function') {
@@ -171,9 +179,11 @@ class BaseDashletView extends View {
             const allOptions = this.getConfig().get('forcedDashletsOptions') ||
                 this.getConfig().get('dashletsOptions') || {};
 
+			logger.debug(`init(): allOptions → ${allOptions}`);
             storedOptions = allOptions[this.id] || {};
         }
 
+		logger.debug(`init(): storedOptions → ${storedOptions}`);
         this.optionsData = _.extend(options, storedOptions);
 
         if (this.optionsData.autorefreshInterval) {
@@ -182,11 +192,13 @@ class BaseDashletView extends View {
             let t;
 
             const process = () => {
+				logger.info('>>> Entering process()');
                 t = setTimeout(() => {
                     this.autoRefresh();
 
                     process();
                 }, interval);
+				logger.info('<<< Exiting process()');
             };
 
             process();
@@ -214,8 +226,10 @@ class BaseDashletView extends View {
                 .filter(item => !this.disabledForLockedActionList.includes(item.name));
         }
 
+		logger.debug(`init(): this.actionList → ${this.actionList}`);
         this.setupActionList();
         this.setupButtonList();
+		logger.info('<<< Exiting init()');
     }
 
     /**
@@ -224,7 +238,9 @@ class BaseDashletView extends View {
      * @protected
      */
     autoRefresh() {
+		logger.info('>>> Entering autoRefresh()');
         this.actionRefresh();
+		logger.info('<<< Exiting autoRefresh()');
     }
 
     /**
@@ -249,6 +265,8 @@ class BaseDashletView extends View {
      * @return {boolean}
      */
     hasOption(key) {
+		logger.info(`>>> Entering hasOption(key=${key})`);
+		logger.info(`<<< Exiting hasOption(key=${key})`);
         return key in this.optionsData;
     }
 
@@ -259,6 +277,8 @@ class BaseDashletView extends View {
      * @return {*}
      */
     getOption(key) {
+		logger.info(`>>> Entering getOption(key=${key})`);
+		logger.info(`<<< Exiting getOption(key=${key})`);
         return this.optionsData[key];
     }
 
@@ -267,12 +287,14 @@ class BaseDashletView extends View {
      * @return {string|null}
      */
     getTitle() {
+		logger.info('>>> Entering getTitle()');
         let title = this.getOption('title');
 
         if (!title) {
             title = null;
         }
 
+		logger.info('<<< Exiting getTitle()');
         return title;
     }
 
@@ -280,6 +302,8 @@ class BaseDashletView extends View {
      * @return {module:views/dashlet}
      */
     getContainerView() {
+		logger.info('>>> Entering getContainerView()');
+		logger.info('<<< Exiting getContainerView()');
         return /** @type module:views/dashlet */this.getParentView();
     }
 
@@ -289,10 +313,12 @@ class BaseDashletView extends View {
      * @param {HTMLElement} element
      */
     handleAction(event, element) {
+		logger.info(`>>> Entering handleAction(event=${event},element=${element})`);
         Espo.Utils.handleAction(this, event, element, {
             actionItems: [...this.buttonList, ...this.actionList],
             className: 'dashlet-action',
         });
+		logger.info(`<<< Exiting handleAction(event=${event},element=${element})`);
     }
 
     /**
@@ -300,6 +326,7 @@ class BaseDashletView extends View {
      * @return {Array<module:views/dashlets/abstract/base~action|false>}
      */
     getActionItemDataList() {
+		logger.info('>>> Entering getActionItemDataList()');
         /** @type {Array<module:views/dashlets/abstract/base~action[]>} */
         const groups = [];
 
@@ -330,6 +357,7 @@ class BaseDashletView extends View {
             itemList.pop();
         }
 
+		logger.info('<<< Exiting getActionItemDataList()');
         return itemList;
     }
 
@@ -338,6 +366,8 @@ class BaseDashletView extends View {
      * @since 9.0.0
      */
     getColor() {
+		logger.info('>>> Entering getColor()');
+		logger.info('<<< Exiting getColor()');
         return null;
     }
 

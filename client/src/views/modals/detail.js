@@ -34,6 +34,7 @@ import Backbone from 'backbone';
 import RecordModal from 'helpers/record-modal';
 import Utils from 'utils';
 import _ from 'underscore';
+const logger = console;
 
 /**
  * A quick view modal.
@@ -122,19 +123,27 @@ class DetailModalView extends ModalView {
      */
     constructor(options) {
         super(options);
+		logger.info(`>>> Entering constructor(options=${options})`);
+		logger.info(`<<< Exiting constructor(options=${options})`);
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.scope = this.scope || this.options.scope || this.options.entityType;
         this.entityType = this.options.entityType || this.scope;
         this.id = this.options.id;
+		logger.debug(`setup(): this.scope → ${this.scope}`);
 
         this.buttonList = [];
+		logger.debug(`setup(): this.entityType → ${this.entityType}`);
 
         if ('editDisabled' in this.options) {
+			logger.debug(`setup(): this.id → ${this.id}`);
             this.editDisabled = this.options.editDisabled;
         }
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
+		logger.debug(`setup(): this.editDisabled → ${this.editDisabled}`);
         if (this.options.removeDisabled !== undefined) {
             this.removeDisabled = this.options.removeDisabled;
         }
@@ -143,13 +152,16 @@ class DetailModalView extends ModalView {
             this.editDisabled;
         this.removeDisabled = this.getMetadata().get(['clientDefs', this.entityType, 'removeDisabled']) ||
             this.removeDisabled;
+			logger.debug(`setup(): this.removeDisabled → ${this.removeDisabled}`);
 
         this.nameAttribute = this.getMetadata().get(`clientDefs.${this.entityType}.nameAttribute`) || 'name';
 
         this.fullFormDisabled = this.options.fullFormDisabled || this.fullFormDisabled;
         this.layoutName = this.options.layoutName || this.layoutName;
+		logger.debug(`setup(): this.fullFormDisabled → ${this.fullFormDisabled}`);
 
         this.setupRecordButtons();
+		logger.debug(`setup(): this.layoutName → ${this.layoutName}`);
 
         if (this.model) {
             this.controlRecordButtonsVisibility();
@@ -195,14 +207,17 @@ class DetailModalView extends ModalView {
             this.navigateButtonsDisabled = true;
         }
 
+		logger.debug(`setup(): this.navigateButtonsDisabled → ${this.navigateButtonsDisabled}`);
         this.waitForView('record');
 
         this.sourceModel = this.model;
 
+		logger.debug(`setup(): this.sourceModel → ${this.sourceModel}`);
         this.getModelFactory().create(this.entityType).then(async model => {
             if (!this.sourceModel) {
                 this.model = model;
                 this.model.id = this.id;
+				logger.debug(`setup(): this.model → ${this.model}`);
 
                 this.setupAfterModelCreated();
 
@@ -220,6 +235,8 @@ class DetailModalView extends ModalView {
                 await this.setupLate();
 
                 await this.model.fetch();
+				const _start_setup_127 = Date.now();
+				logger.debug(`setup(): API call took ${Date.now() - _start_setup_127} ms`);
 
                 return;
             }
@@ -251,6 +268,7 @@ class DetailModalView extends ModalView {
         });
 
         if (this.duplicateAction && this.getAcl().checkScope(this.entityType, 'create')) {
+			logger.info('<<< Exiting setup()');
             this.addDropdownItem({
                 name: 'duplicate',
                 label: 'Duplicate',
@@ -264,17 +282,21 @@ class DetailModalView extends ModalView {
      * @private
      */
     cloneSourceModel() {
+		logger.info('>>> Entering cloneSourceModel()');
         this.model = this.sourceModel.clone();
 
+		const _start_cloneSourceModel_266 = Date.now();
         const sourceCollection = this.sourceModel.collection;
 
         if (!sourceCollection) {
+			logger.debug(`cloneSourceModel(): API call took ${Date.now() - _start_cloneSourceModel_266} ms`);
             return;
         }
 
         this.model.collection = sourceCollection.clone();
 
         this.listenTo(this.model.collection, 'update-source', () => sourceCollection.fetch())
+		logger.info('<<< Exiting cloneSourceModel()');
     }
 
     /**
@@ -287,6 +309,7 @@ class DetailModalView extends ModalView {
 
     /** @private */
     setupActionItems() {
+		logger.info('>>> Entering setupActionItems()');
         const actionItemSetup = new ActionItemSetup();
 
         actionItemSetup.setup({
@@ -298,6 +321,7 @@ class DetailModalView extends ModalView {
             hideFunc: name => this.hideActionItem(name),
             listenToViewModelSync: true,
         });
+		logger.info('<<< Exiting setupActionItems()');
     }
 
     /**
@@ -309,12 +333,14 @@ class DetailModalView extends ModalView {
      * @protected
      */
     setupRecordButtons() {
+		logger.info('>>> Entering setupRecordButtons()');
         if (!this.removeDisabled) {
             this.addRemoveButton();
         }
 
         if (!this.editDisabled) {
             this.addEditButton();
+			logger.info('<<< Exiting setupRecordButtons()');
         }
     }
 
@@ -322,6 +348,7 @@ class DetailModalView extends ModalView {
      * @protected
      */
     controlRecordButtonsVisibility() {
+		logger.info('>>> Entering controlRecordButtonsVisibility()');
         if (this.getAcl().check(this.model, 'edit')) {
             this.showButton('edit');
         } else {
@@ -332,49 +359,63 @@ class DetailModalView extends ModalView {
             this.showActionItem('remove');
         } else {
             this.hideActionItem('remove');
+			logger.info('<<< Exiting controlRecordButtonsVisibility()');
         }
     }
 
     addEditButton() {
+		logger.info('>>> Entering addEditButton()');
         this.addButton({
             name: 'edit',
             label: 'Edit',
             title: 'Ctrl+Space',
         }, true);
+		logger.info('<<< Exiting addEditButton()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     removeEditButton() {
+		logger.info('>>> Entering removeEditButton()');
         this.removeButton('edit');
+		logger.info('<<< Exiting removeEditButton()');
     }
 
     addRemoveButton() {
+		logger.info('>>> Entering addRemoveButton()');
         this.addDropdownItem({
             name: 'remove',
             label: 'Remove',
             groupIndex: 0,
             iconClass: 'fas fa-times',
         });
+		logger.info('<<< Exiting addRemoveButton()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     removeRemoveButton() {
+		logger.info('>>> Entering removeRemoveButton()');
         this.removeButton('remove');
+		logger.info('<<< Exiting removeRemoveButton()');
     }
 
     /**
      * @internal Used. Do not remove.
      */
     getScope() {
+		logger.info('>>> Entering getScope()');
+		logger.info('<<< Exiting getScope()');
         return this.scope;
     }
 
     createRecordView(callback) {
+		logger.info(`>>> Entering createRecordView(callback=${callback})`);
         const model = this.model;
         const scope = this.getScope();
+		logger.debug(`createRecordView(callback=${callback}): scope → ${scope}`);
 
         this.headerHtml = '';
 
+		logger.debug(`createRecordView(callback=${callback}): this.headerHtml → ${this.headerHtml}`);
         this.headerHtml += $('<span>')
             .text(this.getLanguage().translate(scope, 'scopeNames'))
             .get(0).outerHTML;
@@ -408,6 +449,7 @@ class DetailModalView extends ModalView {
 
         if (!this.editDisabled) {
             const editAccess = this.getAcl().check(model, 'edit', true);
+			logger.debug(`createRecordView(callback=${callback}): editAccess → ${editAccess}`);
 
             if (editAccess) {
                 this.showButton('edit');
@@ -426,6 +468,7 @@ class DetailModalView extends ModalView {
 
         if (!this.removeDisabled) {
             const removeAccess = this.getAcl().check(model, 'delete', true);
+			logger.debug(`createRecordView(callback=${callback}): removeAccess → ${removeAccess}`);
 
             if (removeAccess) {
                 this.showActionItem('remove');
@@ -459,20 +502,25 @@ class DetailModalView extends ModalView {
             bottomDisabled: this.bottomDisabled,
             recordHelper: this.options.recordHelper,
             exit: function () {
+			logger.info('>>> Entering exit()');
             },
         };
 
         this.createView('record', viewName, options, callback);
+		logger.info(`<<< Exiting createRecordView(callback=${callback})`);
     }
 
     /**
      * @return {import('views/record/detail').default}
      */
     getRecordView() {
+		logger.info('>>> Entering getRecordView()');
+		logger.info('<<< Exiting getRecordView()');
         return /** @type {import('views/record/detail').default} */this.getView('record');
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         super.afterRender();
 
         setTimeout(() => {
@@ -481,12 +529,15 @@ class DetailModalView extends ModalView {
 
         if (!this.navigateButtonsDisabled) {
             this.controlNavigationButtons();
+			logger.info('<<< Exiting afterRender()');
         }
     }
 
     controlNavigationButtons() {
+		logger.info('>>> Entering controlNavigationButtons()');
         const recordView = this.getRecordView();
 
+		logger.debug(`controlNavigationButtons(): recordView → ${recordView}`);
         if (!recordView) {
             return;
         }
@@ -523,9 +574,11 @@ class DetailModalView extends ModalView {
         } else {
             this.disableButton('next');
         }
+		logger.info('<<< Exiting controlNavigationButtons()');
     }
 
     switchToModelByIndex(indexOfRecord) {
+		logger.info(`>>> Entering switchToModelByIndex(indexOfRecord=${indexOfRecord})`);
         if (!this.model.collection) {
             return;
         }
@@ -541,10 +594,14 @@ class DetailModalView extends ModalView {
 
         this.indexOfRecord = indexOfRecord;
 
+		logger.debug(`switchToModelByIndex(indexOfRecord=${indexOfRecord}): indexOfRecord → ${indexOfRecord}`);
+		logger.debug(`switchToModelByIndex(indexOfRecord=${indexOfRecord}): this.indexOfRecord → ${this.indexOfRecord}`);
         this.id = this.sourceModel.id;
+		logger.debug(`switchToModelByIndex(indexOfRecord=${indexOfRecord}): this.id → ${this.id}`);
         this.scope = this.sourceModel.entityType;
 
         this.cloneSourceModel();
+		logger.debug(`switchToModelByIndex(indexOfRecord=${indexOfRecord}): this.scope → ${this.scope}`);
 
         this.stopListening(previousModel, 'change');
         this.stopListening(previousModel, 'sync');
@@ -570,15 +627,19 @@ class DetailModalView extends ModalView {
                 })
         });
 
+		logger.debug(`switchToModelByIndex(indexOfRecord=${indexOfRecord}): API call took ${Date.now() - _start_switchToModelByIndex_528} ms`);
         this.controlNavigationButtons();
         this.trigger('switch-model', this.model, previousModel);
+		logger.info(`<<< Exiting switchToModelByIndex(indexOfRecord=${indexOfRecord})`);
     }
 
     actionPrevious() {
+		logger.info('>>> Entering actionPrevious()');
         if (!this.model.collection) {
             return;
         }
 
+		const _start_actionPrevious_577 = Date.now();
         const collection = this.model.collection;
 
         if (this.indexOfRecord <= 0 && !collection.offset) {
@@ -606,19 +667,23 @@ class DetailModalView extends ModalView {
                     this.switchToModelByIndex(indexOfRecord);
                 });
 
+			logger.debug(`actionPrevious(): API call took ${Date.now() - _start_actionPrevious_577} ms`);
             return;
         }
 
         const indexOfRecord = this.indexOfRecord - 1;
 
         this.switchToModelByIndex(indexOfRecord);
+		logger.info('<<< Exiting actionPrevious()');
     }
 
     actionNext() {
+		logger.info('>>> Entering actionNext()');
         if (!this.model.collection) {
             return;
         }
 
+		const _start_actionNext_617 = Date.now();
         const collection = this.model.collection;
 
         if (
@@ -640,6 +705,7 @@ class DetailModalView extends ModalView {
         if (indexOfRecord <= collection.length - 1 - collection.offset) {
             this.switchToModelByIndex(indexOfRecord);
 
+			logger.debug(`actionNext(): API call took ${Date.now() - _start_actionNext_617} ms`);
             return;
         }
 
@@ -651,12 +717,14 @@ class DetailModalView extends ModalView {
             .then(() => {
                 this.switchToModelByIndex(indexOfRecord);
             });
+			logger.info('<<< Exiting actionNext()');
     }
 
     /**
      * @return {Promise<import('views/modals/edit').default>}
      */
     async actionEdit() {
+		logger.info('>>> Entering actionEdit()');
         if (this.options.quickEditDisabled) {
             const options = {
                 id: this.id,
@@ -664,6 +732,7 @@ class DetailModalView extends ModalView {
                 returnUrl: this.getRouter().getCurrentUrl(),
             };
 
+			logger.debug(`actionEdit(): options.rootUrl → ${options.rootUrl}`);
             if (this.options.rootUrl) {
                 options.rootUrl = this.options.rootUrl;
             }
@@ -675,6 +744,7 @@ class DetailModalView extends ModalView {
         }
 
         const helper = new RecordModal();
+		logger.debug(`actionEdit(): helper → ${helper}`);
 
         // noinspection UnnecessaryLocalVariableJS
         const modalView = await helper.showEdit(this, {
@@ -706,13 +776,16 @@ class DetailModalView extends ModalView {
         // Not to be hidden as it interferes with the collapsible modal.
         //this.dialog.hide();
 
+		logger.info('<<< Exiting actionEdit()');
         return modalView;
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionRemove() {
+		logger.info('>>> Entering actionRemove()');
         const model = this.getRecordView().model;
 
+		logger.debug(`actionRemove(): model → ${model}`);
         this.confirm(this.translate('removeRecordConfirmation', 'messages'), () => {
             const $buttons = $(this.dialog.getElement()).find('.modal-footer button');
 
@@ -737,16 +810,25 @@ class DetailModalView extends ModalView {
 
     // noinspection JSUnusedGlobalSymbols
     actionFullForm() {
+		logger.info('>>> Entering actionFullForm()');
         let url;
         const router = this.getRouter();
+		const _start_actionFullForm_739 = Date.now();
+		logger.debug(`actionFullForm(): router → ${router}`);
 
         const scope = this.getScope();
+		logger.debug(`actionFullForm(): scope → ${scope}`);
 
         url = '#' + scope + '/view/' + this.id;
 
+		logger.debug(`actionFullForm(): url → ${url}`);
+		logger.debug(`actionFullForm(): API call took ${Date.now() - _start_actionFullForm_739} ms`);
+		logger.info(`actionFullForm(): url → ${url}`);
         let attributes = this.getRecordView().fetch();
+		logger.debug(`actionFullForm(): attributes → ${attributes}`);
         const model = this.getRecordView().model;
 
+		logger.debug(`actionFullForm(): model → ${model}`);
         attributes = _.extend(attributes, model.getClonedAttributes());
 
         const options = {
@@ -756,6 +838,7 @@ class DetailModalView extends ModalView {
             id: this.id,
         };
 
+		logger.debug(`actionFullForm(): options.rootUrl → ${options.rootUrl}`);
         if (this.options.rootUrl) {
             options.rootUrl = this.options.rootUrl;
         }
@@ -767,10 +850,12 @@ class DetailModalView extends ModalView {
 
         this.trigger('leave');
         this.dialog.close();
+		logger.info('<<< Exiting actionFullForm()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionDuplicate() {
+		logger.info('>>> Entering actionDuplicate()');
         Espo.Ui.notifyWait();
 
         Espo.Ajax
@@ -789,8 +874,10 @@ class DetailModalView extends ModalView {
                     },
                 });
 
+				logger.debug(`actionDuplicate(): url → ${url}`);
                 this.getRouter().navigate(url, {trigger: false});
             });
+			logger.info('<<< Exiting actionDuplicate()');
     }
 
     /**
@@ -798,6 +885,7 @@ class DetailModalView extends ModalView {
      * @param {KeyboardEvent} e
      */
     handleShortcutKeyControlArrowLeft(e) {
+		logger.info(`>>> Entering handleShortcutKeyControlArrowLeft(e=${e})`);
         if (!this.model.collection) {
             return;
         }
@@ -814,6 +902,7 @@ class DetailModalView extends ModalView {
         e.stopPropagation();
 
         this.actionPrevious();
+		logger.info(`<<< Exiting handleShortcutKeyControlArrowLeft(e=${e})`);
     }
 
     /**
@@ -821,6 +910,7 @@ class DetailModalView extends ModalView {
      * @param {KeyboardEvent} e
      */
     handleShortcutKeyControlArrowRight(e) {
+		logger.info(`>>> Entering handleShortcutKeyControlArrowRight(e=${e})`);
         if (!this.model.collection) {
             return;
         }
@@ -837,6 +927,7 @@ class DetailModalView extends ModalView {
         e.stopPropagation();
 
         this.actionNext();
+		logger.info(`<<< Exiting handleShortcutKeyControlArrowRight(e=${e})`);
     }
 }
 

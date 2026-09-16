@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -56,6 +57,7 @@ define('crm:views/meeting/modals/acceptance-status', ['views/modal'], function (
         `,
 
         setup: function () {
+			logger.info('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
             this.$header = $('<span>').append(
@@ -69,8 +71,10 @@ define('crm:views/meeting/modals/acceptance-status', ['views/modal'], function (
             let statusList = this.getMetadata()
                 .get(['entityDefs', this.model.entityType, 'fields', 'acceptanceStatus', 'options']) || [];
 
+			logger.debug(`setup(): statusList → ${statusList}`);
             this.statusDataList = [];
 
+			logger.debug(`setup(): this.statusDataList → ${this.statusDataList}`);
             statusList.filter(item => item !== 'None').forEach(item => {
                 let o = {
                     name: item,
@@ -85,11 +89,14 @@ define('crm:views/meeting/modals/acceptance-status', ['views/modal'], function (
             });
 
             this.message = this.translate('selectAcceptanceStatus', 'messages', 'Meeting')
+			logger.info('<<< Exiting setup()');
         },
 
         actionSetStatus: function (data) {
+			logger.info(`>>> Entering actionSetStatus(data=${data})`);
             this.trigger('set-status', data.status);
             this.close();
+			logger.info(`<<< Exiting actionSetStatus(data=${data})`);
         },
     });
 });

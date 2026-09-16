@@ -27,18 +27,23 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends EnumFieldView {
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         const engine = this.getConfig().get('pdfEngine') || 'Dompdf';
 
+		logger.debug(`setupOptions(): engine → ${engine}`);
         let fontFaceList = this.getMetadata().get(['app', 'pdfEngines', engine, 'fontFaceList']) || [];
 
         fontFaceList = Espo.Utils.clone(fontFaceList);
+		logger.debug(`setupOptions(): fontFaceList → ${fontFaceList}`);
         fontFaceList.unshift('');
 
         this.params.options = fontFaceList;
+		logger.info('<<< Exiting setupOptions()');
     }
 }

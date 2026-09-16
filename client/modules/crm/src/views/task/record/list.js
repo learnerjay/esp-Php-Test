@@ -28,19 +28,23 @@
 
 import ListRecordView from 'views/record/list';
 import Ui from 'ui';
+const logger = console;
 
 export default class extends ListRecordView {
 
     rowActionsView = 'crm:views/task/record/row-actions/default'
 
     actionSetCompleted(data) {
+		logger.info(`>>> Entering actionSetCompleted(data=${data})`);
         const id = data.id;
 
+		logger.debug(`actionSetCompleted(data=${data}): id → ${id}`);
         if (!id) {
             return;
         }
 
         const model = this.collection.get(id);
+		logger.debug(`actionSetCompleted(data=${data}): model → ${model}`);
 
         if (!model) {
             return;
@@ -48,8 +52,10 @@ export default class extends ListRecordView {
 
         /** @var string[]*/
         const completedStatusList = this.getMetadata().get(`scopes.Task.completedStatusList`, []);
+		logger.debug(`actionSetCompleted(data=${data}): completedStatusList → ${completedStatusList}`);
 
         const status = completedStatusList[0] ?? null;
+		logger.debug(`actionSetCompleted(data=${data}): status → ${status}`);
 
         Ui.notify(this.translate('saving', 'messages'));
 
@@ -58,5 +64,6 @@ export default class extends ListRecordView {
 
             this.collection.fetch();
         });
+		logger.info(`<<< Exiting actionSetCompleted(data=${data})`);
     }
 }

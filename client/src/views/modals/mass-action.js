@@ -28,6 +28,7 @@
 
 import ModalView from 'views/modal';
 import Model from 'model';
+const logger = console;
 
 class MassActionModalView extends ModalView {
 
@@ -37,19 +38,24 @@ class MassActionModalView extends ModalView {
     checkInterval = 4000
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             infoText: this.translate('infoText', 'messages', 'MassAction'),
         };
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.action = this.options.action;
         this.id = this.options.id;
         this.status = 'Pending';
+		logger.debug(`setup(): this.action → ${this.action}`);
 
         this.headerText =
             this.translate('Mass Action', 'scopeNames') + ' · ' +
             this.translate(this.action, 'massActions', this.options.scope);
+			logger.debug(`setup(): this.id → ${this.id}`);
 
         this.model = new Model();
         this.model.name = 'MassAction';
@@ -111,6 +117,7 @@ class MassActionModalView extends ModalView {
                 status !== 'Pending' &&
                 status !== 'Running'
             ) {
+			logger.debug(`setup(): status → ${status}`);
                 return;
             }
 
@@ -118,13 +125,16 @@ class MassActionModalView extends ModalView {
         });
 
         this.checkStatus();
+		logger.info('<<< Exiting setup()');
     }
 
     checkStatus() {
+		logger.info('>>> Entering checkStatus()');
         Espo.Ajax
             .getRequest(`MassAction/${this.id}/status`)
             .then(response => {
                 const status = response.status;
+				logger.debug(`checkStatus(): status → ${status}`);
 
                 this.model.set('status', status);
 
@@ -146,6 +156,7 @@ class MassActionModalView extends ModalView {
 
                 if (this.$el) {
                     this.$el.find('.info-text').addClass('hidden');
+					logger.info('<<< Exiting checkStatus()');
                 }
             });
     }

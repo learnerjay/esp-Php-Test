@@ -27,17 +27,21 @@
  ************************************************************************/
 
 import WysiwygFieldView from 'views/fields/wysiwyg';
+const logger = console;
 
 export default class extends WysiwygFieldView {
 
     fetchEmptyValueAsNull = true
 
     setupToolbar() {
+		logger.info('>>> Entering setupToolbar()');
         super.setupToolbar();
 
         const codeviewName = this.getConfig().get('wysiwygCodeEditorDisabled') ?
             'codeview' : 'aceCodeview';
+			logger.debug(`setupToolbar(): codeviewName → ${codeviewName}`);
 
+		logger.info('<<< Exiting setupToolbar()');
         this.toolbar = [
             ["style", ["bold", "italic", "underline", "clear"]],
             ["color", ["color"]],

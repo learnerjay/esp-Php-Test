@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -33,18 +34,22 @@ define('crm:views/dashlets/opportunities-by-lead-source', ['crm:views/dashlets/a
         name: 'OpportunitiesByLeadSource',
 
         url: function () {
+			logger.info('>>> Entering url()');
             let url = 'Opportunity/action/reportByLeadSource?dateFilter=' + this.getDateFilter();
 
             if (this.getDateFilter() === 'between') {
                 url += '&dateFrom=' + this.getOption('dateFrom') + '&dateTo=' + this.getOption('dateTo');
             }
 
+			logger.info('<<< Exiting url()');
             return url;
         },
 
         prepareData: function (response) {
+			logger.info(`>>> Entering prepareData(response=${response})`);
             var data = [];
 
+			logger.debug(`prepareData(response=${response}): data → ${data}`);
             for (var label in response) {
                 var value = response[label];
 
@@ -54,24 +59,32 @@ define('crm:views/dashlets/opportunities-by-lead-source', ['crm:views/dashlets/a
                 });
             }
 
+			logger.info(`<<< Exiting prepareData(response=${response})`);
             return data;
         },
 
         isNoData: function () {
+			logger.info('>>> Entering isNoData()');
+			logger.info('<<< Exiting isNoData()');
             return !this.chartData.length;
         },
 
         setupDefaultOptions: function () {
+			logger.info('>>> Entering setupDefaultOptions()');
             this.defaultOptions['dateFrom'] = this.defaultOptions['dateFrom'] || moment().format('YYYY') + '-01-01';
             this.defaultOptions['dateTo'] = this.defaultOptions['dateTo'] || moment().format('YYYY') + '-12-31';
+			logger.info('<<< Exiting setupDefaultOptions()');
         },
 
         setup: function () {
+			logger.info('>>> Entering setup()');
             this.currency = this.getConfig().get('defaultCurrency');
             this.currencySymbol = this.getMetadata().get(['app', 'currency', 'symbolMap', this.currency]) || '';
+			logger.info('<<< Exiting setup()');
         },
 
         draw: function () {
+			logger.info('>>> Entering draw()');
             this.flotr.draw(this.$container.get(0), this.chartData, {
                 colors: this.colorList,
                 shadowSize: false,
@@ -135,6 +148,7 @@ define('crm:views/dashlets/opportunities-by-lead-source', ['crm:views/dashlets/a
             });
 
             this.adjustLegend();
+			logger.info('<<< Exiting draw()');
         },
     });
 });

@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import RelationshipActionsView from 'views/record/row-actions/relationship';
+const logger = console;
 
 class RelationshipUnlinkOnlyActionsView extends RelationshipActionsView {
 
     getActionList() {
+		logger.info('>>> Entering getActionList()');
         if (this.options.acl.edit && !this.options.unlinkDisabled) {
             return [
                 {
@@ -44,6 +46,7 @@ class RelationshipUnlinkOnlyActionsView extends RelationshipActionsView {
             ];
         }
 
+		logger.info('<<< Exiting getActionList()');
         return [];
     }
 }

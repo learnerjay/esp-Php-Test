@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -95,8 +96,10 @@ const stripSourceMappingUrl = path => {
 }
 
 const addLoadingSubject = (path, subject) => {
+	logger.info(`>>> Entering addLoadingSubject(path=${path},subject=${subject})`);
     /** @var {string} */
     let contents = fs.readFileSync(path, {encoding: 'utf-8'});
+	logger.debug(`addLoadingSubject(path=${path},subject=${subject}): contents → ${contents}`);
 
     contents =
         `Espo.loader.setContextId('${subject}');\n` +
@@ -104,6 +107,7 @@ const addLoadingSubject = (path, subject) => {
         `Espo.loader.setContextId(null);\n`;
 
     fs.writeFileSync(path, contents, {encoding: 'utf-8'});
+	logger.info(`<<< Exiting addLoadingSubject(path=${path},subject=${subject})`);
 }
 
 const addSuppressAmd = path => {

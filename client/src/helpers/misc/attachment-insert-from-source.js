@@ -29,6 +29,7 @@
 import {inject} from 'di';
 import Metadata from 'metadata';
 import ModelFactory from 'model-factory';
+const logger = console;
 
 /**
  * @internal
@@ -39,11 +40,14 @@ export default class AttachmentInsertSourceFromHelper {
      * @param {import('views/fields/attachment-multiple').default|import('views/fields/file').default} view
      */
     constructor(view) {
+		logger.info(`>>> Entering constructor(view=${view})`);
         /** @private */
         this.view = view;
 
+		logger.debug(`constructor(view=${view}): view → ${view}`);
         /** @private */
         this.model = view.model;
+		logger.debug(`constructor(view=${view}): this.view → ${this.view}`);
     }
 
     /**
@@ -68,6 +72,7 @@ export default class AttachmentInsertSourceFromHelper {
      * }} params
      */
     insert(params) {
+		logger.info(`>>> Entering insert(params=${params})`);
         const source = params.source;
 
         const viewName =
@@ -76,6 +81,7 @@ export default class AttachmentInsertSourceFromHelper {
             'views/modals/select-records';
 
         let filters = {};
+		logger.debug(`insert(params=${params}): filters → ${filters}`);
 
         if (('getSelectFilters' + source) in this.view) {
             filters = this.view['getSelectFilters' + source]() || {};
@@ -104,15 +110,18 @@ export default class AttachmentInsertSourceFromHelper {
         }
 
         let boolFilterList = this.metadata.get(`clientDefs.Attachment.sourceDefs.${source}.boolFilterList`);
+		logger.debug(`insert(params=${params}): boolFilterList → ${boolFilterList}`);
 
         if (('getSelectBoolFilterList' + source) in this.view) {
             boolFilterList = this.view['getSelectBoolFilterList' + source]();
         }
 
         let primaryFilterName = this.metadata.get(`clientDefs.Attachment.sourceDefs.${source}.primaryFilter`);
+		logger.debug(`insert(params=${params}): primaryFilterName → ${primaryFilterName}`);
 
         if (('getSelectPrimaryFilterName' + source) in this.view) {
             primaryFilterName = this.view['getSelectPrimaryFilterName' + source]();
+			logger.info(`<<< Exiting insert(params=${params})`);
         }
 
         /** @type {module:views/modals/select-records~Options} */

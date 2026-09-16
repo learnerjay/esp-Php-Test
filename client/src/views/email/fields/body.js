@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import WysiwygFieldView from 'views/fields/wysiwyg';
+const logger = console;
 
 class EmailBodyFieldView extends WysiwygFieldView {
 
@@ -41,13 +42,17 @@ class EmailBodyFieldView extends WysiwygFieldView {
     replyPart
 
     getAttributeList() {
+		logger.info('>>> Entering getAttributeList()');
+		logger.info('<<< Exiting getAttributeList()');
         return ['body', 'bodyPlain'];
     }
 
     setupToolbar() {
+		logger.info('>>> Entering setupToolbar()');
         super.setupToolbar();
 
         const attachmentItem = this.toolbar.find(it => it[0] === 'attachment');
+		logger.debug(`setupToolbar(): attachmentItem → ${attachmentItem}`);
 
         if (attachmentItem) {
             attachmentItem[1].push('insert-field');
@@ -77,27 +82,33 @@ class EmailBodyFieldView extends WysiwygFieldView {
 
             if (m.hasChanged('parentId') || m.hasChanged('to')) {
                 this.controlInsertFieldButton();
+				logger.info('<<< Exiting setupToolbar()');
             }
         });
     }
 
     onEditModeSet() {
+		logger.info('>>> Entering onEditModeSet()');
         this.toShowQuotePart = false;
 
+		logger.debug(`onEditModeSet(): this.toShowQuotePart → ${this.toShowQuotePart}`);
         return super.onEditModeSet();
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         super.afterRender();
 
         this.controlInsertFieldButton();
 
         if (this.isReadMode() && this.replyPart) {
             this.element.appendChild(this.createShowQuotePartButton());
+			logger.info('<<< Exiting afterRender()');
         }
     }
 
     controlInsertFieldButton() {
+		logger.info('>>> Entering controlInsertFieldButton()');
         const $b = this.$el.find('.note-insert-field > button');
 
         if (
@@ -108,18 +119,23 @@ class EmailBodyFieldView extends WysiwygFieldView {
             $b.removeAttr('disabled').removeClass('disabled');
         } else {
             $b.attr('disabled', 'disabled').addClass('disabled');
+			logger.info('<<< Exiting controlInsertFieldButton()');
         }
     }
 
     showInsertFieldModal() {
+		logger.info('>>> Entering showInsertFieldModal()');
         let to = this.model.get('to');
 
+		logger.debug(`showInsertFieldModal(): to → ${to}`);
         if (to) {
             to = to.split(';')[0].trim();
         }
 
         const parentId = this.model.get('parentId');
+		logger.debug(`showInsertFieldModal(): parentId → ${parentId}`);
         const parentType = this.model.get('parentType');
+		logger.debug(`showInsertFieldModal(): parentType → ${parentType}`);
 
         Espo.Ui.notifyWait();
 
@@ -150,11 +166,14 @@ class EmailBodyFieldView extends WysiwygFieldView {
     }
 
     getValueForIframe() {
+		logger.info('>>> Entering getValueForIframe()');
         let contents = super.getValueForIframe();
 
+		logger.debug(`getValueForIframe(): contents → ${contents}`);
         if (this.toShowQuotePart) {
             this.replyPart = undefined;
 
+			logger.debug(`getValueForIframe(): this.replyPart → ${this.replyPart}`);
             return contents;
         }
 
@@ -166,13 +185,17 @@ class EmailBodyFieldView extends WysiwygFieldView {
             return contents;
         }
 
+		logger.info('<<< Exiting getValueForIframe()');
         return contents
     }
 
     getValueForEdit() {
+		logger.info('>>> Entering getValueForEdit()');
         this.replyPart = undefined;
         const contents = super.getValueForEdit();
+		logger.debug(`getValueForEdit(): contents → ${contents}`);
 
+		logger.debug(`getValueForEdit(): this.replyPart → ${this.replyPart}`);
         return this.processQuotePart(contents, true);
     }
 
@@ -183,10 +206,14 @@ class EmailBodyFieldView extends WysiwygFieldView {
      * @return {string}
      */
     processQuotePart(contents, isEdit) {
+		logger.info(`>>> Entering processQuotePart(contents=${contents},isEdit=${isEdit})`);
         const container = document.createElement('div');
         container.innerHTML = contents;
+		logger.debug(`processQuotePart(contents=${contents},isEdit=${isEdit}): container → ${container}`);
+		logger.debug(`processQuotePart(contents=${contents},isEdit=${isEdit}): container.innerHTML → ${container.innerHTML}`);
 
         let selector = `:scope > [data-quote-start="true"]`;
+		logger.debug(`processQuotePart(contents=${contents},isEdit=${isEdit}): selector → ${selector}`);
 
         if (!isEdit) {
             selector +=
@@ -207,6 +234,7 @@ class EmailBodyFieldView extends WysiwygFieldView {
         this.replyPart = '';
         /** @type {HTMLElement[]} */
         const removeList = [];
+		logger.debug(`processQuotePart(contents=${contents},isEdit=${isEdit}): this.replyPart → ${this.replyPart}`);
 
         while (element) {
             this.replyPart += element.outerHTML;
@@ -221,6 +249,7 @@ class EmailBodyFieldView extends WysiwygFieldView {
             this.element.appendChild(this.createShowQuotePartButton());
         }
 
+		logger.info(`<<< Exiting processQuotePart(contents=${contents},isEdit=${isEdit})`);
         return container.innerHTML;
     }
 
@@ -229,36 +258,48 @@ class EmailBodyFieldView extends WysiwygFieldView {
      * @return {HTMLAnchorElement}
      */
     createShowQuotePartButton() {
+		logger.info('>>> Entering createShowQuotePartButton()');
         const a = this.showQuoteButtonElement = document.createElement('a');
 
+		logger.debug(`createShowQuotePartButton(): a → ${a}`);
+		logger.debug(`createShowQuotePartButton(): a.innerHTML → ${a.innerHTML}`);
         a.setAttribute('role', 'button');
         a.innerHTML = '...';
         a.classList.add('show-quote-button', 'btn', 'btn-default', 'btn-sm');
         a.addEventListener('click', () => this.showQuotePart());
 
+		logger.info('<<< Exiting createShowQuotePartButton()');
         return a;
     }
 
     /** @private */
     showQuotePart() {
+		logger.info('>>> Entering showQuotePart()');
         if (this.isReadMode()) {
             this.toShowQuotePart = true;
             this.reRender();
+			logger.debug(`showQuotePart(): this.toShowQuotePart → ${this.toShowQuotePart}`);
 
             return;
         }
 
         const value = this.$summernote.summernote('code') + this.replyPart;
+		logger.debug(`showQuotePart(): value → ${value}`);
 
         this.replyPart = undefined;
         this.showQuoteButtonElement.parentElement.removeChild(this.showQuoteButtonElement);
+		logger.debug(`showQuotePart(): this.replyPart → ${this.replyPart}`);
 
         this.$summernote.summernote('code', value);
+		logger.info('<<< Exiting showQuotePart()');
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
         const data = super.fetch();
 
+		const _start_fetch_259 = Date.now();
+		logger.debug(`fetch(): data → ${data}`);
         if (this.model.attributes.isHtml && this.replyPart) {
             if (data[this.name] == null) {
                 data[this.name] = '';
@@ -271,6 +312,8 @@ class EmailBodyFieldView extends WysiwygFieldView {
             data[this.name + 'Plain'] = this.htmlToPlain(data[this.name]);
         }
 
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_259} ms`);
+		logger.info('<<< Exiting fetch()');
         return data;
     }
 }

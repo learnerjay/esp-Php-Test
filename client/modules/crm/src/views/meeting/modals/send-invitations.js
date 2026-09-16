@@ -31,6 +31,7 @@ import ModalView from 'views/modal';
 import Collection from 'collection';
 import Ajax from 'ajax';
 import Ui from 'ui';
+const logger = console;
 
 export default class SendInvitationsModalView extends ModalView {
 
@@ -44,15 +45,19 @@ export default class SendInvitationsModalView extends ModalView {
     `
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             message: this.translate('sendInvitationsToSelectedAttendees', 'messages', 'Meeting'),
         };
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.shortcutKeys = {};
         this.shortcutKeys['Control+Enter'] = e => {
             if (!this.hasAvailableActionItem('send')) {
+				logger.debug(`setup(): this.shortcutKeys → ${this.shortcutKeys}`);
                 return;
             }
 
@@ -85,6 +90,7 @@ export default class SendInvitationsModalView extends ModalView {
         });
 
         this.collection = new Collection();
+		logger.info('<<< Exiting setup()');
         this.collection.url = this.model.entityType + `/${this.model.id}/attendees`;
 
         this.wait(
@@ -97,8 +103,10 @@ export default class SendInvitationsModalView extends ModalView {
      * @return {Promise<void>}
      */
     async prepareList() {
+		logger.info('>>> Entering prepareList()');
         await this.collection.fetch();
 
+		const _start_prepareList_99 = Date.now();
         Utils.clone(this.collection.models).forEach(model => {
             model.entityType = model.get('_scope');
 
@@ -138,6 +146,8 @@ export default class SendInvitationsModalView extends ModalView {
         this.collection.models
             .filter(model => {
                 const status = model.get('acceptanceStatus');
+				logger.debug(`prepareList(): status → ${status}`);
+				logger.debug(`prepareList(): API call took ${Date.now() - _start_prepareList_99} ms`);
 
                 return !status || status === 'None';
             })
@@ -148,22 +158,28 @@ export default class SendInvitationsModalView extends ModalView {
         this.listenTo(view, 'check', () => this.controlSendButton());
 
         this.controlSendButton();
+		logger.info('<<< Exiting prepareList()');
     }
 
     controlSendButton() {
+		logger.info('>>> Entering controlSendButton()');
         this.getListView().getCheckedIds().length ?
             this.enableButton('send') :
             this.disableButton('send');
+			logger.info('<<< Exiting controlSendButton()');
     }
 
     /**
      * @return {import('views/record/list').default}
      */
     getListView() {
+		logger.info('>>> Entering getListView()');
+		logger.info('<<< Exiting getListView()');
         return this.getView('list');
     }
 
     actionSend() {
+		logger.info('>>> Entering actionSend()');
         this.disableButton('send');
 
         Espo.Ui.notifyWait();
@@ -175,6 +191,7 @@ export default class SendInvitationsModalView extends ModalView {
             .postRequest(`${this.model.entityType}/action/sendInvitations`, {
                 id: this.model.id,
                 targets: targets.map(m => {
+					logger.debug(`actionSend(): targets → ${targets}`);
                     return {
                         entityType: m.entityType,
                         id: m.id,
@@ -212,5 +229,6 @@ export default class SendInvitationsModalView extends ModalView {
             .catch(() => {
                 this.enableButton('send');
             });
+			logger.info('<<< Exiting actionSend()');
     }
 }

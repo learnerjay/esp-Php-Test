@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ListView from 'views/list';
+const logger = console;
 
 class ListTreeView extends ListView {
 
@@ -36,6 +37,8 @@ class ListTreeView extends ListView {
     name = 'listTree'
 
     getRecordViewName() {
+		logger.info('>>> Entering getRecordViewName()');
+		logger.info('<<< Exiting getRecordViewName()');
         return this.getMetadata().get(['clientDefs', this.scope, 'recordViews', 'listTree']) ||
             'views/record/list-tree';
     }

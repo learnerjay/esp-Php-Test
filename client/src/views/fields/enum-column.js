@@ -27,14 +27,17 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 class EnumColumnFieldView extends EnumFieldView {
 
     searchTypeList = ['anyOf', 'noneOf']
 
     fetchSearch() {
+		logger.info('>>> Entering fetchSearch()');
         const type = this.fetchSearchType();
 
+		logger.debug(`fetchSearch(): type → ${type}`);
         let list = this.$element.val().split(':,:');
 
         if (list.length === 1 && list[0] === '') {
@@ -94,6 +97,7 @@ class EnumColumnFieldView extends EnumFieldView {
             };
         }
 
+		logger.info('<<< Exiting fetchSearch()');
         return null;
     }
 }

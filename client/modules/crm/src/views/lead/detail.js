@@ -27,11 +27,13 @@
  ************************************************************************/
 
 import DetailView from 'views/detail';
+const logger = console;
 
 
 class LeadDetailView extends DetailView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.addMenuItem('buttons', {
@@ -48,9 +50,11 @@ class LeadDetailView extends DetailView {
                 this.showHeaderActionItem('convert') :
                 this.hideHeaderActionItem('convert');
         });
+		logger.info('<<< Exiting setup()');
     }
 
     isConvertable() {
+		logger.info('>>> Entering isConvertable()');
         const notActualList = [
             ...(this.getMetadata().get(`entityDefs.Lead.fields.status.notActualOptions`) || []),
             'Converted',
@@ -60,7 +64,9 @@ class LeadDetailView extends DetailView {
     }
 
     actionConvert() {
+		logger.info('>>> Entering actionConvert()');
         this.getRouter().navigate(`${this.model.entityType}/convert/id=${this.model.id}`, {trigger: true});
+		logger.info('<<< Exiting actionConvert()');
     }
 }
 

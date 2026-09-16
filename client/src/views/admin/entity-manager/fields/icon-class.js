@@ -27,18 +27,22 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 export default class extends BaseFieldView {
 
     editTemplate = 'admin/entity-manager/fields/icon-class/edit'
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.addActionHandler('selectIcon', () => this.selectIcon());
+		logger.info('<<< Exiting setup()');
     }
 
     selectIcon() {
+		logger.info('>>> Entering selectIcon()');
         this.createView('dialog', 'views/admin/entity-manager/modals/select-icon', {}, view => {
             view.render();
 
@@ -55,10 +59,15 @@ export default class extends BaseFieldView {
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_57 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_57} ms`);
         const data = {};
 
         data[this.name] = this.model.get(this.name);
+		logger.debug(`fetch(): data → ${data}`);
 
+		logger.info('<<< Exiting fetch()');
         return data;
     }
 }

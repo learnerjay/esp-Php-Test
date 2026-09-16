@@ -28,6 +28,7 @@
 
 import ArrayFieldView from 'views/fields/array';
 import ReactionsHelper from 'helpers/misc/reactions';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends ArrayFieldView {
@@ -45,6 +46,7 @@ export default class extends ArrayFieldView {
     reactionsHelper
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.reactionsHelper = new ReactionsHelper();
 
         this.iconClassMap = this.reactionsHelper.getDefinitionList().reduce((o, it) => {
@@ -54,16 +56,20 @@ export default class extends ArrayFieldView {
         }, {});
 
         super.setup();
+		logger.info('<<< Exiting setup()');
     }
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         const list = this.reactionsHelper.getDefinitionList();
 
+		logger.debug(`setupOptions(): list → ${list}`);
         this.params.options = list.map(it => it.type);
 
         this.translatedOptions = list.reduce((o, it) => {
             o[it.type] = this.translate(it.type, 'reactions');
 
+		logger.info('<<< Exiting setupOptions()');
             return o;
         }, {});
     }
@@ -73,15 +79,19 @@ export default class extends ArrayFieldView {
      * @return {string}
      */
     getItemHtml(value) {
+		logger.info(`>>> Entering getItemHtml(value=${value})`);
         const html = super.getItemHtml(value);
 
+		logger.debug(`getItemHtml(value=${value}): html → ${html}`);
         const item = /** @type {HTMLElement} */
             new DOMParser().parseFromString(html, 'text/html').body.childNodes[0];
 
         const icon = this.createIconElement(value);
+		logger.debug(`getItemHtml(value=${value}): icon → ${icon}`);
 
         item.querySelector('.text').prepend(icon);
 
+		logger.info(`<<< Exiting getItemHtml(value=${value})`);
         return item.outerHTML;
     }
 
@@ -91,8 +101,10 @@ export default class extends ArrayFieldView {
      * @return {HTMLSpanElement}
      */
     createIconElement(value) {
+		logger.info(`>>> Entering createIconElement(value=${value})`);
         const icon = document.createElement('span');
 
+		logger.debug(`createIconElement(value=${value}): icon → ${icon}`);
         (this.iconClassMap[value] || '')
             .split(' ')
             .filter(it => it)
@@ -102,6 +114,7 @@ export default class extends ArrayFieldView {
         icon.style.display = 'inline-block';
         icon.style.width = 'var(--24px)';
 
+		logger.info(`<<< Exiting createIconElement(value=${value})`);
         return icon;
     }
 
@@ -109,8 +122,10 @@ export default class extends ArrayFieldView {
      * @inheritDoc
      */
     async actionAddItem() {
+		logger.info('>>> Entering actionAddItem()');
         const view = await super.actionAddItem();
 
+		logger.debug(`actionAddItem(): view → ${view}`);
         view.whenRendered().then(() => {
             const anchors = /** @type {HTMLAnchorElement[]} */
                 view.element.querySelectorAll(`a[data-value]`);
@@ -122,6 +137,7 @@ export default class extends ArrayFieldView {
             });
         });
 
+		logger.info('<<< Exiting actionAddItem()');
         return view;
     }
 }

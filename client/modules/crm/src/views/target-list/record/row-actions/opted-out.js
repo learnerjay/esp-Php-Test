@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -31,6 +32,7 @@ define('crm:views/target-list/record/row-actions/opted-out', ['views/record/row-
     return Dep.extend({
 
         getActionList: function () {
+			logger.info('>>> Entering getActionList()');
             return [
                 {
                     action: 'cancelOptOut',
@@ -41,6 +43,7 @@ define('crm:views/target-list/record/row-actions/opted-out', ['views/record/row-
                     },
                 },
             ];
+			logger.info('<<< Exiting getActionList()');
         },
     });
 });

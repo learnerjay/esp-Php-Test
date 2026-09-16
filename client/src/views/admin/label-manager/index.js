@@ -28,6 +28,7 @@
 
 import View from 'view';
 import Select from 'ui/select';
+const logger = console;
 
 class LabelManagerView extends  View {
 
@@ -58,6 +59,8 @@ class LabelManagerView extends  View {
     }
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             scopeList: this.scopeList,
             languageList: this.languageList,
@@ -67,6 +70,7 @@ class LabelManagerView extends  View {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.languageList = this.getMetadata().get(['app', 'language', 'list']) || ['en_US'];
 
         this.languageList.sort((v1, v2) => {
@@ -79,6 +83,7 @@ class LabelManagerView extends  View {
         Espo.Ajax.postRequest('LabelManager/action/getScopeList').then(scopeList => {
             this.scopeList = scopeList;
 
+			logger.debug(`setup(): this.scopeList → ${this.scopeList}`);
             this.scopeList.sort((v1, v2) => {
                 return this.translate(v1, 'scopeNamesPlural')
                     .localeCompare(this.translate(v2, 'scopeNamesPlural'));
@@ -105,22 +110,28 @@ class LabelManagerView extends  View {
 
         this.scope = this.options.scope || 'Global';
         this.language = this.options.language || this.getConfig().get('language');
+		logger.debug(`setup(): this.scope → ${this.scope}`);
 
         this.once('after:render', () => {
             this.selectScope(this.scope, true);
         });
+		logger.info('<<< Exiting setup()');
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         Select.init(
             this.element.querySelector(`select[data-name="language"]`)
         );
+		logger.info('<<< Exiting afterRender()');
     }
 
     selectLanguage(language) {
+		logger.info(`>>> Entering selectLanguage(language=${language})`);
         this.language = language;
 
         if (this.scope) {
+			logger.debug(`selectLanguage(language=${language}): this.language → ${this.language}`);
             this.getRouter().navigate(
                 '#Admin/labelManager/scope=' + this.scope + '&language=' + this.language,
                 {trigger: false}
@@ -129,12 +140,17 @@ class LabelManagerView extends  View {
             this.getRouter().navigate('#Admin/labelManager/language=' + this.language, {trigger: false});
         }
 
+		logger.debug(`selectLanguage(language=${language}): language → ${language}`);
         this.createRecordView();
+		logger.info(`<<< Exiting selectLanguage(language=${language})`);
     }
 
     selectScope(scope, skipRouter) {
+		logger.info(`>>> Entering selectScope(scope=${scope},skipRouter=${skipRouter})`);
         this.scope = scope;
 
+		logger.debug(`selectScope(scope=${scope},skipRouter=${skipRouter}): scope → ${scope}`);
+		logger.debug(`selectScope(scope=${scope},skipRouter=${skipRouter}): this.scope → ${this.scope}`);
         if (!skipRouter) {
             this.getRouter().navigate('#Admin/labelManager/scope=' + scope + '&language=' + this.language,
                 {trigger: false});
@@ -149,9 +165,11 @@ class LabelManagerView extends  View {
             .attr('disabled', 'disabled');
 
         this.createRecordView();
+		logger.info(`<<< Exiting selectScope(scope=${scope},skipRouter=${skipRouter})`);
     }
 
     createRecordView() {
+		logger.info('>>> Entering createRecordView()');
         Espo.Ui.notifyWait();
 
         this.createView('record', 'views/admin/label-manager/edit', {
@@ -165,10 +183,13 @@ class LabelManagerView extends  View {
 
             $(window).scrollTop(0);
         });
+		logger.info('<<< Exiting createRecordView()');
     }
 
     updatePageTitle() {
+		logger.info('>>> Entering updatePageTitle()');
         this.setPageTitle(this.getLanguage().translate('Label Manager', 'labels', 'Admin'));
+		logger.info('<<< Exiting updatePageTitle()');
     }
 }
 

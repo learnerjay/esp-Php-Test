@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import DefaultRowActionsView from 'views/record/row-actions/default';
+const logger = console;
 
 class ViewAndRemoveRowActionsView extends DefaultRowActionsView {
 
     getActionList() {
+		logger.info('>>> Entering getActionList()');
         /** @type {import('views/record/list').RowAction[]} */
         const actionList = [{
             action: 'quickView',
@@ -55,6 +57,7 @@ class ViewAndRemoveRowActionsView extends DefaultRowActionsView {
             });
         }
 
+		logger.info('<<< Exiting getActionList()');
         return actionList;
     }
 }

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 let Exif;
 
@@ -81,6 +82,7 @@ class ImagePreviewModalView extends ModalView {
     events = {
         /** @this ImagePreviewModalView */
         'keydown': function (e) {
+			logger.info(`>>> Entering keydown(e=${e})`);
             if (e.code === 'ArrowLeft') {
                 this.switchToPrevious(true);
 
@@ -89,11 +91,14 @@ class ImagePreviewModalView extends ModalView {
 
             if (e.code === 'ArrowRight') {
                 this.switchToNext(true);
+				logger.info(`<<< Exiting keydown(e=${e})`);
             }
         },
     }
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             name: this.imageName,
             url: this.getImageUrl(),
@@ -103,13 +108,17 @@ class ImagePreviewModalView extends ModalView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.buttonList = [];
         this.headerHtml = '&nbsp;';
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.imageId = this.options.id;
         this.imageName = this.options.name;
+		logger.debug(`setup(): this.headerHtml → ${this.headerHtml}`);
         this.imageList = this.options.imageList || [];
 
+		logger.debug(`setup(): this.imageId → ${this.imageId}`);
         this.navigationEnabled = this.imageList.length > 1;
 
         this.wait(
@@ -117,20 +126,26 @@ class ImagePreviewModalView extends ModalView {
                 .then(Lib => Exif = Lib)
         );
 
+		logger.debug(`setup(): this.imageName → ${this.imageName}`);
         /** @private */
         this.onImageLoadBind = this.onImageLoad.bind(this);
+		logger.debug(`setup(): this.imageList → ${this.imageList}`);
         /** @private */
         this.onImageClickBind = this.onImageClick.bind(this);
+		logger.debug(`setup(): this.navigationEnabled → ${this.navigationEnabled}`);
         /** @private */
         this.onWindowResizeBind = this.onWindowResize.bind(this);
+		logger.info('<<< Exiting setup()');
     }
 
     onRemove() {
+		logger.info('>>> Entering onRemove()');
         window.removeEventListener('resize', this.onWindowResizeBind);
 
         if (this.imageElement) {
             this.imageElement.removeEventListener('load', this.onImageLoadBind);
             this.imageElement.removeEventListener('click', this.onImageClickBind);
+		logger.info('<<< Exiting onRemove()');
         }
 
     }
@@ -140,8 +155,10 @@ class ImagePreviewModalView extends ModalView {
      * @return {string}
      */
     getImageUrl() {
+		logger.info('>>> Entering getImageUrl()');
         let url = `${this.getBasePath()}?entryPoint=image&id=${this.imageId}`;
 
+		logger.debug(`getImageUrl(): url → ${url}`);
         if (this.size) {
             url += `&size=${this.size}`;
         }
@@ -150,16 +167,20 @@ class ImagePreviewModalView extends ModalView {
             url += `&portalId=${this.getUser().get('portalId')}`;
         }
 
+		logger.info('<<< Exiting getImageUrl()');
         return url;
     }
 
     getOriginalImageUrl() {
+		logger.info('>>> Entering getOriginalImageUrl()');
         let url = `${this.getBasePath()}?entryPoint=image&id=${this.imageId}`;
 
+		logger.debug(`getOriginalImageUrl(): url → ${url}`);
         if (this.getUser().get('portalId')) {
             url += `&portalId=${this.getUser().get('portalId')}`;
         }
 
+		logger.info('<<< Exiting getOriginalImageUrl()');
         return url;
     }
 
@@ -167,6 +188,7 @@ class ImagePreviewModalView extends ModalView {
      * @private
      */
     onImageLoad() {
+		logger.info('>>> Entering onImageLoad()');
         const image = this.imageElement;
 
         Exif.getData(image, () => {
@@ -180,6 +202,7 @@ class ImagePreviewModalView extends ModalView {
             switch (orientation) {
                 case 2:
                     image.classList.add('transform-flip');
+					logger.debug(`onImageLoad(): orientation → ${orientation}`);
 
                     break;
 
@@ -218,13 +241,16 @@ class ImagePreviewModalView extends ModalView {
             }
         });
 
+		logger.info('<<< Exiting onImageLoad()');
         /*if (image.naturalWidth > image.clientWidth) {}*/
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         if (this.isMultiple()) {
             /** @type {HTMLDivElement|null} */
             const titleElement = this.dialog.getElement().querySelector('.modal-header .modal-title');
+			logger.debug(`afterRender(): titleElement → ${titleElement}`);
 
             if (titleElement) {
                 titleElement.classList.add('text-muted');
@@ -249,12 +275,14 @@ class ImagePreviewModalView extends ModalView {
         window.addEventListener('resize', this.onWindowResizeBind);
 
         setTimeout(() => this.onWindowResize(), 100);
+		logger.info('<<< Exiting afterRender()');
     }
 
     /**
      * @private
      */
     onWindowResize() {
+		logger.info('>>> Entering onWindowResize()');
         if (!this.imageContainerElement) {
             return;
         }
@@ -262,13 +290,16 @@ class ImagePreviewModalView extends ModalView {
         const width = this.imageContainerElement.clientWidth;
 
         this.imageElement.style.maxWidth = width + 'px';
+		logger.info('<<< Exiting onWindowResize()');
     }
 
     /**
      * @private
      */
     onImageClick() {
+		logger.info('>>> Entering onImageClick()');
         this.switchToNext();
+		logger.info('<<< Exiting onImageClick()');
     }
 
     /**
@@ -276,6 +307,8 @@ class ImagePreviewModalView extends ModalView {
      * @return {boolean}
      */
     isMultiple() {
+		logger.info('>>> Entering isMultiple()');
+		logger.info('<<< Exiting isMultiple()');
         return this.imageList.length > 1;
     }
 
@@ -284,6 +317,7 @@ class ImagePreviewModalView extends ModalView {
      * @param {boolean} [noLoop]
      */
     switchToPrevious(noLoop) {
+		logger.info(`>>> Entering switchToPrevious(noLoop=${noLoop})`);
         if (!this.isMultiple()) {
             return;
         }
@@ -308,8 +342,10 @@ class ImagePreviewModalView extends ModalView {
 
         this.imageId = this.imageList[index].id;
         this.imageName = this.imageList[index].name;
+		logger.debug(`switchToPrevious(noLoop=${noLoop}): this.imageId → ${this.imageId}`);
 
         this.reRender();
+		logger.debug(`switchToPrevious(noLoop=${noLoop}): this.imageName → ${this.imageName}`);
     }
 
     /**
@@ -317,6 +353,7 @@ class ImagePreviewModalView extends ModalView {
      * @param {boolean} [noLoop]
      */
     switchToNext(noLoop) {
+		logger.info(`>>> Entering switchToNext(noLoop=${noLoop})`);
         if (!this.isMultiple()) {
             return;
         }
@@ -341,8 +378,10 @@ class ImagePreviewModalView extends ModalView {
 
         this.imageId = this.imageList[index].id;
         this.imageName = this.imageList[index].name;
+		logger.debug(`switchToNext(noLoop=${noLoop}): this.imageId → ${this.imageId}`);
 
         this.reRender();
+		logger.debug(`switchToNext(noLoop=${noLoop}): this.imageName → ${this.imageName}`);
     }
 
     /**
@@ -350,6 +389,7 @@ class ImagePreviewModalView extends ModalView {
      * @return {number}
      */
     getImageIndex() {
+		logger.info('>>> Entering getImageIndex()');
         let index = -1;
 
         this.imageList.forEach((item, i) => {
@@ -358,19 +398,24 @@ class ImagePreviewModalView extends ModalView {
             }
         });
 
+		logger.info('<<< Exiting getImageIndex()');
         return index;
     }
 
     onMaximize() {
+		logger.info('>>> Entering onMaximize()');
         const width = this.imageContainerElement.clientWidth
 
         this.imageElement.style.maxWidth = width  + 'px';
+		logger.info('<<< Exiting onMaximize()');
     }
 
     onMinimize() {
+		logger.info('>>> Entering onMinimize()');
         const width = this.imageContainerElement.clientWidth
 
         this.imageElement.style.maxWidth = width + 'px';
+		logger.info('<<< Exiting onMinimize()');
     }
 }
 

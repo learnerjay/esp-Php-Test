@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 class EntityTypeFieldView extends EnumFieldView {
 
@@ -41,16 +42,20 @@ class EntityTypeFieldView extends EnumFieldView {
      * @return {boolean}
      */
     checkAvailability(entityType) {
+		logger.info(`>>> Entering checkAvailability(entityType=${entityType})`);
         const defs = this.scopesMetadataDefs[entityType] || {};
 
         if (defs.entity && defs.object) {
+			logger.info(`<<< Exiting checkAvailability(entityType=${entityType})`);
             return true;
         }
     }
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         const scopes = this.scopesMetadataDefs = this.getMetadata().get('scopes');
 
+		logger.debug(`setupOptions(): scopes → ${scopes}`);
         this.params.options = Object.keys(scopes)
             .filter(scope => {
                 if (this.checkAvailability(scope)) {
@@ -63,13 +68,16 @@ class EntityTypeFieldView extends EnumFieldView {
             });
 
         this.params.options.unshift('');
+		logger.info('<<< Exiting setupOptions()');
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.params.translation = 'Global.scopeNames';
         this.setupOptions();
 
         super.setup();
+		logger.info('<<< Exiting setup()');
     }
 }
 

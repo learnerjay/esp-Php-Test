@@ -28,12 +28,14 @@
 
 import EditRecordView from 'views/record/edit';
 import Detail from 'views/inbound-email/record/detail';
+const logger = console;
 
 export default class extends EditRecordView {
 
     hasModifyDetailLayout = true
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         Detail.prototype.setupFieldsBehaviour.call(this);
@@ -41,34 +43,49 @@ export default class extends EditRecordView {
 
         if (Detail.prototype.wasFetched.call(this)) {
             this.setFieldReadOnly('fetchSince');
+			logger.info('<<< Exiting setup()');
         }
     }
 
     modifyDetailLayout(layout) {
+		logger.info(`>>> Entering modifyDetailLayout(layout=${layout})`);
         Detail.prototype.modifyDetailLayout.call(this, layout);
+		logger.info(`<<< Exiting modifyDetailLayout(layout=${layout})`);
     }
 
     controlStatusField() {
+		logger.info('>>> Entering controlStatusField()');
         Detail.prototype.controlStatusField.call(this);
+		logger.info('<<< Exiting controlStatusField()');
     }
 
     initSmtpFieldsControl() {
+		logger.info('>>> Entering initSmtpFieldsControl()');
         Detail.prototype.initSmtpFieldsControl.call(this);
+		logger.info('<<< Exiting initSmtpFieldsControl()');
     }
 
     controlSmtpFields() {
+		logger.info('>>> Entering controlSmtpFields()');
         Detail.prototype.controlSmtpFields.call(this);
+		logger.info('<<< Exiting controlSmtpFields()');
     }
 
     controlSentFolderField() {
+		logger.info('>>> Entering controlSentFolderField()');
         Detail.prototype.controlSentFolderField.call(this);
+		logger.info('<<< Exiting controlSentFolderField()');
     }
 
     controlSmtpAuthField() {
+		logger.info('>>> Entering controlSmtpAuthField()');
         Detail.prototype.controlSmtpAuthField.call(this);
+		logger.info('<<< Exiting controlSmtpAuthField()');
     }
 
     wasFetched() {
+		logger.info('>>> Entering wasFetched()');
         Detail.prototype.wasFetched.call(this);
+		logger.info('<<< Exiting wasFetched()');
     }
 }

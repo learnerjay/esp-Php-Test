@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 class ViewMapModalView extends ModalView {
 
@@ -35,10 +36,13 @@ class ViewMapModalView extends ModalView {
     backdrop = true
 
     setup() {
+		logger.info('>>> Entering setup()');
         const field = this.options.field;
 
         const url = '#AddressMap/view/' + this.model.entityType + '/' + this.model.id + '/' + field;
+		logger.debug(`setup(): url → ${url}`);
         const fieldLabel = this.translate(field, 'fields', this.model.entityType);
+		logger.debug(`setup(): fieldLabel → ${fieldLabel}`);
 
         this.headerElement =
             $('<a>')
@@ -48,6 +52,7 @@ class ViewMapModalView extends ModalView {
 
         const viewName = this.model.getFieldParam(field + 'Map', 'view') ||
             this.getFieldManager().getViewName('map');
+			logger.info('<<< Exiting setup()');
 
         this.createView('map', viewName, {
             model: this.model,

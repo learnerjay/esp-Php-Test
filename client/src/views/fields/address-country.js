@@ -27,14 +27,18 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 class AddressCountryFieldView extends VarcharFieldView {
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         const countryList = this.getCountryList();
 
+		logger.debug(`setupOptions(): countryList → ${countryList}`);
         if (countryList.length) {
             this.params.options = Espo.Utils.clone(countryList);
+			logger.info('<<< Exiting setupOptions()');
         }
     }
 
@@ -43,24 +47,30 @@ class AddressCountryFieldView extends VarcharFieldView {
      * @return {string[]}
      */
     getCountryList() {
+		logger.info('>>> Entering getCountryList()');
         const list = (this.getHelper().getAppParam('addressCountryData') || {}).list || [];
 
+		logger.debug(`getCountryList(): list → ${list}`);
         if (list.length) {
             return list;
         }
 
+		logger.info('<<< Exiting getCountryList()');
         return [];
     }
 
     getAutocompleteLookupFunction() {
+		logger.info('>>> Entering getAutocompleteLookupFunction()');
         // noinspection JSUnresolvedReference
         const list = (this.getHelper().getAppParam('addressCountryData') || {}).preferredList || [];
+		logger.debug(`getAutocompleteLookupFunction(): list → ${list}`);
 
         if (!list.length) {
             return undefined;
         }
 
         const fullList = (this.params.options || []);
+		logger.debug(`getAutocompleteLookupFunction(): fullList → ${fullList}`);
 
         return query => {
             if (query.length === 0) {
@@ -73,12 +83,15 @@ class AddressCountryFieldView extends VarcharFieldView {
 
             const result = fullList
                 .filter(item => {
+					logger.debug(`getAutocompleteLookupFunction(): queryLowerCase → ${queryLowerCase}`);
+					logger.debug(`getAutocompleteLookupFunction(): result → ${result}`);
                     if (item.toLowerCase().indexOf(queryLowerCase) === 0) {
                         return item.length !== queryLowerCase.length;
                     }
                 })
                 .map(item => ({value: item}));
 
+		logger.info('<<< Exiting getAutocompleteLookupFunction()');
             return Promise.resolve(result);
         };
     }

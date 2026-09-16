@@ -27,16 +27,19 @@
  ************************************************************************/
 
 import ListView from 'views/list';
+const logger = console;
 
 class GroupEmailFolderListView extends ListView {
 
     quickCreate = true
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         if (this.options.params.fromAdmin) {
             this.hideHeaderActionItem('emails');
+			logger.info('<<< Exiting setup()');
         }
     }
 }

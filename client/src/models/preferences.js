@@ -29,6 +29,7 @@
 /** @module models/preferences */
 
 import Model from 'model';
+const logger = console;
 
 /**
  * User preferences.
@@ -52,8 +53,11 @@ class Preferences extends Model {
      * @returns {Object|null}
      */
     getDashletOptions(id) {
+		logger.info(`>>> Entering getDashletOptions(id=${id})`);
         const value = this.get('dashletsOptions') || {};
 
+		logger.debug(`getDashletOptions(id=${id}): value → ${value}`);
+		logger.info(`<<< Exiting getDashletOptions(id=${id})`);
         return value[id] || null;
     }
 
@@ -63,6 +67,8 @@ class Preferences extends Model {
      * @returns {boolean}
      */
     isPortal() {
+		logger.info('>>> Entering isPortal()');
+		logger.info('<<< Exiting isPortal()');
         return this.get('isPortalUser');
     }
 
@@ -71,7 +77,9 @@ class Preferences extends Model {
      * @param {import('models/settings').default} settings
      */
     setSettings(settings) {
+		logger.info(`>>> Entering setSettings(settings=${settings})`);
         this.settings = settings;
+		logger.info(`<<< Exiting setSettings(settings=${settings})`);
     }
 }
 

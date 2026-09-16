@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import SettingsEditRecordView from 'views/settings/record/edit';
+const logger = console;
 
 export default class extends SettingsEditRecordView {
 
@@ -49,6 +50,7 @@ export default class extends SettingsEditRecordView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         if (this.getHelper().getAppParam('isRestrictedMode') && !this.getUser().isSuperAdmin()) {
@@ -58,6 +60,7 @@ export default class extends SettingsEditRecordView {
             this.setFieldReadOnly('daemonInterval');
             this.setFieldReadOnly('daemonMaxProcessNumber');
             this.setFieldReadOnly('daemonProcessTimeout');
+			logger.info('<<< Exiting setup()');
         }
     }
 }

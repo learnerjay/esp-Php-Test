@@ -29,6 +29,7 @@
 import DefaultRowActionsView from 'views/record/row-actions/default';
 import ReactionsHelper from 'helpers/misc/reactions';
 import ReactionsRowActionView from 'views/stream/record/row-actions/reactions/reactions';
+const logger = console;
 
 class StreamDefaultNoteRowActionsView extends DefaultRowActionsView {
 
@@ -49,11 +50,13 @@ class StreamDefaultNoteRowActionsView extends DefaultRowActionsView {
     reactionHelper
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         /** @type import('model').default */
         this.parentModel = this.options.parentModel;
 
+		logger.debug(`setup(): this.parentModel → ${this.parentModel}`);
         if (this.options.isThis && this.parentModel) {
             this.listenTo(this.model, 'change:isPinned', () => this.reRender());
             this.listenToOnce(this.parentModel, 'acl-edit-ready', () => this.reRender());
@@ -65,9 +68,11 @@ class StreamDefaultNoteRowActionsView extends DefaultRowActionsView {
         this.reactionHelper = new ReactionsHelper();
 
         this.availableReactions = this.reactionHelper.getAvailableReactions();
+		logger.info('<<< Exiting setup()');
     }
 
     getActionList() {
+		logger.info('>>> Entering getActionList()');
         const list = [];
 
         if (this.options.acl.edit && this.options.isEditable) {
@@ -143,6 +148,7 @@ class StreamDefaultNoteRowActionsView extends DefaultRowActionsView {
             this.getReactionItems().forEach(item => list.push(item));
         }
 
+		logger.info('<<< Exiting getActionList()');
         return list;
     }
 
@@ -151,12 +157,15 @@ class StreamDefaultNoteRowActionsView extends DefaultRowActionsView {
      * @return {boolean}
      */
     hasReactions() {
+		logger.info('>>> Entering hasReactions()');
+		logger.info('<<< Exiting hasReactions()');
         return this.model.attributes.type === 'Post' &&
             this.availableReactions.length &&
             !this.options.isNotification;
     }
 
     async prepareRender() {
+		logger.info('>>> Entering prepareRender()');
         if (!this.hasReactions() || this.availableReactions.length === 1) {
             return;
         }
@@ -172,7 +181,9 @@ class StreamDefaultNoteRowActionsView extends DefaultRowActionsView {
             }),
         });
 
+		logger.debug(`prepareRender(): reactionsView → ${reactionsView}`);
         await this.assignView('reactions', reactionsView, '[data-view-key="reactions"]');
+		logger.info('<<< Exiting prepareRender()');
     }
 
     /**
@@ -181,9 +192,11 @@ class StreamDefaultNoteRowActionsView extends DefaultRowActionsView {
      * @return {boolean}
      */
     isUserReacted(type) {
+		logger.info(`>>> Entering isUserReacted(type=${type})`);
         /** @type {string[]} */
         const myReactions = this.model.attributes.myReactions || [];
 
+		logger.info(`<<< Exiting isUserReacted(type=${type})`);
         return myReactions.includes(type);
     }
 
@@ -192,6 +205,7 @@ class StreamDefaultNoteRowActionsView extends DefaultRowActionsView {
      * @return {module:views/record/row-actions/actions~item[]}
      */
     getReactionItems() {
+		logger.info('>>> Entering getReactionItems()');
         const list = [];
 
         if (this.availableReactions.length > 1) {
@@ -203,14 +217,17 @@ class StreamDefaultNoteRowActionsView extends DefaultRowActionsView {
 
         this.availableReactions.forEach(type => {
             const iconClass = this.reactionHelper.getIconClass(type);
+			logger.debug(`getReactionItems(): iconClass → ${iconClass}`);
 
             const label = this.getHelper().escapeString(this.translate(type, 'reactions'));
+			logger.debug(`getReactionItems(): label → ${label}`);
 
             let html = iconClass ?
                 `<span class="${iconClass} text-soft item-icon reaction-icon"></span><span class="item-text">${label}</span>` :
                 label;
 
             const reacted = this.isUserReacted(type);
+			logger.debug(`getReactionItems(): reacted → ${reacted}`);
 
             if (reacted) {
                 html =
@@ -229,6 +246,7 @@ class StreamDefaultNoteRowActionsView extends DefaultRowActionsView {
             });
         });
 
+		logger.info('<<< Exiting getReactionItems()');
         return list;
     }
 }

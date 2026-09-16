@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -31,6 +32,7 @@ define('crm:views/opportunity/record/kanban', ['views/record/kanban'], function 
     return Dep.extend({
 
         handleAttributesOnGroupChange: function (model, attributes, group) {
+			logger.info(`>>> Entering handleAttributesOnGroupChange(model=${model},attributes=${attributes},group=${group})`);
             if (this.statusField !== 'stage') {
                 return;
             }
@@ -40,6 +42,7 @@ define('crm:views/opportunity/record/kanban', ['views/record/kanban'], function 
 
             probability = parseInt(probability);
             attributes['probability'] = probability;
+			logger.debug(`handleAttributesOnGroupChange(model=${model},attributes=${attributes},group=${group}): probability → ${probability}`);
         },
     });
 });

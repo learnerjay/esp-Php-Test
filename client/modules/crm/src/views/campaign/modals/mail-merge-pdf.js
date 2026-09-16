@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -34,19 +35,24 @@ function (Dep, /** module:ui/select */ Select) {
         template: 'crm:campaign/modals/mail-merge-pdf',
 
         data: function () {
+			logger.info('>>> Entering data()');
             return {
                 linkList: this.linkList,
             };
+			logger.info('<<< Exiting data()');
         },
 
         setup: function () {
+			logger.info('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
             this.headerText = this.translate('Generate Mail Merge PDF', 'labels', 'Campaign');
 
             var linkList = ['contacts', 'leads', 'accounts', 'users'];
+			logger.debug(`setup(): linkList → ${linkList}`);
             this.linkList = [];
 
+			logger.debug(`setup(): this.linkList → ${this.linkList}`);
             linkList.forEach(link => {
                 if (!this.model.get(link + 'TemplateId')) {
                     return;
@@ -61,6 +67,7 @@ function (Dep, /** module:ui/select */ Select) {
 
                 this.linkList.push(link);
             });
+			logger.info('<<< Exiting setup()');
 
             this.buttonList.push({
                 name: 'proceed',
@@ -75,13 +82,18 @@ function (Dep, /** module:ui/select */ Select) {
         },
 
         afterRender: function () {
+			logger.info('>>> Entering afterRender()');
             Select.init(this.$el.find('.field[data-name="link"] select'));
+			logger.info('<<< Exiting afterRender()');
         },
 
         actionProceed: function () {
+			logger.info('>>> Entering actionProceed()');
             let link = this.$el.find('.field[data-name="link"] select').val();
 
+			logger.debug(`actionProceed(): link → ${link}`);
             this.trigger('proceed', link);
+			logger.info('<<< Exiting actionProceed()');
         },
     });
 });

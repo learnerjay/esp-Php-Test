@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import LayoutRowsView from 'views/admin/layouts/rows';
+const logger = console;
 
 class LayoutMassUpdateView extends LayoutRowsView {
 
@@ -42,6 +43,7 @@ class LayoutMassUpdateView extends LayoutRowsView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.wait(true);
@@ -49,9 +51,11 @@ class LayoutMassUpdateView extends LayoutRowsView {
         this.loadLayout(() => {
             this.wait(false);
         });
+		logger.info('<<< Exiting setup()');
     }
 
     loadLayout(callback) {
+		logger.info(`>>> Entering loadLayout(callback=${callback})`);
         this.getModelFactory().create(this.scope).then(model => {
             this.getHelper().layoutManager.getOriginal(this.scope, this.type, this.setId, (layout) => {
                 const allFields = [];
@@ -75,10 +79,13 @@ class LayoutMassUpdateView extends LayoutRowsView {
 
                 this.enabledFieldsList = [];
 
+				logger.debug(`loadLayout(callback=${callback}): this.enabledFieldsList → ${this.enabledFieldsList}`);
                 this.enabledFields = [];
                 this.disabledFields = [];
+				logger.debug(`loadLayout(callback=${callback}): this.enabledFields → ${this.enabledFields}`);
 
                 for (const i in layout) {
+					logger.debug(`loadLayout(callback=${callback}): this.disabledFields → ${this.disabledFields}`);
                     this.enabledFields.push({
                         name: layout[i],
                         labelText: this.getLanguage().translate(layout[i], 'fields', this.scope),
@@ -98,6 +105,7 @@ class LayoutMassUpdateView extends LayoutRowsView {
 
                 this.rowLayout = this.enabledFields;
 
+				logger.debug(`loadLayout(callback=${callback}): this.rowLayout → ${this.rowLayout}`);
                 for (const i in this.rowLayout) {
                     this.rowLayout[i].labelText = this.getLanguage()
                         .translate(this.rowLayout[i].name, 'fields', this.scope);
@@ -111,12 +119,16 @@ class LayoutMassUpdateView extends LayoutRowsView {
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_113 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_113} ms`);
         const layout = [];
 
         $("#layout ul.enabled > li").each((i, el) => {
             layout.push($(el).data('name'));
         });
 
+		logger.info('<<< Exiting fetch()');
         return layout;
     }
 
@@ -125,6 +137,7 @@ class LayoutMassUpdateView extends LayoutRowsView {
     }
 
     isFieldEnabled(model, name) {
+		logger.info(`>>> Entering isFieldEnabled(model=${model},name=${name})`);
         if (this.ignoreList.indexOf(name) !== -1) {
             return false;
         }
@@ -134,12 +147,14 @@ class LayoutMassUpdateView extends LayoutRowsView {
         }
 
         const layoutList = model.getFieldParam(name, 'layoutAvailabilityList');
+		logger.debug(`isFieldEnabled(model=${model},name=${name}): layoutList → ${layoutList}`);
 
         if (layoutList && !layoutList.includes(this.type)) {
             return;
         }
 
         const layoutIgnoreList = model.getFieldParam(name, 'layoutIgnoreList') || [];
+		logger.debug(`isFieldEnabled(model=${model},name=${name}): layoutIgnoreList → ${layoutIgnoreList}`);
 
         if (layoutIgnoreList.includes(this.type)) {
             return false;
@@ -149,6 +164,7 @@ class LayoutMassUpdateView extends LayoutRowsView {
             !model.getFieldParam(name, 'utility') &&
             !model.getFieldParam(name, 'layoutMassUpdateDisabled') &&
             !model.getFieldParam(name, 'readOnly');
+			logger.info(`<<< Exiting isFieldEnabled(model=${model},name=${name})`);
     }
 }
 

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import MapRenderer from 'handlers/map/renderer';
+const logger = console;
 
 class GoogleMapsRenderer extends MapRenderer {
 
@@ -34,6 +35,7 @@ class GoogleMapsRenderer extends MapRenderer {
      * @param {module:handlers/map/renderer~addressData} addressData
      */
     render(addressData) {
+		logger.info(`>>> Entering render(addressData=${addressData})`);
         if ('google' in window && window.google.maps) {
             this.initMapGoogle(addressData);
 
@@ -59,6 +61,7 @@ class GoogleMapsRenderer extends MapRenderer {
         window.mapapiloaded = () => this.initMapGoogle(addressData);
 
         let src = 'https://maps.googleapis.com/maps/api/js?callback=mapapiloaded&loading=async&v=weekly&libraries=marker';
+		logger.debug(`render(addressData=${addressData}): src → ${src}`);
         const apiKey = this.view.getConfig().get('googleMapsApiKey');
 
         if (apiKey) {
@@ -66,22 +69,28 @@ class GoogleMapsRenderer extends MapRenderer {
         }
 
         const scriptElement = document.createElement('script');
+		logger.debug(`render(addressData=${addressData}): scriptElement → ${scriptElement}`);
+		logger.debug(`render(addressData=${addressData}): scriptElement.src → ${scriptElement.src}`);
 
         scriptElement.setAttribute('defer', 'defer');
         scriptElement.src = src;
 
         document.head.appendChild(scriptElement);
+		logger.info(`<<< Exiting render(addressData=${addressData})`);
     }
 
     /**
      * @param {module:handlers/map/renderer~addressData} addressData
      */
     initMapGoogle(addressData) {
+		logger.info(`>>> Entering initMapGoogle(addressData=${addressData})`);
         // noinspection JSUnresolvedReference
         const geocoder = new google.maps.Geocoder();
+		logger.debug(`initMapGoogle(addressData=${addressData}): geocoder → ${geocoder}`);
         let map;
 
         const mapId = this.view.getConfig().get('googleMapsMapId') || 'DEMO_MAP_ID';
+		logger.debug(`initMapGoogle(addressData=${addressData}): mapId → ${mapId}`);
 
         try {
             // noinspection SpellCheckingInspection,JSUnresolvedReference
@@ -99,6 +108,7 @@ class GoogleMapsRenderer extends MapRenderer {
         }
 
         let address = '';
+		logger.debug(`initMapGoogle(addressData=${addressData}): address → ${address}`);
 
         if (addressData.street) {
             address += addressData.street;
@@ -155,6 +165,7 @@ class GoogleMapsRenderer extends MapRenderer {
                 });
             }
         });
+		logger.info(`<<< Exiting initMapGoogle(addressData=${addressData})`);
     }
 }
 

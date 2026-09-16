@@ -33,6 +33,7 @@ import {inject} from 'di';
 import Language from 'language';
 import EditView from 'views/edit';
 import AdminPipelinesListForEntityType from 'views/admin/pipelines/list-for-entity-type';
+const logger = console;
 
 class AdminController extends Controller {
 
@@ -44,17 +45,21 @@ class AdminController extends Controller {
     language
 
     checkAccessGlobal() {
+		logger.info('>>> Entering checkAccessGlobal()');
         if (this.getUser().isAdmin()) {
             return true;
         }
 
+		logger.info('<<< Exiting checkAccessGlobal()');
         return false;
     }
 
     // noinspection JSUnusedGlobalSymbols
     async actionPage(options) {
+		logger.info(`>>> Entering actionPage(options=${options})`);
         const page = options.page;
 
+		const _start_actionPage_55 = Date.now();
         if (options.options) {
             options = {
                 ...Espo.Utils.parseUrlOptionsParam(options.options),
@@ -69,6 +74,7 @@ class AdminController extends Controller {
         }
 
         const methodName = 'action' + Espo.Utils.upperCaseFirst(page);
+		logger.debug(`actionPage(options=${options}): methodName → ${methodName}`);
 
         if (this[methodName]) {
             this[methodName](options);
@@ -77,6 +83,7 @@ class AdminController extends Controller {
         }
 
         const defs = this.getPageDefs(page);
+		logger.debug(`actionPage(options=${options}): defs → ${defs}`);
 
         if (!defs) {
             throw new Espo.Exceptions.NotFound();
@@ -85,6 +92,7 @@ class AdminController extends Controller {
         if (defs.view && !defs.recordView) {
             this.main(defs.view, options);
 
+			logger.debug(`actionPage(options=${options}): API call took ${Date.now() - _start_actionPage_55} ms`);
             return;
         }
 
@@ -93,20 +101,25 @@ class AdminController extends Controller {
         }
 
         const model = this.getSettingsModel();
+		logger.debug(`actionPage(options=${options}): model → ${model}`);
+		logger.debug(`actionPage(options=${options}): model.id → ${model.id}`);
 
         await model.fetch();
 
         model.id = '1';
 
         const view = defs.view ?? 'views/settings/edit';
+		logger.debug(`actionPage(options=${options}): view → ${view}`);
 
         const ViewClass = await Espo.loader.requirePromise(view);
+		logger.debug(`actionPage(options=${options}): ViewClass → ${ViewClass}`);
 
         if (!EditView.isPrototypeOf(ViewClass)) {
             throw new Error("View should inherit views/edit.");
         }
 
         let label = defs.label;
+		logger.debug(`actionPage(options=${options}): label → ${label}`);
 
         if (defs.labelTranslation) {
             label = this.language.translatePath(defs.labelTranslation);
@@ -124,14 +137,18 @@ class AdminController extends Controller {
             ],
         });
 
+		logger.debug(`actionPage(options=${options}): editView → ${editView}`);
+		logger.info(`<<< Exiting actionPage(options=${options})`);
         this.main(editView);
 
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionIndex(options) {
+		logger.info(`>>> Entering actionIndex(options=${options})`);
         let isReturn = options.isReturn;
         const key = 'index';
+		logger.warn(`actionIndex(options=${options}): key → ${key}`);
 
         if (this.getRouter().backProcessed) {
             isReturn = true;
@@ -142,11 +159,13 @@ class AdminController extends Controller {
         }
 
         const view = new AdminIndexView();
+		logger.debug(`actionIndex(options=${options}): view → ${view}`);
 
         this.main(view, null, view => {
             view.render();
 
             this.listenTo(view, 'clear-cache', this.clearCache);
+			logger.info(`<<< Exiting actionIndex(options=${options})`);
             this.listenTo(view, 'rebuild', this.rebuild);
         }, {
             useStored: isReturn,
@@ -156,159 +175,218 @@ class AdminController extends Controller {
 
     // noinspection JSUnusedGlobalSymbols
     actionUsers() {
+		logger.info('>>> Entering actionUsers()');
         this.getRouter().dispatch('User', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionUsers()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionPortalUsers() {
+		logger.info('>>> Entering actionPortalUsers()');
         this.getRouter().dispatch('PortalUser', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionPortalUsers()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionApiUsers() {
+		logger.info('>>> Entering actionApiUsers()');
         this.getRouter().dispatch('ApiUser', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionApiUsers()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionTeams() {
+		logger.info('>>> Entering actionTeams()');
         this.getRouter().dispatch('Team', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionTeams()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionRoles() {
+		logger.info('>>> Entering actionRoles()');
         this.getRouter().dispatch('Role', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionRoles()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionPortalRoles() {
+		logger.info('>>> Entering actionPortalRoles()');
         this.getRouter().dispatch('PortalRole', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionPortalRoles()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionPortals() {
+		logger.info('>>> Entering actionPortals()');
         this.getRouter().dispatch('Portal', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionPortals()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionLeadCapture() {
+		logger.info('>>> Entering actionLeadCapture()');
         this.getRouter().dispatch('LeadCapture', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionLeadCapture()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionEmailFilters() {
+		logger.info('>>> Entering actionEmailFilters()');
         this.getRouter().dispatch('EmailFilter', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionEmailFilters()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionGroupEmailFolders() {
+		logger.info('>>> Entering actionGroupEmailFolders()');
         this.getRouter().dispatch('GroupEmailFolder', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionGroupEmailFolders()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionEmailTemplates() {
+		logger.info('>>> Entering actionEmailTemplates()');
         this.getRouter().dispatch('EmailTemplate', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionEmailTemplates()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionPdfTemplates() {
+		logger.info('>>> Entering actionPdfTemplates()');
         this.getRouter().dispatch('Template', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionPdfTemplates()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionDashboardTemplates() {
+		logger.info('>>> Entering actionDashboardTemplates()');
         this.getRouter().dispatch('DashboardTemplate', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionDashboardTemplates()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionWebhooks() {
+		logger.info('>>> Entering actionWebhooks()');
         this.getRouter().dispatch('Webhook', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionWebhooks()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionLayoutSets() {
+		logger.info('>>> Entering actionLayoutSets()');
         this.getRouter().dispatch('LayoutSet', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionLayoutSets()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionWorkingTimeCalendar() {
+		logger.info('>>> Entering actionWorkingTimeCalendar()');
         this.getRouter().dispatch('WorkingTimeCalendar', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionWorkingTimeCalendar()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionAttachments() {
+		logger.info('>>> Entering actionAttachments()');
         this.getRouter().dispatch('Attachment', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionAttachments()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionAuthenticationProviders() {
+		logger.info('>>> Entering actionAuthenticationProviders()');
         this.getRouter().dispatch('AuthenticationProvider', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionAuthenticationProviders()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionAddressCountries() {
+		logger.info('>>> Entering actionAddressCountries()');
         this.getRouter().dispatch('AddressCountry', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionAddressCountries()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionEmailAddresses() {
+		logger.info('>>> Entering actionEmailAddresses()');
         this.getRouter().dispatch('EmailAddress', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionEmailAddresses()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionPhoneNumbers() {
+		logger.info('>>> Entering actionPhoneNumbers()');
         this.getRouter().dispatch('PhoneNumber', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionPhoneNumbers()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionPersonalEmailAccounts() {
+		logger.info('>>> Entering actionPersonalEmailAccounts()');
         this.getRouter().dispatch('EmailAccount', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionPersonalEmailAccounts()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionGroupEmailAccounts() {
+		logger.info('>>> Entering actionGroupEmailAccounts()');
         this.getRouter().dispatch('InboundEmail', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionGroupEmailAccounts()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionActionHistory() {
+		logger.info('>>> Entering actionActionHistory()');
         this.getRouter().dispatch('ActionHistoryRecord', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionActionHistory()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionImport() {
+		logger.info('>>> Entering actionImport()');
         this.getRouter().dispatch('Import', 'index', {fromAdmin: true});
+		logger.info('<<< Exiting actionImport()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionLayouts(options) {
+		logger.info(`>>> Entering actionLayouts(options=${options})`);
         const scope = options.scope || null;
         const type = options.type || null;
         const em = options.em || false;
 
         this.main('views/admin/layouts/index', {scope: scope, type: type, em: em});
+		logger.info(`<<< Exiting actionLayouts(options=${options})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionLabelManager(options) {
+		logger.info(`>>> Entering actionLabelManager(options=${options})`);
         const scope = options.scope || null;
         const language = options.language || null;
 
         this.main('views/admin/label-manager/index', {scope: scope, language: language});
+		logger.info(`<<< Exiting actionLabelManager(options=${options})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionTemplateManager(options) {
+		logger.info(`>>> Entering actionTemplateManager(options=${options})`);
         const name = options.name || null;
 
+		logger.debug(`actionTemplateManager(options=${options}): name → ${name}`);
         this.main('views/admin/template-manager/index', {name: name});
+		logger.info(`<<< Exiting actionTemplateManager(options=${options})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionFieldManager(options) {
+		logger.info(`>>> Entering actionFieldManager(options=${options})`);
         const scope = options.scope || null;
         const field = options.field || null;
 
         this.main('views/admin/field-manager/index', {scope: scope, field: field});
+		logger.info(`<<< Exiting actionFieldManager(options=${options})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -316,6 +394,7 @@ class AdminController extends Controller {
      * @param {Record} options
      */
     actionEntityManager(options) {
+		logger.info(`>>> Entering actionEntityManager(options=${options})`);
         const scope = options.scope || null;
 
         if (scope && options.edit) {
@@ -343,26 +422,33 @@ class AdminController extends Controller {
         }
 
         this.main('views/admin/entity-manager/index');
+		logger.info(`<<< Exiting actionEntityManager(options=${options})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionLinkManager(options) {
+		logger.info(`>>> Entering actionLinkManager(options=${options})`);
         const scope = options.scope || null;
 
         this.main('views/admin/link-manager/index', {scope: scope});
+		logger.info(`<<< Exiting actionLinkManager(options=${options})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionSystemRequirements() {
+		logger.info('>>> Entering actionSystemRequirements()');
         this.main('views/admin/system-requirements/index');
+		logger.info('<<< Exiting actionSystemRequirements()');
     }
 
     /**
      * @returns {module:models/settings}
      */
     getSettingsModel() {
+		logger.info('>>> Entering getSettingsModel()');
         const model = this.getConfig().clone();
         model.defs = this.getConfig().defs;
+		logger.debug(`getSettingsModel(): model → ${model}`);
 
         this.listenTo(model, 'after:save', () => {
             this.getConfig().load();
@@ -371,16 +457,20 @@ class AdminController extends Controller {
         });
 
         // noinspection JSValidateTypes
+		logger.info('<<< Exiting getSettingsModel()');
         return model;
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionAuthTokens() {
+		logger.info('>>> Entering actionAuthTokens()');
         this.collectionFactory.create('AuthToken', collection => {
             const searchManager = new SearchManager(collection, {storageKey: 'list'});
+			logger.debug(`actionAuthTokens(): searchManager → ${searchManager}`);
 
             searchManager.loadStored();
             collection.where = searchManager.getWhere();
+			logger.info('<<< Exiting actionAuthTokens()');
             collection.maxSize = this.getConfig().get('recordsPerPage') || collection.maxSize;
 
             this.main('views/admin/auth-token/list', {
@@ -397,8 +487,11 @@ class AdminController extends Controller {
      * @param {Record} options
      */
     async actionPipelines(options = {}) {
+		logger.info(`>>> Entering actionPipelines(options=${options})`);
         if (options?.scope) {
             const collection = await this.collectionFactory.create('Pipeline');
+			logger.debug(`actionPipelines(options=${options}): collection → ${collection}`);
+			logger.debug(`actionPipelines(options=${options}): collection.where → ${collection.where}`);
 
             collection.maxSize = this.getConfig().get('recordsPerPage');
 
@@ -414,22 +507,27 @@ class AdminController extends Controller {
                 targetEntityType: options.scope,
             });
 
+			logger.debug(`actionPipelines(options=${options}): view → ${view}`);
             this.main(view);
 
             return;
         }
 
         this.main('views/admin/pipelines/main');
+		logger.info(`<<< Exiting actionPipelines(options=${options})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionAuthLog() {
+		logger.info('>>> Entering actionAuthLog()');
         this.collectionFactory.create('AuthLogRecord', collection => {
             const searchManager = new SearchManager(collection, {storageKey: 'list'});
+			logger.debug(`actionAuthLog(): searchManager → ${searchManager}`);
 
             searchManager.loadStored();
 
             collection.where = searchManager.getWhere();
+			logger.info('<<< Exiting actionAuthLog()');
             collection.maxSize = this.getConfig().get('recordsPerPage') || collection.maxSize;
 
             this.main('views/admin/auth-log-record/list', {
@@ -442,22 +540,29 @@ class AdminController extends Controller {
 
     // noinspection JSUnusedGlobalSymbols
     actionAppSecrets() {
+		logger.info('>>> Entering actionAppSecrets()');
         this.getRouter().dispatch('AppSecret', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionAppSecrets()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionOAuthProviders() {
+		logger.info('>>> Entering actionOAuthProviders()');
         this.getRouter().dispatch('OAuthProvider', 'list', {fromAdmin: true});
+		logger.info('<<< Exiting actionOAuthProviders()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionJobs() {
+		logger.info('>>> Entering actionJobs()');
         this.collectionFactory.create('Job', collection => {
             const searchManager = new SearchManager(collection, {storageKey: 'list'});
+			logger.debug(`actionJobs(): searchManager → ${searchManager}`);
 
             searchManager.loadStored();
 
             collection.where = searchManager.getWhere();
+			logger.info('<<< Exiting actionJobs()');
             collection.maxSize = this.getConfig().get('recordsPerPage') || collection.maxSize;
 
             this.main('views/admin/job/list', {
@@ -470,12 +575,15 @@ class AdminController extends Controller {
 
     // noinspection JSUnusedGlobalSymbols
     actionAppLog() {
+		logger.info('>>> Entering actionAppLog()');
         this.collectionFactory.create('AppLogRecord', collection => {
             const searchManager = new SearchManager(collection, {storageKey: 'list'});
+			logger.debug(`actionAppLog(): searchManager → ${searchManager}`);
 
             searchManager.loadStored();
 
             collection.where = searchManager.getWhere();
+			logger.info('<<< Exiting actionAppLog()');
             collection.maxSize = this.getConfig().get('recordsPerPage') || collection.maxSize;
 
             this.main('views/list', {
@@ -488,29 +596,36 @@ class AdminController extends Controller {
 
     // noinspection JSUnusedGlobalSymbols
     actionIntegrations(options) {
+		logger.info(`>>> Entering actionIntegrations(options=${options})`);
         const integration = options.name || null;
 
         this.main('views/admin/integrations/index', {integration: integration});
+		logger.info(`<<< Exiting actionIntegrations(options=${options})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionExtensions() {
+		logger.info('>>> Entering actionExtensions()');
         this.main('views/admin/extensions/index');
+		logger.info('<<< Exiting actionExtensions()');
     }
 
     rebuild() {
+		logger.info('>>> Entering rebuild()');
         if (this.rebuildRunning) {
             return;
         }
 
         this.rebuildRunning = true;
 
+		logger.debug(`rebuild(): this.rebuildRunning → ${this.rebuildRunning}`);
         Espo.Ui.notify(this.language.translate('pleaseWait', 'messages'));
 
         Espo.Ajax
             .postRequest('Admin/rebuild')
             .then(() => {
                 const msg = this.language.translate('Rebuild has been done', 'labels', 'Admin');
+				logger.debug(`rebuild(): msg → ${msg}`);
 
                 Espo.Ui.success(msg);
 
@@ -519,20 +634,24 @@ class AdminController extends Controller {
             .catch(() => {
                 this.rebuildRunning = false;
             });
+			logger.info('<<< Exiting rebuild()');
     }
 
     clearCache() {
+		logger.info('>>> Entering clearCache()');
         if (this.clearCacheRunning) {
             return;
         }
 
         this.clearCacheRunning = true;
 
+		logger.debug(`clearCache(): this.clearCacheRunning → ${this.clearCacheRunning}`);
         Espo.Ui.notify(this.language.translate('pleaseWait', 'messages'));
 
         Espo.Ajax.postRequest('Admin/clearCache')
             .then(() => {
                 const msg = this.language.translate('Cache has been cleared', 'labels', 'Admin');
+				logger.debug(`clearCache(): msg → ${msg}`);
 
                 Espo.Ui.success(msg);
 
@@ -541,15 +660,19 @@ class AdminController extends Controller {
             .catch(() => {
                 this.clearCacheRunning = false;
             });
+			logger.info('<<< Exiting clearCache()');
     }
 
     /**
      * @returns {Object|null}
      */
     getPageDefs(page) {
+		logger.info(`>>> Entering getPageDefs(page=${page})`);
         const panelsDefs = this.getMetadata().get(['app', 'adminPanel']) || {};
 
+		logger.debug(`getPageDefs(page=${page}): panelsDefs → ${panelsDefs}`);
         let resultDefs = null;
+		logger.debug(`getPageDefs(page=${page}): resultDefs → ${resultDefs}`);
 
         for (const panelKey in panelsDefs) {
             const itemList = panelsDefs[panelKey].itemList || [];
@@ -567,6 +690,7 @@ class AdminController extends Controller {
             }
         }
 
+		logger.info(`<<< Exiting getPageDefs(page=${page})`);
         return resultDefs;
     }
 }

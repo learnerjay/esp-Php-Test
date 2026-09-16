@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -40,13 +41,17 @@ export default class {
      * @param {module:views/fields/base} view A field view.
      */
     constructor(view) {
+		logger.info(`>>> Entering constructor(view=${view})`);
         /**
          * @private
          * @type {module:views/fields/base}
          */
         this.view = view;
 
+		logger.debug(`constructor(view=${view}): view → ${view}`);
+		logger.debug(`constructor(view=${view}): this.view → ${this.view}`);
         const metadata = view.getMetadata();
+		logger.debug(`constructor(view=${view}): metadata → ${metadata}`);
         const model = view.model;
         const field = view.params.field;
         const link = view.params.link;
@@ -54,9 +59,12 @@ export default class {
         const entityType = metadata.get(['entityDefs', model.entityType, 'links', link, 'entity']) ||
             model.entityType;
 
+		logger.debug(`constructor(view=${view}): entityType → ${entityType}`);
         this.entityType = entityType;
 
+		logger.debug(`constructor(view=${view}): this.entityType → ${this.entityType}`);
         const fieldDefs = metadata.get(['entityDefs', entityType, 'fields', field]) || {};
+		logger.debug(`constructor(view=${view}): fieldDefs → ${fieldDefs}`);
         const type = fieldDefs.type;
 
         const ignoreList = [
@@ -69,8 +77,10 @@ export default class {
         /** @private */
         this.foreignParams = {};
 
+		logger.debug(`constructor(view=${view}): this.foreignParams → ${this.foreignParams}`);
         view.getFieldManager().getParamList(type).forEach(defs => {
             const name = defs.name;
+			logger.debug(`constructor(view=${view}): name → ${name}`);
 
             if (ignoreList.includes(name)) {
                 return;
@@ -78,12 +88,15 @@ export default class {
 
             this.foreignParams[name] = fieldDefs[name] || null;
         });
+		logger.info(`<<< Exiting constructor(view=${view})`);
     }
 
     /**
      * @return {Object.<string, *>}
      */
     getForeignParams() {
+		logger.info('>>> Entering getForeignParams()');
+		logger.info('<<< Exiting getForeignParams()');
         return Espo.Utils.cloneDeep(this.foreignParams);
     }
 
@@ -91,6 +104,8 @@ export default class {
      * @return {string}
      */
     getEntityType() {
+		logger.info('>>> Entering getEntityType()');
+		logger.info('<<< Exiting getEntityType()');
         return this.entityType;
     }
 }

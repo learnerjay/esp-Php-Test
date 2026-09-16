@@ -27,15 +27,20 @@
  ************************************************************************/
 
 import DetailBottomRecordView from 'views/record/detail-bottom';
+const logger = console;
 
 class UserDetailBottomRecordView extends  DetailBottomRecordView {
 
     setupPanels() {
+	logger.info('>>> Entering setupPanels()');
        super.setupPanels();
 
+	logger.info('<<< Exiting setupPanels()');
        const userModel = /** @type {import('models/user').default} */ this.model;
+	logger.debug(`setupPanels(): userModel → ${userModel}`);
 
         const streamAllowed = this.getAcl().checkPermission('user', userModel);
+		logger.debug(`setupPanels(): streamAllowed → ${streamAllowed}`);
 
         if (
             !streamAllowed &&

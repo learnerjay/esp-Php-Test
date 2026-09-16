@@ -34,6 +34,7 @@ import User from 'models/user';
 import AclManager from 'acl-manager';
 import Preferences from 'models/preferences';
 import PipelinesHelper from 'helpers/misc/pipelines';
+const logger = console;
 
 /**
  * Defaults populator.
@@ -89,6 +90,7 @@ class DefaultsPopulator {
      * @return {Promise}
      */
     populate(model) {
+		logger.info(`>>> Entering populate(model=${model})`);
         model.populateDefaults();
 
         const defaultHash = {};
@@ -112,11 +114,13 @@ class DefaultsPopulator {
         model.set(defaultHash, {silent: true});
 
         const preparatorClass = this.metadata.get(`clientDefs.${model.entityType}.modelDefaultsPreparator`);
+		logger.debug(`populate(model=${model}): preparatorClass → ${preparatorClass}`);
 
         if (!preparatorClass) {
             return Promise.resolve();
         }
 
+		logger.info(`<<< Exiting populate(model=${model})`);
         return Espo.loader.requirePromise(preparatorClass)
             .then(Class => {
                 /** @type {import('handlers/model/defaults-preparator').default} */
@@ -200,6 +204,7 @@ class DefaultsPopulator {
      * @param {string} assignedUserField
      */
     toFillAssignedUser(model, assignedUserField) {
+		logger.info(`>>> Entering toFillAssignedUser(model=${model},assignedUserField=${assignedUserField})`);
         if (!this.preferences.get('doNotFillAssignedUserIfNotRequired')) {
             return true;
         }
@@ -227,6 +232,7 @@ class DefaultsPopulator {
             return true;
         }
 
+		logger.info(`<<< Exiting toFillAssignedUser(model=${model},assignedUserField=${assignedUserField})`);
         return false;
     }
 
@@ -320,6 +326,7 @@ class DefaultsPopulator {
      */
     prepareFields(model, defaultHash) {
         const set = (attribute, value) => {
+			logger.info(`>>> Entering set(attribute=${attribute},value=${value})`);
             if (
                 attribute in defaultHash ||
                 model.has(attribute)
@@ -328,6 +335,7 @@ class DefaultsPopulator {
             }
 
             defaultHash[attribute] = value;
+			logger.info(`<<< Exiting set(attribute=${attribute},value=${value})`);
         };
 
         model.getFieldList().forEach(field => {

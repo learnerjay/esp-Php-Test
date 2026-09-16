@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 class JsonObjectFieldView extends BaseFieldView {
 
@@ -36,21 +37,26 @@ class JsonObjectFieldView extends BaseFieldView {
     detailTemplate = 'fields/json-object/detail'
 
     data() {
+		logger.info('>>> Entering data()');
         const data = super.data();
 
         data.valueIsSet = this.model.has(this.name);
         data.isNotEmpty = !!this.model.get(this.name);
 
+		logger.info('<<< Exiting data()');
         return data;
     }
 
     getValueForDisplay() {
+		logger.info('>>> Entering getValueForDisplay()');
         const value = this.model.get(this.name);
 
+		logger.debug(`getValueForDisplay(): value → ${value}`);
         if (!value) {
             return null;
         }
 
+		logger.info('<<< Exiting getValueForDisplay()');
         return JSON.stringify(value, null, 2)
             .replace(/(\r\n|\n|\r)/gm, '<br>').replace(/\s/g, '&nbsp;');
     }

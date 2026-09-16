@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import EditRecordView from 'views/record/edit';
+const logger = console;
 
 class PreferencesEditRecordView extends EditRecordView {
 
@@ -46,11 +47,15 @@ class PreferencesEditRecordView extends EditRecordView {
     ]
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.dynamicLogicDefs = Espo.Utils.cloneDeep(this.getMetadata().get(`logicDefs.Preferences`));
 
         super.setup();
 
+		logger.debug(`setup(): this.layoutName → ${this.layoutName}`);
         const model = /** @type {import('models/preferences').default} */this.model;
+		logger.info('<<< Exiting setup()');
+		logger.debug(`setup(): model → ${model}`);
 
         this.addDropdownItem({
             name: 'reset',
@@ -60,6 +65,7 @@ class PreferencesEditRecordView extends EditRecordView {
         });
 
         const forbiddenEditFieldList = this.getAcl().getScopeForbiddenFieldList('Preferences', 'edit');
+		logger.debug(`setup(): forbiddenEditFieldList → ${forbiddenEditFieldList}`);
 
         if (!forbiddenEditFieldList.includes('dashboardLayout') && !model.isPortal()) {
             this.addDropdownItem({
@@ -75,9 +81,11 @@ class PreferencesEditRecordView extends EditRecordView {
 
         if (this.model.id === this.getUser().id) {
             const preferencesModel = this.getPreferences();
+			logger.debug(`setup(): preferencesModel → ${preferencesModel}`);
 
             this.on('save', (a, attributeList) => {
                 const data = this.model.getClonedAttributes();
+				logger.debug(`setup(): data → ${data}`);
 
                 delete data['smtpPassword'];
 
@@ -161,22 +169,27 @@ class PreferencesEditRecordView extends EditRecordView {
     }
 
     controlFollowCreatedEntityListVisibility() {
+		logger.info('>>> Entering controlFollowCreatedEntityListVisibility()');
         if (!this.model.get('followCreatedEntities')) {
             this.showField('followCreatedEntityTypeList');
         } else {
             this.hideField('followCreatedEntityTypeList');
+			logger.info('<<< Exiting controlFollowCreatedEntityListVisibility()');
         }
     }
 
     controlColorsField() {
+		logger.info('>>> Entering controlColorsField()');
         if (this.model.get('scopeColorsDisabled')) {
             this.hideField('tabColorsDisabled');
         } else {
             this.showField('tabColorsDisabled');
+			logger.info('<<< Exiting controlColorsField()');
         }
     }
 
     actionReset() {
+		logger.info('>>> Entering actionReset()');
         this.confirm(this.translate('resetPreferencesConfirmation', 'messages'), () => {
             Espo.Ajax
                 .deleteRequest(`Preferences/${this.model.id}`)
@@ -198,6 +211,7 @@ class PreferencesEditRecordView extends EditRecordView {
     }
 
     actionResetDashboard() {
+		logger.info('>>> Entering actionResetDashboard()');
         this.confirm(this.translate('confirmation', 'messages'), () => {
             Espo.Ajax.postRequest('Preferences/action/resetDashboard', {id: this.model.id})
                 .then(data =>  {
@@ -216,25 +230,31 @@ class PreferencesEditRecordView extends EditRecordView {
 
                     if (!isChanged) {
                         this.setIsNotChanged();
+						logger.info('<<< Exiting actionResetDashboard()');
                     }
                 });
         });
     }
 
     exit(after) {
+		logger.info(`>>> Entering exit(after=${after})`);
         if (after === 'cancel') {
             let url = `#User/view/${this.model.id}`;
+			logger.debug(`exit(after=${after}): url → ${url}`);
 
             if (!this.getAcl().checkModel(this.getUser())) {
                 url = '#';
             }
 
             this.getRouter().navigate(url, {trigger: true});
+			logger.info(`<<< Exiting exit(after=${after})`);
         }
     }
 
     handleShortcutKeyCtrlS(e) {
+		logger.info(`>>> Entering handleShortcutKeyCtrlS(e=${e})`);
         this.handleShortcutKeyCtrlEnter(e);
+		logger.info(`<<< Exiting handleShortcutKeyCtrlS(e=${e})`);
     }
 }
 

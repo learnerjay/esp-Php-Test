@@ -27,14 +27,17 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 export default class extends VarcharFieldView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.listenTo(this, 'change', () => {
             let value = this.model.get('customId');
+			logger.debug(`setup(): value → ${value}`);
 
             if (!value || value === '') {
                 return;
@@ -45,5 +48,6 @@ export default class extends VarcharFieldView {
 
             this.model.set('customId', value);
         });
+		logger.info('<<< Exiting setup()');
     }
 }

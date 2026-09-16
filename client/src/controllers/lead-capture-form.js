@@ -28,32 +28,40 @@
 
 import Controller from 'controller';
 import LeadCaptureFormView from 'views/lead-capture/form';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class LeadCaptureFormController extends Controller {
 
     // noinspection JSUnusedGlobalSymbols
     actionShow(data) {
+		logger.info(`>>> Entering actionShow(data=${data})`);
         this.prepareContainer();
 
         const view = new LeadCaptureFormView({formData: data});
+		logger.debug(`actionShow(data=${data}): view → ${view}`);
         view.setSelector('body > .content');
 
         this.viewFactory.prepare(view, () => view.render());
+		logger.info(`<<< Exiting actionShow(data=${data})`);
     }
 
     /**
      * @private
      */
     prepareContainer() {
+		logger.info('>>> Entering prepareContainer()');
         // Prevents recaptcha removal.
 
         const existingContainer = document.body.querySelector('.container');
+		logger.debug(`prepareContainer(): existingContainer → ${existingContainer}`);
         existingContainer.remove();
 
         const container = document.createElement('div');
+		logger.debug(`prepareContainer(): container → ${container}`);
         container.classList.add('container', 'content');
 
         document.body.prepend(container);
+		logger.info('<<< Exiting prepareContainer()');
     }
 }

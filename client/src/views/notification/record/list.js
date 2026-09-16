@@ -29,6 +29,7 @@
 /** @module views/notification/record/list */
 
 import ListExpandedRecordView from 'views/record/list-expanded';
+const logger = console;
 
 class NotificationListRecordView extends ListExpandedRecordView {
 
@@ -50,6 +51,7 @@ class NotificationListRecordView extends ListExpandedRecordView {
      * @memberOf NotificationListRecordView#
      */
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.listenTo(this.collection, 'sync', (c, r, options) => {
@@ -76,6 +78,7 @@ class NotificationListRecordView extends ListExpandedRecordView {
                     $(this.getRowContainerHtml(model.id))
                 );
 
+				logger.debug(`setup(): model → ${model}`);
                 this.buildRow(i, model, view => {
                     view.render();
                 });
@@ -86,6 +89,7 @@ class NotificationListRecordView extends ListExpandedRecordView {
             const isCombination = e.button === 1 && (e.ctrlKey || e.metaKey);
 
             if (!isCombination) {
+				logger.debug(`setup(): isCombination → ${isCombination}`);
                 return;
             }
 
@@ -105,13 +109,17 @@ class NotificationListRecordView extends ListExpandedRecordView {
     }
 
     getCellSelector(model, item) {
+		logger.info(`>>> Entering getCellSelector(model=${model},item=${item})`);
         const current = this.getSelector();
         const row = this.getRowSelector(model.id);
+		logger.debug(`getCellSelector(model=${model},item=${item}): current → ${current}`);
+		logger.debug(`getCellSelector(model=${model},item=${item}): row → ${row}`);
 
         if (item.field === 'right') {
             return `${current} ${row} > .cell[data-name="${item.field}"]`;
         }
 
+		logger.info(`<<< Exiting getCellSelector(model=${model},item=${item})`);
         return `${current} ${row} > .expanded-row > .cell[data-name="${item.field}"]`;
     }
 
@@ -119,10 +127,14 @@ class NotificationListRecordView extends ListExpandedRecordView {
      * @return {Promise}
      */
     showNewRecords() {
+		logger.info('>>> Entering showNewRecords()');
         if (this.isGroupingEnabled()) {
+			const _start_showNewRecords_121 = Date.now();
             return this.collection.fetch();
         }
 
+		logger.debug(`showNewRecords(): API call took ${Date.now() - _start_showNewRecords_121} ms`);
+		logger.info('<<< Exiting showNewRecords()');
         return this.collection.fetchNew();
     }
 
@@ -132,6 +144,8 @@ class NotificationListRecordView extends ListExpandedRecordView {
      * @return {boolean}
      */
     isGroupingEnabled() {
+		logger.info('>>> Entering isGroupingEnabled()');
+		logger.info('<<< Exiting isGroupingEnabled()');
         return true;
     }
 }

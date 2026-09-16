@@ -59,6 +59,7 @@ class LogLoader
 
     public function load(): Log
     {
+		error_log(sprintf('[INFO] >>> Entering load()'));
         $log = new Log('Espo');
 
         $handlerDataList = $this->config->get('logger.handlerList') ?? null;
@@ -86,11 +87,13 @@ class LogLoader
             $errorHandler->registerErrorHandler([], false);
         }
 
+		error_log(sprintf('[INFO] <<< Exiting load()'));
         return $log;
     }
 
     private function createDefaultHandler(): HandlerInterface
     {
+		error_log(sprintf('[INFO] >>> Entering createDefaultHandler()'));
         $path = $this->config->get('logger.path') ?? self::PATH;
         $level = $this->config->get('logger.level') ?? self::DEFAULT_LEVEL;
         $rotation = $this->config->get('logger.rotation') ?? true;
@@ -109,22 +112,26 @@ class LogLoader
 
         $handler->setFormatter($formatter);
 
+		error_log(sprintf('[INFO] <<< Exiting createDefaultHandler()'));
         return $handler;
     }
 
     private function printTrace(): bool
     {
+		error_log(sprintf('[INFO] >>> Entering printTrace()'));
         return (bool) $this->config->get('logger.printTrace');
     }
 
     private function createDatabaseHandler(): HandlerInterface
     {
+		error_log(sprintf('[INFO] >>> Entering createDatabaseHandler()'));
         $rawLevel = $this->config->get('logger.databaseHandlerLevel') ??
             $this->config->get('logger.level') ??
             self::DEFAULT_LEVEL;
 
         $level = Logger::toMonologLevel($rawLevel);
 
+		error_log(sprintf('[INFO] <<< Exiting createDatabaseHandler()'));
         return new DatabaseHandler($level, $this->entityManagerProxy, $this->applicationState);
     }
 }

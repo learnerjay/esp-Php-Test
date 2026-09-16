@@ -28,6 +28,7 @@
 
 import ModalView from 'views/modal';
 import Model from 'model';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -35,6 +36,7 @@ export default class extends ModalView {
 
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.addActionHandler('addField', (e, target) => {
             this.trigger('add-field', target.dataset.name);
         })
@@ -42,6 +44,7 @@ export default class extends ModalView {
         this.headerText = this.translate('Add Field');
         this.scope = this.options.scope;
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         const model = new Model();
 
         this.createView('field', 'views/admin/dynamic-logic/fields/field', {
@@ -55,6 +58,7 @@ export default class extends ModalView {
             },
         }, view => {
             this.listenTo(view, 'change', () => {
+				logger.debug(`setup(): model → ${model}`);
                 const list = model.get('field') || [];
 
                 if (!list.length) {

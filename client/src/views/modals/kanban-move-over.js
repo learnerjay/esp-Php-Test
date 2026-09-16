@@ -29,6 +29,7 @@
 import ModalView from 'views/modal';
 import OptionsProvider from 'helpers/field/options-provider';
 import PipelinesHelper from 'helpers/misc/pipelines';
+const logger = console;
 
 class KanbanMoveOverModalView extends ModalView {
 
@@ -38,6 +39,8 @@ class KanbanMoveOverModalView extends ModalView {
     backdrop = true
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             optionDataList: this.optionDataList,
         };
@@ -53,12 +56,16 @@ class KanbanMoveOverModalView extends ModalView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.scope = this.model.entityType;
 
         const iconHtml = this.getHelper().getScopeColorIconHtml(this.scope);
+		logger.debug(`setup(): iconHtml → ${iconHtml}`);
+		logger.debug(`setup(): this.scope → ${this.scope}`);
 
         this.statusField = this.options.statusField;
 
+		logger.debug(`setup(): this.statusField → ${this.statusField}`);
         this.$header = $('<span>');
 
         this.$header.append(
@@ -81,16 +88,19 @@ class KanbanMoveOverModalView extends ModalView {
             },
         ];
         this.setupGroupDataList();
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
     }
 
     /**
      * @private
      */
     setupGroupDataList() {
+		logger.info('>>> Entering setupGroupDataList()');
         if (this.options.pipelineId) {
             const pipeline = new PipelinesHelper().get(this.scope)
                 .find(it => it.id === this.options.pipelineId);
 
+			logger.debug(`setupGroupDataList(): pipeline → ${pipeline}`);
             const stages = pipeline?.stages
 
 
@@ -107,12 +117,14 @@ class KanbanMoveOverModalView extends ModalView {
         const options = new OptionsProvider().get(this.scope, this.statusField)
             .filter(it => it.name);
 
+		logger.debug(`setupGroupDataList(): options → ${options}`);
         this.optionDataList = options.map(it => {
             return {
                 value: it.name,
                 label: it.label,
             };
         });
+		logger.info('<<< Exiting setupGroupDataList()');
     }
 
     /**
@@ -120,6 +132,7 @@ class KanbanMoveOverModalView extends ModalView {
      * @param {string} status
      */
     moveTo(status) {
+		logger.info(`>>> Entering moveTo(status=${status})`);
         const previousStatus = this.model.attributes[this.statusField];
 
         this.model
@@ -136,7 +149,9 @@ class KanbanMoveOverModalView extends ModalView {
                 });
             });
 
+		logger.error(`Exception in moveTo(status=${status}): (no error binding)`);
         this.close();
+		logger.info(`<<< Exiting moveTo(status=${status})`);
     }
 }
 

@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -40,10 +41,13 @@ export class AjaxPromise<T = any> extends Promise<T> {
      * Abort the request.
      */
     abort() {
+		logger.info('>>> Entering abort()');
         this.isAborted = true;
 
         if (this.xhr) {
+			logger.debug(`abort(): this.isAborted → ${this.isAborted}`);
             this.xhr.abort();
+			logger.info('<<< Exiting abort()');
         }
     }
 
@@ -52,10 +56,12 @@ export class AjaxPromise<T = any> extends Promise<T> {
      *
      */
     getReadyState(): number {
+		logger.info('>>> Entering getReadyState()');
         if (!this.xhr) {
             return 0;
         }
 
+		logger.info('<<< Exiting getReadyState()');
         return this.xhr.readyState || 0;
     }
 
@@ -65,10 +71,12 @@ export class AjaxPromise<T = any> extends Promise<T> {
      * @return {Number}
      */
     getStatus(): number {
+		logger.info('>>> Entering getStatus()');
         if (!this.xhr) {
             return 0;
         }
 
+		logger.info('<<< Exiting getStatus()');
         return this.xhr.status;
     }
 }

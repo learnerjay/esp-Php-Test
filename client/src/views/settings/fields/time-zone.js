@@ -27,15 +27,18 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class TimeZoneFieldView extends EnumFieldView {
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         super.setupOptions();
 
         this.translatedOptions = this.params.options.reduce((o, it) => {
             o[it] = it.replace('/', ' / ');
 
+		logger.info('<<< Exiting setupOptions()');
             return o;
         }, {});
     }

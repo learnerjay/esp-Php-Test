@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -45,17 +46,21 @@ class Language {
      * @param {module:cache} [cache] A cache.
      */
     constructor(cache) {
+		logger.info(`>>> Entering constructor(cache=${cache})`);
         /**
          * @private
          * @type {module:cache|null}
          */
         this.cache = cache || null;
 
+		logger.debug(`constructor(cache=${cache}): cache → ${cache}`);
         /**
          * @private
          * @type {Object}
          */
         this.data = {};
+		logger.debug(`constructor(cache=${cache}): this.cache → ${this.cache}`);
+		logger.debug(`constructor(cache=${cache}): this.data → ${this.data}`);
 
         /**
          * A name.
@@ -63,6 +68,7 @@ class Language {
          * @type {string}
          */
         this.name = 'default';
+		logger.debug(`constructor(cache=${cache}): this.name → ${this.name}`);
     }
 
     /**
@@ -74,6 +80,7 @@ class Language {
      * @returns {boolean}
      */
     has(name, category, scope) {
+		logger.info(`>>> Entering has(name=${name},category=${category},scope=${scope})`);
         if (scope in this.data) {
             if (category in this.data[scope]) {
                 if (name in this.data[scope][category]) {
@@ -82,6 +89,7 @@ class Language {
             }
         }
 
+		logger.info(`<<< Exiting has(name=${name},category=${category},scope=${scope})`);
         return false;
     }
 
@@ -94,6 +102,7 @@ class Language {
      * @returns {*}
      */
     get(scope, category, name) {
+		logger.info(`>>> Entering get(scope=${scope},category=${category},name=${name})`);
         if (scope in this.data) {
             if (category in this.data[scope]) {
                 if (name in this.data[scope][category]) {
@@ -106,6 +115,7 @@ class Language {
             return name;
         }
 
+		logger.info(`<<< Exiting get(scope=${scope},category=${category},name=${name})`);
         return false;
     }
 
@@ -118,15 +128,20 @@ class Language {
      * @returns {string}
      */
     translate(name, category, scope) {
+		logger.info(`>>> Entering translate(name=${name},category=${category},scope=${scope})`);
         scope = scope || 'Global';
         category = category || 'labels';
+		logger.debug(`translate(name=${name},category=${category},scope=${scope}): scope → ${scope}`);
+		logger.debug(`translate(name=${name},category=${category},scope=${scope}): category → ${category}`);
 
         let res = this.get(scope, category, name);
+		logger.debug(`translate(name=${name},category=${category},scope=${scope}): res → ${res}`);
 
         if (res === false && scope !== 'Global') {
             res = this.get('Global', category, name);
         }
 
+		logger.info(`<<< Exiting translate(name=${name},category=${category},scope=${scope})`);
         return res;
     }
 
@@ -139,8 +154,11 @@ class Language {
      * @returns {string}
      */
     translateOption(value, field, scope) {
+		logger.info(`>>> Entering translateOption(value=${value},field=${field},scope=${scope})`);
         const map = this.translate(field, 'options', scope) ?? {};
 
+		logger.debug(`translateOption(value=${value},field=${field},scope=${scope}): map → ${map}`);
+		logger.info(`<<< Exiting translateOption(value=${value},field=${field},scope=${scope})`);
         return map[value] || value;
     }
 
@@ -148,22 +166,27 @@ class Language {
      * @private
      */
     loadFromCache(loadDefault) {
+		logger.info(`>>> Entering loadFromCache(loadDefault=${loadDefault})`);
         let name = this.name;
 
+		logger.debug(`loadFromCache(loadDefault=${loadDefault}): name → ${name}`);
         if (loadDefault) {
             name = 'default';
         }
 
         if (this.cache) {
             const cached = this.cache.get('app', 'language-' + name);
+			logger.debug(`loadFromCache(loadDefault=${loadDefault}): cached → ${cached}`);
 
             if (cached) {
                 this.data = cached;
 
+				logger.debug(`loadFromCache(loadDefault=${loadDefault}): this.data → ${this.data}`);
                 return true;
             }
         }
 
+		logger.info(`<<< Exiting loadFromCache(loadDefault=${loadDefault})`);
         return null;
     }
 
@@ -171,8 +194,10 @@ class Language {
      * Clear a language cache.
      */
     clearCache() {
+		logger.info('>>> Entering clearCache()');
         if (this.cache) {
             this.cache.clear('app', 'language-' + this.name);
+			logger.info('<<< Exiting clearCache()');
         }
     }
 
@@ -180,14 +205,17 @@ class Language {
      * @private
      */
     storeToCache(loadDefault) {
+		logger.info(`>>> Entering storeToCache(loadDefault=${loadDefault})`);
         let name = this.name;
 
+		logger.debug(`storeToCache(loadDefault=${loadDefault}): name → ${name}`);
         if (loadDefault) {
             name = 'default';
         }
 
         if (this.cache) {
             this.cache.set('app', 'language-' + name, this.data);
+			logger.info(`<<< Exiting storeToCache(loadDefault=${loadDefault})`);
         }
     }
 
@@ -197,6 +225,8 @@ class Language {
      * @returns {Promise}
      */
     load() {
+		logger.info('>>> Entering load()');
+		logger.info('<<< Exiting load()');
         return this._loadInternal();
     }
 
@@ -207,12 +237,16 @@ class Language {
      * @returns {Promise}
      */
     _loadInternal(disableCache, loadDefault) {
+		logger.info(`>>> Entering _loadInternal(disableCache=${disableCache},loadDefault=${loadDefault})`);
         if (!disableCache && this.loadFromCache(loadDefault)) {
             this.trigger('sync');
+			const _start__loadInternal_209 = Date.now();
 
             return Promise.resolve();
         }
 
+		logger.debug(`_loadInternal(disableCache=${disableCache}, loadDefault=${loadDefault}): API call took ${Date.now() - _start__loadInternal_209} ms`);
+		logger.info(`<<< Exiting _loadInternal(disableCache=${disableCache},loadDefault=${loadDefault})`);
         return this.fetch(loadDefault);
     }
 
@@ -222,6 +256,8 @@ class Language {
      * @returns {Promise}
      */
     loadDefault() {
+		logger.info('>>> Entering loadDefault()');
+		logger.info('<<< Exiting loadDefault()');
         return this._loadInternal(false, true);
     }
 
@@ -231,6 +267,8 @@ class Language {
      * @returns {Promise}
      */
     loadSkipCache() {
+		logger.info('>>> Entering loadSkipCache()');
+		logger.info('<<< Exiting loadSkipCache()');
         return this._loadInternal(true);
     }
 
@@ -241,6 +279,8 @@ class Language {
      * @returns {Promise}
      */
     loadDefaultSkipCache() {
+		logger.info('>>> Entering loadDefaultSkipCache()');
+		logger.info('<<< Exiting loadDefaultSkipCache()');
         return this._loadInternal(true, true);
     }
 
@@ -250,8 +290,13 @@ class Language {
      * @returns {Promise}
      */
     fetch(loadDefault) {
+		logger.info(`>>> Entering fetch(loadDefault=${loadDefault})`);
+		const _start_fetch_252 = Date.now();
+		logger.debug(`fetch(loadDefault=${loadDefault}): API call took ${Date.now() - _start_fetch_252} ms`);
+		logger.debug(`fetch(loadDefault=${loadDefault}): this.data → ${this.data}`);
         return Espo.Ajax.getRequest(this.url, {default: loadDefault}).then(data => {
             this.data = data;
+			logger.info(`<<< Exiting fetch(loadDefault=${loadDefault})`);
 
             this.storeToCache(loadDefault);
             this.trigger('sync');
@@ -266,10 +311,12 @@ class Language {
      * @returns {string[]}
      */
     sortFieldList(scope, fieldList) {
+		logger.info(`>>> Entering sortFieldList(scope=${scope},fieldList=${fieldList})`);
         return fieldList.sort((v1, v2) => {
             return this.translate(v1, 'fields', scope)
                 .localeCompare(this.translate(v2, 'fields', scope));
         });
+		logger.info(`<<< Exiting sortFieldList(scope=${scope},fieldList=${fieldList})`);
     }
 
     /**
@@ -280,8 +327,10 @@ class Language {
      * @returns {string[]}
      */
     sortEntityList(entityList, plural) {
+		logger.info(`>>> Entering sortEntityList(entityList=${entityList},plural=${plural})`);
         let category = 'scopeNames';
 
+		logger.debug(`sortEntityList(entityList=${entityList},plural=${plural}): category → ${category}`);
         if (plural) {
             category += 'Plural';
         }
@@ -290,6 +339,7 @@ class Language {
             return this.translate(v1, category)
                 .localeCompare(this.translate(v2, category));
         });
+		logger.info(`<<< Exiting sortEntityList(entityList=${entityList},plural=${plural})`);
     }
 
     /**
@@ -299,10 +349,12 @@ class Language {
      * @returns {*}
      */
     translatePath(path) {
+		logger.info(`>>> Entering translatePath(path=${path})`);
         if (typeof path === 'string' || path instanceof String) {
             path = path.split('.');
         }
 
+		logger.debug(`translatePath(path=${path}): path → ${path}`);
         let pointer = this.data;
 
         path.forEach(key => {
@@ -311,6 +363,7 @@ class Language {
             }
         });
 
+		logger.info(`<<< Exiting translatePath(path=${path})`);
         return pointer;
     }
 
@@ -322,7 +375,9 @@ class Language {
      * @internal
      */
     setScopeData(scope, data) {
+		logger.info(`>>> Entering setScopeData(scope=${scope},data=${data})`);
         this.data[scope] = data;
+		logger.info(`<<< Exiting setScopeData(scope=${scope},data=${data})`);
     }
 }
 

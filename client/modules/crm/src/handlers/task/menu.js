@@ -30,6 +30,7 @@ import ActionHandler from 'action-handler';
 import {inject} from 'di';
 import Metadata from 'metadata';
 import Ui from 'ui';
+const logger = console;
 
 export default class TaskMenuHandler extends ActionHandler {
 
@@ -50,19 +51,24 @@ export default class TaskMenuHandler extends ActionHandler {
 
     constructor(view) {
         super(view);
+		logger.info(`>>> Entering constructor(view=${view})`);
 
         /** @var string[]*/
         const completedStatusList = this.metadata.get(`scopes.Task.completedStatusList`, []);
+		logger.debug(`constructor(view=${view}): completedStatusList → ${completedStatusList}`);
 
         this.historyStatusList = [
             ...completedStatusList,
             ...this.metadata.get(`scopes.Task.canceledStatusList`, []),
         ];
 
+		logger.debug(`constructor(view=${view}): this.historyStatusList → ${this.historyStatusList}`);
         this.completedStatusValue = completedStatusList[0] ?? null;
+		logger.debug(`constructor(view=${view}): this.completedStatusValue → ${this.completedStatusValue}`);
     }
 
     async complete() {
+		logger.info('>>> Entering complete()');
         const model = this.view.model;
 
         Ui.notifyWait();
@@ -70,6 +76,7 @@ export default class TaskMenuHandler extends ActionHandler {
         await model.save({status: this.completedStatusValue}, {patch: true});
 
         Ui.success(this.view.getLanguage().translateOption('Completed', 'status', 'Task'));
+		logger.info('<<< Exiting complete()');
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -77,14 +84,18 @@ export default class TaskMenuHandler extends ActionHandler {
      * @return {boolean}
      */
     isCompleteAvailable() {
+		logger.info('>>> Entering isCompleteAvailable()');
         const status = this.view.model.attributes.status;
 
+		logger.debug(`isCompleteAvailable(): status → ${status}`);
         const view = /** @type {import('views/detail').default} */this.view;
 
+		logger.debug(`isCompleteAvailable(): view → ${view}`);
         if (view.getRecordView().isEditMode()) {
             return false;
         }
 
+		logger.info('<<< Exiting isCompleteAvailable()');
         return !this.historyStatusList.includes(status);
     }
 }

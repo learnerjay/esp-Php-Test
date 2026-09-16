@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -35,12 +36,15 @@ export default class extends ModalView {
     template = 'email-account/modals/select-folder'
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             folders: this.options.folders,
         };
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.headerText = this.translate('Select');
 
         this.addActionHandler('select', (event, target) => {
@@ -48,5 +52,6 @@ export default class extends ModalView {
 
             this.trigger('select', value);
         });
+		logger.info('<<< Exiting setup()');
     }
 }

@@ -27,26 +27,33 @@
  ************************************************************************/
 
 import NavbarSiteView from 'views/site/navbar';
+const logger = console;
 
 export default class extends NavbarSiteView {
 
     getLogoSrc() {
+		logger.info('>>> Entering getLogoSrc()');
         const companyLogoId = this.getConfig().get('companyLogoId');
 
+		logger.debug(`getLogoSrc(): companyLogoId → ${companyLogoId}`);
         if (!companyLogoId) {
             return this.getBasePath() + (this.getThemeManager().getParam('logo') || 'client/img/logo.svg');
         }
 
+		logger.info('<<< Exiting getLogoSrc()');
         return `${this.getBasePath()}?entryPoint=LogoImage&id=${companyLogoId}&t=${companyLogoId}`;
     }
 
     getTabList() {
+		logger.info('>>> Entering getTabList()');
         const tabList = [...(this.getConfig().get('tabList') || [])];
 
+		logger.debug(`getTabList(): tabList → ${tabList}`);
         if (this.getThemeManager().getParam('navbarIsVertical') || tabList.length) {
             tabList.unshift('Home');
         }
 
+		logger.info('<<< Exiting getTabList()');
         return tabList;
     }
 }

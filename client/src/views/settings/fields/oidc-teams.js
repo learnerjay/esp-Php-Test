@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import LinkMultipleWithRoleFieldView from 'views/fields/link-multiple-with-role';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends LinkMultipleWithRoleFieldView {
@@ -37,8 +38,10 @@ export default class extends LinkMultipleWithRoleFieldView {
     roleMaxLength = 255
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.rolePlaceholderText = this.translate('IdP Group', 'labels', 'Settings');
+		logger.info('<<< Exiting setup()');
     }
 }

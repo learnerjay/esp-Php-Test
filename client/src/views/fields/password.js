@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 class PasswordFieldView extends BaseFieldView {
 
@@ -38,27 +39,34 @@ class PasswordFieldView extends BaseFieldView {
     validations = ['required', 'confirm']
 
     changePassword() {
+		logger.info('>>> Entering changePassword()');
         this.$el.find('[data-action="change"]').addClass('hidden');
         this.$element.removeClass('hidden');
 
         this.changing = true;
+		logger.debug(`changePassword(): this.changing → ${this.changing}`);
     }
 
     data() {
+		logger.info('>>> Entering data()');
         return {
             isNew: this.model.isNew(),
             ...super.data(),
         }
+		logger.info('<<< Exiting data()');
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.addActionHandler('change', () => this.changePassword());
+		logger.info('<<< Exiting setup()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     validateConfirm() {
+		logger.info('>>> Entering validateConfirm()');
         if (!this.model.has(this.name + 'Confirm')) {
             return;
         }
@@ -67,27 +75,36 @@ class PasswordFieldView extends BaseFieldView {
             const msg = this.translate('fieldBadPasswordConfirm', 'messages')
                 .replace('{field}', this.getLabelText());
 
+			logger.debug(`validateConfirm(): msg → ${msg}`);
             this.showValidationMessage(msg);
 
+			logger.info('<<< Exiting validateConfirm()');
             return true;
         }
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         super.afterRender();
 
         this.changing = false;
 
+		logger.debug(`afterRender(): this.changing → ${this.changing}`);
         if (this.params.readyToChange) {
             this.changePassword();
+			logger.info('<<< Exiting afterRender()');
         }
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
         if (!this.model.isNew() && !this.changing) {
+			const _start_fetch_86 = Date.now();
             return {};
         }
 
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_86} ms`);
+		logger.info('<<< Exiting fetch()');
         return super.fetch();
     }
 }

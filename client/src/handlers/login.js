@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -40,6 +41,7 @@ class LoginHandler {
      * @param {Object.<string, *>} data Additional metadata.
      */
     constructor(loginView, data) {
+		logger.info(`>>> Entering constructor(loginView=${loginView},data=${data})`);
         /**
          * A login view.
          * @protected
@@ -47,12 +49,14 @@ class LoginHandler {
          */
         this.loginView = loginView;
 
+		logger.debug(`constructor(loginView=${loginView},data=${data}): loginView → ${loginView}`);
         /**
          * Additional metadata.
          * @protected
          * @type {Object.<string, *>}
          */
         this.data = data;
+		logger.debug(`constructor(loginView=${loginView},data=${data}): this.loginView → ${this.loginView}`);
     }
 
     /**
@@ -63,6 +67,8 @@ class LoginHandler {
      * @return {Promise<Object.<string, string>>} Resolved with headers to be sent to the `App/user` endpoint.
      */
     process() {
+		logger.info('>>> Entering process()');
+		logger.info('<<< Exiting process()');
         return Promise.resolve({});
     }
 }

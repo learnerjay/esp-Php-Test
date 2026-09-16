@@ -32,6 +32,7 @@ import AttachmentInsertSourceFromHelper from 'helpers/misc/attachment-insert-fro
 import Utils from 'utils';
 import View from 'view';
 import Model from 'model';
+const logger = console;
 import {PreviewSize} from 'views/fields/file';
 
 export interface AttachmentMultipleParams extends BaseParams {
@@ -139,8 +140,10 @@ class AttachmentMultipleFieldView<
     private $attachments: JQuery
 
     protected data(): Record<string, any> {
+		logger.info('>>> Entering data()');
         const ids = this.model.get(this.idsName);
 
+		logger.debug(`data(): ids → ${ids}`);
         const data = {
             ...super.data(),
             idValues: this.model.get(this.idsName),
@@ -161,6 +164,7 @@ class AttachmentMultipleFieldView<
     }
 
     protected setup() {
+		logger.info('>>> Entering setup()');
         this.addHandler('click', 'a.remove-attachment', (_e, target) => this.removeAttachmentHandler(target));
         this.addHandler('change', 'input.file', (_e, target) => this.changeFileHandler(target as HTMLInputElement));
         this.addActionHandler('insertFromSource', (_e, target) => this.insertFromSource(target.dataset.name as string));
@@ -169,29 +173,37 @@ class AttachmentMultipleFieldView<
 
         this.nameHashName = this.name + 'Names';
         this.typeHashName = this.name + 'Types';
+		logger.debug(`setup(): this.nameHashName → ${this.nameHashName}`);
         this.idsName = this.name + 'Ids';
         this.foreignScope = 'Attachment';
+		logger.debug(`setup(): this.typeHashName → ${this.typeHashName}`);
 
         this.previewSize = this.options.previewSize || this.params.previewSize || this.previewSize;
+		logger.debug(`setup(): this.idsName → ${this.idsName}`);
 
         this.previewTypeList = this.getMetadata().get(['app', 'image', 'previewFileTypeList']) || [];
+		logger.debug(`setup(): this.foreignScope → ${this.foreignScope}`);
         this.imageSizes = this.getMetadata().get(['app', 'image', 'sizes']) || {};
 
+		logger.debug(`setup(): this.previewSize → ${this.previewSize}`);
         this.nameHash = Utils.clone(this.model.get(this.nameHashName) ?? {});
 
         if ('showPreviews' in this.params) {
             this.showPreviews = this.params.showPreviews as boolean;
         }
 
+		logger.debug(`setup(): this.showPreviews → ${this.showPreviews}`);
         if ('accept' in this.params) {
             this.accept = this.params.accept as string[];
         }
 
+		logger.debug(`setup(): this.accept → ${this.accept}`);
         if (this.accept && this.accept.length) {
             this.acceptAttribute = this.accept.join(', ');
         }
 
         const sourceDefs = this.getMetadata().get(['clientDefs', 'Attachment', 'sourceDefs']) || {};
+		logger.debug(`setup(): sourceDefs → ${sourceDefs}`);
 
         this.sourceList = Espo.Utils.clone(this.params.sourceList || []);
 
@@ -217,6 +229,7 @@ class AttachmentMultipleFieldView<
 
                 if (defs.configCheck) {
                     const arr = defs.configCheck.split('.');
+					logger.debug(`setup(): arr → ${arr}`);
 
                     if (!this.getConfig().getByPath(arr)) {
                         return false;
@@ -238,10 +251,12 @@ class AttachmentMultipleFieldView<
             this.uploadedIdMap = {};
         });
 
+		logger.debug(`setup(): this.uploadedIdMap → ${this.uploadedIdMap}`);
         this.on('inline-edit-off', () => {
             this.isUploading = false;
         });
 
+		logger.debug(`setup(): this.isUploading → ${this.isUploading}`);
         if (this.recordHelper) {
             this.listenTo(this.recordHelper, `upload-files:${this.name}`, (files: File[]) => {
                 if (!this.isEditMode()) {
@@ -253,22 +268,29 @@ class AttachmentMultipleFieldView<
         }
 
         this.uploadedIdMap = {};
+		logger.info('<<< Exiting setup()');
     }
 
     private keydownAttachFileLabelHandler(e: Event) {
+		logger.info(`>>> Entering keydownAttachFileLabelHandler(e=${e})`);
         const key = Espo.Utils.getKeyFromKeyEvent(e as KeyboardEvent);
 
+		logger.warn(`keydownAttachFileLabelHandler(e=${e}): key → ${key}`);
         if (key === 'Enter') {
             const element = this.$el.find('input.file').get(0) as HTMLInputElement;
+			logger.debug(`keydownAttachFileLabelHandler(e=${e}): element → ${element}`);
 
             element.click();
+			logger.info(`<<< Exiting keydownAttachFileLabelHandler(e=${e})`);
         }
     }
 
     private showImagePreviewHandler(e: MouseEvent, target: HTMLElement) {
+		logger.info(`>>> Entering showImagePreviewHandler(e=${e},target=${target})`);
         e.preventDefault();
 
         const id = target.dataset.id as string;
+		logger.debug(`showImagePreviewHandler(e=${e},target=${target}): id → ${id}`);
 
         const attachmentIdList: string[] = this.model.get(this.idsName) || [];
         const typeHash = this.model.get(this.typeHashName) || {};
@@ -300,24 +322,30 @@ class AttachmentMultipleFieldView<
         }).then(view => {
             view.render();
         });
+		logger.info(`<<< Exiting showImagePreviewHandler(e=${e},target=${target})`);
     }
 
     private changeFileHandler(input: HTMLInputElement) {
+		logger.info(`>>> Entering changeFileHandler(input=${input})`);
         const files = input.files as FileList;
 
         this.uploadFiles(files);
 
         input.value = '';
+		logger.debug(`changeFileHandler(input=${input}): input.value → ${input.value}`);
 
         // Note: Event listeners are not cloned.
         const newInput = input.cloneNode(true);
         input.replaceWith(newInput);
+		logger.debug(`changeFileHandler(input=${input}): newInput → ${newInput}`);
     }
 
     private removeAttachmentHandler(target: HTMLElement) {
+		logger.info(`>>> Entering removeAttachmentHandler(target=${target})`);
         const div = target.parentElement;
 
         const id = div?.dataset.id as string | undefined;
+		logger.debug(`removeAttachmentHandler(target=${target}): id → ${id}`);
 
         if (id) {
             this.deleteAttachment(id);
@@ -326,43 +354,58 @@ class AttachmentMultipleFieldView<
         div?.parentElement?.remove();
 
         const input = this.element.querySelector<HTMLInputElement>('input.file');
+		logger.debug(`removeAttachmentHandler(target=${target}): input → ${input}`);
+		logger.debug(`removeAttachmentHandler(target=${target}): input.value → ${input.value}`);
 
         if (input) {
             input.value = '';
         }
 
         setTimeout(() => this.focusOnUploadButton(), 10);
+		logger.info(`<<< Exiting removeAttachmentHandler(target=${target})`);
     }
 
     protected setupSearch() {
+		logger.info('>>> Entering setupSearch()');
         this.addHandler('change', 'select.search-type', (_e, target) => {
             this.handleSearchType((target as HTMLSelectElement).value);
 
             this.trigger('change');
         });
+		logger.info('<<< Exiting setupSearch()');
     }
 
     protected focusOnInlineEdit() {
+		logger.info('>>> Entering focusOnInlineEdit()');
         this.focusOnUploadButton();
+		logger.info('<<< Exiting focusOnInlineEdit()');
     }
 
     protected focusOnUploadButton() {
+		logger.info('>>> Entering focusOnUploadButton()');
         this.$el.find('.attach-file-label').focus();
+		logger.info('<<< Exiting focusOnUploadButton()');
     }
 
     protected empty() {
+		logger.info('>>> Entering empty()');
         this.clearIds();
 
         this.$attachments.empty();
+		logger.info('<<< Exiting empty()');
     }
 
     private handleResize() {
+		logger.info('>>> Entering handleResize()');
         const width = this.$el.width();
 
+		logger.debug(`handleResize(): width → ${width}`);
         this.$el.find('img.image-preview').css('maxWidth', width + 'px');
+		logger.info('<<< Exiting handleResize()');
     }
 
     protected deleteAttachment(id: string) {
+		logger.info(`>>> Entering deleteAttachment(id=${id})`);
         this.removeId(id);
 
         if (this.model.isNew()) {
@@ -370,12 +413,15 @@ class AttachmentMultipleFieldView<
                 attachment.id = id;
                 attachment.destroy();
             });
+			logger.info(`<<< Exiting deleteAttachment(id=${id})`);
         }
     }
 
     protected getImageUrl(id: string, size?: PreviewSize): string {
+		logger.info(`>>> Entering getImageUrl(id=${id},size=${size})`);
         let url = `${this.getBasePath()}?entryPoint=image&id=${id}`;
 
+		logger.debug(`getImageUrl(id=${id},size=${size}): url → ${url}`);
         if (size) {
             url += '&size=' + size;
         }
@@ -384,22 +430,28 @@ class AttachmentMultipleFieldView<
             url += '&portalId=' + this.getUser().get('portalId');
         }
 
+		logger.info(`<<< Exiting getImageUrl(id=${id},size=${size})`);
         return url;
     }
 
     protected getDownloadUrl(id: string): string {
+		logger.info(`>>> Entering getDownloadUrl(id=${id})`);
         let url = `${this.getBasePath()}?entryPoint=download&id=${id}`;
 
+		logger.debug(`getDownloadUrl(id=${id}): url → ${url}`);
         if (this.getUser().get('portalId')) {
             url += '&portalId=' + this.getUser().get('portalId');
         }
 
+		logger.info(`<<< Exiting getDownloadUrl(id=${id})`);
         return url;
     }
 
     protected removeId(id: string) {
+		logger.info(`>>> Entering removeId(id=${id})`);
         const arr = Utils.clone(this.model.get(this.idsName) ?? []);
         const i = arr.indexOf(id);
+		logger.debug(`removeId(id=${id}): arr → ${arr}`);
 
         arr.splice(i, 1);
 
@@ -414,19 +466,24 @@ class AttachmentMultipleFieldView<
         delete typeHash[id];
 
         this.model.set(this.typeHashName, typeHash);
+		logger.info(`<<< Exiting removeId(id=${id})`);
     }
 
     protected clearIds(silent?: boolean) {
+		logger.info(`>>> Entering clearIds(silent=${silent})`);
         silent = silent || false;
 
         this.model.set(this.idsName, [], {silent: silent});
         this.model.set(this.nameHashName, {}, {silent: silent});
         this.model.set(this.typeHashName, {}, {silent: silent})
+		logger.info(`<<< Exiting clearIds(silent=${silent})`);
     }
 
     protected pushAttachment(attachment: Model, ui?: boolean) {
+		logger.info(`>>> Entering pushAttachment(attachment=${attachment},ui=${ui})`);
         const arr = Utils.clone(this.model.get(this.idsName) ?? []);
 
+		logger.debug(`pushAttachment(attachment=${attachment},ui=${ui}): arr → ${arr}`);
         arr.push(attachment.id as string);
 
         this.model.set(this.idsName, arr, {ui: ui});
@@ -444,16 +501,20 @@ class AttachmentMultipleFieldView<
         this.model.set(this.nameHashName, nameHash, {ui: ui});
 
         this.uploadedIdMap[attachment.id as string] = true;
+		logger.info(`<<< Exiting pushAttachment(attachment=${attachment},ui=${ui})`);
     }
 
     protected getEditPreview(name: string, type: string, id: string): string | null {
+		logger.info(`>>> Entering getEditPreview(name=${name},type=${type},id=${id})`);
         if (!this.previewTypeList.includes(type)) {
             return null;
         }
 
         const size = (id in this.uploadedIdMap) ? undefined : 'small';
 
+		logger.debug(`getEditPreview(name=${name},type=${type},id=${id}): size → ${size}`);
         // noinspection HtmlRequiredAltAttribute,RequiredAttributes
+		logger.info(`<<< Exiting getEditPreview(name=${name},type=${type},id=${id})`);
         return $('<img>')
             .attr('src', this.getImageUrl(id, size))
             .attr('title', name)
@@ -468,6 +529,7 @@ class AttachmentMultipleFieldView<
     }
 
     private getBoxPreviewHtml(name: string, type: string, id?: string | undefined): string {
+		logger.info(`>>> Entering getBoxPreviewHtml(name=${name},type=${type},id=${id})`);
         const $text = $('<span>').text(name);
 
         if (!id) {
@@ -476,6 +538,7 @@ class AttachmentMultipleFieldView<
 
         if (this.showPreviews) {
             const html = this.getEditPreview(name, type, id);
+			logger.debug(`getBoxPreviewHtml(name=${name},type=${type},id=${id}): html → ${html}`);
 
             if (html) {
                 return html;
@@ -484,6 +547,8 @@ class AttachmentMultipleFieldView<
 
         const url = this.getBasePath() + '?entryPoint=download&id=' + id;
 
+		logger.debug(`getBoxPreviewHtml(name=${name},type=${type},id=${id}): url → ${url}`);
+		logger.info(`<<< Exiting getBoxPreviewHtml(name=${name},type=${type},id=${id})`);
         return $('<a>')
             .attr('href', url)
             .attr('target', '_BLANK')
@@ -492,6 +557,7 @@ class AttachmentMultipleFieldView<
     }
 
     private addAttachmentBox(name: string, type: string, id?: string) {
+		logger.info(`>>> Entering addAttachmentBox(name=${name},type=${type},id=${id})`);
         const $attachments = this.$attachments;
 
         const $remove = $('<a>')
@@ -533,8 +599,10 @@ class AttachmentMultipleFieldView<
             $loading.html(this.translate('Ready'));
 
             const id = $att.attr('data-id') as string;
+			logger.debug(`addAttachmentBox(name=${name},type=${type},id=${id}): id → ${id}`);
 
             const previewHtml = this.getBoxPreviewHtml(name, type, id);
+			logger.debug(`addAttachmentBox(name=${name},type=${type},id=${id}): previewHtml → ${previewHtml}`);
 
             $att.find('.preview').html(previewHtml);
 
@@ -543,26 +611,34 @@ class AttachmentMultipleFieldView<
             }
         });
 
+		logger.info(`<<< Exiting addAttachmentBox(name=${name},type=${type},id=${id})`);
         return $att;
     }
 
     showValidationMessage(msg: string, selector: string, view?: View) {
+		logger.info(`>>> Entering showValidationMessage(msg=${msg},selector=${selector},view=${view})`);
         const $label = this.$el.find('label');
         const title = $label.attr('title');
+		logger.debug(`showValidationMessage(msg=${msg},selector=${selector},view=${view}): title → ${title}`);
 
         $label.attr('title', '');
 
         super.showValidationMessage(msg, selector, view);
 
         $label.attr('title', title);
+		logger.info(`<<< Exiting showValidationMessage(msg=${msg},selector=${selector},view=${view})`);
     }
 
     protected getMaxFileSize(): number {
+		logger.info('>>> Entering getMaxFileSize()');
         let maxFileSize = this.params.maxFileSize || 0;
 
         const noChunk = !this.getConfig().get('attachmentUploadChunkSize');
+		logger.debug(`getMaxFileSize(): noChunk → ${noChunk}`);
         const attachmentUploadMaxSize = this.getConfig().get('attachmentUploadMaxSize') || 0;
+		logger.debug(`getMaxFileSize(): attachmentUploadMaxSize → ${attachmentUploadMaxSize}`);
         const appMaxUploadSize = this.getHelper().getAppParam('maxUploadSize') || 0;
+		logger.debug(`getMaxFileSize(): appMaxUploadSize → ${appMaxUploadSize}`);
 
         if (!maxFileSize || maxFileSize > attachmentUploadMaxSize) {
             maxFileSize = attachmentUploadMaxSize;
@@ -572,6 +648,8 @@ class AttachmentMultipleFieldView<
             maxFileSize = appMaxUploadSize;
         }
 
+		logger.debug(`getMaxFileSize(): maxFileSize → ${maxFileSize}`);
+		logger.info('<<< Exiting getMaxFileSize()');
         return maxFileSize;
     }
 
@@ -579,12 +657,15 @@ class AttachmentMultipleFieldView<
      * Upload files.
      */
     uploadFiles(files: File[] | FileList) {
+		logger.info(`>>> Entering uploadFiles(files=${files})`);
         let uploadedCount = 0;
         let totalCount = 0;
 
         let exceedsMaxFileSize = false;
+		logger.debug(`uploadFiles(files=${files}): exceedsMaxFileSize → ${exceedsMaxFileSize}`);
 
         const maxFileSize = this.getMaxFileSize();
+		logger.debug(`uploadFiles(files=${files}): maxFileSize → ${maxFileSize}`);
 
         if (maxFileSize) {
             for (let i = 0; i < files.length; i++) {
@@ -616,11 +697,13 @@ class AttachmentMultipleFieldView<
 
         this.isUploading = true;
 
+		logger.debug(`uploadFiles(files=${files}): this.isUploading → ${this.isUploading}`);
         this.getModelFactory().create('Attachment').then(model => {
             const canceledList: string[] = [];
             const uploadedList: Model[] = [];
 
             const uploadHelper = new FileUpload();
+			logger.debug(`uploadFiles(files=${files}): uploadHelper → ${uploadHelper}`);
 
             fileList.forEach(file => {
                 const $attachmentBox = this.addAttachmentBox(file.name, file.type);
@@ -697,6 +780,7 @@ class AttachmentMultipleFieldView<
                     })
                     .catch(() => {
                         if (mediator.isCanceled) {
+							logger.error(`Exception in uploadFiles(files=${files}): (no error binding)`);
                             return;
                         }
 
@@ -716,11 +800,13 @@ class AttachmentMultipleFieldView<
                     });
             });
         });
+		logger.info(`<<< Exiting uploadFiles(files=${files})`);
     }
 
     protected afterAttachmentsUploaded() {}
 
     protected afterRender() {
+		logger.info('>>> Entering afterRender()');
         if (this.mode === this.MODE_EDIT) {
             this.$attachments = this.$el.find('div.attachments');
 
@@ -732,6 +818,7 @@ class AttachmentMultipleFieldView<
             ids.forEach(id => {
                 if (nameHash) {
                     const name = nameHash[id];
+					logger.debug(`afterRender(): name → ${name}`);
                     const type = typeHash[id] || null;
 
                     this.addAttachmentBox(name, type, id);
@@ -763,6 +850,7 @@ class AttachmentMultipleFieldView<
 
         if (this.mode === this.MODE_SEARCH) {
             const type = this.$el.find('select.search-type').val();
+			logger.debug(`afterRender(): type → ${type}`);
 
             this.handleSearchType(type);
         }
@@ -772,22 +860,27 @@ class AttachmentMultipleFieldView<
                 this.handleResize();
                 this.resizeIsBeingListened = true;
 
+				logger.debug(`afterRender(): this.resizeIsBeingListened → ${this.resizeIsBeingListened}`);
                 $(window).on('resize.' + this.cid, () => {
                     this.handleResize();
                 });
+				logger.info('<<< Exiting afterRender()');
             }
         }
     }
 
     protected isTypeIsImage(type: string): boolean {
+		logger.info(`>>> Entering isTypeIsImage(type=${type})`);
         if (this.previewTypeList.includes(type)) {
             return true;
         }
 
+		logger.info(`<<< Exiting isTypeIsImage(type=${type})`);
         return false;
     }
 
     protected getDetailPreview(name: string, type: string, id: string): string {
+		logger.info(`>>> Entering getDetailPreview(name=${name},type=${type},id=${id})`);
         if (!this.isTypeIsImage(type)) {
             return $('<span>')
                 .text(name)
@@ -796,6 +889,7 @@ class AttachmentMultipleFieldView<
         }
 
         // noinspection HtmlRequiredAltAttribute,RequiredAttributes
+		logger.info(`<<< Exiting getDetailPreview(name=${name},type=${type},id=${id})`);
         return $('<a>')
             .attr('data-action', 'showImagePreview')
             .attr('data-id', id)
@@ -816,6 +910,7 @@ class AttachmentMultipleFieldView<
     }
 
     protected getValueForDisplay(): any {
+		logger.info('>>> Entering getValueForDisplay()');
         if (this.isDetailMode() || this.isListMode()) {
             const nameHash = this.nameHash;
             const typeHash = this.model.get(this.typeHashName) || {};
@@ -836,6 +931,7 @@ class AttachmentMultipleFieldView<
                         this.isListMode() && this.showPreviewsInListMode
                     )
                 ) {
+					logger.debug(`getValueForDisplay(): name → ${name}`);
                     previews.push(
                         $('<div>')
                             .addClass('attachment-preview')
@@ -882,52 +978,62 @@ class AttachmentMultipleFieldView<
                 )
                 .append(names);
 
+			logger.info('<<< Exiting getValueForDisplay()');
             return $container.get(0)?.innerHTML as string;
         }
     }
 
     private insertFromSource(source: string) {
+		logger.info(`>>> Entering insertFromSource(source=${source})`);
         const helper = new AttachmentInsertSourceFromHelper(this);
 
         helper.insert({
             source: source,
             onInsert: models => {
                 models.forEach(model => this.pushAttachment(model));
+				logger.info(`<<< Exiting insertFromSource(source=${source})`);
             },
         });
     }
 
     validateRequired() {
+		logger.info('>>> Entering validateRequired()');
         if (this.isRequired()) {
             if ((this.model.get(this.idsName) || []).length === 0) {
                 const msg = this.translate('fieldIsRequired', 'messages')
                     .replace('{field}', this.getLabelText());
 
+				logger.debug(`validateRequired(): msg → ${msg}`);
                 this.showValidationMessage(msg, 'label');
 
                 return true;
             }
         }
 
+		logger.info('<<< Exiting validateRequired()');
         return false;
     }
 
     // noinspection JSUnusedGlobalSymbols
     protected validateReady() {
+		logger.info('>>> Entering validateReady()');
         if (this.isUploading) {
             const msg = this.translate('fieldIsUploading', 'messages')
                 .replace('{field}', this.getLabelText());
 
+			logger.debug(`validateReady(): msg → ${msg}`);
             this.showValidationMessage(msg, 'label');
 
             return true;
         }
 
+		logger.info('<<< Exiting validateReady()');
         return false;
     }
 
     // noinspection JSUnusedGlobalSymbols
     protected validateMaxCount() {
+		logger.info('>>> Entering validateMaxCount()');
         const maxCount = this.params.maxCount;
 
         if (!maxCount) {
@@ -935,6 +1041,7 @@ class AttachmentMultipleFieldView<
         }
 
         const idList = this.model.get(this.idsName) || [];
+		logger.debug(`validateMaxCount(): idList → ${idList}`);
 
         if (idList.length === 0) {
             return false;
@@ -948,30 +1055,40 @@ class AttachmentMultipleFieldView<
             .replace('{field}', this.getLabelText())
             .replace('{maxCount}', maxCount.toString());
 
+		logger.debug(`validateMaxCount(): msg → ${msg}`);
         this.showValidationMessage(msg, 'label');
 
+		logger.info('<<< Exiting validateMaxCount()');
         return true;
     }
 
     fetch(): Record<string, unknown> {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_956 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_956} ms`);
         const data = {} as any;
 
         data[this.idsName] = this.model.get(this.idsName) || [];
 
+		logger.info('<<< Exiting fetch()');
         return data;
     }
 
     // noinspection JSUnusedLocalSymbols
     protected handleSearchType(type: string) {
+		logger.info(`>>> Entering handleSearchType(type=${type})`);
         // noinspection BadExpressionStatementJS
         type;
 
         this.$el.find('div.link-group-container').addClass('hidden');
+		logger.info(`<<< Exiting handleSearchType(type=${type})`);
     }
 
     fetchSearch(): Record<any, unknown> | null {
+		logger.info('>>> Entering fetchSearch()');
         const type = this.$el.find('select.search-type').val();
 
+		logger.debug(`fetchSearch(): type → ${type}`);
         if (type === 'isEmpty') {
             return {
                 type: 'isNotLinked',
@@ -990,6 +1107,7 @@ class AttachmentMultipleFieldView<
             };
         }
 
+		logger.info('<<< Exiting fetchSearch()');
         return null;
     }
 }

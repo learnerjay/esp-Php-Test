@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -36,6 +37,7 @@ export default class extends ModalView {
     backdrop = true
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.buttonList = [
@@ -45,6 +47,7 @@ export default class extends ModalView {
             },
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.headerText = this.getLanguage().translate('Personal Data');
         this.headerText += ': ' + this.model.get('name');
 
@@ -60,6 +63,7 @@ export default class extends ModalView {
 
         this.fieldList = [];
 
+		logger.debug(`setup(): this.fieldList → ${this.fieldList}`);
         this.scope = this.model.entityType;
 
         this.createView('record', 'views/personal-data/record/record', {
@@ -67,6 +71,7 @@ export default class extends ModalView {
             model: this.model,
         }, (view) => {
             this.listenTo(view, 'check', (fieldList) => {
+				logger.debug(`setup(): this.scope → ${this.scope}`);
                 this.fieldList = fieldList;
 
                 if (fieldList.length) {
@@ -78,11 +83,13 @@ export default class extends ModalView {
 
             if (!view.fieldList.length) {
                 this.disableButton('export');
+				logger.info('<<< Exiting setup()');
             }
         });
     }
 
     actionErase() {
+		logger.info('>>> Entering actionErase()');
         this.confirm({
             message: this.translate('erasePersonalDataConfirmation', 'messages'),
             confirmText: this.translate('Erase')

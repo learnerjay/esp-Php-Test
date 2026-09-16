@@ -27,12 +27,14 @@
  ************************************************************************/
 
 import EmailAddressFieldView from 'views/fields/email-address';
+const logger = console;
 
 class SettingsOutboundEmailFromAddressFieldView extends EmailAddressFieldView {
 
     useAutocompleteUrl = true
 
     getAutocompleteUrl(q) {
+		logger.info(`>>> Entering getAutocompleteUrl(q=${q})`);
         return 'InboundEmail?searchParams=' + JSON.stringify({
             select: ['emailAddress'],
             maxSize: 7,
@@ -51,12 +53,15 @@ class SettingsOutboundEmailFromAddressFieldView extends EmailAddressFieldView {
     }
 
     transformAutocompleteResult(list) {
+		logger.info(`>>> Entering transformAutocompleteResult(list=${list})`);
         const result = super.transformAutocompleteResult(list);
 
+		logger.debug(`transformAutocompleteResult(list=${list}): result → ${result}`);
         result.forEach(item => {
             item.value = item.attributes.emailAddress;
         });
 
+		logger.info(`<<< Exiting transformAutocompleteResult(list=${list})`);
         return result;
     }
 }

@@ -29,6 +29,7 @@
 import ModalView from 'views/modal';
 import Model from 'model';
 import EditForModalRecordView from 'views/record/edit-for-modal';
+const logger = console;
 
 class BaseDashletOptionsModalView extends ModalView {
 
@@ -76,14 +77,17 @@ class BaseDashletOptionsModalView extends ModalView {
         },
         /** @this BaseDashletOptionsModalView */
         'Escape': function (e) {
+			logger.info(`>>> Entering Escape(e=${e})`);
             if (this.saveDisabled) {
                 return;
             }
 
+			const _start_Escape_78 = Date.now();
             e.stopPropagation();
             e.preventDefault();
 
             const focusedFieldView = this.getRecordView().getFocusedFieldView();
+			logger.debug(`Escape(e=${e}): focusedFieldView → ${focusedFieldView}`);
 
             if (focusedFieldView) {
                 this.model.set(focusedFieldView.fetch(), {skipReRender: true});
@@ -93,20 +97,25 @@ class BaseDashletOptionsModalView extends ModalView {
                 this.confirm(this.translate('confirmLeaveOutMessage', 'messages'))
                     .then(() => this.actionClose());
 
+				logger.debug(`Escape(e=${e}): API call took ${Date.now() - _start_Escape_78} ms`);
                 return;
             }
 
             this.actionClose();
+			logger.info(`<<< Exiting Escape(e=${e})`);
         },
     }
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             options: this.optionsData,
         };
     }
 
     getDetailLayout() {
+		logger.info('>>> Entering getDetailLayout()');
         let layout = this.getMetadata().get(['dashlets', this.name, 'options', 'layout']);
 
         if (layout) {
@@ -130,24 +139,33 @@ class BaseDashletOptionsModalView extends ModalView {
             i++;
         }
 
+		logger.info('<<< Exiting getDetailLayout()');
         return layout;
     }
 
     init() {
+		logger.info('>>> Entering init()');
         super.init();
 
         this.fields = Espo.Utils.cloneDeep(this.options.fields);
         this.fieldList = Object.keys(this.fields);
         this.optionsData = this.options.optionsData;
         this.name = this.options.name;
+		logger.debug(`init(): this.name → ${this.name}`);
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.id = 'dashlet-options';
 
         const model = this.model = new Model();
 
+		logger.debug(`setup(): this.id → ${this.id}`);
+		logger.debug(`setup(): model → ${model}`);
+		logger.debug(`setup(): model.dashletName → ${model.dashletName}`);
+		logger.debug(`setup(): model.userId → ${model.userId}`);
         model.name = 'DashletOptions';
+		logger.debug(`setup(): model.name → ${model.name}`);
         model.setDefs({fields: this.fields});
         model.set(this.optionsData);
 
@@ -156,11 +174,13 @@ class BaseDashletOptionsModalView extends ModalView {
             userId: this.options.userId,
         };
 
+		logger.debug(`setup(): this.dataObject → ${this.dataObject}`);
         model.dashletName = this.name;
         model.userId = this.options.userId;
 
         this.middlePanelDefs = {};
         this.middlePanelDefsList = [];
+		logger.debug(`setup(): this.middlePanelDefs → ${this.middlePanelDefs}`);
 
         this.setupBeforeFinal();
 
@@ -170,6 +190,7 @@ class BaseDashletOptionsModalView extends ModalView {
             dataObject: this.dataObject,
         });
 
+		logger.debug(`setup(): this.middlePanelDefsList → ${this.middlePanelDefsList}`);
         this.assignView('record', this.recordView, '.record');
 
         this.$header =
@@ -179,22 +200,27 @@ class BaseDashletOptionsModalView extends ModalView {
                     ' &middot; ',
                     $('<span>').text(this.getLanguage().translate(this.name, 'dashlets')),
                 );
+			logger.info('<<< Exiting setup()');
     }
 
     setupBeforeFinal() {}
 
     onBackdropClick() {
+		logger.info('>>> Entering onBackdropClick()');
         if (this.getRecordView().hasChanged()) {
             return;
         }
 
         this.close();
+		logger.info('<<< Exiting onBackdropClick()');
     }
 
     /**
      * @return {import('views/record/edit').default}
      */
     getRecordView() {
+		logger.info('>>> Entering getRecordView()');
+		logger.info('<<< Exiting getRecordView()');
         return this.recordView;
     }
 
@@ -202,38 +228,51 @@ class BaseDashletOptionsModalView extends ModalView {
      * @return {Object|null}
      */
     fetchAttributes() {
+		logger.info('>>> Entering fetchAttributes()');
         const attributes = this.getRecordView().fetch();
 
+		const _start_fetchAttributes_204 = Date.now();
+		logger.debug(`fetchAttributes(): attributes → ${attributes}`);
         if (this.getRecordView().validate()) {
             return null;
         }
 
+		logger.debug(`fetchAttributes(): API call took ${Date.now() - _start_fetchAttributes_204} ms`);
+		logger.info('<<< Exiting fetchAttributes()');
         return attributes;
     }
 
     actionSave() {
+		logger.info('>>> Entering actionSave()');
         const attributes = this.fetchAttributes();
 
+		logger.debug(`actionSave(): attributes → ${attributes}`);
         if (attributes == null) {
             return;
         }
 
         this.trigger('save', attributes);
+		logger.info('<<< Exiting actionSave()');
     }
 
     getFieldViews(withHidden) {
+		logger.info(`>>> Entering getFieldViews(withHidden=${withHidden})`);
         if (!this.hasView('record')) {
             return {};
         }
 
+		logger.info(`<<< Exiting getFieldViews(withHidden=${withHidden})`);
         return this.getRecordView().getFieldViews(withHidden);
     }
 
     getFieldView(name) {
+		logger.info(`>>> Entering getFieldView(name=${name})`);
+		logger.info(`<<< Exiting getFieldView(name=${name})`);
         return (this.getFieldViews(true) || {})[name] || null;
     }
 
     hideField(name, locked) {
+		logger.info(`>>> Entering hideField(name=${name},locked=${locked})`);
         if (!this.getRecordView()) {
             this.whenRendered().then(() => this.hideField(name), locked);
 
@@ -241,9 +280,11 @@ class BaseDashletOptionsModalView extends ModalView {
         }
 
         this.getRecordView().hideField(name, locked);
+		logger.info(`<<< Exiting hideField(name=${name},locked=${locked})`);
     }
 
     showField(name) {
+		logger.info(`>>> Entering showField(name=${name})`);
         if (!this.getRecordView()) {
             this.whenRendered().then(() => this.showField(name));
 
@@ -251,6 +292,7 @@ class BaseDashletOptionsModalView extends ModalView {
         }
 
         this.getRecordView().showField(name);
+		logger.info(`<<< Exiting showField(name=${name})`);
     }
 
     /**
@@ -258,6 +300,7 @@ class BaseDashletOptionsModalView extends ModalView {
      * @param {KeyboardEvent} e
      */
     handleShortcutKeyCtrlEnter(e) {
+		logger.info(`>>> Entering handleShortcutKeyCtrlEnter(e=${e})`);
         e.preventDefault();
         e.stopPropagation();
 
@@ -269,6 +312,7 @@ class BaseDashletOptionsModalView extends ModalView {
         }
 
         this.actionSave();
+		logger.info(`<<< Exiting handleShortcutKeyCtrlEnter(e=${e})`);
     }
 }
 

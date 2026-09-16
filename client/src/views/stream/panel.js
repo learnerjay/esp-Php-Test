@@ -31,6 +31,7 @@ import _ from 'underscore';
 import NotePostFieldView from 'views/note/fields/post';
 import ViewRecordHelper from 'view-record-helper';
 import TextFieldView from 'views/fields/text';
+const logger = console;
 
 class PanelStreamView extends RelationshipPanelView {
 
@@ -95,6 +96,7 @@ class PanelStreamView extends RelationshipPanelView {
     }
 
     data() {
+		logger.info('>>> Entering data()');
         const data = super.data();
 
         data.postDisabled = this.postDisabled;
@@ -102,16 +104,19 @@ class PanelStreamView extends RelationshipPanelView {
         data.allowInternalNotes = this.allowInternalNotes;
         data.hasPinned = this.hasPinned;
 
+		logger.info('<<< Exiting data()');
         return data;
     }
 
     controlPreviewButton() {
+		logger.info('>>> Entering controlPreviewButton()');
         this.$previewButton = this.$previewButton || this.$el.find('.stream-post-preview');
 
         if (this.postFieldView.getTextAreaElement().value === '') {
             this.$previewButton.addClass('hidden');
         } else {
             this.$previewButton.removeClass('hidden');
+			logger.info('<<< Exiting controlPreviewButton()');
         }
     }
 
@@ -120,6 +125,7 @@ class PanelStreamView extends RelationshipPanelView {
      * @param {boolean} [byFocus]
      */
     enablePostingMode(byFocus) {
+		logger.info(`>>> Entering enablePostingMode(byFocus=${byFocus})`);
         this.$el.find('.buttons-panel').removeClass('hide');
 
         if (!this.postingMode) {
@@ -163,6 +169,7 @@ class PanelStreamView extends RelationshipPanelView {
                         !this.getAttachmentsFieldView().isUploading
                     )
                 ) {
+					logger.debug(`enablePostingMode(byFocus=${byFocus}): attachmentsIds → ${attachmentsIds}`);
                     this.disablePostingMode();
                 }
             });
@@ -170,13 +177,17 @@ class PanelStreamView extends RelationshipPanelView {
 
         this.postingMode = true;
 
+		logger.debug(`enablePostingMode(byFocus=${byFocus}): this.postingMode → ${this.postingMode}`);
         this.controlPreviewButton();
+		logger.info(`<<< Exiting enablePostingMode(byFocus=${byFocus})`);
     }
 
     disablePostingMode() {
+		logger.info('>>> Entering disablePostingMode()');
         this.postingMode = false;
 
         this.setPostText(null);
+		logger.debug(`disablePostingMode(): this.postingMode → ${this.postingMode}`);
 
         if (this.getAttachmentsFieldView()) {
             this.getAttachmentsFieldView().empty();
@@ -187,26 +198,31 @@ class PanelStreamView extends RelationshipPanelView {
         $('body').off('click.stream-panel');
 
         this.postFieldView.getTextAreaElement().rows = 1;
+		logger.info('<<< Exiting disablePostingMode()');
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.events = {
             ...this.additionalEvents,
             ...this.events,
         };
 
+		logger.debug(`setup(): this.events → ${this.events}`);
         this.addHandler('click', 'button.post', () => this.post());
         this.addActionHandler('switchInternalMode', () => this.switchInternalMode());
         this.addActionHandler('preview', () => this.preview());
 
         this.entityType = this.model.entityType;
         this.filter = this.getStoredFilter();
+		logger.debug(`setup(): this.entityType → ${this.entityType}`);
 
         this.setupTitle();
 
         this.placeholderText = this.placeholderText || this.translate('writeYourCommentHere', 'messages');
         this.allowInternalNotes = false;
 
+		logger.debug(`setup(): this.allowInternalNotes → ${this.allowInternalNotes}`);
         if (!this.getUser().isPortal()) {
             this.allowInternalNotes = this.getMetadata().get(['streamDefs', this.entityType, 'allowInternalNotes']);
         }
@@ -215,12 +231,16 @@ class PanelStreamView extends RelationshipPanelView {
 
         this.isInternalNoteMode = false;
 
+		logger.debug(`setup(): this.isInternalNoteMode → ${this.isInternalNoteMode}`);
         this.storageTextKey = `stream-post-${this.model.entityType}-${this.model.id}`;
         this.storageAttachmentsKey = `stream-post-attachments-${this.model.entityType}-${this.model.id}`;
+		logger.debug(`setup(): this.storageTextKey → ${this.storageTextKey}`);
         this.storageIsInernalKey = `stream-post-is-internal-${this.model.entityType}-${this.model.id}`;
 
+		logger.debug(`setup(): this.storageAttachmentsKey → ${this.storageAttachmentsKey}`);
         this.on('remove', () => {
             this.storeControl();
+			logger.debug(`setup(): this.storageIsInernalKey → ${this.storageIsInernalKey}`);
 
             $(window).off('beforeunload.stream-'+ this.cid);
         });
@@ -235,12 +255,14 @@ class PanelStreamView extends RelationshipPanelView {
         this.formRecordHelper = new ViewRecordHelper();
 
         const storedAttachments = this.getSessionStorage().get(this.storageAttachmentsKey);
+		logger.debug(`setup(): storedAttachments → ${storedAttachments}`);
 
         this.setupActions();
 
         const promise = this.getModelFactory().create('Note', model => {
             this.seed = model;
 
+			logger.debug(`setup(): this.seed → ${this.seed}`);
             if (storedAttachments) {
                 this.hasStoredAttachments = true;
                 this.seed.set({
@@ -250,6 +272,7 @@ class PanelStreamView extends RelationshipPanelView {
                 });
             }
 
+			logger.debug(`setup(): this.hasStoredAttachments → ${this.hasStoredAttachments}`);
             if (this.allowInternalNotes) {
                 if (this.getMetadata().get(['entityDefs', 'Note', 'fields', 'isInternal', 'default'])) {
                     this.isInternalNoteMode = true;
@@ -293,6 +316,7 @@ class PanelStreamView extends RelationshipPanelView {
             });
         });
 
+		logger.debug(`setup(): promise → ${promise}`);
         this.wait(promise);
 
         if (!this.defs.hidden) {
@@ -308,21 +332,26 @@ class PanelStreamView extends RelationshipPanelView {
         this.on('remove', () => {
             if (this.isSubscribedToWebSocket) {
                 this.unsubscribeFromWebSocket();
+				logger.info('<<< Exiting setup()');
             }
         });
     }
 
     switchInternalMode() {
+		logger.info('>>> Entering switchInternalMode()');
         this.isInternalNoteMode = !this.isInternalNoteMode;
 
         if (this.internalModeButtonElement) {
+			logger.debug(`switchInternalMode(): this.isInternalNoteMode → ${this.isInternalNoteMode}`);
             this.isInternalNoteMode ?
                 this.internalModeButtonElement.classList.add('enabled') :
                 this.internalModeButtonElement.classList.remove('enabled');
+				logger.info('<<< Exiting switchInternalMode()');
         }
     }
 
     subscribeToWebSocket() {
+		logger.info('>>> Entering subscribeToWebSocket()');
         if (!this.webSocketManager.isEnabled()) {
             return;
         }
@@ -334,8 +363,10 @@ class PanelStreamView extends RelationshipPanelView {
         const topic = `streamUpdate.${this.model.entityType}.${this.model.id}`;
         this.streamUpdateWebSocketTopic = topic;
 
+		logger.debug(`subscribeToWebSocket(): this.streamUpdateWebSocketTopic → ${this.streamUpdateWebSocketTopic}`);
         this.isSubscribedToWebSocket = true;
 
+		logger.debug(`subscribeToWebSocket(): this.isSubscribedToWebSocket → ${this.isSubscribedToWebSocket}`);
         this.webSocketManager.subscribe(topic, (t, /** Record */data) => {
             if (data.createdById === this.getUser().id && this._justPosted) {
                 return;
@@ -343,12 +374,15 @@ class PanelStreamView extends RelationshipPanelView {
 
             if (data.noteId) {
                 const model = this.collection.get(data.noteId);
+				logger.debug(`subscribeToWebSocket(): model → ${model}`);
 
                 if (model) {
                     model.fetch()
                         .then(() => this.syncPinnedModel(model, true));
                 }
 
+				const _start_subscribeToWebSocket_325 = Date.now();
+				logger.debug(`subscribeToWebSocket(): API call took ${Date.now() - _start_subscribeToWebSocket_325} ms`);
                 if (!data.pin) {
                     return;
                 }
@@ -356,21 +390,28 @@ class PanelStreamView extends RelationshipPanelView {
 
             this.collection.fetchNew();
         });
+		logger.info('<<< Exiting subscribeToWebSocket()');
     }
 
     unsubscribeFromWebSocket() {
+		logger.info('>>> Entering unsubscribeFromWebSocket()');
         this.webSocketManager.unsubscribe(this.streamUpdateWebSocketTopic);
+		logger.info('<<< Exiting unsubscribeFromWebSocket()');
     }
 
     setupTitle() {
+		logger.info('>>> Entering setupTitle()');
         this.title = this.getHelper().escapeString(this.translate('Stream'));
 
         this.titleHtml = this.title
 
+		logger.debug(`setupTitle(): this.titleHtml → ${this.titleHtml}`);
         if (this.filter && this.filter !== 'all') {
             const filterPart = this.getHelper().escapeString(this.translate(this.filter, 'filters', 'Note'));
+			logger.debug(`setupTitle(): filterPart → ${filterPart}`);
 
             this.titleHtml += ' &middot; ' + filterPart;
+			logger.info('<<< Exiting setupTitle()');
         }
     }
 
@@ -378,6 +419,7 @@ class PanelStreamView extends RelationshipPanelView {
      * @private
      */
     storeControl() {
+		logger.info('>>> Entering storeControl()');
         let isNotEmpty = false;
 
         if (this.isRendered()) {
@@ -393,6 +435,7 @@ class PanelStreamView extends RelationshipPanelView {
         }
 
         const attachmentIdList = this.seed.get('attachmentsIds') || [];
+		logger.debug(`storeControl(): attachmentIdList → ${attachmentIdList}`);
 
         if (attachmentIdList.length) {
             this.getSessionStorage().set(this.storageAttachmentsKey, {
@@ -413,6 +456,7 @@ class PanelStreamView extends RelationshipPanelView {
             this.getSessionStorage().set(this.storageIsInernalKey, this.isInternalNoteMode);
         } else {
             this.getSessionStorage().clear(this.storageIsInernalKey);
+			logger.info('<<< Exiting storeControl()');
         }
     }
 
@@ -421,9 +465,12 @@ class PanelStreamView extends RelationshipPanelView {
      * @return {Promise}
      */
     createCollection() {
+		logger.info('>>> Entering createCollection()');
+		logger.info('<<< Exiting createCollection()');
         return this.getCollectionFactory().create('Note', collection => {
             this.collection = collection;
 
+			logger.debug(`createCollection(): this.collection → ${this.collection}`);
             collection.url = `${this.model.entityType}/${this.model.id}/stream`;
             collection.maxSize = this.getConfig().get('recordsPerPageSmall') || 5;
 
@@ -433,6 +480,7 @@ class PanelStreamView extends RelationshipPanelView {
 
     /** @private */
     initPostEvents(view) {
+		logger.info(`>>> Entering initPostEvents(view=${view})`);
         this.listenTo(this.formRecordHelper, 'upload-files:attachments', () => {
             if (!this.postingMode) {
                 this.enablePostingMode();
@@ -444,6 +492,7 @@ class PanelStreamView extends RelationshipPanelView {
 
             if (!this.postingMode) {
                 this.enablePostingMode();
+				logger.info(`<<< Exiting initPostEvents(view=${view})`);
             }
         });
     }
@@ -453,14 +502,17 @@ class PanelStreamView extends RelationshipPanelView {
      * @param {string|null} text
      */
     setPostText(text) {
+		logger.info(`>>> Entering setPostText(text=${text})`);
         this.seed.set('post', text, {silent: true});
         this.postFieldView.getTextAreaElement().value = text || '';
+		logger.info(`<<< Exiting setPostText(text=${text})`);
     }
 
     /**
      * @private
      */
     onSync() {
+		logger.info('>>> Entering onSync()');
         if (this.hasPinned) {
             this.pinnedCollection.add(this.collection.pinnedList);
 
@@ -536,18 +588,22 @@ class PanelStreamView extends RelationshipPanelView {
                 this.stopListening(this.model, 'all');
             });
         }, 500);
+		logger.info('<<< Exiting onSync()');
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.$attachments = this.$el.find('div.attachments');
         this.$postContainer = this.$el.find('.post-container');
         this.$postButton = this.$el.find('button.post');
 
         const storedText = this.getSessionStorage().get(this.storageTextKey);
+		logger.debug(`afterRender(): storedText → ${storedText}`);
 
         if (storedText && storedText.length) {
             this.hasStoredText = true;
 
+			logger.debug(`afterRender(): this.hasStoredText → ${this.hasStoredText}`);
             this.setPostText(storedText);
         }
 
@@ -565,6 +621,8 @@ class PanelStreamView extends RelationshipPanelView {
 
         if (!this.defs.hidden) {
             this.collection.fetch().then(() => this.onSync());
+			const _startApi_afterRender_541 = Date.now();
+			logger.debug(`afterRender(): API call took ${Date.now() - _startApi_afterRender_541} ms`);
         } else {
             this.once('show', () => {
                 this.collection.fetch().then(() => this.onSync());
@@ -574,7 +632,9 @@ class PanelStreamView extends RelationshipPanelView {
         const $a = this.$el.find('.buttons-panel a.stream-post-info');
 
         const text1 = this.translate('infoMention', 'messages', 'Stream');
+		logger.debug(`afterRender(): text1 → ${text1}`);
         const text2 = this.translate('infoSyntax', 'messages', 'Stream');
+		logger.debug(`afterRender(): text2 → ${text2}`);
 
         const syntaxItemList = [
             ['code', '`{text}`'],
@@ -590,7 +650,9 @@ class PanelStreamView extends RelationshipPanelView {
 
         syntaxItemList.forEach(item => {
             const text = this.translate(item[0], 'syntaxItems', 'Stream');
+			logger.debug(`afterRender(): text → ${text}`);
             const result = item[1].replace('{text}', text);
+			logger.debug(`afterRender(): result → ${result}`);
 
             messageItemList.push(result);
         });
@@ -616,6 +678,7 @@ class PanelStreamView extends RelationshipPanelView {
         }, view => {
             view.render();
         });
+		logger.info('<<< Exiting afterRender()');
     }
 
     /**
@@ -651,7 +714,9 @@ class PanelStreamView extends RelationshipPanelView {
      * @private
      */
     afterPost() {
+		logger.info('>>> Entering afterPost()');
         this.postFieldView.getTextAreaElement().rows = 1;
+		logger.info('<<< Exiting afterPost()');
     }
 
     /**
@@ -659,6 +724,8 @@ class PanelStreamView extends RelationshipPanelView {
      * @return {import('views/fields/attachment-multiple').default}
      */
     getAttachmentsFieldView() {
+		logger.info('>>> Entering getAttachmentsFieldView()');
+		logger.info('<<< Exiting getAttachmentsFieldView()');
         return this.getView('attachments');
     }
 
@@ -666,17 +733,22 @@ class PanelStreamView extends RelationshipPanelView {
      * @private
      */
     async post() {
+		logger.info('>>> Entering post()');
         this.postFieldView.fetchToModel();
 
         /** @type {string} */
         const message = this.seed.attributes.post || '';
+		logger.debug(`post(): message → ${message}`);
 
         const textAreaElement = this.postFieldView.getTextAreaElement();
+		logger.debug(`post(): textAreaElement → ${textAreaElement}`);
+		logger.debug(`post(): textAreaElement.disabled → ${textAreaElement.disabled}`);
 
         this.disablePostButton();
         textAreaElement.disabled = true;
 
         const model = await this.getModelFactory().create('Note');
+		logger.debug(`post(): model → ${model}`);
 
         if (this.getAttachmentsFieldView().validateReady()) {
             textAreaElement.disabled = false;
@@ -687,6 +759,7 @@ class PanelStreamView extends RelationshipPanelView {
 
         /** @type {string[]} */
         const attachmentIds = this.seed.get('attachmentsIds') || [];
+		logger.debug(`post(): attachmentIds → ${attachmentIds}`);
 
         if (message.trim() === '' && attachmentIds.length === 0) {
             Espo.Ui.error(this.translate('Post cannot be empty'))
@@ -708,12 +781,14 @@ class PanelStreamView extends RelationshipPanelView {
 
         this._justPosted = true;
         setTimeout(() => this._justPosted = false, 1000);
+		logger.debug(`post(): this._justPosted → ${this._justPosted}`);
 
         Espo.Ui.notifyWait();
 
         try {
             await model.save(null);
         } catch (e) {
+			logger.error('Exception in post():', e.message, e);
             this.postFieldView.getTextAreaElement().disabled = false;
             this.controlPostButtonAvailability();
 
@@ -737,6 +812,7 @@ class PanelStreamView extends RelationshipPanelView {
         this.getSessionStorage().clear(this.storageTextKey);
         this.getSessionStorage().clear(this.storageAttachmentsKey);
         this.getSessionStorage().clear(this.storageIsInernalKey);
+		logger.info('<<< Exiting post()');
     }
 
     /**
@@ -744,13 +820,16 @@ class PanelStreamView extends RelationshipPanelView {
      * @param {import('model').default} model
      */
     afterPostAndFetch(model) {
+		logger.info(`>>> Entering afterPostAndFetch(model=${model})`);
         const rowView = this.getListView().getView(model.id);
 
+		logger.debug(`afterPostAndFetch(model=${model}): rowView → ${rowView}`);
         if (!rowView) {
             return;
         }
 
         const postView = rowView.getView('post');
+		logger.debug(`afterPostAndFetch(model=${model}): postView → ${postView}`);
 
         if (!(postView instanceof TextFieldView)) {
             console.error('Post field not obtained.')
@@ -759,6 +838,7 @@ class PanelStreamView extends RelationshipPanelView {
         }
 
         postView.seeMore();
+		logger.info(`<<< Exiting afterPostAndFetch(model=${model})`);
     }
 
     /**
@@ -766,15 +846,20 @@ class PanelStreamView extends RelationshipPanelView {
      * @param {import('model').default} model
      */
     prepareNoteForPost(model) {
+		logger.info(`>>> Entering prepareNoteForPost(model=${model})`);
         model.set('parentId', this.model.id);
         model.set('parentType', this.model.entityType);
+		logger.info(`<<< Exiting prepareNoteForPost(model=${model})`);
     }
 
     getButtonList() {
+		logger.info('>>> Entering getButtonList()');
+		logger.info('<<< Exiting getButtonList()');
         return [];
     }
 
     setupActions() {
+		logger.info('>>> Entering setupActions()');
         this.actionList = [];
 
         this.actionList.push({
@@ -784,6 +869,7 @@ class PanelStreamView extends RelationshipPanelView {
             iconClass: 'far fa-comments',
         });
 
+		logger.debug(`setupActions(): this.actionList → ${this.actionList}`);
         if (this.model.entityType !== 'User') {
             this.actionList.push({
                 action: 'viewAttachmentList',
@@ -808,6 +894,7 @@ class PanelStreamView extends RelationshipPanelView {
 
             selected = item === 'all' ?
                 !this.filter :
+				logger.info('<<< Exiting setupActions()');
                 item === this.filter;
 
             this.actionList.push({
@@ -830,8 +917,10 @@ class PanelStreamView extends RelationshipPanelView {
     }
 
     actionViewPostList() {
+		logger.info('>>> Entering actionViewPostList()');
         const url = this.model.entityType + '/' + this.model.id + '/posts';
 
+		logger.debug(`actionViewPostList(): url → ${url}`);
         const data = {
             entityType: 'Note',
             viewOptions: {
@@ -844,15 +933,18 @@ class PanelStreamView extends RelationshipPanelView {
         };
 
         this.actionViewRelatedList(data);
+		logger.info('<<< Exiting actionViewPostList()');
     }
 
     /**
      * @private
      */
     actionViewAttachmentList() {
+		logger.info('>>> Entering actionViewAttachmentList()');
         const url = `${this.model.entityType}/${this.model.id}/streamAttachments`;
 
         const title = `${this.translate('Stream')} @right ${this.translate('Attachment', 'scopeNamesPlural')}`;
+		logger.debug(`actionViewAttachmentList(): title → ${title}`);
 
         const options = {
             model: this.model,
@@ -888,6 +980,7 @@ class PanelStreamView extends RelationshipPanelView {
     }
 
     actionViewUserActivity() {
+		logger.info('>>> Entering actionViewUserActivity()');
         const url = `User/${this.model.id}/stream/own`;
 
         const data = {
@@ -903,26 +996,35 @@ class PanelStreamView extends RelationshipPanelView {
         };
 
         this.actionViewRelatedList(data);
+		logger.info('<<< Exiting actionViewUserActivity()');
     }
 
     getStoredFilter() {
+		logger.info('>>> Entering getStoredFilter()');
+		logger.info('<<< Exiting getStoredFilter()');
         return this.getStorage().get('state', 'streamPanelFilter' + this.entityType) || null;
     }
 
     storeFilter(filter) {
+		logger.info(`>>> Entering storeFilter(filter=${filter})`);
         if (filter) {
             this.getStorage().set('state', 'streamPanelFilter' + this.entityType, filter);
         } else {
             this.getStorage().clear('state', 'streamPanelFilter' + this.entityType);
+			logger.info(`<<< Exiting storeFilter(filter=${filter})`);
         }
     }
 
     setFilter(filter) {
+		logger.info(`>>> Entering setFilter(filter=${filter})`);
         this.filter = filter;
         this.collection.data.filter = null;
 
+		logger.debug(`setFilter(filter=${filter}): this.filter → ${this.filter}`);
         if (filter) {
             this.collection.data.filter = filter;
+			logger.info(`<<< Exiting setFilter(filter=${filter})`);
+			logger.debug(`setFilter(filter=${filter}): filter → ${filter}`);
         }
     }
 
@@ -930,10 +1032,13 @@ class PanelStreamView extends RelationshipPanelView {
      * @return {import('views/stream/record/list').default}
      */
     getListView() {
+		logger.info('>>> Entering getListView()');
+		logger.info('<<< Exiting getListView()');
         return this.getView('list')
     }
 
     async actionRefresh() {
+		logger.info('>>> Entering actionRefresh()');
         if (!this.getListView()) {
             return;
         }
@@ -943,10 +1048,13 @@ class PanelStreamView extends RelationshipPanelView {
         await this.getListView().showNewRecords();
 
         Espo.Ui.notify();
+		logger.info('<<< Exiting actionRefresh()');
     }
 
     preview() {
+		logger.info('>>> Entering preview()');
         this.postFieldView.preview();
+		logger.info('<<< Exiting preview()');
     }
 
     /**
@@ -954,8 +1062,10 @@ class PanelStreamView extends RelationshipPanelView {
      * @param {string} [postEntered]
      */
     controlPostButtonAvailability(postEntered) {
+		logger.info(`>>> Entering controlPostButtonAvailability(postEntered=${postEntered})`);
         const attachmentsIdList = this.seed.get('attachmentsIds') || [];
         let post = this.seed.get('post');
+		logger.debug(`controlPostButtonAvailability(postEntered=${postEntered}): attachmentsIdList → ${attachmentsIdList}`);
 
         if (typeof postEntered !== 'undefined') {
             post = postEntered;
@@ -978,26 +1088,32 @@ class PanelStreamView extends RelationshipPanelView {
         }
 
         this.enablePostButton();
+		logger.info(`<<< Exiting controlPostButtonAvailability(postEntered=${postEntered})`);
     }
 
     /**
      * @private
      */
     disablePostButton() {
+		logger.info('>>> Entering disablePostButton()');
         this.$postButton.addClass('disabled').attr('disabled', 'disabled');
+		logger.info('<<< Exiting disablePostButton()');
     }
 
     /**
      * @private
      */
     enablePostButton() {
+		logger.info('>>> Entering enablePostButton()');
         this.$postButton.removeClass('disabled').removeAttr('disabled');
+		logger.info('<<< Exiting enablePostButton()');
     }
 
     /**
      * @private
      */
     setupPinned() {
+		logger.info('>>> Entering setupPinned()');
         if (!this.hasPinned) {
             return;
         }
@@ -1005,6 +1121,8 @@ class PanelStreamView extends RelationshipPanelView {
         const promise = this.getCollectionFactory().create('Note')
             .then(/** import('collections/note').default */collection => {
                 this.pinnedCollection = collection;
+				logger.debug(`setupPinned(): promise → ${promise}`);
+				logger.debug(`setupPinned(): this.pinnedCollection → ${this.pinnedCollection}`);
 
                 this.listenTo(this.collection, 'sync', () => {
                     if (!this.collection.pinnedList) {
@@ -1058,8 +1176,10 @@ class PanelStreamView extends RelationshipPanelView {
      * @param {string} quoted
      */
     quoteReply(quoted) {
+		logger.info(`>>> Entering quoteReply(quoted=${quoted})`);
         const quote = '> ' + quoted.split(/\r?\n|\r|\n/g).join('\n> ');
 
+		logger.debug(`quoteReply(quoted=${quoted}): quote → ${quote}`);
         let post = this.seed.attributes.post || '';
 
         if (post !== '') {
@@ -1077,10 +1197,12 @@ class PanelStreamView extends RelationshipPanelView {
 
         setTimeout(() => {
             const textArea = this.postFieldView.getTextAreaElement();
+			logger.debug(`quoteReply(quoted=${quoted}): textArea → ${textArea}`);
 
             textArea.focus();
             textArea.setSelectionRange(textArea.value.length, textArea.value.length);
         }, 1);
+		logger.info(`<<< Exiting quoteReply(quoted=${quoted})`);
     }
 }
 

@@ -27,16 +27,20 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class HomeView extends View {
 
     template = 'home'
 
     setup() {
+		logger.info('>>> Entering setup()');
         const viewName = this.getMetadata().get(['clientDefs', 'Home', 'view']) ||
             'views/dashboard';
 
+		logger.debug(`setup(): viewName → ${viewName}`);
         this.createView('content', viewName, {selector: '> .home-content'});
+		logger.info('<<< Exiting setup()');
     }
 }
 

@@ -27,15 +27,18 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 export default class extends VarcharFieldView {
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         const itemList = [];
 
         const scopeList = this.getMetadata().getScopeObjectList()
             .sort((v1, v2) => v1.localeCompare(v2));
 
+		logger.debug(`setupOptions(): scopeList → ${scopeList}`);
         scopeList.forEach(scope => {
             itemList.push(`${scope}.create`);
             itemList.push(`${scope}.update`);
@@ -43,5 +46,6 @@ export default class extends VarcharFieldView {
         });
 
         this.params.options = itemList;
+		logger.info('<<< Exiting setupOptions()');
     }
 }

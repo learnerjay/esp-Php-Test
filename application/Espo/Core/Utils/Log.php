@@ -58,12 +58,16 @@ class Log implements LoggerInterface
         ?DateTimeZone $timezone = null
     ) {
         $this->logger = new Logger($name, $handlers, $processors, $timezone);
+		$this->logger->info('>>> Entering __construct($name={arg0},$handlers={arg1},$processors={arg2},$timezone={arg3})', ['arg0' => $name, 'arg1' => $handlers, 'arg2' => $processors, 'arg3' => $timezone]);
+    $this->logger->info('<<< Exiting __construct($name={arg0},$handlers={arg1},$processors={arg2},$timezone={arg3})', ['arg0' => $name, 'arg1' => $handlers, 'arg2' => $processors, 'arg3' => $timezone]);
     }
 
     public function pushHandler(HandlerInterface $handler): self
     {
+		$this->logger->info('>>> Entering pushHandler($handler={arg0})', ['arg0' => $handler]);
         $this->logger->pushHandler($handler);
 
+		$this->logger->info('<<< Exiting pushHandler($handler={arg0})', ['arg0' => $handler]);
         return $this;
     }
 
@@ -73,7 +77,9 @@ class Log implements LoggerInterface
      */
     public function emergency(Stringable|string $message, array $context = []): void
     {
+		$this->logger->info('>>> Entering emergency($message={arg0},$context={arg1})', ['arg0' => $message, 'arg1' => $context]);
         $this->logger->emergency($message, $context);
+		$this->logger->info('<<< Exiting emergency($message={arg0},$context={arg1})', ['arg0' => $message, 'arg1' => $context]);
     }
 
     /**
@@ -82,7 +88,9 @@ class Log implements LoggerInterface
      */
     public function alert(Stringable|string $message, array $context = []): void
     {
+		$this->logger->info('>>> Entering alert($message={arg0},$context={arg1})', ['arg0' => $message, 'arg1' => $context]);
         $this->logger->alert($message, $context);
+		$this->logger->info('<<< Exiting alert($message={arg0},$context={arg1})', ['arg0' => $message, 'arg1' => $context]);
     }
 
     /**
@@ -91,7 +99,9 @@ class Log implements LoggerInterface
      */
     public function critical(Stringable|string $message, array $context = []): void
     {
+		$this->logger->info('>>> Entering critical($message={arg0},$context={arg1})', ['arg0' => $message, 'arg1' => $context]);
         $this->logger->critical($message, $context);
+		$this->logger->info('<<< Exiting critical($message={arg0},$context={arg1})', ['arg0' => $message, 'arg1' => $context]);
     }
 
     /**
@@ -100,7 +110,9 @@ class Log implements LoggerInterface
      */
     public function error(Stringable|string $message, array $context = []): void
     {
+		$this->logger->info('>>> Entering error($message={arg0},$context={arg1})', ['arg0' => $message, 'arg1' => $context]);
         $this->logger->error($message, $context);
+		$this->logger->info('<<< Exiting error($message={arg0},$context={arg1})', ['arg0' => $message, 'arg1' => $context]);
     }
 
     /**
@@ -109,7 +121,9 @@ class Log implements LoggerInterface
      */
     public function warning(Stringable|string $message, array $context = []): void
     {
+		$this->logger->info('>>> Entering warning($message={arg0},$context={arg1})', ['arg0' => $message, 'arg1' => $context]);
         $this->logger->warning($message, $context);
+		$this->logger->info('<<< Exiting warning($message={arg0},$context={arg1})', ['arg0' => $message, 'arg1' => $context]);
     }
 
     /**
@@ -118,7 +132,9 @@ class Log implements LoggerInterface
      */
     public function notice(Stringable|string $message, array $context = []): void
     {
+		$this->logger->info('>>> Entering notice($message={arg0},$context={arg1})', ['arg0' => $message, 'arg1' => $context]);
         $this->logger->notice($message, $context);
+		$this->logger->info('<<< Exiting notice($message={arg0},$context={arg1})', ['arg0' => $message, 'arg1' => $context]);
     }
 
     /**
@@ -127,7 +143,9 @@ class Log implements LoggerInterface
      */
     public function info(Stringable|string $message, array $context = []): void
     {
+		$this->logger->info('>>> Entering info($message={arg0},$context={arg1})', ['arg0' => $message, 'arg1' => $context]);
         $this->logger->info($message, $context);
+		$this->logger->info('<<< Exiting info($message={arg0},$context={arg1})', ['arg0' => $message, 'arg1' => $context]);
     }
 
     /**
@@ -136,7 +154,9 @@ class Log implements LoggerInterface
      */
     public function debug(Stringable|string $message, array $context = []): void
     {
+		$this->logger->info('>>> Entering debug($message={arg0},$context={arg1})', ['arg0' => $message, 'arg1' => $context]);
         $this->logger->debug($message, $context);
+		$this->logger->info('<<< Exiting debug($message={arg0},$context={arg1})', ['arg0' => $message, 'arg1' => $context]);
     }
 
     /**
@@ -146,6 +166,8 @@ class Log implements LoggerInterface
      */
     public function log($level, Stringable|string $message, array $context = []): void
     {
+		$this->logger->info('>>> Entering log($level={arg0},$message={arg1},$context={arg2})', ['arg0' => $level, 'arg1' => $message, 'arg2' => $context]);
         $this->logger->log($level, $message, $context);
+		$this->logger->info('<<< Exiting log($level={arg0},$message={arg1},$context={arg2})', ['arg0' => $level, 'arg1' => $message, 'arg2' => $context]);
     }
 }

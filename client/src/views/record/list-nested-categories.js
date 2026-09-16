@@ -30,6 +30,7 @@
 
 import View from 'view';
 import RecordModalHelper from 'helpers/record-modal';
+const logger = console;
 
 class ListNestedCategoriesRecordView extends View {
 
@@ -50,8 +51,10 @@ class ListNestedCategoriesRecordView extends View {
 
     constructor(options) {
         super(options);
+		logger.info(`>>> Entering constructor(options=${options})`);
 
         this.collection = options.collection;
+		logger.debug(`constructor(options=${options}): this.collection → ${this.collection}`);
     }
 
     /**
@@ -87,6 +90,7 @@ class ListNestedCategoriesRecordView extends View {
     showCreate
 
     data() {
+		logger.info('>>> Entering data()');
         const data = {};
 
         if (!this.isLoading) {
@@ -132,6 +136,7 @@ class ListNestedCategoriesRecordView extends View {
 
         if (this.options.primaryFilter) {
             const part = 'primaryFilter=' + this.getHelper().escapeString(this.options.primaryFilter);
+			logger.debug(`data(): part → ${part}`);
 
             if (categoryData.upperId) {
                 data.upperLink += '&' + part;
@@ -147,6 +152,7 @@ class ListNestedCategoriesRecordView extends View {
                 this.itemCollection.where.find(it => it.type === 'textFilter')
             );
 
+		logger.info('<<< Exiting data()');
         return data;
     }
 
@@ -161,6 +167,7 @@ class ListNestedCategoriesRecordView extends View {
      * }[]}
      */
     getDataList() {
+		logger.info('>>> Entering getDataList()');
         const list = [];
 
         this.collection.forEach(model => {
@@ -181,33 +188,43 @@ class ListNestedCategoriesRecordView extends View {
             list.push(o);
         });
 
+		logger.info('<<< Exiting getDataList()');
         return list;
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.isExpanded = this.options.isExpanded;
         this.subjectEntityType = this.options.subjectEntityType;
         this.hasNavigationPanel = this.options.hasNavigationPanel;
+		logger.debug(`setup(): this.isExpanded → ${this.isExpanded}`);
         this.itemCollection = this.options.itemCollection;
 
+		logger.debug(`setup(): this.subjectEntityType → ${this.subjectEntityType}`);
         this.categoryEntityType = this.collection.entityType;
 
+		logger.debug(`setup(): this.hasNavigationPanel → ${this.hasNavigationPanel}`);
         this.showCreate = this.getAcl().check(this.categoryEntityType, 'create');
 
+		logger.debug(`setup(): this.itemCollection → ${this.itemCollection}`);
         this.listenTo(this.collection, 'sync', () => this.reRender());
         this.listenTo(this.itemCollection, 'sync', () => this.reRender());
+		logger.debug(`setup(): this.categoryEntityType → ${this.categoryEntityType}`);
 
         this.addActionHandler('createCategory', event => this.handleCreateCategory(event));
+		logger.info('<<< Exiting setup()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionShowMore() {
+		logger.info('>>> Entering actionShowMore()');
         this.$el.find('.category-item.show-more').addClass('hidden');
 
         this.collection.fetch({
             remove: false,
             more: true,
         });
+		const _startApi_actionShowMore_204 = Date.now();
     }
 
     /**
@@ -215,6 +232,7 @@ class ListNestedCategoriesRecordView extends View {
      * @private
      */
     async handleCreateCategory(event) {
+		logger.info(`>>> Entering handleCreateCategory(event=${event})`);
         event.preventDefault();
 
         const categoryData = this.collection.categoryData || {};
@@ -228,10 +246,13 @@ class ListNestedCategoriesRecordView extends View {
             rootUrl: this.getRouter().getCurrentUrl(),
             afterSave: () => {
                 this.collection.fetch();
+				const _start_handleCreateCategory_217 = Date.now();
             },
         });
 
+		logger.debug(`handleCreateCategory(event=${event}): API call took ${Date.now() - _start_handleCreateCategory_217} ms`);
         await view.render();
+		logger.info(`<<< Exiting handleCreateCategory(event=${event})`);
     }
 }
 

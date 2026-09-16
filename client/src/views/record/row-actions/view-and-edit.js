@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import DefaultRowActionsView from 'views/record/row-actions/default';
+const logger = console;
 
 class ViewAndEditRowActionsView extends DefaultRowActionsView {
 
     getActionList() {
+		logger.info('>>> Entering getActionList()');
         let list = [{
             action: 'quickView',
             label: 'View',
@@ -59,6 +61,7 @@ class ViewAndEditRowActionsView extends DefaultRowActionsView {
 
         this.getAdditionalActionList().forEach(item => list.push(item));
 
+		logger.info('<<< Exiting getActionList()');
         return list;
     }
 }

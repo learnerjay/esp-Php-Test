@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -40,35 +41,44 @@ class ThemeManager {
      * @param {string|null} [name] A name. If not set, then will be obtained from config and preferences.
      */
     constructor(config, preferences, metadata, name) {
+		logger.info(`>>> Entering constructor(config=${config},preferences=${preferences},metadata=${metadata},name=${name})`);
         /**
          * @private
          * @type {module:models/settings}
          */
         this.config = config;
 
+		logger.info(`constructor(config=${config},preferences=${preferences},metadata=${metadata},name=${name}): config → ${config}`);
         /**
          * @private
          * @type {module:models/preferences}
          */
         this.preferences = preferences;
+		logger.debug(`constructor(config=${config},preferences=${preferences},metadata=${metadata},name=${name}): this.config → ${this.config}`);
+		logger.debug(`constructor(config=${config},preferences=${preferences},metadata=${metadata},name=${name}): preferences → ${preferences}`);
 
         /**
          * @private
          * @type {module:metadata}
          */
         this.metadata = metadata;
+		logger.debug(`constructor(config=${config},preferences=${preferences},metadata=${metadata},name=${name}): this.preferences → ${this.preferences}`);
+		logger.debug(`constructor(config=${config},preferences=${preferences},metadata=${metadata},name=${name}): metadata → ${metadata}`);
 
         /**
          * @private
          * @type {boolean}
          */
         this.useConfig = !name;
+		logger.debug(`constructor(config=${config},preferences=${preferences},metadata=${metadata},name=${name}): this.metadata → ${this.metadata}`);
+		logger.debug(`constructor(config=${config},preferences=${preferences},metadata=${metadata},name=${name}): this.useConfig → ${this.useConfig}`);
 
         /**
          * @private
          * @type {string|null}
          */
         this.name = name || null;
+		logger.debug(`constructor(config=${config},preferences=${preferences},metadata=${metadata},name=${name}): name → ${name}`);
     }
 
     /**
@@ -86,18 +96,21 @@ class ThemeManager {
      * @returns {string}
      */
     getName() {
+		logger.info('>>> Entering getName()');
         if (this.name) {
             return this.name;
         }
 
         if (!this.config.get('userThemesDisabled')) {
             const name = this.preferences.get('theme');
+			logger.debug(`getName(): name → ${name}`);
 
             if (name && name !== '') {
                 return name;
             }
         }
 
+		logger.info('<<< Exiting getName()');
         return this.config.get('theme');
     }
 
@@ -107,12 +120,15 @@ class ThemeManager {
      * @returns {string|null} Null if not applied.
      */
     getAppliedName() {
+		logger.info('>>> Entering getAppliedName()');
         const name = window.getComputedStyle(document.body).getPropertyValue('--theme-name');
 
+		logger.debug(`getAppliedName(): name → ${name}`);
         if (!name) {
             return null;
         }
 
+		logger.info('<<< Exiting getAppliedName()');
         return name.trim();
     }
 
@@ -122,12 +138,15 @@ class ThemeManager {
      * @returns {boolean}
      */
     isApplied() {
+		logger.info('>>> Entering isApplied()');
         const appliedName = this.getAppliedName();
 
+		logger.debug(`isApplied(): appliedName → ${appliedName}`);
         if (!appliedName) {
             return true;
         }
 
+		logger.info('<<< Exiting isApplied()');
         return this.getName() === appliedName;
     }
 
@@ -137,12 +156,15 @@ class ThemeManager {
      * @returns {string}
      */
     getStylesheet() {
+		logger.info('>>> Entering getStylesheet()');
         let link = this.getParam('stylesheet') || 'client/css/espo/espo.css';
 
+		logger.debug(`getStylesheet(): link → ${link}`);
         if (this.config.get('cacheTimestamp')) {
             link += '?r=' + this.config.get('cacheTimestamp').toString();
         }
 
+		logger.info('<<< Exiting getStylesheet()');
         return link;
     }
 
@@ -152,12 +174,15 @@ class ThemeManager {
      * @returns {string}
      */
     getIframeStylesheet() {
+		logger.info('>>> Entering getIframeStylesheet()');
         let link = this.getParam('stylesheetIframe') || 'client/css/espo/espo-iframe.css';
 
+		logger.debug(`getIframeStylesheet(): link → ${link}`);
         if (this.config.get('cacheTimestamp')) {
             link += '?r=' + this.config.get('cacheTimestamp').toString();
         }
 
+		logger.info('<<< Exiting getIframeStylesheet()');
         return link;
     }
 
@@ -167,12 +192,15 @@ class ThemeManager {
      * @returns {string}
      */
     getIframeFallbackStylesheet() {
+		logger.info('>>> Entering getIframeFallbackStylesheet()');
         let link = this.getParam('stylesheetIframeFallback') || 'client/css/espo/espo-iframe.css'
 
         if (this.config.get('cacheTimestamp')) {
+			logger.debug(`getIframeFallbackStylesheet(): link → ${link}`);
             link += '?r=' + this.config.get('cacheTimestamp').toString();
         }
 
+		logger.info('<<< Exiting getIframeFallbackStylesheet()');
         return link;
     }
 
@@ -182,8 +210,11 @@ class ThemeManager {
      * @returns {'ltr'|'rtl'}
      */
     getDirection() {
+		logger.info('>>> Entering getDirection()');
         const direction = this.getParam('direction');
 
+		logger.debug(`getDirection(): direction → ${direction}`);
+		logger.info('<<< Exiting getDirection()');
         return direction === 'rtl' ? 'rtl' : 'ltr';
     }
 
@@ -194,14 +225,17 @@ class ThemeManager {
      * @returns {*} Null if not set.
      */
     getParam(name) {
+		logger.info(`>>> Entering getParam(name=${name})`);
         if (name !== 'params' && name !== 'mappedParams') {
             const varValue = this.getVarParam(name);
+			logger.debug(`getParam(name=${name}): varValue → ${varValue}`);
 
             if (varValue !== null) {
                 return varValue;
             }
 
             const mappedValue = this.getMappedParam(name);
+			logger.debug(`getParam(name=${name}): mappedValue → ${mappedValue}`);
 
             if (mappedValue !== null) {
                 return mappedValue;
@@ -209,6 +243,7 @@ class ThemeManager {
         }
 
         let value = this.metadata.get(['themes', this.getName(), name]);
+		logger.debug(`getParam(name=${name}): value → ${value}`);
 
         if (value !== null) {
             return value;
@@ -220,6 +255,7 @@ class ThemeManager {
             return value;
         }
 
+		logger.info(`<<< Exiting getParam(name=${name})`);
         return this.defaultParams[name] || null;
     }
 
@@ -229,6 +265,7 @@ class ThemeManager {
      * @returns {*}
      */
     getVarParam(name) {
+		logger.info(`>>> Entering getVarParam(name=${name})`);
         const params = this.getParam('params') || {};
 
         if (!(name in params)) {
@@ -243,6 +280,7 @@ class ThemeManager {
             this.preferences.get('theme')
         ) {
             values = this.preferences.get('themeParams');
+			logger.debug(`getVarParam(name=${name}): values → ${values}`);
         }
 
         if (!values && this.useConfig) {
@@ -257,6 +295,7 @@ class ThemeManager {
             return params[name].default;
         }
 
+		logger.info(`<<< Exiting getVarParam(name=${name})`);
         return null;
     }
 
@@ -266,8 +305,10 @@ class ThemeManager {
      * @returns {*}
      */
     getMappedParam(name) {
+		logger.info(`>>> Entering getMappedParam(name=${name})`);
         const mappedParams = this.getParam('mappedParams') || {};
 
+		logger.debug(`getMappedParam(name=${name}): mappedParams → ${mappedParams}`);
         if (!(name in mappedParams)) {
             return null;
         }
@@ -277,10 +318,12 @@ class ThemeManager {
 
         if (mapped && valueMap) {
             const key = this.getParam(mapped);
+			logger.warn(`getMappedParam(name=${name}): key → ${key}`);
 
             return valueMap[key];
         }
 
+		logger.info(`<<< Exiting getMappedParam(name=${name})`);
         return null;
     }
 
@@ -289,6 +332,8 @@ class ThemeManager {
      * @returns {string}
      */
     getParentName() {
+		logger.info('>>> Entering getParentName()');
+		logger.info('<<< Exiting getParentName()');
         return this.metadata.get(['themes', this.getName(), 'parent']) || 'Espo';
     }
 
@@ -298,16 +343,19 @@ class ThemeManager {
      * @returns {boolean}
      */
     isUserTheme() {
+		logger.info('>>> Entering isUserTheme()');
         if (this.config.get('userThemesDisabled')) {
             return false;
         }
 
         const name = this.preferences.get('theme');
+		logger.debug(`isUserTheme(): name → ${name}`);
 
         if (!name || name === '') {
             return false;
         }
 
+		logger.info('<<< Exiting isUserTheme()');
         return name !== this.config.get('theme');
     }
 
@@ -319,9 +367,13 @@ class ThemeManager {
      * @internal Experimental.
      */
     getFontSizeFactor() {
+		logger.info('>>> Entering getFontSizeFactor()');
         const paramFontSize = this.getParam('fontSize') || 14;
         const fontSize = parseInt(getComputedStyle(document.body).fontSize);
+		logger.debug(`getFontSizeFactor(): paramFontSize → ${paramFontSize}`);
+		logger.debug(`getFontSizeFactor(): fontSize → ${fontSize}`);
 
+		logger.info('<<< Exiting getFontSizeFactor()');
         return Math.round(fontSize / paramFontSize * 10000) / 10000;
     }
 }

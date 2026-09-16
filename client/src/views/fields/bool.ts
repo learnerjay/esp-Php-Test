@@ -30,6 +30,7 @@
 
 import BaseFieldView from 'views/fields/base';
 import Select from 'ui/select';
+const logger = console;
 import {BaseOptions as BaseOptions} from 'views/fields/base';
 import {BaseParams as BaseParams} from 'views/fields/base';
 import {BaseViewSchema} from 'views/fields/base';
@@ -58,14 +59,17 @@ export default class BoolFieldView<
     initialSearchIsNotIdle = true
 
     data() {
+		logger.info('>>> Entering data()');
         const data = super.data();
 
         data.valueIsSet = this.model.has(this.name);
 
+		logger.info('<<< Exiting data()');
         return data;
     }
 
     protected afterRender() {
+		logger.info('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.mode === this.MODE_SEARCH && this.$element) {
@@ -74,10 +78,14 @@ export default class BoolFieldView<
             });
 
             Select.init(this.$element);
+			logger.info('<<< Exiting afterRender()');
         }
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_80 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_80} ms`);
         const element = this.mainInputElement as HTMLInputElement | null
 
         const value = element?.checked
@@ -86,12 +94,15 @@ export default class BoolFieldView<
 
         data[this.name] = value;
 
+		logger.info('<<< Exiting fetch()');
         return data;
     }
 
     fetchSearch() {
+		logger.info('>>> Entering fetchSearch()');
         const type = this.$element?.val();
 
+		logger.debug(`fetchSearch(): type → ${type}`);
         if (!type) {
             return null;
         }
@@ -115,6 +126,7 @@ export default class BoolFieldView<
             };
         }
 
+		logger.info('<<< Exiting fetchSearch()');
         return {
             type: type,
             data: {
@@ -124,6 +136,8 @@ export default class BoolFieldView<
     }
 
     protected getSearchType(): string {
+		logger.info('>>> Entering getSearchType()');
+		logger.info('<<< Exiting getSearchType()');
         return this.getSearchParamsData().type ?? this.searchParams?.type ?? 'isTrue';
     }
 }

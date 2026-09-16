@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -31,6 +32,7 @@ define('crm:views/lead/fields/created-contact', ['views/fields/link'], function 
     return Dep.extend({
 
         getSelectFilters: function () {
+			logger.info('>>> Entering getSelectFilters()');
             if (this.model.get('createdAccountId')) {
                 return {
                     'account': {
@@ -43,6 +45,7 @@ define('crm:views/lead/fields/created-contact', ['views/fields/link'], function 
                         }
                     }
                 };
+				logger.info('<<< Exiting getSelectFilters()');
             }
         },
     });

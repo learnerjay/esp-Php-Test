@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -34,29 +35,36 @@ define('crm:views/contact/fields/account-role', ['views/fields/varchar'], functi
         listTemplate: 'crm:contact/fields/account-role/detail',
 
         setup: function () {
+			logger.info('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
             this.listenTo(this.model, 'change:title', () => {
                 this.model.set('accountRole', this.model.get('title'));
             });
+			logger.info('<<< Exiting setup()');
         },
 
         getAttributeList: function () {
+			logger.info('>>> Entering getAttributeList()');
             var list = Dep.prototype.getAttributeList.call(this);
 
+			logger.debug(`getAttributeList(): list → ${list}`);
             list.push('title');
             list.push('accountIsInactive');
 
+			logger.info('<<< Exiting getAttributeList()');
             return list;
         },
 
         data: function () {
+			logger.info('>>> Entering data()');
             var data = Dep.prototype.data.call(this);
 
             if (this.model.has('accountIsInactive')) {
                 data.accountIsInactive = this.model.get('accountIsInactive');
             }
 
+			logger.info('<<< Exiting data()');
             return data;
         }
     });

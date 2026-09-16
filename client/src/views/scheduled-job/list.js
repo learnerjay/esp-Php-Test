@@ -27,12 +27,14 @@
  ************************************************************************/
 
 import ListView from 'views/list';
+const logger = console;
 
 export default class extends ListView {
 
     searchPanel = false
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.addMenuItem('buttons', {
@@ -44,9 +46,11 @@ export default class extends ListView {
             fullSelector: '#main > .search-container',
             template: 'scheduled-job/cronjob',
         });
+		logger.info('<<< Exiting setup()');
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         super.afterRender();
 
         Espo.Ajax
@@ -55,9 +59,12 @@ export default class extends ListView {
                 this.$el.find('.cronjob .message').html(data.message);
                 this.$el.find('.cronjob .command').html('<strong>' + data.command + '</strong>');
             });
+			logger.info('<<< Exiting afterRender()');
     }
 
     getHeader() {
+		logger.info('>>> Entering getHeader()');
+		logger.info('<<< Exiting getHeader()');
         return this.buildHeaderHtml([
             $('<a>')
                 .attr('href', '#Admin')

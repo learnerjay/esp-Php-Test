@@ -27,16 +27,19 @@
  ************************************************************************/
 
 import CreateRelated from 'handlers/create-related';
+const logger = console;
 
 class ContactsCreateHandler extends CreateRelated {
 
     getAttributes(model) {
+		logger.info(`>>> Entering getAttributes(model=${model})`);
         const attributes = {};
 
         if (model.get('accountId')) {
             attributes['accountsIds'] = [model.get('accountId')]
         }
 
+		logger.info(`<<< Exiting getAttributes(model=${model})`);
         return Promise.resolve(attributes);
     }
 }

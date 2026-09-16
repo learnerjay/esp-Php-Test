@@ -28,6 +28,7 @@
 
 import BaseFieldView from 'views/fields/base';
 import moment from 'moment';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends BaseFieldView {
@@ -41,6 +42,7 @@ export default class extends BaseFieldView {
     `
 
     data() {
+		logger.info('>>> Entering data()');
         let isOverdue = false;
 
         if (['Completed', 'Canceled'].indexOf(this.model.get('status')) === -1) {
@@ -58,10 +60,13 @@ export default class extends BaseFieldView {
                     }
                 } else {
                     const value = this.model.get('dateEndDate');
+					logger.debug(`data(): value → ${value}`);
 
                     if (value) {
                         const d = moment.utc(value + ' 23:59', this.getDateTime().internalDateTimeFormat);
+						logger.debug(`data(): d → ${d}`);
                         const now = this.getDateTime().getNowMoment();
+						logger.debug(`data(): now → ${now}`);
 
                         if (d.unix() < now.unix()) {
                             isOverdue = true;
@@ -71,22 +76,28 @@ export default class extends BaseFieldView {
             }
         }
 
+		logger.info('<<< Exiting data()');
         return {
             isOverdue: isOverdue,
         };
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.mode = 'detail';
+		logger.debug(`setup(): this.mode → ${this.mode}`);
     }
 
     isDate() {
+		logger.info('>>> Entering isDate()');
         const dateValue = this.model.get('dateEnd');
 
+		logger.debug(`isDate(): dateValue → ${dateValue}`);
         if (dateValue) {
             return true;
         }
 
+		logger.info('<<< Exiting isDate()');
         return false;
     }
 }

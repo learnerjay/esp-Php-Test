@@ -32,6 +32,7 @@ import type ListTreeRecordView from 'views/record/list-tree';
 import type ListNestedCategoriesRecordView from 'views/record/list-nested-categories';
 import Model from 'model';
 import Ui from 'ui';
+const logger = console;
 
 class ListWithCategories extends ListView {
 
@@ -79,16 +80,19 @@ class ListWithCategories extends ListView {
     private $listContainer: JQuery
 
     protected data() {
+		logger.info('>>> Entering data()');
         const data = {} as Record<string, any>;
 
         data.hasTree = (this.isExpanded || this.hasNavigationPanel) && !this.categoriesDisabled;
         data.hasNestedCategories = !this.categoriesDisabled;
         data.fallback = !data.hasTree && !data.hasNestedCategories;
 
+		logger.info('<<< Exiting data()');
         return data;
     }
 
     protected setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.addActionHandler('toggleExpandedFromNavigation', () => this.actionToggleExpandedFromNavigation());
@@ -96,10 +100,12 @@ class ListWithCategories extends ListView {
 
         this.defaultMaxSize = this.collection.maxSize;
 
+		logger.debug(`setup(): this.defaultMaxSize → ${this.defaultMaxSize}`);
         if (!this.categoryScope) {
             this.categoryScope = `${this.scope}Category`;
         }
 
+		logger.debug(`setup(): this.categoryScope → ${this.categoryScope}`);
         this.categoryField = this.getMetadata().get(`scopes.${this.categoryScope}.categoryField`) || this.categoryField;
 
         this.isCategoryMultiple = this.getMetadata()
@@ -113,13 +119,16 @@ class ListWithCategories extends ListView {
         const isExpandedByDefault = this.getMetadata()
             .get(['clientDefs', this.categoryScope, 'isExpandedByDefault']) || false;
 
+		logger.debug(`setup(): isExpandedByDefault → ${isExpandedByDefault}`);
         if (isExpandedByDefault) {
             this.isExpanded = true;
         }
 
+		logger.debug(`setup(): this.isExpanded → ${this.isExpanded}`);
         const isCollapsedByDefault = this.getMetadata()
             .get(['clientDefs', this.categoryScope, 'isCollapsedByDefault']) || false;
 
+		logger.debug(`setup(): isCollapsedByDefault → ${isCollapsedByDefault}`);
         if (isCollapsedByDefault) {
             this.isExpanded = false;
         }
@@ -134,8 +143,10 @@ class ListWithCategories extends ListView {
             this.hasExpandedToggler = false;
             this.hasNavigationPanel = false;
         } else if (!this.expandedTogglerDisabled) {
+			logger.debug(`setup(): this.hasExpandedToggler → ${this.hasExpandedToggler}`);
             if (!this.getUser().isPortal() && this.hasIsExpandedStoredValue()) {
                 this.isExpanded = this.getIsExpandedStoredValue();
+				logger.debug(`setup(): this.hasNavigationPanel → ${this.hasNavigationPanel}`);
             }
 
             if (this.getUser().isPortal()) {
@@ -158,6 +169,7 @@ class ListWithCategories extends ListView {
             this.currentCategoryId = params.categoryId;
         }
 
+		logger.debug(`setup(): this.currentCategoryId → ${this.currentCategoryId}`);
         this.applyCategoryToCollection();
 
         this.listenTo(this.collection, 'sync', (_c, _d, o) => {
@@ -167,6 +179,7 @@ class ListWithCategories extends ListView {
 
             this.controlListVisibility();
         });
+		logger.info('<<< Exiting setup()');
     }
 
     protected prepareCreateReturnDispatchParams(
@@ -186,15 +199,19 @@ class ListWithCategories extends ListView {
             params.options.categoryId = this.currentCategoryId;
             params.options.categoryName = this.currentCategoryName;
         }
+		logger.info(`<<< Exiting prepareCreateReturnDispatchParams(params=${params})`);
     }
 
     setupReuse(params: Record<string, unknown>) {
+		logger.info(`>>> Entering setupReuse(params=${params})`);
         super.setupReuse(params);
 
         this.applyRoutingParams(params);
+		logger.info(`<<< Exiting setupReuse(params=${params})`);
     }
 
     private applyRoutingParams(params: Record<string, unknown>) {
+		logger.info(`>>> Entering applyRoutingParams(params=${params})`);
         if ('categoryId' in params) {
             if (params.categoryId !== this.currentCategoryId) {
                 this.openCategory(params.categoryId as string | null, params.categoryName as string | null);
@@ -202,9 +219,12 @@ class ListWithCategories extends ListView {
         }
 
         this.selectCurrentCategory();
+		logger.info(`<<< Exiting applyRoutingParams(params=${params})`);
     }
 
     private hasTextFilter(): boolean {
+		logger.info('>>> Entering hasTextFilter()');
+		logger.info('<<< Exiting hasTextFilter()');
         return !!(
             this.collection.data.textFilter ||
             this.collection.where?.find(it => it.type === 'textFilter')
@@ -212,34 +232,49 @@ class ListWithCategories extends ListView {
     }
 
     private hasNavigationPanelStoredValue(): boolean {
+		logger.info('>>> Entering hasNavigationPanelStoredValue()');
+		logger.info('<<< Exiting hasNavigationPanelStoredValue()');
         return this.getStorage().has('state', `categories-navigation-panel-${this.scope}`);
     }
 
     private getNavigationPanelStoredValue(): boolean {
+		logger.info('>>> Entering getNavigationPanelStoredValue()');
         const value = this.getStorage().get('state', `categories-navigation-panel-${this.scope}`);
 
+		logger.debug(`getNavigationPanelStoredValue(): value → ${value}`);
+		logger.info('<<< Exiting getNavigationPanelStoredValue()');
         return value === 'true' || value === true;
     }
 
     private setNavigationPanelStoredValue(value: boolean) {
+		logger.info(`>>> Entering setNavigationPanelStoredValue(value=${value})`);
+		logger.info(`<<< Exiting setNavigationPanelStoredValue(value=${value})`);
         return this.getStorage().set('state', `categories-navigation-panel-${this.scope}`, value);
     }
 
     private hasIsExpandedStoredValue(): boolean {
+		logger.info('>>> Entering hasIsExpandedStoredValue()');
+		logger.info('<<< Exiting hasIsExpandedStoredValue()');
         return this.getStorage().has('state', `categories-expanded-${this.scope}`);
     }
 
     private getIsExpandedStoredValue(): boolean {
+		logger.info('>>> Entering getIsExpandedStoredValue()');
         const value = this.getStorage().get('state', `categories-expanded-${this.scope}`);
 
+		logger.debug(`getIsExpandedStoredValue(): value → ${value}`);
+		logger.info('<<< Exiting getIsExpandedStoredValue()');
         return value === 'true' || value === true ;
     }
 
     private setIsExpandedStoredValue(value: boolean) {
+		logger.info(`>>> Entering setIsExpandedStoredValue(value=${value})`);
+		logger.info(`<<< Exiting setIsExpandedStoredValue(value=${value})`);
         return this.getStorage().set('state', `categories-expanded-${this.scope}`, value);
     }
 
     protected afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.$nestedCategoriesContainer = this.$el.find('.nested-categories-container');
         this.$listContainer = this.$el.find('.list-container');
 
@@ -266,23 +301,32 @@ class ListWithCategories extends ListView {
         }
 
         this.$el.focus();
+		logger.info('<<< Exiting afterRender()');
     }
 
     private clearCategoryViews() {
+		logger.info('>>> Entering clearCategoryViews()');
         this.clearNestedCategoriesView();
         this.clearCategoriesView();
+		logger.info('<<< Exiting clearCategoryViews()');
     }
 
     private clearCategoriesView() {
+		logger.info('>>> Entering clearCategoriesView()');
         this.clearView('categories');
+		logger.info('<<< Exiting clearCategoriesView()');
     }
 
     private clearNestedCategoriesView() {
+		logger.info('>>> Entering clearNestedCategoriesView()');
         this.clearView('nestedCategories');
+		logger.info('<<< Exiting clearNestedCategoriesView()');
     }
 
     private emptyListContainer() {
+		logger.info('>>> Entering emptyListContainer()');
         this.$listContainer.empty();
+		logger.info('<<< Exiting emptyListContainer()');
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -290,9 +334,11 @@ class ListWithCategories extends ListView {
      * @private
      */
     private async actionExpand() {
+		logger.info('>>> Entering actionExpand()');
         this.isExpanded = true;
         this.setIsExpandedStoredValue(true);
         this.applyCategoryToCollection();
+		logger.debug(`actionExpand(): this.isExpanded → ${this.isExpanded}`);
         this.clearNestedCategoriesView();
 
         if (this.getCategoriesView()) {
@@ -305,10 +351,13 @@ class ListWithCategories extends ListView {
         this.emptyListContainer();
 
         await this.collection.fetch();
+		const _start_actionExpand_292 = Date.now();
+		logger.debug(`actionExpand(): API call took ${Date.now() - _start_actionExpand_292} ms`);
 
         if (this.getCategoriesView()) {
             this.getCategoriesView().expandToggleInactive = false;
             await this.getCategoriesView().reRender();
+			logger.info('<<< Exiting actionExpand()');
         }
     }
 
@@ -317,9 +366,11 @@ class ListWithCategories extends ListView {
      * @private
      */
     async actionCollapse() {
+		logger.info('>>> Entering actionCollapse()');
         this.isExpanded = false;
         this.setIsExpandedStoredValue(false);
         this.applyCategoryToCollection();
+		logger.debug(`actionCollapse(): this.isExpanded → ${this.isExpanded}`);
         this.applyCategoryToNestedCategoriesCollection();
         this.clearNestedCategoriesView();
 
@@ -333,22 +384,28 @@ class ListWithCategories extends ListView {
         this.emptyListContainer();
 
         await this.collection.fetch();
+		const _start_actionCollapse_319 = Date.now();
+		logger.debug(`actionCollapse(): API call took ${Date.now() - _start_actionCollapse_319} ms`);
 
         if (this.getCategoriesView()) {
             this.getCategoriesView().expandToggleInactive = false;
             await this.getCategoriesView().reRender();
+			logger.info('<<< Exiting actionCollapse()');
         }
     }
 
     // noinspection JSUnusedGlobalSymbols
     protected actionOpenCategory(data: {id?: string, name?: string}) {
+		logger.info(`>>> Entering actionOpenCategory(data=${data})`);
         this.openCategory(data.id || null, data.name);
 
         this.selectCurrentCategory();
         this.navigateToCurrentCategory();
+		logger.info(`<<< Exiting actionOpenCategory(data=${data})`);
     }
 
     private navigateToCurrentCategory() {
+		logger.info('>>> Entering navigateToCurrentCategory()');
         let url = `#${this.scope}`;
 
         if (this.currentCategoryId) {
@@ -365,20 +422,26 @@ class ListWithCategories extends ListView {
 
         this.getRouter().navigate(url);
         this.updateLastUrl();
+		logger.info('<<< Exiting navigateToCurrentCategory()');
     }
 
     private selectCurrentCategory() {
+		logger.info('>>> Entering selectCurrentCategory()');
         const categoriesView = this.getCategoriesView();
 
+		logger.debug(`selectCurrentCategory(): categoriesView → ${categoriesView}`);
         if (categoriesView) {
             categoriesView.setSelected(this.currentCategoryId);
             categoriesView.reRender();
+			logger.info('<<< Exiting selectCurrentCategory()');
         }
     }
 
     private openCategory(id: string | null, name: string | null = null) {
+		logger.info(`>>> Entering openCategory(id=${id},name=${name})`);
         this.getNestedCategoriesView().isLoading = true;
         this.getNestedCategoriesView().reRender();
+		const _start_openCategory_379 = Date.now();
         this.getNestedCategoriesView().isLoading = false;
 
         this.nestedCategoriesCollection.reset();
@@ -390,8 +453,10 @@ class ListWithCategories extends ListView {
 
         this.currentCategoryId = id;
         this.currentCategoryName = name || id;
+		logger.debug(`openCategory(id=${id},name=${name}): this.currentCategoryId → ${this.currentCategoryId}`);
 
         this.applyCategoryToNestedCategoriesCollection();
+		logger.debug(`openCategory(id=${id},name=${name}): this.currentCategoryName → ${this.currentCategoryName}`);
         this.applyCategoryToCollection();
 
         this.collection.abortLastFetch();
@@ -417,6 +482,7 @@ class ListWithCategories extends ListView {
                     this.controlListVisibility();
                 });
 
+			logger.debug(`openCategory(id=${id}, name=${name}): API call took ${Date.now() - _start_openCategory_379} ms`);
             return;
         }
 
@@ -424,12 +490,14 @@ class ListWithCategories extends ListView {
             .then(() => {
                 Espo.Ui.notify(false);
             });
+			logger.info(`<<< Exiting openCategory(id=${id},name=${name})`);
     }
 
     /**
      * @private
      */
     controlListVisibility() {
+		logger.info('>>> Entering controlListVisibility()');
         if (this.isExpanded) {
             this.showListContainer();
 
@@ -452,15 +520,21 @@ class ListWithCategories extends ListView {
         }
 
         this.showListContainer();
+		logger.info('<<< Exiting controlListVisibility()');
     }
 
     private controlNestedCategoriesVisibility() {
+		logger.info('>>> Entering controlNestedCategoriesVisibility()');
         this.$nestedCategoriesContainer.removeClass('hidden');
+		logger.info('<<< Exiting controlNestedCategoriesVisibility()');
     }
 
     private async getTreeCollection(): Promise<TreeCollection> {
+		logger.info('>>> Entering getTreeCollection()');
         const collection = await this.getCollectionFactory().create(this.categoryScope);
 
+		logger.debug(`getTreeCollection(): collection → ${collection}`);
+		logger.debug(`getTreeCollection(): collection.url → ${collection.url}`);
         if (!(collection instanceof TreeCollection)) {
             throw new Error(`Non-tree collection.`);
         }
@@ -472,11 +546,15 @@ class ListWithCategories extends ListView {
         //this.collection.treeCollection = collection;
 
         await collection.fetch();
+		const _startApi_getTreeCollection_461 = Date.now();
+		logger.debug(`getTreeCollection(): API call took ${Date.now() - _startApi_getTreeCollection_461} ms`);
 
+		logger.info('<<< Exiting getTreeCollection()');
         return collection;
     }
 
     applyCategoryToNestedCategoriesCollection() {
+		logger.info('>>> Entering applyCategoryToNestedCategoriesCollection()');
         if (!this.nestedCategoriesCollection) {
             return;
         }
@@ -485,6 +563,7 @@ class ListWithCategories extends ListView {
         this.nestedCategoriesCollection.currentCategoryId = this.currentCategoryId;
         this.nestedCategoriesCollection.currentCategoryName = this.currentCategoryName || this.currentCategoryId;
         this.nestedCategoriesCollection.where = [];
+		logger.info('<<< Exiting applyCategoryToNestedCategoriesCollection()');
     }
 
     private getNestedCategoriesCollection(callback: (collection: TreeCollection) => void)  {
@@ -495,6 +574,7 @@ class ListWithCategories extends ListView {
 
             this.nestedCategoriesCollection = collection;
 
+			logger.debug(`getNestedCategoriesCollection(callback=${callback}): this.nestedCategoriesCollection → ${this.nestedCategoriesCollection}`);
             collection.setOrder(null, null);
             collection.url = `${collection.entityType}/action/listTree`;
             collection.data.checkIfEmpty = true;
@@ -507,8 +587,11 @@ class ListWithCategories extends ListView {
 
             this.nestedCollectionIsBeingFetched = true;
 
+			logger.debug(`getNestedCategoriesCollection(callback=${callback}): this.nestedCollectionIsBeingFetched → ${this.nestedCollectionIsBeingFetched}`);
             // Needed even in expanded mode to display the header path.
             await collection.fetch();
+			const _start_getNestedCategoriesCollection_490 = Date.now();
+			logger.debug(`getNestedCategoriesCollection(callback=${callback}): API call took ${Date.now() - _start_getNestedCategoriesCollection_490} ms`);
 
             this.nestedCollectionIsBeingFetched = false;
 
@@ -522,14 +605,19 @@ class ListWithCategories extends ListView {
     }
 
     protected getNestedCategoriesView() {
+		logger.info('>>> Entering getNestedCategoriesView()');
+		logger.info('<<< Exiting getNestedCategoriesView()');
         return this.getView('nestedCategories') as ListNestedCategoriesRecordView;
     }
 
     protected getCategoriesView(): ListTreeRecordView {
+		logger.info('>>> Entering getCategoriesView()');
+		logger.info('<<< Exiting getCategoriesView()');
         return this.getView('categories') as ListTreeRecordView;
     }
 
     private loadNestedCategories() {
+		logger.info('>>> Entering loadNestedCategories()');
         this.getNestedCategoriesCollection(collection => {
             this.createView('nestedCategories', 'views/record/list-nested-categories', {
                 collection: collection,
@@ -547,6 +635,7 @@ class ListWithCategories extends ListView {
         });
     }
     private async loadCategories() {
+		logger.info('>>> Entering loadCategories()');
         const collection = await this.getTreeCollection();
 
         const view = await this.createView<ListTreeRecordView>('categories', 'views/record/list-tree', {
@@ -562,6 +651,8 @@ class ListWithCategories extends ListView {
             readOnly: true,
         });
 
+		logger.debug(`loadCategories(): collection → ${collection}`);
+		logger.debug(`loadCategories(): view → ${view}`);
         if (this.currentCategoryId) {
             view.setSelected(this.currentCategoryId);
         }
@@ -571,7 +662,9 @@ class ListWithCategories extends ListView {
         this.listenTo(view, 'select', (model: Model) => {
             if (!this.isExpanded) {
                 let id = null;
+				logger.debug(`loadCategories(): id → ${id}`);
                 let name = null;
+				logger.debug(`loadCategories(): name → ${name}`);
 
                 if (model && model.id) {
                     id = model.id;
@@ -586,8 +679,10 @@ class ListWithCategories extends ListView {
 
             this.currentCategoryId = null;
             this.currentCategoryName = '';
+			logger.debug(`loadCategories(): this.currentCategoryId → ${this.currentCategoryId}`);
 
             if (model && model.id) {
+				logger.debug(`loadCategories(): this.currentCategoryName → ${this.currentCategoryName}`);
                 this.currentCategoryId = model.id;
                 this.currentCategoryName = model.attributes.name;
             }
@@ -602,12 +697,14 @@ class ListWithCategories extends ListView {
             this.openCategory(this.currentCategoryId, this.currentCategoryName);
             this.navigateToCurrentCategory();
         });
+		logger.info('<<< Exiting loadCategories()');
     }
 
     /**
      * @todo Move to helper. Together with select-records view.
      */
     private applyCategoryToCollection() {
+		logger.info('>>> Entering applyCategoryToCollection()');
         this.collection.whereFunction = () => {
             let filter: any;
             const isExpanded = this.isExpanded;
@@ -654,11 +751,13 @@ class ListWithCategories extends ListView {
                 return [filter];
             }
 
+			logger.info('<<< Exiting applyCategoryToCollection()');
             return [];
         };
     }
 
     getCreateAttributes(): Record<string, unknown> | null {
+		logger.info('>>> Entering getCreateAttributes()');
         let data: Record<string, unknown>;
 
         if (this.isCategoryMultiple) {
@@ -670,7 +769,9 @@ class ListWithCategories extends ListView {
                 data = {};
 
                 const idsAttribute = this.categoryField + 'Ids';
+				logger.debug(`getCreateAttributes(): idsAttribute → ${idsAttribute}`);
                 const namesAttribute = this.categoryField + 'Names';
+				logger.debug(`getCreateAttributes(): namesAttribute → ${namesAttribute}`);
 
                 data[idsAttribute] = [this.currentCategoryId];
                 data[namesAttribute] = names;
@@ -682,17 +783,21 @@ class ListWithCategories extends ListView {
         }
 
         const idAttribute = this.categoryField + 'Id';
+		logger.debug(`getCreateAttributes(): idAttribute → ${idAttribute}`);
         const nameAttribute = this.categoryField + 'Name';
+		logger.debug(`getCreateAttributes(): nameAttribute → ${nameAttribute}`);
 
         data = {};
 
         data[idAttribute] = this.currentCategoryId;
         data[nameAttribute] = this.getCurrentCategoryName();
 
+		logger.info('<<< Exiting getCreateAttributes()');
         return data;
     }
 
     private getCurrentCategoryName(): string | null {
+		logger.info('>>> Entering getCurrentCategoryName()');
         if (this.currentCategoryName) {
             return this.currentCategoryName;
         }
@@ -702,6 +807,7 @@ class ListWithCategories extends ListView {
             this.nestedCategoriesCollection.categoryData &&
             this.nestedCategoriesCollection.categoryData.name
         ) {
+		logger.info('<<< Exiting getCurrentCategoryName()');
             return this.nestedCategoriesCollection.categoryData.name;
         }
 
@@ -709,11 +815,13 @@ class ListWithCategories extends ListView {
     }
 
     private actionManageCategories() {
+		logger.info('>>> Entering actionManageCategories()');
         this.clearCategoryViews();
 
         const url = `#${this.categoryScope}`;
 
         const options = {} as Record<string, any>;
+		logger.debug(`actionManageCategories(): options.currentId → ${options.currentId}`);
 
         if (this.currentCategoryId) {
             options.currentId = this.currentCategoryId;
@@ -721,9 +829,11 @@ class ListWithCategories extends ListView {
 
         this.getRouter().navigate(url, {trigger: false});
         this.getRouter().dispatch(this.categoryScope, 'listTree', options);
+		logger.info('<<< Exiting actionManageCategories()');
     }
 
     getHeader(): string {
+		logger.info('>>> Entering getHeader()');
         if (!this.nestedCategoriesCollection) {
             return super.getHeader();
         }
@@ -743,10 +853,13 @@ class ListWithCategories extends ListView {
         }
 
         const root = document.createElement('span');
+		logger.warn(`getHeader(): root → ${root}`);
         root.style.userSelect = 'none';
 
         const a = document.createElement('a');
+		logger.debug(`getHeader(): a → ${a}`);
         a.href = rootUrl;
+		logger.debug(`getHeader(): a.href → ${a.href}`);
         a.textContent = this.translate(this.scope, 'scopeNamesPlural');
         a.dataset.action = 'openCategory';
         a.classList.add('action');
@@ -755,6 +868,7 @@ class ListWithCategories extends ListView {
         root.append(a);
 
         const iconHtml = this.getHeaderIconHtml();
+		logger.debug(`getHeader(): iconHtml → ${iconHtml}`);
 
         if (iconHtml) {
             root.insertAdjacentHTML('afterbegin', iconHtml);
@@ -772,17 +886,22 @@ class ListWithCategories extends ListView {
 
         if (upperId) {
             const upperIdPart = this.getHelper().escapeString(upperId);
+			logger.debug(`getHeader(): upperIdPart → ${upperIdPart}`);
 
             let url = `${rootUrl}/list/categoryId=${upperIdPart}`;
 
             if (this._primaryFilter) {
                 const filterPart = this.getHelper().escapeString(this._primaryFilter);
+				logger.debug(`getHeader(): filterPart → ${filterPart}`);
 
                 url += `&primaryFilter=${filterPart}`;
             }
 
             const folder = document.createElement('a');
+			logger.debug(`getHeader(): folder → ${folder}`);
+			logger.debug(`getHeader(): folder.textContent → ${folder.textContent}`);
             folder.href = url;
+			logger.debug(`getHeader(): folder.href → ${folder.href}`);
             folder.textContent = upperName ?? null;
             folder.classList.add('action');
             folder.dataset.action = 'openCategory';
@@ -794,52 +913,70 @@ class ListWithCategories extends ListView {
         }
 
         const last = document.createElement('span');
+		logger.debug(`getHeader(): last → ${last}`);
         last.textContent = currentName ?? null;
+		logger.debug(`getHeader(): last.textContent → ${last.textContent}`);
         last.dataset.action = 'fullRefresh';
         last.style.cursor = 'pointer';
         last.style.userSelect = 'none';
 
         list.push(last);
 
+		logger.info('<<< Exiting getHeader()');
         return this.buildHeaderHtml(list);
     }
 
     protected updateHeader() {
+		logger.info('>>> Entering updateHeader()');
         this.getHeaderView()?.reRender();
+		logger.info('<<< Exiting updateHeader()');
     }
 
     protected hideListContainer() {
+		logger.info('>>> Entering hideListContainer()');
         this.$listContainer.addClass('hidden');
+		logger.info('<<< Exiting hideListContainer()');
     }
 
     protected showListContainer() {
+		logger.info('>>> Entering showListContainer()');
         this.$listContainer.removeClass('hidden');
+		logger.info('<<< Exiting showListContainer()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     protected async actionToggleNavigationPanel(): Promise<void> {
+		logger.info('>>> Entering actionToggleNavigationPanel()');
         this.hasNavigationPanel = !this.hasNavigationPanel;
 
         this.setNavigationPanelStoredValue(this.hasNavigationPanel);
+		logger.debug(`actionToggleNavigationPanel(): this.hasNavigationPanel → ${this.hasNavigationPanel}`);
 
         await this.reRender();
 
         this.loadNestedCategories();
+		logger.info('<<< Exiting actionToggleNavigationPanel()');
     }
 
     prepareRecordViewOptions(options: Record<string, any>) {
+		logger.info(`>>> Entering prepareRecordViewOptions(options=${options})`);
         super.prepareRecordViewOptions(options);
 
         options.forceDisplayTopBar = false;
+		logger.info(`<<< Exiting prepareRecordViewOptions(options=${options})`);
     }
 
     private async actionToggleExpandedFromNavigation() {
+		logger.info('>>> Entering actionToggleExpandedFromNavigation()');
         this.isExpanded = !this.isExpanded;
 
         this.hasNavigationPanel = true;
+		logger.debug(`actionToggleExpandedFromNavigation(): this.isExpanded → ${this.isExpanded}`);
         this.setNavigationPanelStoredValue(this.hasNavigationPanel);
 
+		logger.debug(`actionToggleExpandedFromNavigation(): this.hasNavigationPanel → ${this.hasNavigationPanel}`);
         const a = this.element.querySelector<HTMLAnchorElement>('a[data-role="expandButtonContainer"]');
+		logger.debug(`actionToggleExpandedFromNavigation(): a → ${a}`);
 
         if (a) {
             a.classList.add('disabled');
@@ -854,13 +991,16 @@ class ListWithCategories extends ListView {
         }
 
         Ui.notify();
+		logger.info('<<< Exiting actionToggleExpandedFromNavigation()');
     }
 
     protected async actionFullRefresh() {
+		logger.info('>>> Entering actionFullRefresh()');
         await Promise.all([
             super.actionFullRefresh(),
             this.nestedCategoriesCollection?.fetch(),
         ]);
+		logger.info('<<< Exiting actionFullRefresh()');
     }
 }
 

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import DecimalFieldView from 'views/fields/decimal';
+const logger = console;
 
 export default class CurrencyRecordRateRateFieldView extends DecimalFieldView {
 
@@ -73,6 +74,8 @@ export default class CurrencyRecordRateRateFieldView extends DecimalFieldView {
     `
 
     getAttributeList() {
+		logger.info('>>> Entering getAttributeList()');
+		logger.info('<<< Exiting getAttributeList()');
         return [
             ...super.getAttributeList(),
             'baseCode',
@@ -81,8 +84,10 @@ export default class CurrencyRecordRateRateFieldView extends DecimalFieldView {
     }
 
     data() {
+		logger.info('>>> Entering data()');
         let baseCode = this.model.attributes.baseCode;
         let targetCode = this.model.attributes.recordName;
+		logger.debug(`data(): baseCode → ${baseCode}`);
 
         if (this.model.entityType === 'CurrencyRecord') {
             baseCode = this.getConfig().get('baseCurrency');
@@ -94,5 +99,6 @@ export default class CurrencyRecordRateRateFieldView extends DecimalFieldView {
             baseCode,
             targetCode,
         }
+		logger.info('<<< Exiting data()');
     }
 }

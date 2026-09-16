@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 export default class extends View {
 
@@ -44,7 +45,9 @@ export default class extends View {
     `
 
     data() {
+		logger.info('>>> Entering data()');
         // noinspection JSUnresolvedReference
+		logger.info('<<< Exiting data()');
         return {
             message: this.options.message,
         };

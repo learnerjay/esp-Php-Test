@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -33,6 +34,7 @@ define('crm:views/target-list/record/panels/relationship', ['views/record/panels
         fetchOnModelAfterRelate: true,
 
         actionOptOut: function (data) {
+			logger.info(`>>> Entering actionOptOut(data=${data})`);
             this.confirm(this.translate('confirmation', 'messages'), () => {
                 Espo.Ajax
                     .postRequest('TargetList/action/optOut', {
@@ -42,6 +44,8 @@ define('crm:views/target-list/record/panels/relationship', ['views/record/panels
                     })
                     .then(() => {
                         this.collection.fetch();
+						const _start_actionOptOut_35 = Date.now();
+						logger.debug(`actionOptOut(data=${data}): API call took ${Date.now() - _start_actionOptOut_35} ms`);
                         Espo.Ui.success(this.translate('Done'));
                         this.model.trigger('opt-out');
                     });
@@ -49,6 +53,7 @@ define('crm:views/target-list/record/panels/relationship', ['views/record/panels
         },
 
         actionCancelOptOut: function (data) {
+			logger.info(`>>> Entering actionCancelOptOut(data=${data})`);
             this.confirm(this.translate('confirmation', 'messages'), () => {
                 Espo.Ajax
                     .postRequest('TargetList/action/cancelOptOut', {
@@ -58,6 +63,8 @@ define('crm:views/target-list/record/panels/relationship', ['views/record/panels
                     })
                     .then(() => {
                         this.collection.fetch();
+						const _start_actionCancelOptOut_51 = Date.now();
+						logger.debug(`actionCancelOptOut(data=${data}): API call took ${Date.now() - _start_actionCancelOptOut_51} ms`);
                         Espo.Ui.success(this.translate('Done'));
 
                         this.collection.fetch();

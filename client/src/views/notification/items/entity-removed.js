@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseNotificationItemView from 'views/notification/items/base';
+const logger = console;
 
 class EntityRemovedNotificationItemView extends BaseNotificationItemView {
 
@@ -35,10 +36,13 @@ class EntityRemovedNotificationItemView extends BaseNotificationItemView {
     template = 'notification/items/entity-removed'
 
     setup() {
+		logger.info('>>> Entering setup()');
         const data = /** @type {Object.<string, *>} */this.model.get('data') || {};
 
+		logger.debug(`setup(): data → ${data}`);
         this.userId = data.userId;
 
+		logger.debug(`setup(): this.userId → ${this.userId}`);
         this.messageData['entityType'] = this.translateEntityType(data.entityType);
 
         this.messageData['user'] =
@@ -56,6 +60,7 @@ class EntityRemovedNotificationItemView extends BaseNotificationItemView {
                 .text(data.entityName);
 
         this.createMessage();
+		logger.info('<<< Exiting setup()');
     }
 }
 

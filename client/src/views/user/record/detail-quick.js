@@ -28,6 +28,7 @@
 
 import DetailRecordView from 'views/record/detail';
 import UserDetailRecordView from 'views/user/record/detail';
+const logger = console;
 
 export default class extends DetailRecordView {
 
@@ -36,14 +37,18 @@ export default class extends DetailRecordView {
     bottomView = null
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         UserDetailRecordView.prototype.setupNonAdminFieldsAccess.call(this);
         UserDetailRecordView.prototype.setupFieldAppearance.call(this);
+		logger.info('<<< Exiting setup()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     controlFieldAppearance() {
+		logger.info('>>> Entering controlFieldAppearance()');
         UserDetailRecordView.prototype.controlFieldAppearance.call(this);
+		logger.info('<<< Exiting controlFieldAppearance()');
     }
 }

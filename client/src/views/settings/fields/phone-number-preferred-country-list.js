@@ -29,12 +29,15 @@
 import MultiEnumFieldView from 'views/fields/multi-enum';
 // noinspection NpmUsedModulesInstalled
 import intlTelInputGlobals from 'intl-tel-input-globals';
+const logger = console;
 
 class SettingsPhoneNumberPreferredCountryListFieldView extends MultiEnumFieldView {
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         try {
             const dataList = intlTelInputGlobals.getCountryData();
+			logger.debug(`setupOptions(): dataList → ${dataList}`);
 
             this.params.options = dataList
                 .map(item => item.iso2);
@@ -47,6 +50,7 @@ class SettingsPhoneNumberPreferredCountryListFieldView extends MultiEnumFieldVie
         }
         catch (e) {
             console.error(e);
+			logger.info('<<< Exiting setupOptions()');
         }
     }
 }

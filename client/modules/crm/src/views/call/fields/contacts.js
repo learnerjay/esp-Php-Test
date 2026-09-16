@@ -27,10 +27,13 @@
  ************************************************************************/
 
 import AttendeesFieldView from 'modules/crm/views/meeting/fields/attendees';
+const logger = console;
 
 export default class extends AttendeesFieldView {
 
     getAttributeList() {
+		logger.info('>>> Entering getAttributeList()');
+		logger.info('<<< Exiting getAttributeList()');
         return [
             ...super.getAttributeList(),
             'phoneNumbersMap',
@@ -38,10 +41,14 @@ export default class extends AttendeesFieldView {
     }
 
     getDetailLinkHtml(id, name) {
+		logger.info(`>>> Entering getDetailLinkHtml(id=${id},name=${name})`);
         const html = super.getDetailLinkHtml(id, name);
 
+		logger.debug(`getDetailLinkHtml(id=${id},name=${name}): html → ${html}`);
         const key = this.foreignScope + '_' + id;
+		logger.warn(`getDetailLinkHtml(id=${id},name=${name}): key → ${key}`);
         const phoneNumbersMap = this.model.get('phoneNumbersMap') || {};
+		logger.debug(`getDetailLinkHtml(id=${id},name=${name}): phoneNumbersMap → ${phoneNumbersMap}`);
 
         if (!(key in phoneNumbersMap)) {
             return html;
@@ -66,6 +73,7 @@ export default class extends AttendeesFieldView {
                     .text(number)
             )
 
+		logger.info(`<<< Exiting getDetailLinkHtml(id=${id},name=${name})`);
         return $('<div>')
             .append($item)
             .get(0).outerHTML;

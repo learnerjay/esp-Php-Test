@@ -28,18 +28,24 @@
 
 import DynamicLogicConditionFieldTypeBaseView from 'views/admin/dynamic-logic/conditions/field-types/base';
 import Model from 'model';
+const logger = console;
 
 export default class extends DynamicLogicConditionFieldTypeBaseView {
 
     getValueViewName() {
+		logger.info('>>> Entering getValueViewName()');
+		logger.info('<<< Exiting getValueViewName()');
         return 'views/fields/user';
     }
 
     getValueFieldName() {
+		logger.info('>>> Entering getValueFieldName()');
+		logger.info('<<< Exiting getValueFieldName()');
         return 'link';
     }
 
     createModel() {
+		logger.info('>>> Entering createModel()');
         const model = new Model();
 
         model.setDefs({
@@ -51,29 +57,41 @@ export default class extends DynamicLogicConditionFieldTypeBaseView {
             }
         });
 
+		logger.debug(`createModel(): model → ${model}`);
+		logger.info('<<< Exiting createModel()');
         return Promise.resolve(model);
     }
 
     populateValues() {
+		logger.info('>>> Entering populateValues()');
         if (this.itemData.attribute) {
             this.model.set('linkId', this.itemData.value);
         }
 
         const name = (this.additionalData.values || {}).name;
+		logger.debug(`populateValues(): name → ${name}`);
 
         this.model.set('linkName', name);
+		logger.info('<<< Exiting populateValues()');
     }
 
     translateLeftString() {
+		logger.info('>>> Entering translateLeftString()');
+		logger.info('<<< Exiting translateLeftString()');
         return '$' + this.translate('User', 'scopeNames');
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_71 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_71} ms`);
         /** @type {import('views/fields/base').default} */
         const valueView = this.getView('value');
 
         valueView.fetchToModel();
+		logger.debug(`fetch(): valueView → ${valueView}`);
 
+		logger.info('<<< Exiting fetch()');
         return {
             type: this.type,
             attribute: '$user.id',

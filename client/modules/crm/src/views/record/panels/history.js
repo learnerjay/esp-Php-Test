@@ -29,6 +29,7 @@
 import ActivitiesPanelView from 'crm:views/record/panels/activities';
 import EmailHelper from 'email-helper';
 import RecordModalHelper from 'helpers/record-modal';
+const logger = console;
 
 class HistoryPanelView extends ActivitiesPanelView {
 
@@ -71,6 +72,7 @@ class HistoryPanelView extends ActivitiesPanelView {
     }
 
     setupActionList() {
+		logger.info('>>> Entering setupActionList()');
         super.setupActionList();
 
         this.actionList.push({
@@ -80,9 +82,11 @@ class HistoryPanelView extends ActivitiesPanelView {
             aclScope: 'Email',
             iconClass: 'far fa-envelope',
         });
+		logger.info('<<< Exiting setupActionList()');
     }
 
     getArchiveEmailAttributes(scope, data, callback) {
+		logger.info(`>>> Entering getArchiveEmailAttributes(scope=${scope},data=${data},callback=${callback})`);
         const attributes = {
             dateSent: this.getDateTime().getNow(15),
             status: 'Archived',
@@ -90,6 +94,10 @@ class HistoryPanelView extends ActivitiesPanelView {
             to: this.getUser().get('emailAddress'),
         };
 
+		logger.debug(`getArchiveEmailAttributes(scope=${scope},data=${data},callback=${callback}): attributes.parentType → ${attributes.parentType}`);
+		logger.debug(`getArchiveEmailAttributes(scope=${scope},data=${data},callback=${callback}): attributes.parentId → ${attributes.parentId}`);
+		logger.debug(`getArchiveEmailAttributes(scope=${scope},data=${data},callback=${callback}): attributes.nameHash → ${attributes.nameHash}`);
+		logger.debug(`getArchiveEmailAttributes(scope=${scope},data=${data},callback=${callback}): attributes.parentName → ${attributes.parentName}`);
         if (this.model.entityType === 'Contact') {
             if (this.getConfig().get('b2cMode')) {
                 attributes.parentType = 'Contact';
@@ -128,12 +136,15 @@ class HistoryPanelView extends ActivitiesPanelView {
         }
 
         callback.call(this, attributes);
+		logger.info(`<<< Exiting getArchiveEmailAttributes(scope=${scope},data=${data},callback=${callback})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionArchiveEmail(data) {
+		logger.info(`>>> Entering actionArchiveEmail(data=${data})`);
         const scope = 'Email';
 
+		logger.debug(`actionArchiveEmail(data=${data}): scope → ${scope}`);
         let relate = null;
 
         if (this.model.hasLink('emails')) {
@@ -152,8 +163,11 @@ class HistoryPanelView extends ActivitiesPanelView {
                 relate: relate,
                 afterSave: () => {
                     this.collection.fetch();
+					const _start_actionArchiveEmail_134 = Date.now();
+					logger.debug(`actionArchiveEmail(data=${data}): API call took ${Date.now() - _start_actionArchiveEmail_134} ms`);
 
                     this.model.trigger('after:relate');
+					logger.info(`<<< Exiting actionArchiveEmail(data=${data})`);
                 },
             });
         });
@@ -161,13 +175,16 @@ class HistoryPanelView extends ActivitiesPanelView {
 
     // noinspection JSUnusedGlobalSymbols
     actionReply(data) {
+		logger.info(`>>> Entering actionReply(data=${data})`);
         const id = data.id;
 
+		logger.debug(`actionReply(data=${data}): id → ${id}`);
         if (!id) {
             return;
         }
 
         const emailHelper = new EmailHelper();
+		logger.debug(`actionReply(data=${data}): emailHelper → ${emailHelper}`);
 
         Espo.Ui.notifyWait();
 
@@ -178,6 +195,8 @@ class HistoryPanelView extends ActivitiesPanelView {
                 model.fetch()
                     .then(() => {
                         const replyToAllByDefault = this.getPreferences().get('emailReplyToAllByDefault');
+						const _start_actionReply_163 = Date.now();
+						logger.debug(`actionReply(data=${data}): API call took ${Date.now() - _start_actionReply_163} ms`);
 
                         const attributes = emailHelper.getReplyAttributes(model, replyToAllByDefault);
 

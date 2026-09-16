@@ -28,11 +28,13 @@
 
 import LoginHandler from 'handlers/login';
 import Base64 from 'js-base64';
+const logger = console;
 
 class OidcLoginHandler extends LoginHandler {
 
     /** @inheritDoc */
     process() {
+		logger.info('>>> Entering process()');
         const proxy = window.open(
             'about:blank',
             'ConnectWithOAuth',
@@ -44,6 +46,7 @@ class OidcLoginHandler extends LoginHandler {
         return new Promise((resolve, reject) => {
             Espo.Ajax.getRequest('Oidc/authorizationData')
                 .then(data => {
+					logger.info('<<< Exiting process()');
                     Espo.Ui.notify(false);
 
                     this.processWithData(data, proxy)
@@ -63,6 +66,7 @@ class OidcLoginHandler extends LoginHandler {
                         })
                         .catch(() => {
                             proxy.close();
+							logger.error('Exception in process()');
                             reject();
                         });
                 })
@@ -92,6 +96,7 @@ class OidcLoginHandler extends LoginHandler {
      * @return {Promise<{code: string, nonce: string}>}
      */
     processWithData(data, proxy) {
+		logger.info(`>>> Entering processWithData(data=${data},proxy=${proxy})`);
         const state = (Math.random() + 1).toString(36).substring(4);
         const nonce = (Math.random() + 1).toString(36).substring(4);
 
@@ -105,6 +110,10 @@ class OidcLoginHandler extends LoginHandler {
             prompt: data.prompt,
         };
 
+		logger.debug(`processWithData(data=${data},proxy=${proxy}): params.code_challenge → ${params.code_challenge}`);
+		logger.debug(`processWithData(data=${data},proxy=${proxy}): params.code_challenge_method → ${params.code_challenge_method}`);
+		logger.debug(`processWithData(data=${data},proxy=${proxy}): params.max_age → ${params.max_age}`);
+		logger.debug(`processWithData(data=${data},proxy=${proxy}): params.claims → ${params.claims}`);
         if (data.codeChallenge && data.codeChallengeMethod) {
             params.code_challenge = data.codeChallenge;
             params.code_challenge_method = data.codeChallengeMethod;
@@ -124,7 +133,9 @@ class OidcLoginHandler extends LoginHandler {
             });
 
         const url = data.endpoint + '?' + partList.join('&');
+		logger.debug(`processWithData(data=${data},proxy=${proxy}): url → ${url}`);
 
+		logger.info(`<<< Exiting processWithData(data=${data},proxy=${proxy})`);
         return this.processWindow(url, state, nonce, proxy);
     }
 
@@ -141,6 +152,7 @@ class OidcLoginHandler extends LoginHandler {
 
         return new Promise((resolve, reject) => {
             const fail = () => {
+				logger.info('>>> Entering fail()');
                 window.clearInterval(interval);
 
                 if (!proxy.closed) {
@@ -148,6 +160,7 @@ class OidcLoginHandler extends LoginHandler {
                 }
 
                 reject();
+				logger.info('<<< Exiting fail()');
             };
 
             const interval = window.setInterval(() => {
@@ -221,6 +234,7 @@ class OidcLoginHandler extends LoginHandler {
      * }}
      */
     parseWindowUrl(url) {
+		logger.info(`>>> Entering parseWindowUrl(url=${url})`);
         try {
             const params = new URL(url).searchParams;
 
@@ -232,6 +246,8 @@ class OidcLoginHandler extends LoginHandler {
             };
         }
         catch (e) {
+			logger.error(`Exception in parseWindowUrl(url=${url}): ${e.message}`, e);
+			logger.info(`<<< Exiting parseWindowUrl(url=${url})`);
             return null;
         }
     }

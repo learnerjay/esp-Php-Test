@@ -28,19 +28,25 @@
 
 import DatetimeFieldView from 'views/fields/datetime';
 import moment from 'moment';
+const logger = console;
 
 class DateStartCallFieldView extends DatetimeFieldView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
+		logger.info('<<< Exiting setup()');
         this.notActualStatusList = [
             ...(this.getMetadata().get(`scopes.${this.entityType}.completedStatusList`) || []),
             ...(this.getMetadata().get(`scopes.${this.entityType}.canceledStatusList`) || []),
         ];
+		logger.debug(`setup(): this.notActualStatusList → ${this.notActualStatusList}`);
     }
 
     getAttributeList() {
+		logger.info('>>> Entering getAttributeList()');
+		logger.info('<<< Exiting getAttributeList()');
         return [
             ...super.getAttributeList(),
             'dateEnd',
@@ -49,6 +55,7 @@ class DateStartCallFieldView extends DatetimeFieldView {
     }
 
     data() {
+		logger.info('>>> Entering data()');
         let style;
 
         const status = this.model.get('status');
@@ -58,6 +65,7 @@ class DateStartCallFieldView extends DatetimeFieldView {
             !this.notActualStatusList.includes(status) &&
             (this.mode === this.MODE_DETAIL || this.mode === this.MODE_LIST)
         ) {
+			logger.debug(`data(): status → ${status}`);
             if (this.isDateInPast('dateEnd')) {
                 style = 'danger';
             } else if (this.isDateInPast('dateStart')) {
@@ -65,7 +73,9 @@ class DateStartCallFieldView extends DatetimeFieldView {
             }
         }
 
+		logger.debug(`data(): style → ${style}`);
         // noinspection JSValidateTypes
+		logger.info('<<< Exiting data()');
         return {
             ...super.data(),
             style: style,
@@ -78,17 +88,22 @@ class DateStartCallFieldView extends DatetimeFieldView {
      * @return {boolean}
      */
     isDateInPast(field) {
+		logger.info(`>>> Entering isDateInPast(field=${field})`);
         const value = this.model.get(field);
 
+		logger.debug(`isDateInPast(field=${field}): value → ${value}`);
         if (value) {
             const d = this.getDateTime().toMoment(value);
+			logger.debug(`isDateInPast(field=${field}): d → ${d}`);
             const now = moment().tz(this.getDateTime().timeZone || 'UTC');
+			logger.debug(`isDateInPast(field=${field}): now → ${now}`);
 
             if (d.unix() < now.unix()) {
                 return true;
             }
         }
 
+		logger.info(`<<< Exiting isDateInPast(field=${field})`);
         return false;
     }
 }

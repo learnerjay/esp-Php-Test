@@ -27,21 +27,26 @@
  ************************************************************************/
 
 import ActionHandler from 'action-handler';
+const logger = console;
 
 class NavbarMenuHandler extends ActionHandler {
 
     logout() {
+		logger.info('>>> Entering logout()');
         this.view.getRouter().logout();
+		logger.info('<<< Exiting logout()');
     }
 
     // noinspection JSUnusedGlobalSymbols
     lastViewed() {
+		logger.info('>>> Entering lastViewed()');
         Espo.Ui.notifyWait();
 
         this.view.createView('dialog', 'views/modals/last-viewed', {}, view => {
             view.render();
             Espo.Ui.notify(false);
         });
+		logger.info('<<< Exiting lastViewed()');
     }
 }
 

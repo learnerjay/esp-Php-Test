@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseNotificationItemView from 'views/notification/items/base';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class CollaboratingNotificationItemView extends BaseNotificationItemView {
@@ -50,9 +51,11 @@ export default class CollaboratingNotificationItemView extends BaseNotificationI
     messageName = 'addedToCollaborators'
 
     data() {
+		logger.info('>>> Entering data()');
         const iconHtml = this.model.attributes.relatedType && this.model.attributes.relatedId ?
             this.getIconHtml(this.model.attributes.relatedType, this.model.attributes.relatedId) : null;
 
+		logger.info('<<< Exiting data()');
         return {
             ...super.data(),
             iconHtml: iconHtml,
@@ -60,6 +63,7 @@ export default class CollaboratingNotificationItemView extends BaseNotificationI
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.userId = this.model.attributes.createdById;
 
         this.messageData['user'] = (() => {
@@ -69,6 +73,7 @@ export default class CollaboratingNotificationItemView extends BaseNotificationI
             element.dataset.scope = 'User';
             element.textContent = this.model.attributes.createdByName;
 
+		logger.debug(`setup(): this.userId → ${this.userId}`);
             return element;
         })();
 
@@ -77,5 +82,6 @@ export default class CollaboratingNotificationItemView extends BaseNotificationI
         this.messageData['entity'] = 'field:related';
 
         this.createMessage();
+		logger.info('<<< Exiting setup()');
     }
 }

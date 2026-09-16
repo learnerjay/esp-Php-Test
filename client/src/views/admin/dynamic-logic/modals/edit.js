@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -35,13 +36,17 @@ export default class extends ModalView {
     className = 'dialog dialog-record'
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {};
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.conditionGroup = Espo.Utils.cloneDeep(this.options.conditionGroup || []);
         this.scope = this.options.scope;
 
+		logger.info('<<< Exiting setup()');
         this.buttonList = [
             {
                 name: 'apply',
@@ -62,12 +67,18 @@ export default class extends ModalView {
             },
             scope: this.options.scope,
         });
+		logger.debug(`setup(): this.scope → ${this.scope}`);
     }
 
     actionApply() {
+		logger.info('>>> Entering actionApply()');
+		const _start_actionApply_67 = Date.now();
+		logger.debug(`actionApply(): API call took ${Date.now() - _start_actionApply_67} ms`);
         const conditionGroupView = /** @type {import('../conditions/and').default} */
             this.getView('conditionGroup');
 
+		logger.info('<<< Exiting actionApply()');
+		logger.debug(`actionApply(): conditionGroupView → ${conditionGroupView}`);
         const data = conditionGroupView.fetch();
 
         const conditionGroup = data.value;

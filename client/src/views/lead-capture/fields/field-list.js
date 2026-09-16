@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ArrayFieldView from 'views/fields/array';
+const logger = console;
 
 export default class extends ArrayFieldView {
 
@@ -54,8 +55,10 @@ export default class extends ArrayFieldView {
     webFormNotAllowedFields
 
     data() {
+		logger.info('>>> Entering data()');
         /** @type {string[]|null} */
         const items = this.model.get(this.name);
+		logger.debug(`data(): items → ${items}`);
 
         if (!items) {
             return super.data();
@@ -69,6 +72,7 @@ export default class extends ArrayFieldView {
             };
         })
 
+		logger.info('<<< Exiting data()');
         return {
             ...super.data(),
             items: dataItems,
@@ -76,13 +80,17 @@ export default class extends ArrayFieldView {
     }
 
     getAttributeList() {
+		logger.info('>>> Entering getAttributeList()');
+		logger.info('<<< Exiting getAttributeList()');
         return [...super.getAttributeList(), 'formEnabled', 'fieldParams'];
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.webFormNotAllowedFields = [];
 
         super.setup();
+		logger.debug(`setup(): this.webFormNotAllowedFields → ${this.webFormNotAllowedFields}`);
 
         this.listenTo(this.model, 'change:formEnabled', (m, v, o) => {
             if (!o.ui || !this.isDetailMode()) {
@@ -93,23 +101,29 @@ export default class extends ArrayFieldView {
         });
 
         this.addActionHandler('toggleRequired', (e, target) => this.toggleRequired(target.dataset.value));
+		logger.info('<<< Exiting setup()');
     }
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         this.params.options = [];
         this.translatedOptions = {};
 
+		logger.debug(`setupOptions(): this.translatedOptions → ${this.translatedOptions}`);
         /** @type {Record.<string, Record>} */
         const fields = this.getMetadata().get(['entityDefs', 'Lead', 'fields']) || {};
+		logger.debug(`setupOptions(): fields → ${fields}`);
 
         /** @type {string[]} */
         const ignoreFieldList = this.getMetadata()
             .get(`entityDefs.LeadCapture.fields.fieldList.ignoreFieldList`) || [];
 
+		logger.debug(`setupOptions(): ignoreFieldList → ${ignoreFieldList}`);
         /** @type {string[]} */
         const webFormTypeList = this.getMetadata()
             .get(`entityDefs.LeadCapture.fields.fieldList.webFormFieldTypeList`) || [];
 
+		logger.debug(`setupOptions(): webFormTypeList → ${webFormTypeList}`);
         for (const field in fields) {
             const defs = fields[field];
 
@@ -127,32 +141,47 @@ export default class extends ArrayFieldView {
 
             this.params.options.push(field);
             this.translatedOptions[field] = this.translate(field, 'fields', 'Lead');
+			logger.info('<<< Exiting setupOptions()');
         }
     }
 
     getItemHtml(value) {
+		logger.info(`>>> Entering getItemHtml(value=${value})`);
         const html = super.getItemHtml(value);
 
+		logger.debug(`getItemHtml(value=${value}): html → ${html}`);
         const div = document.createElement('div');
+		logger.debug(`getItemHtml(value=${value}): div → ${div}`);
         div.innerHTML = html;
+		logger.debug(`getItemHtml(value=${value}): div.innerHTML → ${div.innerHTML}`);
 
         /** @type {HTMLElement} */
         const item = div.querySelector('.list-group-item');
+		logger.debug(`getItemHtml(value=${value}): item → ${item}`);
 
         const group = document.createElement('div');
+		logger.debug(`getItemHtml(value=${value}): group → ${group}`);
         group.classList.add('btn-group', 'pull-right', 'item-button');
 
         const button = document.createElement('button');
+		logger.debug(`getItemHtml(value=${value}): button → ${button}`);
+		logger.debug(`getItemHtml(value=${value}): button.innerHTML → ${button.innerHTML}`);
+		logger.debug(`getItemHtml(value=${value}): button.type → ${button.type}`);
         button.classList.add('btn', 'btn-link', 'btn-sm', 'dropdown-toggle');
         button.innerHTML = `<span class="caret"></span>`;
         button.dataset.toggle = 'dropdown';
         button.type = 'button';
 
         const ul = document.createElement('ul');
+		logger.debug(`getItemHtml(value=${value}): ul → ${ul}`);
         ul.classList.add('dropdown-menu', 'pull-right');
 
         const li = document.createElement('li');
+		logger.debug(`getItemHtml(value=${value}): li → ${li}`);
         const a = document.createElement('a');
+		logger.debug(`getItemHtml(value=${value}): a → ${a}`);
+		logger.debug(`getItemHtml(value=${value}): a.role → ${a.role}`);
+		logger.debug(`getItemHtml(value=${value}): a.tabIndex → ${a.tabIndex}`);
         a.dataset.value = value;
         a.dataset.action = 'toggleRequired';
 
@@ -164,6 +193,7 @@ export default class extends ArrayFieldView {
         }
 
         const textDiv = document.createElement('div');
+		logger.debug(`getItemHtml(value=${value}): textDiv → ${textDiv}`);
         textDiv.textContent = this.translate('required', 'fields', 'Admin');
         a.append(textDiv);
 
@@ -176,12 +206,14 @@ export default class extends ArrayFieldView {
 
         if (this.isFieldRequired(value)) {
             const text = div.querySelector('.text');
+			logger.debug(`getItemHtml(value=${value}): text → ${text}`);
 
             if (text) {
                 text.innerHTML += ' *';
             }
         }
 
+		logger.info(`<<< Exiting getItemHtml(value=${value})`);
         return div.innerHTML;
     }
 
@@ -190,9 +222,11 @@ export default class extends ArrayFieldView {
      * @return {boolean}
      */
     isFieldRequired(field) {
+		logger.info(`>>> Entering isFieldRequired(field=${field})`);
         const params = this.model.attributes.fieldParams || {};
         const fieldParams = params[field] || {};
 
+		logger.info(`<<< Exiting isFieldRequired(field=${field})`);
         return !!fieldParams.required;
     }
 
@@ -201,6 +235,7 @@ export default class extends ArrayFieldView {
      * @param {string} field
      */
     toggleRequired(field) {
+		logger.info(`>>> Entering toggleRequired(field=${field})`);
         const params = Espo.Utils.cloneDeep(this.model.attributes.fieldParams || {});
 
         if (!params[field]) {
@@ -223,11 +258,14 @@ export default class extends ArrayFieldView {
         this.model.set('fieldParams', newParams, {ui: true});
 
         this.reRender();
+		logger.info(`<<< Exiting toggleRequired(field=${field})`);
     }
 
     addValue(value) {
+		logger.info(`>>> Entering addValue(value=${value})`);
         /** @type {string[]} */
         const items = this.model.get(this.name);
+		logger.debug(`addValue(value=${value}): items → ${items}`);
 
         let isAdded = false;
 
@@ -243,6 +281,7 @@ export default class extends ArrayFieldView {
             !this.isFieldRequired(value)
         ) {
             this.toggleRequired(value);
+			logger.info(`<<< Exiting addValue(value=${value})`);
         }
     }
 }

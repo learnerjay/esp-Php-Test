@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import LinkParentFieldView from 'views/fields/link-parent';
+const logger = console;
 
 class ActionHistoryRecordTargetFieldView extends LinkParentFieldView
 {
@@ -41,6 +42,7 @@ class ActionHistoryRecordTargetFieldView extends LinkParentFieldView
     ]
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.foreignScopeList = this.getMetadata().getScopeEntityList().filter(item => {
@@ -62,6 +64,7 @@ class ActionHistoryRecordTargetFieldView extends LinkParentFieldView
         this.getLanguage().sortEntityList(this.foreignScopeList);
 
         this.foreignScope = this.model.get(this.typeName) || this.foreignScopeList[0];
+		logger.info('<<< Exiting setup()');
     }
 }
 

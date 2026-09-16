@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -40,10 +41,12 @@ class ActionHandler {
      * @param {import('view').default} view A view.
      */
     constructor(view) {
+		logger.info(`>>> Entering constructor(view=${view})`);
         /**
          * @protected
          */
         this.view = view;
+		logger.debug(`constructor(view=${view}): this.view → ${this.view}`);
     }
 }
 

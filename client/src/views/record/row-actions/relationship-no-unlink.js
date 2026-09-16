@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import RelationshipRowActionsView from 'views/record/row-actions/relationship';
+const logger = console;
 
 class RelationshipNoUnlinkActionsView extends RelationshipRowActionsView {
 
     getActionList() {
+		logger.info('>>> Entering getActionList()');
         let list = [{
             action: 'quickView',
             label: 'View',
@@ -69,6 +71,7 @@ class RelationshipNoUnlinkActionsView extends RelationshipRowActionsView {
             });
         }
 
+		logger.info('<<< Exiting getActionList()');
         return list;
     }
 }

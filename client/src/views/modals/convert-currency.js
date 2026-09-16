@@ -27,23 +27,29 @@
  ************************************************************************/
 
 import MassConvertCurrencyModalView from 'views/modals/mass-convert-currency';
+const logger = console;
 
 class ConvertCurrencyModalView extends MassConvertCurrencyModalView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.headerText = this.translate('convertCurrency', 'massActions');
+		logger.info('<<< Exiting setup()');
     }
 
     actionConvert() {
+		logger.info('>>> Entering actionConvert()');
         this.disableButton('convert');
 
         this.getFieldView('currency').fetchToModel();
         this.getFieldView('currencyRates').fetchToModel();
 
         const currency = this.model.get('currency');
+		logger.debug(`actionConvert(): currency → ${currency}`);
         const currencyRates = this.model.get('currencyRates');
+		logger.debug(`actionConvert(): currencyRates → ${currencyRates}`);
 
         Espo.Ajax
             .postRequest('Action', {
@@ -64,6 +70,7 @@ class ConvertCurrencyModalView extends MassConvertCurrencyModalView {
             .catch(() => {
                 this.enableButton('convert');
             });
+			logger.info('<<< Exiting actionConvert()');
     }
 }
 

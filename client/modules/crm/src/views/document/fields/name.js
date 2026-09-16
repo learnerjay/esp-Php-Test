@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -31,12 +32,14 @@ define('crm:views/document/fields/name', ['views/fields/varchar'], function (Dep
     return Dep.extend({
 
         setup: function () {
+			logger.info('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
             if (this.model.isNew()) {
                 this.listenTo(this.model, 'change:fileName', () => {
                     this.model.set('name', this.model.get('fileName'));
                 });
+				logger.info('<<< Exiting setup()');
             }
         },
     });

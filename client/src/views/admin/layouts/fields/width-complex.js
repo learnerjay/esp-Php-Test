@@ -30,6 +30,7 @@ import BaseFieldView from 'views/fields/base';
 import EnumFieldView from 'views/fields/enum';
 import Model from 'model';
 import FloatFieldView from 'views/fields/float';
+const logger = console;
 
 class LayoutWidthComplexFieldView extends BaseFieldView {
 
@@ -41,10 +42,13 @@ class LayoutWidthComplexFieldView extends BaseFieldView {
 
     `
     getAttributeList() {
+		logger.info('>>> Entering getAttributeList()');
+		logger.info('<<< Exiting getAttributeList()');
         return ['width', 'widthPx'];
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.auxModel =
             /**
              * @type {
@@ -90,8 +94,10 @@ class LayoutWidthComplexFieldView extends BaseFieldView {
             labelText: this.translate('Value'),
         });
 
+		logger.debug(`setup(): unitView → ${unitView}`);
         this.assignView('unit', unitView, '[data-name="unit"]');
         this.assignView('value', valueView, '[data-name="value"]');
+		logger.debug(`setup(): valueView → ${valueView}`);
 
         this.listenTo(this.auxModel, 'change', (m, o) => {
             if (!o.ui) {
@@ -103,13 +109,18 @@ class LayoutWidthComplexFieldView extends BaseFieldView {
 
             this.model.set(this.fetch(), {ui: true});
         });
+		const _start_setup_47 = Date.now();
     }
 
     getMinValue() {
+		logger.info('>>> Entering getMinValue()');
+		logger.info('<<< Exiting getMinValue()');
         return this.auxModel.attributes.unit === 'px' ? 30 : 5;
     }
 
     getMaxValue() {
+		logger.info('>>> Entering getMaxValue()');
+		logger.info('<<< Exiting getMaxValue()');
         return this.auxModel.attributes.unit === 'px' ? 768 : 95;
     }
 
@@ -118,6 +129,8 @@ class LayoutWidthComplexFieldView extends BaseFieldView {
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_120 = Date.now();
         if (this.auxModel.attributes.unit === 'px') {
             return {
                 width: null,
@@ -125,6 +138,7 @@ class LayoutWidthComplexFieldView extends BaseFieldView {
             };
         }
 
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_120} ms`);
         return {
             width: this.auxModel.attributes.value,
             widthPx: null,
@@ -132,9 +146,11 @@ class LayoutWidthComplexFieldView extends BaseFieldView {
     }
 
     syncAuxModel() {
+		logger.info('>>> Entering syncAuxModel()');
         const width = this.model.attributes.width;
         const widthPx = this.model.attributes.widthPx;
 
+		logger.info('<<< Exiting syncAuxModel()');
         const unit = width || !widthPx ? '%' : 'px';
 
         this.auxModel.setMultiple({

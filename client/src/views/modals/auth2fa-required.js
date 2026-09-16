@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 class Auth2faRequiredModalView extends ModalView {
 
@@ -47,14 +48,18 @@ class Auth2faRequiredModalView extends ModalView {
     `
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.buttonList = [];
 
         this.headerText = this.translate('auth2FARequiredHeader', 'messages', 'User');
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         // noinspection JSUnusedGlobalSymbols
         this.messageText = this.translate('auth2FARequired', 'messages', 'User');
+		logger.info('<<< Exiting setup()');
     }
 
     actionProceed() {
+		logger.info('>>> Entering actionProceed()');
         this.createView('dialog', 'views/user/modals/security', {
             userModel: this.getUser(),
         }, view => {
@@ -68,7 +73,9 @@ class Auth2faRequiredModalView extends ModalView {
     }
 
     actionLogout() {
+		logger.info('>>> Entering actionLogout()');
         this.getRouter().logout();
+		logger.info('<<< Exiting actionLogout()');
     }
 }
 

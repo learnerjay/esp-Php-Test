@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -31,6 +32,7 @@ define('crm:views/record/row-actions/tasks', ['views/record/row-actions/relation
     return Dep.extend({
 
         getActionList: function () {
+			logger.info('>>> Entering getActionList()');
             var list = [{
                 action: 'quickView',
                 label: 'View',
@@ -80,6 +82,7 @@ define('crm:views/record/row-actions/tasks', ['views/record/row-actions/relation
                 });
             }
 
+			logger.info('<<< Exiting getActionList()');
             return list;
         },
     });

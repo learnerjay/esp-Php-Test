@@ -30,6 +30,7 @@ import Autocomplete from 'ui/autocomplete';
 import TabsHelper from 'helpers/site/tabs';
 import SiteNavbarItemView from 'views/site/navbar/item';
 import WindowPanelHelper from 'helpers/site/window-panel-helper';
+const logger = console;
 
 /** @module views/global-search/global-search */
 
@@ -80,12 +81,15 @@ class GlobalSearchView extends SiteNavbarItemView {
     tabDataList
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             hasSearchButton: this.hasGlobalSearch,
         };
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.addHandler('keydown', 'input.global-search-input', 'onKeydown');
         this.addHandler('focus', 'input.global-search-input', 'onFocus');
         this.addHandler('click', '[data-action="search"]', () => this.runSearch());
@@ -95,6 +99,7 @@ class GlobalSearchView extends SiteNavbarItemView {
             this.collection.url = 'GlobalSearch';
         });
 
+		logger.debug(`setup(): promise → ${promise}`);
         this.wait(promise);
 
         this.closeNavbarOnShow = /iPad|iPhone|iPod/.test(navigator.userAgent);
@@ -115,6 +120,7 @@ class GlobalSearchView extends SiteNavbarItemView {
         );
 
         this.tabDataList = this.getTabDataList();
+		logger.info('<<< Exiting setup()');
     }
 
     /**
@@ -150,6 +156,7 @@ class GlobalSearchView extends SiteNavbarItemView {
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.$input = this.$el.find('input.global-search-input');
 
         this.inputElement = this.$input.get(0);
@@ -159,6 +166,7 @@ class GlobalSearchView extends SiteNavbarItemView {
                 minChars: 1,
                 lookupFunction: async query => {
                     const lower = query.toLowerCase();
+					logger.debug(`afterRender(): lower → ${lower}`);
 
                     return this.tabDataList
                         .filter(it => {
@@ -202,8 +210,11 @@ class GlobalSearchView extends SiteNavbarItemView {
                 },
                 formatResult: /** {value: string, url: string} */item => {
                     const a = document.createElement('a');
+					logger.debug(`afterRender(): a → ${a}`);
+					logger.debug(`afterRender(): a.href → ${a.href}`);
 
                     a.text = item.value;
+					logger.debug(`afterRender(): a.text → ${a.text}`);
                     a.href = item.url;
                     a.classList.add('text-default');
 
@@ -220,6 +231,8 @@ class GlobalSearchView extends SiteNavbarItemView {
                 this.autocomplete.dispose();
                 this.autocomplete = undefined;
             });
+			logger.info('<<< Exiting afterRender()');
+			logger.debug(`afterRender(): this.autocomplete → ${this.autocomplete}`);
         }
     }
 
@@ -227,10 +240,13 @@ class GlobalSearchView extends SiteNavbarItemView {
      * @private
      */
     runSearch() {
+		logger.info('>>> Entering runSearch()');
         const text = this.$input.val().trim();
 
+		logger.debug(`runSearch(): text → ${text}`);
         if (text !== '' && text.length >= 2) {
             this.search(text);
+			logger.info('<<< Exiting runSearch()');
         }
     }
 
@@ -239,9 +255,11 @@ class GlobalSearchView extends SiteNavbarItemView {
      * @param {string} text
      */
     search(text) {
+		logger.info(`>>> Entering search(text=${text})`);
         this.collection.url = this.collection.urlRoot = 'GlobalSearch?q=' + encodeURIComponent(text);
 
         this.showPanel();
+		logger.info(`<<< Exiting search(text=${text})`);
     }
 
     /**
@@ -249,6 +267,7 @@ class GlobalSearchView extends SiteNavbarItemView {
      * @private
      */
     onMouseUp(e) {
+		logger.info(`>>> Entering onMouseUp(e=${e})`);
         if (e.button !== 0) {
             return;
         }
@@ -265,6 +284,7 @@ class GlobalSearchView extends SiteNavbarItemView {
             target.classList.contains('modal') ||
             target.closest('.dialog.modal')
         ) {
+		logger.info(`<<< Exiting onMouseUp(e=${e})`);
             return;
         }
 
@@ -276,6 +296,7 @@ class GlobalSearchView extends SiteNavbarItemView {
      * @private
      */
     onClick(e) {
+		logger.info(`>>> Entering onClick(e=${e})`);
         const target = e.target;
 
         if (!(target instanceof HTMLAnchorElement)) {
@@ -290,12 +311,14 @@ class GlobalSearchView extends SiteNavbarItemView {
         }
 
         setTimeout(() => this.closePanel(), 100);
+		logger.info(`<<< Exiting onClick(e=${e})`);
     }
 
     /**
      * @private
      */
     showPanel() {
+		logger.info('>>> Entering showPanel()');
         this.closePanel();
 
         if (this.autocomplete) {
@@ -325,12 +348,14 @@ class GlobalSearchView extends SiteNavbarItemView {
 
         document.addEventListener('mouseup', this.onMouseUpBind);
         document.addEventListener('click', this.onClickBind);
+		logger.info('<<< Exiting showPanel()');
     }
 
     /**
      * @private
      */
     closePanel() {
+		logger.info('>>> Entering closePanel()');
         const $container = $('#global-search-panel');
 
         $container.remove();
@@ -341,6 +366,7 @@ class GlobalSearchView extends SiteNavbarItemView {
 
         document.removeEventListener('mouseup', this.onMouseUpBind);
         document.removeEventListener('click', this.onClickBind);
+		logger.info('<<< Exiting closePanel()');
     }
 
     /**
@@ -356,7 +382,9 @@ class GlobalSearchView extends SiteNavbarItemView {
      * @return {module:views/global-search/global-search~tabData[]}
      */
     getTabDataList() {
+		logger.info('>>> Entering getTabDataList()');
         /** @type {module:views/global-search/global-search~tabData[]}*/
+		logger.info('<<< Exiting getTabDataList()');
         let list = [];
 
         /**
@@ -364,10 +392,13 @@ class GlobalSearchView extends SiteNavbarItemView {
          * @return {module:views/global-search/global-search~tabData}
          */
         const toData = (item) => {
+			logger.info(`>>> Entering toData(item=${item})`);
             const label = this.tabsHelper.getTranslatedTabLabel(item);
 
+			logger.debug(`toData(item=${item}): label → ${label}`);
             const url = this.tabsHelper.isTabScope(item) ? `#${item}` : item.url;
 
+			logger.info(`<<< Exiting toData(item=${item})`);
             return {
                 url: url,
                 label: label,
@@ -381,6 +412,8 @@ class GlobalSearchView extends SiteNavbarItemView {
          * @return {boolean}
          */
         const checkTab = (item) => {
+			logger.info(`>>> Entering checkTab(item=${item})`);
+			logger.info(`<<< Exiting checkTab(item=${item})`);
             return (this.tabsHelper.isTabScope(item) || this.tabsHelper.isTabUrl(item)) &&
                 this.tabsHelper.checkTabAccess(item);
         }
@@ -413,6 +446,7 @@ class GlobalSearchView extends SiteNavbarItemView {
              *     }>
              * } panels */
             const panels = this.getMetadata().get(`app.adminPanel`) || {};
+			logger.debug(`getTabDataList(): panels → ${panels}`);
 
             Object.entries(panels)
                 .map(it => it[1])
@@ -443,6 +477,7 @@ class GlobalSearchView extends SiteNavbarItemView {
 
         /** @type {Record<string, {tab: boolean}>} */
         const scopes = this.getMetadata().get('scopes') || {};
+		logger.debug(`getTabDataList(): scopes → ${scopes}`);
 
         Object.entries(scopes)
             .filter(([scope, it]) => it.tab && checkTab(scope))
@@ -460,6 +495,7 @@ class GlobalSearchView extends SiteNavbarItemView {
     }
 
     isAvailable() {
+		logger.info('>>> Entering isAvailable()');
         if (this.tabQuickSearch && !this.getUser().isPortal()) {
             return true;
         }
@@ -468,6 +504,7 @@ class GlobalSearchView extends SiteNavbarItemView {
 
         /** @type {string[]} */
         const entityTypeList = this.getConfig().get('globalSearchEntityList') || [];
+		logger.debug(`isAvailable(): entityTypeList → ${entityTypeList}`);
 
         for (const it of entityTypeList) {
             if (this.getAcl().checkScope(it)) {
@@ -477,6 +514,7 @@ class GlobalSearchView extends SiteNavbarItemView {
             }
         }
 
+		logger.info('<<< Exiting isAvailable()');
         return isAvailable;
     }
 }

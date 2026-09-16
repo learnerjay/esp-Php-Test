@@ -27,14 +27,17 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 export default class extends VarcharFieldView {
 
     getValueForDisplay() {
+		logger.info('>>> Entering getValueForDisplay()');
         if (this.mode === 'list' || this.mode === 'detail' || this.mode === 'listLink') {
             if (!this.model.get('name')) {
                 return this.model.get('serviceName') + ': ' + this.model.get('methodName');
             } else {
+				logger.info('<<< Exiting getValueForDisplay()');
                 return this.model.get('name');
             }
         }

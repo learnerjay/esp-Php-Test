@@ -27,17 +27,21 @@
  ************************************************************************/
 
 import CurrencyFieldView from 'views/fields/currency';
+const logger = console;
 
 class CurrencyConvertedFieldView extends CurrencyFieldView {
 
     data() {
+		logger.info('>>> Entering data()');
         let data = super.data();
 
         const currencyValue = this.getConfig().get('defaultCurrency');
+		logger.debug(`data(): currencyValue → ${currencyValue}`);
 
         data.currencyValue = currencyValue;
         data.currencySymbol = this.getMetadata().get(['app', 'currency', 'symbolMap', currencyValue]) || '';
 
+		logger.info('<<< Exiting data()');
         return data;
     }
 }

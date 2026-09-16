@@ -28,12 +28,15 @@
 
 import View from 'view';
 import Model from 'model';
+const logger = console;
 
 export default class TemplateManagerEditView extends View {
 
     template = 'admin/template-manager/edit'
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             title: this.title,
             hasSubject: this.hasSubject
@@ -67,14 +70,19 @@ export default class TemplateManagerEditView extends View {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.wait(true);
 
         this.fullName = this.options.name;
 
+		logger.debug(`setup(): this.fullName → ${this.fullName}`);
         this.name = this.fullName;
         this.scope = null;
+		logger.debug(`setup(): this.name → ${this.name}`);
 
         const arr = this.fullName.split('_');
+		logger.debug(`setup(): arr → ${arr}`);
+		logger.debug(`setup(): this.scope → ${this.scope}`);
 
         if (arr.length > 1) {
             this.scope = arr[1];
@@ -96,9 +104,12 @@ export default class TemplateManagerEditView extends View {
         }).then(data => {
             const model = this.model = new Model();
 
+			logger.debug(`setup(): this.attributes → ${this.attributes}`);
+			logger.debug(`setup(): model → ${model}`);
             model.name = 'TemplateManager';
             model.set('body', data.body);
             this.attributes.body = data.body;
+			logger.debug(`setup(): model.name → ${model.name}`);
 
             if (this.hasSubject) {
                 model.set('subject', data.subject);
@@ -127,25 +138,34 @@ export default class TemplateManagerEditView extends View {
 
             this.wait(false);
         });
+		logger.info('<<< Exiting setup()');
     }
 
     setConfirmLeaveOut(value) {
+		logger.info(`>>> Entering setConfirmLeaveOut(value=${value})`);
         this.getRouter().confirmLeaveOut = value;
+		logger.info(`<<< Exiting setConfirmLeaveOut(value=${value})`);
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.$save = this.$el.find('button[data-action="save"]');
         this.$cancel = this.$el.find('button[data-action="cancel"]');
         this.$resetToDefault = this.$el.find('button[data-action="resetToDefault"]');
+		logger.info('<<< Exiting afterRender()');
     }
 
     actionSave() {
+		logger.info('>>> Entering actionSave()');
         this.$save.addClass('disabled').attr('disabled');
         this.$cancel.addClass('disabled').attr('disabled');
         this.$resetToDefault.addClass('disabled').attr('disabled');
 
+		logger.error('Exception in actionSave()');
         const bodyFieldView = /** @type {import('views/fields/base').default} */
             this.getView('bodyField');
+			logger.info('<<< Exiting actionSave()');
+			logger.debug(`actionSave(): bodyFieldView → ${bodyFieldView}`);
 
         bodyFieldView.fetchToModel();
 
@@ -161,6 +181,7 @@ export default class TemplateManagerEditView extends View {
         if (this.hasSubject) {
             const subjectFieldView = /** @type {import('views/fields/base').default} */
                 this.getView('subjectField');
+				logger.debug(`actionSave(): subjectFieldView → ${subjectFieldView}`);
 
             subjectFieldView.fetchToModel();
 
@@ -190,13 +211,16 @@ export default class TemplateManagerEditView extends View {
     }
 
     actionCancel() {
+		logger.info('>>> Entering actionCancel()');
         this.model.set('subject', this.attributes.subject);
         this.model.set('body', this.attributes.body);
 
         this.setConfirmLeaveOut(false);
+		logger.info('<<< Exiting actionCancel()');
     }
 
     actionResetToDefault() {
+		logger.info('>>> Entering actionResetToDefault()');
         this.confirm(this.translate('confirmation', 'messages'), () => {
             this.$save.addClass('disabled').attr('disabled');
             this.$cancel.addClass('disabled').attr('disabled');
@@ -230,6 +254,7 @@ export default class TemplateManagerEditView extends View {
                 })
                 .catch(() => {
                     this.$save.removeClass('disabled').removeAttr('disabled');
+					logger.error('Exception in actionResetToDefault()');
                     this.$cancel.removeClass('disabled').removeAttr('disabled');
                     this.$resetToDefault.removeClass('disabled').removeAttr('disabled');
                 });

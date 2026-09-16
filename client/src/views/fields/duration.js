@@ -29,6 +29,7 @@
 import EnumFieldView from 'views/fields/enum';
 import Select from 'ui/select';
 import moment from 'moment';
+const logger = console;
 
 class DurationFieldView extends EnumFieldView {
 
@@ -45,8 +46,10 @@ class DurationFieldView extends EnumFieldView {
     _justFocused = false
 
     data() {
+		logger.info('>>> Entering data()');
         const valueIsSet = this.model.has(this.startField) && this.model.has(this.endField);
 
+		logger.info('<<< Exiting data()');
         return {
             valueIsSet: valueIsSet,
             durationOptions: this.durationOptions,
@@ -58,10 +61,13 @@ class DurationFieldView extends EnumFieldView {
      * @private
      */
     calculateSeconds() {
+		logger.info('>>> Entering calculateSeconds()');
         this.seconds = 0;
 
         const start = this.model.get(this.startField);
+		logger.debug(`calculateSeconds(): this.seconds → ${this.seconds}`);
         let end = this.model.get(this.endField);
+		logger.debug(`calculateSeconds(): end → ${end}`);
 
         if (this.isEditMode() || this.isDetailMode()) {
             if (this.model.isNew()) {
@@ -92,9 +98,11 @@ class DurationFieldView extends EnumFieldView {
 
             this.model.set(this.endField, end, {silent: true});
         }
+		logger.info('<<< Exiting calculateSeconds()');
     }
 
     init() {
+		logger.info('>>> Entering init()');
         super.init();
 
         this.listenTo(this, 'render', () => {
@@ -102,6 +110,7 @@ class DurationFieldView extends EnumFieldView {
 
             this.durationOptions = '';
 
+			logger.debug(`init(): this.durationOptions → ${this.durationOptions}`);
             this.getOptions().forEach(duration => {
                 const option = document.createElement('option');
                 option.value = duration.toString();
@@ -116,31 +125,38 @@ class DurationFieldView extends EnumFieldView {
 
             this.stringValue = this.stringifyDuration(this.seconds);
         });
+		logger.info('<<< Exiting init()');
     }
 
     /**
      * @return {Number[]}
      */
     getOptions() {
+		logger.info('>>> Entering getOptions()');
         const options = Espo.Utils.clone(this.model.getFieldParam(this.name, 'options') ?? []);
 
+		logger.debug(`getOptions(): options → ${options}`);
         if (!this.model.attributes.isAllDay && options.indexOf(this.seconds) === -1) {
             options.push(this.seconds);
         }
 
         options.sort((a, b) => a - b);
 
+		logger.info('<<< Exiting getOptions()');
         return options;
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.startField = this.model.getFieldParam(this.name, 'start');
         this.endField = this.model.getFieldParam(this.name, 'end');
 
         this.startDateField = this.startField + 'Date';
         this.endDateField = this.endField + 'Date';
+		logger.debug(`setup(): this.startDateField → ${this.startDateField}`);
 
         this.hasAllDay = this.model.getFieldType(this.startField) === 'datetimeOptional';
+		logger.debug(`setup(): this.endDateField → ${this.endDateField}`);
 
         if (!this.startField || !this.endField) {
             throw new Error(`Bad definition for field '${this.name}'.`);
@@ -150,6 +166,7 @@ class DurationFieldView extends EnumFieldView {
 
         this.blockDateEndChangeListener = false;
 
+		logger.debug(`setup(): this.blockDateEndChangeListener → ${this.blockDateEndChangeListener}`);
         this.listenTo(this.model, `change:${this.endField}`, (m, v, o) => {
             if (this.blockDateEndChangeListener) {
                 return;
@@ -157,6 +174,7 @@ class DurationFieldView extends EnumFieldView {
 
             const start = this.model.get(this.startField);
             const end = this.model.get(this.endField);
+			logger.debug(`setup(): end → ${end}`);
 
             if (!end || !start) {
                 return;
@@ -177,12 +195,14 @@ class DurationFieldView extends EnumFieldView {
 
                 if (isAllDay && this.hasAllDay) {
                     const remainder = this.seconds % (3600 * 24);
+					logger.debug(`setup(): remainder → ${remainder}`);
 
                     if (remainder !== 0) {
                         this.seconds = this.seconds - remainder + 3600 * 24;
                     }
                 }
 
+				logger.debug(`setup(): this.seconds → ${this.seconds}`);
                 this.blockDateEndChangeListener = true;
                 setTimeout(() => this.blockDateEndChangeListener = false, 100);
 
@@ -199,9 +219,12 @@ class DurationFieldView extends EnumFieldView {
 
             this.updateDateEnd();
         });
+		logger.info('<<< Exiting setup()');
     }
 
     getValueForDisplay() {
+		logger.info('>>> Entering getValueForDisplay()');
+		logger.info('<<< Exiting getValueForDisplay()');
         return this.stringValue;
     }
 
@@ -211,6 +234,7 @@ class DurationFieldView extends EnumFieldView {
      * @return {string}
      */
     stringifyDuration(secondsTotal) {
+		logger.info(`>>> Entering stringifyDuration(secondsTotal=${secondsTotal})`);
         if (!secondsTotal) {
             return '0';
         }
@@ -220,12 +244,16 @@ class DurationFieldView extends EnumFieldView {
         }
 
         let d = secondsTotal;
+		logger.debug(`stringifyDuration(secondsTotal=${secondsTotal}): d → ${d}`);
         const days = Math.floor(d / (86400));
+		logger.debug(`stringifyDuration(secondsTotal=${secondsTotal}): days → ${days}`);
         d = d % (86400);
 
         const hours = Math.floor(d / (3600));
+		logger.debug(`stringifyDuration(secondsTotal=${secondsTotal}): hours → ${hours}`);
         d = d % (3600);
         const minutes = Math.floor(d / (60));
+		logger.debug(`stringifyDuration(secondsTotal=${secondsTotal}): minutes → ${minutes}`);
 
         const parts = [];
 
@@ -241,16 +269,21 @@ class DurationFieldView extends EnumFieldView {
             parts.push(minutes + '' + this.getLanguage().translate('m', 'durationUnits'));
         }
 
+		logger.info(`<<< Exiting stringifyDuration(secondsTotal=${secondsTotal})`);
         return parts.join(' ');
     }
 
     focusOnInlineEdit() {
+		logger.info('>>> Entering focusOnInlineEdit()');
         Select.focus(this.$duration);
+		logger.info('<<< Exiting focusOnInlineEdit()');
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         const parentView = this.getParentView();
 
+		logger.debug(`afterRender(): parentView → ${parentView}`);
         if (parentView && 'getView' in parentView) {
             this.endFieldView = parentView.getView(this.endField);
         }
@@ -266,9 +299,11 @@ class DurationFieldView extends EnumFieldView {
 
             const start = this.model.get(this.startField);
             const end = this.model.get(this.endField);
+			logger.debug(`afterRender(): end → ${end}`);
 
             const seconds = this.$duration.val();
 
+			logger.debug(`afterRender(): seconds → ${seconds}`);
             if (!end && start && seconds) {
                 if (this.endFieldView) {
                     if (this.endFieldView.isRendered()) {
@@ -292,6 +327,7 @@ class DurationFieldView extends EnumFieldView {
                 score: (search, item) => {
                     const num = parseInt(item.value);
                     const searchNum = parseInt(search);
+					logger.debug(`afterRender(): searchNum → ${searchNum}`);
 
                     if (isNaN(searchNum)) {
                         return 0;
@@ -319,6 +355,7 @@ class DurationFieldView extends EnumFieldView {
                 },
                 load: (item, callback) => {
                     const num = parseInt(item);
+					logger.debug(`afterRender(): num → ${num}`);
 
                     if (isNaN(num) || num <= 0) {
                         return;
@@ -351,6 +388,7 @@ class DurationFieldView extends EnumFieldView {
                 onFocus: () => {
                     this._justFocused = true;
                     setTimeout(() => this._justFocused = false, 150);
+					logger.debug(`afterRender(): this._justFocused → ${this._justFocused}`);
                 },
             });
         }
@@ -361,6 +399,7 @@ class DurationFieldView extends EnumFieldView {
      * @return {string}
      */
     _getDateEndDate() {
+		logger.info('>>> Entering _getDateEndDate()');
         const seconds = this.seconds;
         const start = this.model.attributes[this.startDateField];
 
@@ -373,7 +412,9 @@ class DurationFieldView extends EnumFieldView {
         }
 
         const endUnix = moment.utc(start).unix() + seconds;
+		logger.debug(`_getDateEndDate(): endUnix → ${endUnix}`);
 
+		logger.info('<<< Exiting _getDateEndDate()');
         return moment.unix(endUnix)
             .utc()
             .add(-1, 'day')
@@ -385,6 +426,7 @@ class DurationFieldView extends EnumFieldView {
      * @return {string}
      */
     _getDateEnd() {
+		logger.info('>>> Entering _getDateEnd()');
         const seconds = this.seconds;
         const start = this.model.get(this.startField);
 
@@ -403,6 +445,7 @@ class DurationFieldView extends EnumFieldView {
             end = start;
         }
 
+		logger.info('<<< Exiting _getDateEnd()');
         return end;
     }
 
@@ -411,6 +454,7 @@ class DurationFieldView extends EnumFieldView {
      * @param {string} [fromField]
      */
     updateDateEnd(fromField) {
+		logger.info(`>>> Entering updateDateEnd(fromField=${fromField})`);
         if (this.model.attributes.isAllDay && this.hasAllDay) {
             const end = this._getDateEndDate();
 
@@ -425,6 +469,7 @@ class DurationFieldView extends EnumFieldView {
         }
 
         const end = this._getDateEnd();
+		logger.debug(`updateDateEnd(fromField=${fromField}): end → ${end}`);
 
         // Smaller timeouts produce a js error in timepicker.
         setTimeout(() => {
@@ -437,12 +482,14 @@ class DurationFieldView extends EnumFieldView {
                 this.model.set(this.endDateField, null, {fromField: fromField});
             }
         }, 100);
+		logger.info(`<<< Exiting updateDateEnd(fromField=${fromField})`);
     }
 
     /**
      * @private
      */
     updateDuration() {
+		logger.info('>>> Entering updateDuration()');
         const seconds = this.seconds;
 
         if (this.isEditMode() && this.$duration && this.$duration.length && !this._justFocused) {
@@ -453,6 +500,7 @@ class DurationFieldView extends EnumFieldView {
                 };
             });
 
+			logger.debug(`updateDuration(): options → ${options}`);
             Select.setValue(this.$duration, '');
             Select.setOptions(this.$duration, options);
             Select.setValue(this.$duration, seconds.toString());
@@ -461,9 +509,13 @@ class DurationFieldView extends EnumFieldView {
         }
 
         this.reRender();
+		logger.info('<<< Exiting updateDuration()');
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_466 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_466} ms`);
         // noinspection JSValidateTypes
         return {};
     }

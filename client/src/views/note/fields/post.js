@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import TextFieldView from 'views/fields/text';
+const logger = console;
 import {Textcomplete} from '@textcomplete/core';
 import {TextareaEditor}  from '@textcomplete/textarea';
 
@@ -39,18 +40,23 @@ class NotePostFieldView extends TextFieldView {
     textcomplete
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.insertedImagesData = {};
 
+		logger.debug(`setup(): this.insertedImagesData → ${this.insertedImagesData}`);
         this.addHandler('paste', 'textarea', (/** ClipboardEvent */event) => this.handlePaste(event));
+		logger.info('<<< Exiting setup()');
     }
 
     onRemove() {
+		logger.info('>>> Entering onRemove()');
         super.onRemove();
 
         if (this.textcomplete) {
             this.textcomplete.destroy();
+			logger.info('<<< Exiting onRemove()');
         }
     }
 
@@ -58,6 +64,8 @@ class NotePostFieldView extends TextFieldView {
      * @return {HTMLTextAreaElement}
      */
     getTextAreaElement() {
+		logger.info('>>> Entering getTextAreaElement()');
+		logger.info('<<< Exiting getTextAreaElement()');
         return this.$textarea.get(0);
     }
 
@@ -66,11 +74,13 @@ class NotePostFieldView extends TextFieldView {
      * @param {ClipboardEvent} event
      */
     handlePaste(event) {
+		logger.info(`>>> Entering handlePaste(event=${event})`);
         if (!event.clipboardData) {
             return;
         }
 
         let text = event.clipboardData.getData('text/plain');
+		logger.debug(`handlePaste(event=${event}): text → ${text}`);
 
         if (!text) {
             return;
@@ -83,9 +93,11 @@ class NotePostFieldView extends TextFieldView {
         }
 
         this.handlePastedText(text);
+		logger.info(`<<< Exiting handlePaste(event=${event})`);
     }
 
     afterRenderEdit() {
+		logger.info('>>> Entering afterRenderEdit()');
         const placeholderText = this.options.placeholderText ||
             this.translate('writeMessage', 'messages', 'Note');
 
@@ -113,6 +125,7 @@ class NotePostFieldView extends TextFieldView {
         });
 
         const originalPlaceholderText = this.$textarea.attr('placeholder');
+		logger.debug(`afterRenderEdit(): originalPlaceholderText → ${originalPlaceholderText}`);
 
         this.$textarea.on('dragover', e => {
             e.preventDefault();
@@ -127,16 +140,20 @@ class NotePostFieldView extends TextFieldView {
         });
 
         this.initMentions();
+		logger.info('<<< Exiting afterRenderEdit()');
     }
 
     initMentions() {
+		logger.info('>>> Entering initMentions()');
         const mentionPermissionLevel = this.getAcl().getPermissionLevel('mention');
 
+		logger.debug(`initMentions(): mentionPermissionLevel → ${mentionPermissionLevel}`);
         if (mentionPermissionLevel === 'no' /*|| this.model.isNew()*/) {
             return;
         }
 
         const maxSize = this.getConfig().get('recordsPerPage');
+		logger.debug(`initMentions(): maxSize → ${maxSize}`);
 
         const buildUserListUrl = term => {
             let url = `User?` +
@@ -154,6 +171,7 @@ class NotePostFieldView extends TextFieldView {
         };
 
         const editor = new TextareaEditor(this.textAreaElement);
+		logger.debug(`initMentions(): editor → ${editor}`);
 
         let bypass = false;
 
@@ -175,8 +193,11 @@ class NotePostFieldView extends TextFieldView {
                     },
                     template: mention => {
                         const avatar = this.getHelper().getAvatarHtml(mention.id, 'medium', 16, 'avatar-link');
+						logger.debug(`initMentions(): avatar → ${avatar}`);
                         const name = this.getHelper().escapeString(mention.name);
+						logger.debug(`initMentions(): name → ${name}`);
                         const username = this.getHelper().escapeString(mention.userName);
+						logger.debug(`initMentions(): username → ${username}`);
 
                         return `${avatar + name} <span class="text-muted">@${username}</span>`;
                     },
@@ -217,15 +238,18 @@ class NotePostFieldView extends TextFieldView {
                 this.textcomplete?.hide();
             }, 150);
         });
+		logger.info('<<< Exiting initMentions()');
     }
 
     validateRequired() {
+		logger.info('>>> Entering validateRequired()');
         if (this.isRequired()) {
             if ((this.model.get('attachmentsIds') || []).length) {
                 return false;
             }
         }
 
+		logger.info('<<< Exiting validateRequired()');
         return super.validateRequired();
     }
 
@@ -234,6 +258,7 @@ class NotePostFieldView extends TextFieldView {
      * @param {string} text
      */
     handlePastedText(text) {
+		logger.info(`>>> Entering handlePastedText(text=${text})`);
         // noinspection RegExpRedundantEscape,RegExpSimplifiable
         if (!(/^http(s){0,1}\:\/\//.test(text))) {
             return;
@@ -336,6 +361,7 @@ class NotePostFieldView extends TextFieldView {
                     xhr.errorIsHandled = true;
                 });
         }
+		logger.info(`<<< Exiting handlePastedText(text=${text})`);
     }
 }
 

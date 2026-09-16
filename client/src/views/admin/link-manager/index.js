@@ -30,6 +30,7 @@
 
 import View from 'view';
 import LinkManagerEditParamsModalView from 'views/admin/link-manager/modals/edit-params';
+const logger = console;
 
 class LinkManagerIndexView extends View {
 
@@ -41,6 +42,8 @@ class LinkManagerIndexView extends View {
     scope
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             linkDataList: this.linkDataList,
             scope: this.scope,
@@ -83,6 +86,7 @@ class LinkManagerIndexView extends View {
      * @return {undefined|string}
      */
     computeRelationshipType(type, foreignType) {
+		logger.info(`>>> Entering computeRelationshipType(type=${type},foreignType=${foreignType})`);
         if (type === 'hasMany') {
             if (foreignType === 'hasMany') {
                 return 'manyToMany';
@@ -128,21 +132,25 @@ class LinkManagerIndexView extends View {
                 return 'oneToOneLeft';
             }
 
+			logger.info(`<<< Exiting computeRelationshipType(type=${type},foreignType=${foreignType})`);
             return undefined;
         }
     }
 
     setupLinkData() {
+		logger.info('>>> Entering setupLinkData()');
         this.linkDataList = [];
 
         this.isCustomizable =
             !!this.getMetadata().get(`scopes.${this.scope}.customizable`) &&
             this.getMetadata().get(`scopes.${this.scope}.entityManager.relationships`) !== false;
+			logger.debug(`setupLinkData(): this.linkDataList → ${this.linkDataList}`);
 
         const links = /** @type {Object.<string, Record>} */
             this.getMetadata().get(`entityDefs.${this.scope}.links`);
 
         const linkList = Object.keys(links).sort((v1, v2) => {
+		logger.debug(`setupLinkData(): linkList → ${linkList}`);
             return v1.localeCompare(v2);
         });
 
@@ -162,6 +170,7 @@ class LinkManagerIndexView extends View {
 
                 if (defs.foreign) {
                     const foreignType = this.getMetadata().get(`entityDefs.${defs.entity}.links.${defs.foreign}.type`);
+					logger.debug(`setupLinkData(): foreignType → ${foreignType}`);
 
                     type = this.computeRelationshipType(defs.type, foreignType);
                 } else {
@@ -177,11 +186,13 @@ class LinkManagerIndexView extends View {
 
             const labelEntityForeign = defs.entity ?
                 this.getLanguage().translate(defs.entity, 'scopeNames') : undefined;
+				logger.debug(`setupLinkData(): type → ${type}`);
 
             const isRemovable = defs.isCustom;
 
             const hasEditParams = ['hasChildren', 'hasMany'].includes(defs.type) ||
                 ['oneToOneLeft', 'oneToOneRight', 'oneToMany'].includes(type);
+				logger.info('<<< Exiting setupLinkData()');
 
             this.linkDataList.push({
                 link: link,
@@ -203,24 +214,30 @@ class LinkManagerIndexView extends View {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.addActionHandler('editParams', (e, target) => this.actionEditParams(target.dataset.link));
 
         this.scope = this.options.scope || null;
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.setupLinkData();
 
         this.on('after:render', () => {
             this.renderHeader();
         });
+		logger.info('<<< Exiting setup()');
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.$noData = this.$el.find('.no-data');
 
         this.$el.find('input[data-name="quick-search"]').focus();
+		logger.info('<<< Exiting afterRender()');
     }
 
     createLink() {
+		logger.info('>>> Entering createLink()');
         this.createView('edit', 'views/admin/link-manager/modals/edit', {
             scope: this.scope,
         }, view => {
@@ -240,6 +257,7 @@ class LinkManagerIndexView extends View {
     }
 
     editLink(link) {
+		logger.info(`>>> Entering editLink(link=${link})`);
         this.createView('edit', 'views/admin/link-manager/modals/edit', {
             scope: this.scope,
             link: link,
@@ -260,6 +278,7 @@ class LinkManagerIndexView extends View {
     }
 
     removeLink(link) {
+		logger.info(`>>> Entering removeLink(link=${link})`);
         Espo.Ajax
             .postRequest('EntityManager/action/removeLink', {
                 entity: this.scope,
@@ -279,6 +298,7 @@ class LinkManagerIndexView extends View {
     }
 
     renderHeader() {
+		logger.info('>>> Entering renderHeader()');
         const $header = $('#scope-header');
 
         if (!this.scope) {
@@ -290,15 +310,20 @@ class LinkManagerIndexView extends View {
         $header
             .show()
             .html(this.getLanguage().translate(this.scope, 'scopeNames'));
+			logger.info('<<< Exiting renderHeader()');
     }
 
     updatePageTitle() {
+		logger.info('>>> Entering updatePageTitle()');
         this.setPageTitle(this.getLanguage().translate('Entity Manager', 'labels', 'Admin'));
+		logger.info('<<< Exiting updatePageTitle()');
     }
 
     processQuickSearch(text) {
+		logger.info(`>>> Entering processQuickSearch(text=${text})`);
         text = text.trim();
 
+		logger.debug(`processQuickSearch(text=${text}): text → ${text}`);
         const $noData = this.$noData;
 
         $noData.addClass('hidden');
@@ -312,13 +337,17 @@ class LinkManagerIndexView extends View {
         const matchedList = [];
 
         const lowerCaseText = text.toLowerCase();
+		logger.debug(`processQuickSearch(text=${text}): lowerCaseText → ${lowerCaseText}`);
 
         this.linkDataList.forEach(item => {
             let matched = false;
 
             const label = item.label || '';
+			logger.debug(`processQuickSearch(text=${text}): label → ${label}`);
             const link = item.link || '';
+			logger.debug(`processQuickSearch(text=${text}): link → ${link}`);
             const entityForeign = item.entityForeign || '';
+			logger.debug(`processQuickSearch(text=${text}): entityForeign → ${entityForeign}`);
             const labelEntityForeign = item.labelEntityForeign || '';
 
             if (
@@ -327,6 +356,7 @@ class LinkManagerIndexView extends View {
                 entityForeign.toLowerCase().indexOf(lowerCaseText) === 0 ||
                 labelEntityForeign.toLowerCase().indexOf(lowerCaseText) === 0
             ) {
+				logger.debug(`processQuickSearch(text=${text}): labelEntityForeign → ${labelEntityForeign}`);
                 matched = true;
             }
 
@@ -342,6 +372,7 @@ class LinkManagerIndexView extends View {
                         labelEntityForeign.split(' ')
                     );
 
+				logger.debug(`processQuickSearch(text=${text}): wordList → ${wordList}`);
                 wordList.forEach((word) => {
                     if (word.toLowerCase().indexOf(lowerCaseText) === 0) {
                         matched = true;
@@ -373,6 +404,7 @@ class LinkManagerIndexView extends View {
 
                 this.$el.find(`table tr.link-row[data-link="${scope}"]`).removeClass('hidden');
             });
+			logger.info(`<<< Exiting processQuickSearch(text=${text})`);
     }
 
     /**
@@ -380,13 +412,16 @@ class LinkManagerIndexView extends View {
      * @param {string} link
      */
     async actionEditParams(link) {
+		logger.info(`>>> Entering actionEditParams(link=${link})`);
         const view = new LinkManagerEditParamsModalView({
             entityType: this.scope,
             link: link,
         });
 
+		logger.debug(`actionEditParams(link=${link}): view → ${view}`);
         await this.assignView('dialog', view);
         await view.render();
+		logger.info(`<<< Exiting actionEditParams(link=${link})`);
     }
 }
 

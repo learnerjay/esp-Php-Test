@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import MainView from 'views/main';
+const logger = console;
 
 class ConvertLeadView extends MainView {
 
     template = 'crm:lead/convert'
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             scopeList: this.scopeList,
             scope: this.scope,
@@ -40,10 +43,13 @@ class ConvertLeadView extends MainView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.scope = 'Lead';
 
         this.addHandler('change', 'input.check-scope', (e, /** HTMLInputElement */target) => {
+			logger.debug(`setup(): this.scope → ${this.scope}`);
             const scope = target.dataset.scope;
+			logger.debug(`setup(): scope → ${scope}`);
             const $div = this.$el.find(`.edit-container-${Espo.Utils.toDom(scope)}`);
 
             if (target.checked)    {
@@ -69,21 +75,26 @@ class ConvertLeadView extends MainView {
         this.wait(true);
         this.id = this.options.id;
 
+		logger.debug(`setup(): this.id → ${this.id}`);
         Espo.Ui.notifyWait();
 
         this.getModelFactory().create('Lead', model => {
             this.model = model;
             model.id = this.id;
+			logger.debug(`setup(): this.model → ${this.model}`);
 
             this.listenToOnce(model, 'sync', () => this.build());
 
             model.fetch();
         });
+		const _start_setup_42 = Date.now();
     }
 
     build() {
+		logger.info('>>> Entering build()');
         const scopeList = this.scopeList = [];
 
+		logger.debug(`build(): scopeList → ${scopeList}`);
         (this.getMetadata().get('entityDefs.Lead.convertEntityList') || []).forEach(scope => {
             if (scope === 'Account' && this.getConfig().get('b2cMode')) {
                 return;
@@ -145,14 +156,17 @@ class ConvertLeadView extends MainView {
                 });
             });
         });
+		logger.info('<<< Exiting build()');
     }
 
     convert() {
+		logger.info('>>> Entering convert()');
         const scopeList = [];
 
         this.scopeList.forEach(scope => {
             /** @type {HTMLInputElement} */
             const el = this.$el.find(`input[data-scope="${scope}"]`).get(0);
+			logger.debug(`convert(): el → ${el}`);
 
             if (el && el.checked) {
                 scopeList.push(scope);
@@ -168,11 +182,13 @@ class ConvertLeadView extends MainView {
         this.getRouter().confirmLeaveOut = false;
 
         let notValid = false;
+		logger.debug(`convert(): notValid → ${notValid}`);
 
         scopeList.forEach(scope => {
             const editView = /** @type {import('views/record/edit').default} */this.getView(scope);
 
             editView.model.set(editView.fetch());
+			const _start_convert_150 = Date.now();
             notValid = editView.validate() || notValid;
         });
 
@@ -197,6 +213,7 @@ class ConvertLeadView extends MainView {
         });
 
         const process = (data) => {
+			logger.info(`>>> Entering process(data=${data})`);
             this.$el.find('[data-action="convert"]').addClass('disabled');
 
             Espo.Ui.notifyWait();
@@ -212,6 +229,7 @@ class ConvertLeadView extends MainView {
             .catch(xhr => {
                 Espo.Ui.notify(false);
 
+				logger.error(`Exception in process(data=${data}): ${e.message}`, e);
                 this.$el.find('[data-action="convert"]').removeClass('disabled');
 
                 if (xhr.status !== 409) {
@@ -244,6 +262,7 @@ class ConvertLeadView extends MainView {
                     });
                 });
             });
+			logger.info(`<<< Exiting process(data=${data})`);
         };
 
         if (notValid) {
@@ -256,8 +275,11 @@ class ConvertLeadView extends MainView {
     }
 
     getHeader() {
+		logger.info('>>> Entering getHeader()');
         const headerIconHtml = this.getHeaderIconHtml();
         const scopeLabel = this.getLanguage().translate(this.model.entityType, 'scopeNamesPlural');
+		logger.debug(`getHeader(): headerIconHtml → ${headerIconHtml}`);
+		logger.debug(`getHeader(): scopeLabel → ${scopeLabel}`);
 
         const $root =
             $('<span>')
@@ -272,6 +294,7 @@ class ConvertLeadView extends MainView {
         }
 
         const name = this.model.get('name') || this.model.id;
+		logger.debug(`getHeader(): name → ${name}`);
         const url = `#${this.model.entityType}/view/${this.model.id}`;
 
         const $name =
@@ -280,6 +303,7 @@ class ConvertLeadView extends MainView {
                 .addClass('action')
                 .append($('<span>').text(name));
 
+		logger.info('<<< Exiting getHeader()');
         return this.buildHeaderHtml([
             $root,
             $name,

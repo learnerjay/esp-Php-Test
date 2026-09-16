@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ArrayFieldView, {ArrayOptions, ArrayParams} from 'views/fields/array';
+const logger = console;
 import {BaseViewSchema} from 'views/fields/base';
 
 export interface UrlMultipleParams extends ArrayParams {
@@ -54,13 +55,16 @@ class UrlMultipleFieldView<
     protected defaultProtocol = 'https:'
 
     protected setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.noEmptyString = true;
         this.params.pattern = '$uriOptionalProtocol';
+		logger.debug(`setup(): this.noEmptyString → ${this.noEmptyString}`);
     }
 
     protected addValueFromUi(value: string) {
+		logger.info(`>>> Entering addValueFromUi(value=${value})`);
         value = value.trim();
 
         if (this.params.strip) {
@@ -76,37 +80,45 @@ class UrlMultipleFieldView<
         }
 
         super.addValueFromUi(value);
+		logger.info(`<<< Exiting addValueFromUi(value=${value})`);
     }
 
     private decodeURI(value: string): string {
+		logger.info(`>>> Entering decodeURI(value=${value})`);
         try {
             return decodeURI(value);
         } catch (e) {
             console.warn(`Malformed URI ${value}.`);
 
+			logger.info(`<<< Exiting decodeURI(value=${value})`);
             return value;
         }
     }
 
     private strip(value: string): string {
+		logger.info(`>>> Entering strip(value=${value})`);
         if (value.indexOf('//') !== -1) {
             value = value.substring(value.indexOf('//') + 2);
         }
 
         value = value.replace(/\/+$/, '');
 
+		logger.info(`<<< Exiting strip(value=${value})`);
         return value;
     }
 
     private prepareUrl(url: string): string {
+		logger.info(`>>> Entering prepareUrl(url=${url})`);
         if (url.indexOf('//') === -1) {
             url = this.defaultProtocol + '//' + url;
         }
 
+		logger.info(`<<< Exiting prepareUrl(url=${url})`);
         return url;
     }
 
     protected getValueForDisplay(): string {
+		logger.info('>>> Entering getValueForDisplay()');
         const $list = this.selected.map(value => {
             return $('<a>')
                 .attr('href', this.prepareUrl(value))
@@ -114,6 +126,7 @@ class UrlMultipleFieldView<
                 .text(this.decodeURI(value));
         });
 
+		logger.info('<<< Exiting getValueForDisplay()');
         return $list
             .map($item =>
                 $('<div>')
@@ -125,8 +138,10 @@ class UrlMultipleFieldView<
     }
 
     protected getItemHtml(value: string): string {
+		logger.info(`>>> Entering getItemHtml(value=${value})`);
         const html = super.getItemHtml(value);
 
+		logger.debug(`getItemHtml(value=${value}): html → ${html}`);
         const $item = $(html);
 
         $item.find('span.text').html(
@@ -137,6 +152,7 @@ class UrlMultipleFieldView<
                 .text(this.decodeURI(value)) as any
         );
 
+		logger.info(`<<< Exiting getItemHtml(value=${value})`);
         return $item.get(0)?.outerHTML as string;
     }
 }

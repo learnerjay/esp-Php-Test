@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import LinkParentFieldView from 'views/fields/link-parent';
+const logger = console;
 
 export default class extends LinkParentFieldView {
 
     getSelectPrimaryFilterName() {
+		logger.info('>>> Entering getSelectPrimaryFilterName()');
         const map = {
             'User': 'active',
         };
@@ -39,6 +41,7 @@ export default class extends LinkParentFieldView {
             return;
         }
 
+		logger.info('<<< Exiting getSelectPrimaryFilterName()');
         return map[this.foreignScope];
     }
 }

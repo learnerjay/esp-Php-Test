@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import DetailRecordView from 'views/record/detail';
+const logger = console;
 
 export default class extends DetailRecordView {
 
@@ -35,8 +36,10 @@ export default class extends DetailRecordView {
     sideView = 'crm:views/lead/record/detail-side'
 
     getSelfAssignAttributes() {
+		logger.info('>>> Entering getSelfAssignAttributes()');
         if (this.model.attributes.status === 'New') {
             const options = this.getMetadata().get(['entityDefs', 'Lead', 'fields', 'status', 'options']) || [];
+			logger.debug(`getSelfAssignAttributes(): options → ${options}`);
 
             if (options.includes('Assigned')) {
                 return {
@@ -45,6 +48,7 @@ export default class extends DetailRecordView {
             }
         }
 
+		logger.info('<<< Exiting getSelfAssignAttributes()');
         return {};
     }
 }

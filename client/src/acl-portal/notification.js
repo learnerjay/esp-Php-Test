@@ -27,14 +27,17 @@
  ************************************************************************/
 
 import AclPortal from 'acl-portal';
+const logger = console;
 
 class NotificationAclPortal extends AclPortal {
 
     checkIsOwner(model) {
+		logger.info(`>>> Entering checkIsOwner(model=${model})`);
         if (this.getUser().id === model.get('userId')) {
             return true;
         }
 
+		logger.info(`<<< Exiting checkIsOwner(model=${model})`);
         return false;
     }
 }

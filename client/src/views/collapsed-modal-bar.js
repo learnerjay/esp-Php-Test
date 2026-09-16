@@ -29,6 +29,7 @@
 import View from 'view';
 import CollapsedModalView from 'views/collapsed-modal';
 import PopupNotificationView from 'views/popup-notification';
+const logger = console;
 
 class CollapsedModalBarView extends View {
 
@@ -64,28 +65,36 @@ class CollapsedModalBarView extends View {
     map
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             dataList: this.getDataList(),
         };
     }
 
     init() {
+		logger.info('>>> Entering init()');
         this.on('render', () => {
             if (document.querySelector('.collapsed-modal-bar')) {
                 return;
             }
 
             const div = document.createElement('div');
+			logger.debug(`init(): div → ${div}`);
             div.classList.add('collapsed-modal-bar');
 
             document.body.append(div);
         });
+		logger.info('<<< Exiting init()');
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.lastNumber = 0;
         this.numberList = [];
 
+		logger.debug(`setup(): this.lastNumber → ${this.lastNumber}`);
+		logger.debug(`setup(): this.numberList → ${this.numberList}`);
         this.map = new WeakMap();
     }
 
@@ -94,9 +103,11 @@ class CollapsedModalBarView extends View {
      * @return {Record[]}
      */
     getDataList() {
+		logger.info('>>> Entering getDataList()');
         const list = [];
 
         let numberList = [...this.numberList];
+		logger.debug(`getDataList(): numberList → ${numberList}`);
 
         if (this.numberList.length > this.maxNumberToDisplay) {
             numberList = numberList.slice(this.numberList.length - this.maxNumberToDisplay);
@@ -112,6 +123,7 @@ class CollapsedModalBarView extends View {
                 });
             });
 
+		logger.info('<<< Exiting getDataList()');
         return list;
     }
 
@@ -121,10 +133,12 @@ class CollapsedModalBarView extends View {
      * @return {number|null}
      */
     calculateDuplicateNumber(title) {
+		logger.info(`>>> Entering calculateDuplicateNumber(title=${title})`);
         let duplicateNumber = 0;
 
         for (const number of this.numberList) {
             const view = this.getCollapsedModalViewByNumber(number);
+			logger.debug(`calculateDuplicateNumber(title=${title}): view → ${view}`);
 
             if (!view) {
                 continue;
@@ -139,6 +153,7 @@ class CollapsedModalBarView extends View {
             return null;
         }
 
+		logger.info(`<<< Exiting calculateDuplicateNumber(title=${title})`);
         return duplicateNumber;
     }
 
@@ -147,8 +162,11 @@ class CollapsedModalBarView extends View {
      * @return {import('views/collapsed-modal').default|null}
      */
     getCollapsedModalViewByNumber(number) {
+		logger.info(`>>> Entering getCollapsedModalViewByNumber(number=${number})`);
         const key = this.composeKey(number);
 
+		logger.warn(`getCollapsedModalViewByNumber(number=${number}): key → ${key}`);
+		logger.info(`<<< Exiting getCollapsedModalViewByNumber(number=${number})`);
         return this.getView(key);
     }
 
@@ -156,6 +174,8 @@ class CollapsedModalBarView extends View {
      * @type {import('views/modal').default[]}
      */
     getModalViewList() {
+		logger.info('>>> Entering getModalViewList()');
+		logger.info('<<< Exiting getModalViewList()');
         return this.numberList
             .map(number => this.getCollapsedModalViewByNumber(number))
             .filter(it => it)
@@ -167,6 +187,7 @@ class CollapsedModalBarView extends View {
      * @param {{title: string | null}} options
      */
     async addModalView(modalView, options) {
+		logger.info(`>>> Entering addModalView(modalView=${modalView},options=${options})`);
         const number = this.lastNumber;
 
         this.numberList.push(this.lastNumber);
@@ -211,9 +232,11 @@ class CollapsedModalBarView extends View {
             },
         });
 
+		logger.debug(`addModalView(modalView=${modalView},options=${options}): view → ${view}`);
         await this.assignView(key, view, `[data-number="${number}"]`);
 
         await this.reRender(true);
+		logger.info(`<<< Exiting addModalView(modalView=${modalView},options=${options})`);
     }
 
     /**
@@ -221,13 +244,16 @@ class CollapsedModalBarView extends View {
      * @since 10.0
      */
     removeModalView(modalView) {
+		logger.info(`>>> Entering removeModalView(modalView=${modalView})`);
         const number = this.map.get(modalView);
 
+		logger.debug(`removeModalView(modalView=${modalView}): number → ${number}`);
         if (number === undefined) {
             return;
         }
 
         this.removeModalViewByNumber(number);
+		logger.info(`<<< Exiting removeModalView(modalView=${modalView})`);
     }
 
     /**
@@ -235,8 +261,10 @@ class CollapsedModalBarView extends View {
      * @param {boolean} [noReRender]
      */
     removeModalViewByNumber(number, noReRender = false) {
+		logger.info(`>>> Entering removeModalViewByNumber(number=${number},noReRender=${noReRender})`);
         const key = this.composeKey(number);
 
+		logger.warn(`removeModalViewByNumber(number=${number},noReRender=${noReRender}): key → ${key}`);
         const index = this.numberList.indexOf(number);
 
         if (~index) {
@@ -245,6 +273,7 @@ class CollapsedModalBarView extends View {
 
         if (this.isRendered()) {
             const element = this.element.querySelector(`.collapsed-modal[data-number="${number}"]`);
+			logger.debug(`removeModalViewByNumber(number=${number},noReRender=${noReRender}): element → ${element}`);
 
             if (element) {
                 element.remove();
@@ -256,12 +285,14 @@ class CollapsedModalBarView extends View {
         }
 
         const view = this.getCollapsedModalViewByNumber(number);
+		logger.debug(`removeModalViewByNumber(number=${number},noReRender=${noReRender}): view → ${view}`);
 
         if (view?.modalView) {
             this.getRouter().removeWindowLeaveOutObject(view.modalView);
         }
 
         this.clearView(key);
+		logger.info(`<<< Exiting removeModalViewByNumber(number=${number},noReRender=${noReRender})`);
     }
 
     /**
@@ -270,6 +301,8 @@ class CollapsedModalBarView extends View {
      * @return {string}
      */
     composeKey(number) {
+		logger.info(`>>> Entering composeKey(number=${number})`);
+		logger.info(`<<< Exiting composeKey(number=${number})`);
         return `key-${number}`;
     }
 
@@ -278,7 +311,9 @@ class CollapsedModalBarView extends View {
      * @param {PopupNotificationView} view
      */
     expandPopupNotification(view) {
+		logger.info(`>>> Entering expandPopupNotification(view=${view})`);
         view.expand();
+		logger.info(`<<< Exiting expandPopupNotification(view=${view})`);
     }
 }
 

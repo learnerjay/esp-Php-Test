@@ -28,22 +28,28 @@
 
 import ListRecordView from 'views/record/list';
 import MassEmailSendTestModalView from 'crm:views/mass-email/modals/send-test';
+const logger = console;
 
 export default class extends ListRecordView {
 
     // noinspection JSUnusedGlobalSymbols
     async actionSendTest(data) {
+		logger.info(`>>> Entering actionSendTest(data=${data})`);
         const id = data.id;
 
+		logger.debug(`actionSendTest(data=${data}): id → ${id}`);
         const model = this.collection.get(id);
+		logger.debug(`actionSendTest(data=${data}): model → ${model}`);
 
         if (!model) {
             return;
         }
 
         const view = new MassEmailSendTestModalView({model: model});
+		logger.debug(`actionSendTest(data=${data}): view → ${view}`);
 
         await this.assignView('modal', view);
         await view.render();
+		logger.info(`<<< Exiting actionSendTest(data=${data})`);
     }
 }

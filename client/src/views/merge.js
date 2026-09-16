@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import MainView from 'views/main';
+const logger = console;
 
 class MergeView extends MainView {
 
@@ -38,28 +39,37 @@ class MergeView extends MainView {
     recordView = 'views/record/merge'
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.models = this.options.models;
 
         this.setupHeader();
+		logger.debug(`setup(): this.models → ${this.models}`);
         this.setupRecord();
+		logger.info('<<< Exiting setup()');
     }
 
     setupHeader() {
+		logger.info('>>> Entering setupHeader()');
         this.createView('header', this.headerView, {
             model: this.model,
             fullSelector: '#main > .page-header'
         });
+		logger.info('<<< Exiting setupHeader()');
     }
 
     setupRecord() {
+		logger.info('>>> Entering setupRecord()');
         this.createView('body', this.recordView, {
             fullSelector: '#main > .body',
             models: this.models,
             collection: this.collection
         });
+		logger.info('<<< Exiting setupRecord()');
     }
 
     getHeader() {
+		logger.info('>>> Entering getHeader()');
+		logger.info('<<< Exiting getHeader()');
         return this.buildHeaderHtml([
             $('<a>')
                 .attr('href', '#' + this.models[0].entityType)
@@ -70,7 +80,9 @@ class MergeView extends MainView {
     }
 
     updatePageTitle() {
+		logger.info('>>> Entering updatePageTitle()');
         this.setPageTitle(this.getLanguage().translate('Merge'));
+		logger.info('<<< Exiting updatePageTitle()');
     }
 }
 

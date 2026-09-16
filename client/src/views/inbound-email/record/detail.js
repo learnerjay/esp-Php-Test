@@ -27,19 +27,23 @@
  ************************************************************************/
 
 import DetailRecordView from 'views/record/detail';
+const logger = console;
 
 export default class extends DetailRecordView {
 
     hasModifyDetailLayout = true
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.setupFieldsBehaviour();
         this.initSslFieldListening();
+		logger.info('<<< Exiting setup()');
     }
 
     modifyDetailLayout(layout) {
+		logger.info(`>>> Entering modifyDetailLayout(layout=${layout})`);
         layout.filter(panel => panel.tabLabel === '$label:SMTP')
             .forEach(panel => {
                 panel.rows.forEach(row => {
@@ -48,6 +52,7 @@ export default class extends DetailRecordView {
 
                         if (labelText && labelText.indexOf('SMTP ') === 0) {
                             item.labelText = Espo.Utils.upperCaseFirst(labelText.substring(5));
+							logger.info(`<<< Exiting modifyDetailLayout(layout=${layout})`);
                         }
                     });
                 })
@@ -55,20 +60,25 @@ export default class extends DetailRecordView {
     }
 
     wasFetched() {
+		logger.info('>>> Entering wasFetched()');
         if (!this.model.isNew()) {
             return !!((this.model.get('fetchData') || {}).lastUID);
         }
 
+		logger.info('<<< Exiting wasFetched()');
         return false;
     }
 
     initSmtpFieldsControl() {
+		logger.info('>>> Entering initSmtpFieldsControl()');
         this.controlSmtpFields();
         this.listenTo(this.model, 'change:useSmtp', this.controlSmtpFields, this);
         this.listenTo(this.model, 'change:smtpAuth', this.controlSmtpFields, this);
+		logger.info('<<< Exiting initSmtpFieldsControl()');
     }
 
     controlSmtpFields() {
+		logger.info('>>> Entering controlSmtpFields()');
         if (this.model.get('useSmtp')) {
             this.showField('smtpHost');
             this.showField('smtpPort');
@@ -102,9 +112,11 @@ export default class extends DetailRecordView {
         this.setFieldNotRequired('smtpHost');
         this.setFieldNotRequired('smtpPort');
         this.setFieldNotRequired('smtpUsername');
+		logger.info('<<< Exiting controlSmtpFields()');
     }
 
     controlSmtpAuthField() {
+		logger.info('>>> Entering controlSmtpAuthField()');
         if (this.model.get('smtpAuth')) {
             this.showField('smtpUsername');
             this.showField('smtpPassword');
@@ -118,11 +130,14 @@ export default class extends DetailRecordView {
         this.hideField('smtpPassword');
         this.hideField('smtpAuthMechanism');
         this.setFieldNotRequired('smtpUsername');
+		logger.info('<<< Exiting controlSmtpAuthField()');
     }
 
     controlStatusField() {
+		logger.info('>>> Entering controlStatusField()');
         const list = ['username', 'port', 'host', 'monitoredFolders'];
 
+		logger.debug(`controlStatusField(): list → ${list}`);
         if (this.model.get('status') === 'Active' && this.model.get('useImap')) {
             list.forEach(item => {
                 this.setFieldRequired(item);
@@ -134,9 +149,11 @@ export default class extends DetailRecordView {
         list.forEach(item => {
             this.setFieldNotRequired(item);
         });
+		logger.info('<<< Exiting controlStatusField()');
     }
 
     setupFieldsBehaviour() {
+		logger.info('>>> Entering setupFieldsBehaviour()');
         this.controlStatusField();
 
         this.listenTo(this.model, 'change:status', (model, value, o) => {
@@ -160,6 +177,7 @@ export default class extends DetailRecordView {
         this.initSmtpFieldsControl();
 
         const handleRequirement = (model) => {
+			logger.info(`>>> Entering handleRequirement(model=${model})`);
             if (model.get('createCase')) {
                 this.showField('caseDistribution');
             } else {
@@ -189,6 +207,7 @@ export default class extends DetailRecordView {
                 this.showField('team');
             } else {
                 this.hideField('team');
+				logger.info(`<<< Exiting handleRequirement(model=${model})`);
             }
         };
 
@@ -243,9 +262,11 @@ export default class extends DetailRecordView {
                 });
             }, 10);
         });
+		logger.info('<<< Exiting setupFieldsBehaviour()');
     }
 
     initSslFieldListening() {
+		logger.info('>>> Entering initSslFieldListening()');
         this.listenTo(this.model, 'change:security', (model, value, o) => {
             if (!o.ui) {
                 return;
@@ -269,6 +290,7 @@ export default class extends DetailRecordView {
                 this.model.set('smtpPort', 587);
             } else {
                 this.model.set('smtpPort', 25);
+				logger.info('<<< Exiting initSslFieldListening()');
             }
         });
     }

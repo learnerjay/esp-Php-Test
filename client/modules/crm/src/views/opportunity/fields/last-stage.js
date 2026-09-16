@@ -27,16 +27,20 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends EnumFieldView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         /** @type {string[]} */
         const optionList = this.getMetadata().get('entityDefs.Opportunity.fields.stage.options', []);
+		logger.debug(`setup(): optionList → ${optionList}`);
 
         /** @type {Record.<string, number|null>} */
         const probabilityMap = this.getMetadata().get('entityDefs.Opportunity.fields.stage.probabilityMap', {});
+		logger.debug(`setup(): probabilityMap → ${probabilityMap}`);
 
         this.params.options = [];
 
@@ -55,5 +59,6 @@ export default class extends EnumFieldView {
         this.params.translation = 'Opportunity.options.stage';
 
         super.setup();
+		logger.info('<<< Exiting setup()');
     }
 }

@@ -30,6 +30,7 @@ import Backbone from 'backbone';
 import {Events} from 'bullbone';
 import _ from 'underscore';
 import Ui from 'ui';
+const logger = console;
 
 /**
  * On route.
@@ -153,13 +154,16 @@ export default class Router {
     ]
 
     constructor(options) {
+		logger.info(`>>> Entering constructor(options=${options})`);
         options || (options = {});
 
         if (options.routes) {
             this.routes = options.routes;
         }
 
+		logger.debug(`constructor(options=${options}): this.routes → ${this.routes}`);
         this.initialize(options);
+		logger.info(`<<< Exiting constructor(options=${options})`);
     }
 
     /**
@@ -168,11 +172,13 @@ export default class Router {
      * @return {RegExp}
      */
     _routeToRegExp(route) {
+		logger.info(`>>> Entering _routeToRegExp(route=${route})`);
         route = route.replace(escapeRegExp, '\\$&')
             .replace(optionalParam, '(?:$1)?')
             .replace(namedParam, (match, optional) => optional ? match : '([^/?]+)')
             .replace(splatParam, '([^?]*?)');
 
+		logger.info(`<<< Exiting _routeToRegExp(route=${route})`);
         return new RegExp('^' + route + '(?:\\?([\\s\\S]*))?$');
     }
 
@@ -183,10 +189,12 @@ export default class Router {
      * @private
      */
     _extractParameters(route, fragment) {
+		logger.info(`>>> Entering _extractParameters(route=${route},fragment=${fragment})`);
         const params = route.exec(fragment).slice(1);
 
         return _.map(params, (param, i) => {
             if (i === params.length - 1) {
+				logger.info(`<<< Exiting _extractParameters(route=${route},fragment=${fragment})`);
                 return param || null;
             }
 
@@ -198,11 +206,14 @@ export default class Router {
      * @private
      */
     setupRoutes() {
+		logger.info('>>> Entering setupRoutes()');
         this.routeParams = {};
 
         if (this.options.routes) {
+			logger.debug(`setupRoutes(): this.routeParams → ${this.routeParams}`);
             const routeList = [];
 
+			logger.debug(`setupRoutes(): routeList → ${routeList}`);
             Object.keys(this.options.routes).forEach(route => {
                 const item = this.options.routes[route];
 
@@ -229,6 +240,7 @@ export default class Router {
         this.routeList.reverse().forEach(item => {
             this.route(item.route, item.resolution);
         });
+		logger.info('<<< Exiting setupRoutes()');
     }
 
     /**
@@ -274,13 +286,18 @@ export default class Router {
      * @private
      */
     initialize(options) {
+		logger.info(`>>> Entering initialize(options=${options})`);
         this.options = options || {};
         this.setupRoutes();
+		logger.debug(`initialize(options=${options}): options → ${options}`);
+		logger.debug(`initialize(options=${options}): this.options → ${this.options}`);
 
         this._isReturn = false;
         this.history = [];
+		logger.debug(`initialize(options=${options}): this._isReturn → ${this._isReturn}`);
 
         let hashHistory = [window.location.hash];
+		logger.debug(`initialize(options=${options}): this.history → ${this.history}`);
 
         window.addEventListener('hashchange', () => {
             const hash = window.location.hash;
@@ -293,6 +310,7 @@ export default class Router {
 
                 this.backProcessed = true;
                 setTimeout(() => this.backProcessed = false, 50);
+				logger.debug(`initialize(options=${options}): this.backProcessed → ${this.backProcessed}`);
 
                 return;
             }
@@ -331,6 +349,7 @@ export default class Router {
          * @type {Map<Object, true>}
          */
         this._windowLeaveOutMap = new Map();
+		logger.info(`<<< Exiting initialize(options=${options})`);
     }
 
     /**
@@ -339,6 +358,8 @@ export default class Router {
      * @returns {string}
      */
     getCurrentUrl() {
+		logger.info('>>> Entering getCurrentUrl()');
+		logger.info('<<< Exiting getCurrentUrl()');
         return '#' + Backbone.history.fragment;
     }
 
@@ -349,6 +370,8 @@ export default class Router {
      * @return {boolean}
      */
     hasConfirmLeaveOut() {
+		logger.info('>>> Entering hasConfirmLeaveOut()');
+		logger.info('<<< Exiting hasConfirmLeaveOut()');
         return this.confirmLeaveOut || this._leaveOutMap.size || this._windowLeaveOutMap.size;
     }
 
@@ -360,7 +383,9 @@ export default class Router {
      * @internal
      */
     addLeaveOutObject(object) {
+		logger.info(`>>> Entering addLeaveOutObject(object=${object})`);
         this._leaveOutMap.set(object, true);
+		logger.info(`<<< Exiting addLeaveOutObject(object=${object})`);
     }
 
     /**
@@ -371,7 +396,9 @@ export default class Router {
      * @internal
      */
     removeLeaveOutObject(object) {
+		logger.info(`>>> Entering removeLeaveOutObject(object=${object})`);
         this._leaveOutMap.delete(object);
+		logger.info(`<<< Exiting removeLeaveOutObject(object=${object})`);
     }
 
     /**
@@ -382,7 +409,9 @@ export default class Router {
      * @internal
      */
     addWindowLeaveOutObject(object) {
+		logger.info(`>>> Entering addWindowLeaveOutObject(object=${object})`);
         this._windowLeaveOutMap.set(object, true);
+		logger.info(`<<< Exiting addWindowLeaveOutObject(object=${object})`);
     }
 
     /**
@@ -393,7 +422,9 @@ export default class Router {
      * @internal
      */
     removeWindowLeaveOutObject(object) {
+		logger.info(`>>> Entering removeWindowLeaveOutObject(object=${object})`);
         this._windowLeaveOutMap.delete(object);
+		logger.info(`<<< Exiting removeWindowLeaveOutObject(object=${object})`);
     }
 
     /**
@@ -408,11 +439,13 @@ export default class Router {
      * @param {boolean} [navigateBack] To navigate back if not confirmed.
      */
     checkConfirmLeaveOut(callback, context, navigateBack) {
+		logger.info(`>>> Entering checkConfirmLeaveOut(callback=${callback},context=${context},navigateBack=${navigateBack})`);
         if (this.confirmLeaveOutDisplayed) {
             this.navigateBack({trigger: false});
 
             this.confirmLeaveOutCanceled = true;
 
+			logger.debug(`checkConfirmLeaveOut(callback=${callback},context=${context},navigateBack=${navigateBack}): this.confirmLeaveOutCanceled → ${this.confirmLeaveOutCanceled}`);
             return;
         }
 
@@ -430,6 +463,7 @@ export default class Router {
                     backdrop: true,
                     cancelCallback: () => {
                         this.confirmLeaveOutDisplayed = false;
+						logger.debug(`checkConfirmLeaveOut(callback=${callback},context=${context},navigateBack=${navigateBack}): this.confirmLeaveOutDisplayed → ${this.confirmLeaveOutDisplayed}`);
 
                         if (navigateBack) {
                             this.navigateBack({trigger: false});
@@ -441,6 +475,7 @@ export default class Router {
                     this.confirmLeaveOut = false;
 
                     this._leaveOutMap.clear();
+					logger.debug(`checkConfirmLeaveOut(callback=${callback},context=${context},navigateBack=${navigateBack}): this.confirmLeaveOut → ${this.confirmLeaveOut}`);
 
                     if (!this.confirmLeaveOutCanceled) {
                         callback.call(context);
@@ -452,12 +487,14 @@ export default class Router {
         }
 
         callback.call(context);
+		logger.info(`<<< Exiting checkConfirmLeaveOut(callback=${callback},context=${context},navigateBack=${navigateBack})`);
     }
 
     /**
      * @private
      */
     route(route, name) {
+		logger.info(`>>> Entering route(route=${route},name=${name})`);
         const routeOriginal = route;
 
         if (!_.isRegExp(route)) {
@@ -469,9 +506,11 @@ export default class Router {
         callback = this['_' + name];
 
         const router = this;
+		logger.debug(`route(route=${route},name=${name}): callback → ${callback}`);
 
         Backbone.history.route(route, fragment => {
             const args = router._extractParameters(route, fragment);
+			logger.debug(`route(route=${route},name=${name}): args → ${args}`);
 
             const options = {};
 
@@ -496,6 +535,7 @@ export default class Router {
             Backbone.history.trigger('route', router, name, args);
         });
 
+		logger.info(`<<< Exiting route(route=${route},name=${name})`);
         return this;
     }
 
@@ -503,6 +543,7 @@ export default class Router {
      * @private
      */
     execute(callback, args, name, routeOriginal, options) {
+		logger.info(`>>> Entering execute(callback=${callback},args=${args},name=${name},routeOriginal=${routeOriginal},options=${options})`);
         this.checkConfirmLeaveOut(() => {
             if (name === 'defaultRoute') {
                 this._defaultRoute(this.routeParams[routeOriginal], options);
@@ -514,6 +555,7 @@ export default class Router {
                 callback.apply(this, args);
             }
         }, null, true);
+		logger.info(`<<< Exiting execute(callback=${callback},args=${args},name=${name},routeOriginal=${routeOriginal},options=${options})`);
     }
 
     /**
@@ -527,6 +569,7 @@ export default class Router {
      * }} [options] Options.
      */
     navigate(fragment, options = {}) {
+		logger.info(`>>> Entering navigate(fragment=${fragment},options=${options})`);
         if (!options.trigger) {
             this.history.push(fragment);
         }
@@ -535,6 +578,7 @@ export default class Router {
             this._isReturn = true;
         }
 
+		logger.debug(`navigate(fragment=${fragment},options=${options}): this._isReturn → ${this._isReturn}`);
         Backbone.history.navigate(fragment, options);
 
         return this;
@@ -546,6 +590,7 @@ export default class Router {
      * @param {Object} [options] Options: trigger, replace.
      */
     navigateBack(options) {
+		logger.info(`>>> Entering navigateBack(options=${options})`);
         let url;
 
         url = this.history.length > 1 ?
@@ -553,12 +598,14 @@ export default class Router {
             this.history[0];
 
         this.navigate(url, options);
+		logger.info(`<<< Exiting navigateBack(options=${options})`);
     }
 
     /**
      * @private
      */
     _parseOptionsParams(string) {
+		logger.info(`>>> Entering _parseOptionsParams(string=${string})`);
         if (!string) {
             return {};
         }
@@ -572,6 +619,7 @@ export default class Router {
         if (typeof string !== 'undefined') {
             string.split('&').forEach(item => {
                 const p = item.split('=');
+				logger.debug(`_parseOptionsParams(string=${string}): p → ${p}`);
 
                 options[p[0]] = true;
 
@@ -581,6 +629,7 @@ export default class Router {
             });
         }
 
+		logger.info(`<<< Exiting _parseOptionsParams(string=${string})`);
         return options;
     }
 
@@ -588,21 +637,27 @@ export default class Router {
      * @private
      */
     _defaultRoute(params, options) {
+		logger.info(`>>> Entering _defaultRoute(params=${params},options=${options})`);
         const controller = params.controller || options.controller;
         const action = params.action || options.action;
 
         this.dispatch(controller, action, options);
+		logger.info(`<<< Exiting _defaultRoute(params=${params},options=${options})`);
     }
 
     /**
      * @private
      */
     _record(controller, action, id, options) {
+		logger.info(`>>> Entering _record(controller=${controller},action=${action},id=${id},options=${options})`);
         options = this._parseOptionsParams(options);
 
+		logger.debug(`_record(controller=${controller},action=${action},id=${id},options=${options}): options → ${options}`);
         options.id = id;
+		logger.debug(`_record(controller=${controller},action=${action},id=${id},options=${options}): options.id → ${options.id}`);
 
         this.dispatch(controller, action, options);
+		logger.info(`<<< Exiting _record(controller=${controller},action=${action},id=${id},options=${options})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -610,7 +665,9 @@ export default class Router {
      * @private
      */
     _view(controller, id, options) {
+		logger.info(`>>> Entering _view(controller=${controller},id=${id},options=${options})`);
         this._record(controller, 'view', id, options);
+		logger.info(`<<< Exiting _view(controller=${controller},id=${id},options=${options})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -618,7 +675,9 @@ export default class Router {
      * @private
      */
     _edit(controller, id, options) {
+		logger.info(`>>> Entering _edit(controller=${controller},id=${id},options=${options})`);
         this._record(controller, 'edit', id, options);
+		logger.info(`<<< Exiting _edit(controller=${controller},id=${id},options=${options})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -626,12 +685,17 @@ export default class Router {
      * @private
      */
     _related(controller, id, link, options) {
+		logger.info(`>>> Entering _related(controller=${controller},id=${id},link=${link},options=${options})`);
         options = this._parseOptionsParams(options);
 
+		logger.debug(`_related(controller=${controller},id=${id},link=${link},options=${options}): options → ${options}`);
+		logger.debug(`_related(controller=${controller},id=${id},link=${link},options=${options}): options.link → ${options.link}`);
         options.id = id;
+		logger.debug(`_related(controller=${controller},id=${id},link=${link},options=${options}): options.id → ${options.id}`);
         options.link = link;
 
         this.dispatch(controller, 'related', options);
+		logger.info(`<<< Exiting _related(controller=${controller},id=${id},link=${link},options=${options})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -639,7 +703,9 @@ export default class Router {
      * @private
      */
     _create(controller, options) {
+		logger.info(`>>> Entering _create(controller=${controller},options=${options})`);
         this._record(controller, 'create', null, options);
+		logger.info(`<<< Exiting _create(controller=${controller},options=${options})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -647,7 +713,9 @@ export default class Router {
      * @private
      */
     _action(controller, action, options) {
+		logger.info(`>>> Entering _action(controller=${controller},action=${action},options=${options})`);
         this.dispatch(controller, action, this._parseOptionsParams(options));
+		logger.info(`<<< Exiting _action(controller=${controller},action=${action},options=${options})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -655,7 +723,9 @@ export default class Router {
      * @private
      */
     _defaultAction(controller) {
+		logger.info(`>>> Entering _defaultAction(controller=${controller})`);
         this.dispatch(controller, null);
+		logger.info(`<<< Exiting _defaultAction(controller=${controller})`);
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -663,7 +733,9 @@ export default class Router {
      * @private
      */
     _home() {
+		logger.info('>>> Entering _home()');
         this.dispatch('Home', null);
+		logger.info('<<< Exiting _home()');
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -671,16 +743,20 @@ export default class Router {
      * @private
      */
     _clearCache() {
+		logger.info('>>> Entering _clearCache()');
         this.dispatch(null, 'clearCache');
+		logger.info('<<< Exiting _clearCache()');
     }
 
     /**
      * Process `logout` route.
      */
     logout() {
+		logger.info('>>> Entering logout()');
         this.dispatch(null, 'logout');
 
         this.navigate('', {trigger: false});
+		logger.info('<<< Exiting logout()');
     }
 
     /**
@@ -692,19 +768,23 @@ export default class Router {
      * @fires Router#routed
      */
     dispatch(controller, action, options) {
+		logger.info(`>>> Entering dispatch(controller=${controller},action=${action},options=${options})`);
         if (this._isReturn) {
             options = {...options};
             options.isReturn = true;
+			logger.debug(`dispatch(controller=${controller},action=${action},options=${options}): options.isReturn → ${options.isReturn}`);
 
             this._isReturn = false;
         }
 
+		logger.debug(`dispatch(controller=${controller},action=${action},options=${options}): this._isReturn → ${this._isReturn}`);
         const o = {
             controller: controller,
             action: action,
             options: options,
         };
 
+		logger.debug(`dispatch(controller=${controller},action=${action},options=${options}): o.controllerClassName → ${o.controllerClassName}`);
         if (controller && /[a-z]/.test(controller[0])) {
             o.controllerClassName = controller;
             delete o.controller;
@@ -712,7 +792,9 @@ export default class Router {
 
         this._last = o;
 
+		logger.debug(`dispatch(controller=${controller},action=${action},options=${options}): this._last → ${this._last}`);
         this.trigger('routed', o);
+		logger.info(`<<< Exiting dispatch(controller=${controller},action=${action},options=${options})`);
     }
 
     /**
@@ -721,6 +803,8 @@ export default class Router {
      * @returns {Object}
      */
     getLast() {
+		logger.info('>>> Entering getLast()');
+		logger.info('<<< Exiting getLast()');
         return this._last;
     }
 }
@@ -728,16 +812,21 @@ export default class Router {
 Object.assign(Router.prototype, Events);
 
 function isIOS9UIWebView() {
+	logger.info('>>> Entering isIOS9UIWebView()');
     const userAgent = window.navigator.userAgent;
 
+	logger.info('<<< Exiting isIOS9UIWebView()');
     return /(iPhone|iPad|iPod).* OS 9_\d/.test(userAgent) && !/Version\/9\./.test(userAgent);
 }
 
 // Fixes issue that navigate with {trigger: false} fired
 // route change if there's a whitespace character.
 Backbone.history.getHash = function (window) {
+	logger.info(`>>> Entering getHash(window=${window})`);
     const match = (window || this).location.href.match(/#(.*)$/);
 
+	logger.debug(`getHash(window=${window}): match → ${match}`);
+	logger.info(`<<< Exiting getHash(window=${window})`);
     return match ? this.decodeFragment(match[1]) : '';
 };
 
@@ -751,13 +840,16 @@ if (isIOS9UIWebView()) {
             if (handler.route.test(fragment)) {
                 function runCallback() {
                     handler.callback(fragment);
+					logger.info('>>> Entering runCallback()');
                 }
 
                 function wait() {
+					logger.info('>>> Entering wait()');
                     if (oldHash === location.hash) {
                         window.setTimeout(wait, 50);
                     } else {
                         runCallback();
+						logger.info('<<< Exiting wait()');
                     }
                 }
 

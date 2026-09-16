@@ -27,19 +27,23 @@
  ************************************************************************/
 
 import EmailAddressFieldView from 'views/fields/email-address';
+const logger = console;
 
 export default class extends EmailAddressFieldView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.on('change', () => {
             const emailAddress = this.model.get('emailAddress');
+			logger.debug(`setup(): emailAddress → ${emailAddress}`);
 
             this.model.set('name', emailAddress);
         });
 
         const userId = this.model.get('assignedUserId');
+		logger.debug(`setup(): userId → ${userId}`);
 
         if (this.getUser().isAdmin() && userId !== this.getUser().id) {
             Espo.Ajax.getRequest(`User/${userId}`).then((data) => {
@@ -61,14 +65,17 @@ export default class extends EmailAddressFieldView {
                     }
 
                     this.reRender();
+					logger.info('<<< Exiting setup()');
                 }
             });
         }
     }
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         if (this.model.get('assignedUserId') === this.getUser().id) {
             this.params.options = this.getUser().get('userEmailAddressList');
+			logger.info('<<< Exiting setupOptions()');
         }
     }
 }

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ArrayFieldView from 'views/fields/array';
+const logger = console;
 
 class TabListFieldView extends ArrayFieldView {
 
@@ -36,6 +37,7 @@ class TabListFieldView extends ArrayFieldView {
     noDelimiters = false
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.selected.forEach(item => {
@@ -49,13 +51,17 @@ class TabListFieldView extends ArrayFieldView {
         this.addActionHandler('editGroup', (e, target) => {
             this.editGroup(target.dataset.value);
         })
+		logger.info('<<< Exiting setup()');
     }
 
     generateItemId() {
+		logger.info('>>> Entering generateItemId()');
+		logger.info('<<< Exiting generateItemId()');
         return Math.floor(Math.random() * 1000000 + 1).toString();
     }
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         this.params.options = Object.keys(this.getMetadata().get('scopes'))
             .filter(scope => {
                 if (this.getMetadata().get(`scopes.${scope}.disabled`)) {
@@ -80,21 +86,25 @@ class TabListFieldView extends ArrayFieldView {
 
         this.translatedOptions = {};
 
+		logger.debug(`setupOptions(): this.translatedOptions → ${this.translatedOptions}`);
         this.params.options.forEach(item => {
             this.translatedOptions[item] = this.translate(item, 'scopeNamesPlural');
         });
 
         this.translatedOptions['_delimiter_'] = '. . .';
         this.translatedOptions['_delimiter-ext_'] = '. . .';
+		logger.info('<<< Exiting setupOptions()');
     }
 
     addValue(value) {
+		logger.info(`>>> Entering addValue(value=${value})`);
         if (value && typeof value === 'object') {
             if (!value.id) {
                 value.id = this.generateItemId();
             }
 
             const html = this.getItemHtml(value);
+			logger.debug(`addValue(value=${value}): html → ${html}`);
 
             this.$list.append(html);
             this.selected.push(value);
@@ -105,9 +115,11 @@ class TabListFieldView extends ArrayFieldView {
         }
 
         super.addValue(value);
+		logger.info(`<<< Exiting addValue(value=${value})`);
     }
 
     removeValue(value) {
+		logger.info(`>>> Entering removeValue(value=${value})`);
         const index = this.getGroupIndexById(value);
 
         if (~index) {
@@ -120,13 +132,16 @@ class TabListFieldView extends ArrayFieldView {
         }
 
         super.removeValue(value);
+		logger.info(`<<< Exiting removeValue(value=${value})`);
     }
 
     getItemHtml(value) {
+		logger.info(`>>> Entering getItemHtml(value=${value})`);
         if (value && typeof value === 'object') {
             return this.getGroupItemHtml(value);
         }
 
+		logger.info(`<<< Exiting getItemHtml(value=${value})`);
         return super.getItemHtml(value);
     }
 
@@ -136,8 +151,11 @@ class TabListFieldView extends ArrayFieldView {
      * @return {string | jQuery}
      */
     getGroupItemHtml(item) {
+		logger.info(`>>> Entering getGroupItemHtml(item=${item})`);
         const labelElement = document.createElement('span');
         labelElement.textContent = item.text ?? '';
+		logger.debug(`getGroupItemHtml(item=${item}): labelElement → ${labelElement}`);
+		logger.debug(`getGroupItemHtml(item=${item}): labelElement.textContent → ${labelElement.textContent}`);
 
         let icon;
 
@@ -151,11 +169,15 @@ class TabListFieldView extends ArrayFieldView {
             icon.className = 'fas fa-link fa-sm text-muted';
         }
 
+		logger.debug(`getGroupItemHtml(item=${item}): icon → ${icon}`);
+		logger.debug(`getGroupItemHtml(item=${item}): icon.className → ${icon.className}`);
         if (item.type === 'divider') {
             labelElement.classList.add('text-soft', 'text-italic');
         }
 
         const itemElement = document.createElement('span');
+		logger.debug(`getGroupItemHtml(item=${item}): itemElement → ${itemElement}`);
+		logger.debug(`getGroupItemHtml(item=${item}): itemElement.className → ${itemElement.className}`);
         itemElement.append(labelElement);
         itemElement.className = 'text';
 
@@ -166,7 +188,9 @@ class TabListFieldView extends ArrayFieldView {
         }
 
         const div = document.createElement('div');
+		logger.debug(`getGroupItemHtml(item=${item}): div → ${div}`);
         div.className = 'list-group-item';
+		logger.debug(`getGroupItemHtml(item=${item}): div.className → ${div.className}`);
         div.dataset.value = item.id;
         div.style.cursor = 'default';
 
@@ -174,6 +198,7 @@ class TabListFieldView extends ArrayFieldView {
             (() => {
                 const span = document.createElement('span');
                 span.className = 'drag-handle';
+				logger.debug(`getGroupItemHtml(item=${item}): span.className → ${span.className}`);
                 span.append(
                     (() => {
                         const span = document.createElement('span');
@@ -191,7 +216,9 @@ class TabListFieldView extends ArrayFieldView {
                 span.append(
                     (() => {
                         const a = document.createElement('a');
+						logger.debug(`getGroupItemHtml(item=${item}): a.tabIndex → ${a.tabIndex}`);
                         a.role = 'button';
+						logger.debug(`getGroupItemHtml(item=${item}): a.role → ${a.role}`);
                         a.tabIndex = 0;
                         a.dataset.value = item.id;
                         a.dataset.action = 'editGroup';
@@ -213,6 +240,7 @@ class TabListFieldView extends ArrayFieldView {
             itemElement,
             (() => {
                 const a = document.createElement('a');
+				logger.debug(`getGroupItemHtml(item=${item}): a → ${a}`);
                 a.role = 'button';
                 a.tabIndex = 0;
                 a.classList.add('pull-right');
@@ -227,6 +255,7 @@ class TabListFieldView extends ArrayFieldView {
                     })(),
                 );
 
+		logger.info(`<<< Exiting getGroupItemHtml(item=${item})`);
                 return a;
             })(),
         );
@@ -235,11 +264,15 @@ class TabListFieldView extends ArrayFieldView {
     }
 
     fetchFromDom() {
+		logger.info('>>> Entering fetchFromDom()');
         const selected = [];
 
+		logger.debug(`fetchFromDom(): selected → ${selected}`);
         this.$el.find('.list-group .list-group-item').each((i, el) => {
             const value = $(el).data('value').toString();
+			logger.debug(`fetchFromDom(): value → ${value}`);
             const groupItem = this.getGroupValueById(value);
+			logger.debug(`fetchFromDom(): groupItem → ${groupItem}`);
 
             if (groupItem) {
                 selected.push(groupItem);
@@ -251,9 +284,11 @@ class TabListFieldView extends ArrayFieldView {
         });
 
         this.selected = selected;
+		logger.debug(`fetchFromDom(): this.selected → ${this.selected}`);
     }
 
     getGroupIndexById(id) {
+		logger.info(`>>> Entering getGroupIndexById(id=${id})`);
         for (let i = 0; i < this.selected.length; i++) {
             const item = this.selected[i];
 
@@ -264,10 +299,12 @@ class TabListFieldView extends ArrayFieldView {
             }
         }
 
+		logger.info(`<<< Exiting getGroupIndexById(id=${id})`);
         return -1;
     }
 
     getGroupValueById(id) {
+		logger.info(`>>> Entering getGroupValueById(id=${id})`);
         for (const item of this.selected) {
             if (item && typeof item === 'object') {
                 if (item.id === id) {
@@ -276,14 +313,18 @@ class TabListFieldView extends ArrayFieldView {
             }
         }
 
+		logger.info(`<<< Exiting getGroupValueById(id=${id})`);
         return null;
     }
 
     editGroup(id) {
+		logger.info(`>>> Entering editGroup(id=${id})`);
         const item = Espo.Utils.cloneDeep(this.getGroupValueById(id) || {});
 
+		logger.debug(`editGroup(id=${id}): item → ${item}`);
         const index = this.getGroupIndexById(id);
         const tabList = Espo.Utils.cloneDeep(this.selected);
+		logger.debug(`editGroup(id=${id}): tabList → ${tabList}`);
 
         const view = {
             divider: 'views/settings/modals/edit-tab-divider',
@@ -309,6 +350,8 @@ class TabListFieldView extends ArrayFieldView {
     }
 
     getAddItemModalOptions() {
+		logger.info('>>> Entering getAddItemModalOptions()');
+		logger.info('<<< Exiting getAddItemModalOptions()');
         return {
             ...super.getAddItemModalOptions(),
             noGroups: this.noGroups,
@@ -316,6 +359,7 @@ class TabListFieldView extends ArrayFieldView {
     }
 
     getValueForDisplay() {
+		logger.info('>>> Entering getValueForDisplay()');
         const labels = this.translatedOptions || {};
 
         /** @var {string[]} */
@@ -328,6 +372,7 @@ class TabListFieldView extends ArrayFieldView {
         });
 
         return list.map(text => {
+		logger.info('<<< Exiting getValueForDisplay()');
             return $('<div>')
                 .addClass('multi-enum-item-container')
                 .text(text)

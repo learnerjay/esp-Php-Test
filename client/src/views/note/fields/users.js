@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import LinkMultipleFieldView from 'views/fields/link-multiple';
+const logger = console;
 
 export default class extends LinkMultipleFieldView {
 
     init() {
+		logger.info('>>> Entering init()');
         this.messagePermission = this.getAcl().getPermissionLevel('message');
         this.portalPermission = this.getAcl().getPermissionLevel('portal');
 
@@ -38,28 +40,35 @@ export default class extends LinkMultipleFieldView {
             this.readOnly = true;
         }
 
+		logger.debug(`init(): this.readOnly → ${this.readOnly}`);
         super.init();
+		logger.info('<<< Exiting init()');
     }
 
     getSelectBoolFilterList() {
+		logger.info('>>> Entering getSelectBoolFilterList()');
         if (this.messagePermission === 'team') {
             return ['onlyMyTeam'];
         }
 
         if (this.portalPermission === 'yes') {
+			logger.info('<<< Exiting getSelectBoolFilterList()');
             return null;
         }
     }
 
     getSelectPrimaryFilterName() {
+		logger.info('>>> Entering getSelectPrimaryFilterName()');
         if (this.portalPermission === 'yes' && this.messagePermission === 'no') {
             return 'activePortal';
         }
 
+		logger.info('<<< Exiting getSelectPrimaryFilterName()');
         return 'active';
     }
 
     getSelectFilterList() {
+		logger.info('>>> Entering getSelectFilterList()');
         if (this.portalPermission === 'yes') {
             if (this.messagePermission === 'no') {
                  return ['activePortal'];
@@ -68,6 +77,7 @@ export default class extends LinkMultipleFieldView {
             return ['active', 'activePortal'];
         }
 
+		logger.info('<<< Exiting getSelectFilterList()');
         return null;
     }
 
@@ -75,18 +85,24 @@ export default class extends LinkMultipleFieldView {
      * @inheritDoc
      */
     prepareEditItemElement(id, name) {
+		logger.info(`>>> Entering prepareEditItemElement(id=${id},name=${name})`);
         const itemElement = super.prepareEditItemElement(id, name);
 
+		logger.debug(`prepareEditItemElement(id=${id},name=${name}): itemElement → ${itemElement}`);
         const avatarHtml = this.getHelper().getAvatarHtml(id, 'small', 18, 'avatar-link');
+		logger.debug(`prepareEditItemElement(id=${id},name=${name}): avatarHtml → ${avatarHtml}`);
 
         if (avatarHtml) {
             const img = new DOMParser().parseFromString(avatarHtml, 'text/html').body.childNodes[0];
+			logger.debug(`prepareEditItemElement(id=${id},name=${name}): img → ${img}`);
 
             const textElement = itemElement.querySelector('.text');
+			logger.debug(`prepareEditItemElement(id=${id},name=${name}): textElement → ${textElement}`);
 
             textElement?.prepend(img);
         }
 
+		logger.info(`<<< Exiting prepareEditItemElement(id=${id},name=${name})`);
         return itemElement;
     }
 }

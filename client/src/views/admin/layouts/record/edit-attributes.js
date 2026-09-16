@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseRecordView from 'views/record/base';
+const logger = console;
 
 export default class extends BaseRecordView {
 
@@ -36,12 +37,15 @@ export default class extends BaseRecordView {
     mode = 'edit'
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             attributeDataList: this.getAttributeDataList()
         };
     }
 
     getAttributeDataList() {
+		logger.info('>>> Entering getAttributeDataList()');
         const list = [];
 
         this.attributeList.forEach(attribute => {
@@ -60,22 +64,29 @@ export default class extends BaseRecordView {
             });
         });
 
+		logger.info('<<< Exiting getAttributeDataList()');
         return list;
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.attributeList = this.options.attributeList || [];
         this.attributeDefs = this.options.attributeDefs || {};
+		logger.debug(`setup(): this.attributeList → ${this.attributeList}`);
 
         this.attributeList.forEach(field => {
+			logger.debug(`setup(): this.attributeDefs → ${this.attributeDefs}`);
             const params = this.attributeDefs[field] || {};
             const type = params.type || 'base';
+			logger.debug(`setup(): type → ${type}`);
 
             const viewName = params.view || this.getFieldManager().getViewName(type);
+			logger.debug(`setup(): viewName → ${viewName}`);
 
             this.createField(field, viewName, params);
         });
+		logger.info('<<< Exiting setup()');
     }
 }

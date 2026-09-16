@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 export default class WysiwygInsertLinkModal extends ModalView {
 
@@ -55,16 +56,20 @@ export default class WysiwygInsertLinkModal extends ModalView {
     }
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             labels: this.options.labels || {},
         };
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         const labels = this.options.labels || {};
 
         this.headerText = labels.insert;
 
+		logger.debug(`setup(): this.headerText → ${this.headerText}`);
         this.buttonList = [
             {
                 name: 'insert',
@@ -74,14 +79,18 @@ export default class WysiwygInsertLinkModal extends ModalView {
             }
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.linkInfo = this.options.linkInfo || {};
 
+		logger.debug(`setup(): this.linkInfo → ${this.linkInfo}`);
         if (this.linkInfo.url) {
             this.enableButton('insert');
+			logger.info('<<< Exiting setup()');
         }
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.$url = this.$el.find('[data-name="url"]');
         this.$text = this.$el.find('[data-name="text"]');
         this.$openInNewWindow = this.$el.find('[data-name="openInNewWindow"]');
@@ -93,24 +102,32 @@ export default class WysiwygInsertLinkModal extends ModalView {
 
         if ('isNewWindow' in linkInfo) {
             this.$openInNewWindow.get(0).checked = !!linkInfo.isNewWindow;
+			logger.info('<<< Exiting afterRender()');
         }
     }
 
     controlInputs() {
+		logger.info('>>> Entering controlInputs()');
         const url = this.$url.val().trim();
 
+		logger.debug(`controlInputs(): url → ${url}`);
         if (url) {
             this.enableButton('insert');
         } else {
             this.disableButton('insert');
+			logger.info('<<< Exiting controlInputs()');
         }
     }
 
     actionInsert() {
+		logger.info('>>> Entering actionInsert()');
         const url = this.$url.val().trim();
         const text = this.$text.val().trim();
+		logger.debug(`actionInsert(): url → ${url}`);
+		logger.debug(`actionInsert(): text → ${text}`);
         const openInNewWindow = this.$openInNewWindow.get(0).checked;
 
+		logger.debug(`actionInsert(): openInNewWindow → ${openInNewWindow}`);
         const data = {
             url: url,
             text: text || url,
@@ -120,5 +137,6 @@ export default class WysiwygInsertLinkModal extends ModalView {
 
         this.trigger('insert', data);
         this.close();
+		logger.info('<<< Exiting actionInsert()');
     }
 }

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 export default class extends BaseFieldView {
 
@@ -39,17 +40,23 @@ export default class extends BaseFieldView {
     `
 
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_41 = Date.now();
         return {};
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.addActionHandler('testConnection', () => this.testConnection());
+		logger.info('<<< Exiting setup()');
     }
 
 
     getConnectionData() {
+		logger.info('>>> Entering getConnectionData()');
+		logger.info('<<< Exiting getConnectionData()');
         return {
             'host': this.model.get('ldapHost'),
             'port': this.model.get('ldapPort'),
@@ -65,8 +72,10 @@ export default class extends BaseFieldView {
     }
 
     testConnection() {
+		logger.info('>>> Entering testConnection()');
         const data = this.getConnectionData();
 
+		logger.debug(`testConnection(): data → ${data}`);
         this.$el.find('button').prop('disabled', true);
 
         Espo.Ui.notify(this.translate('Connecting', 'labels', 'Settings'));
@@ -79,10 +88,13 @@ export default class extends BaseFieldView {
             })
             .catch(xhr => {
                 let statusReason = xhr.getResponseHeader('X-Status-Reason') || '';
+				logger.error('Exception in testConnection()');
                 statusReason = statusReason.replace(/ $/, '');
                 statusReason = statusReason.replace(/,$/, '');
+				logger.debug(`testConnection(): statusReason → ${statusReason}`);
 
                 let msg = this.translate('Error') + ' ' + xhr.status;
+				logger.debug(`testConnection(): msg → ${msg}`);
 
                 if (statusReason) {
                     msg += ': ' + statusReason;
@@ -96,5 +108,6 @@ export default class extends BaseFieldView {
 
                 this.$el.find('button').prop('disabled', false);
             });
+			logger.info('<<< Exiting testConnection()');
     }
 }

@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -31,15 +32,18 @@ define('crm:views/target-list/record/detail', ['views/record/detail'], function 
     return Dep.extend({
 
         setup: function () {
+			logger.info('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
             this.listenTo(this.model, 'after:relate', () => {
                 this.model.fetch();
             });
 
+			logger.debug(`setup(): API call took ${Date.now() - _start_setup_33} ms`);
             this.listenTo(this.model, 'after:unrelate', () => {
                 this.model.fetch();
             });
+			logger.info('<<< Exiting setup()');
         },
     });
 });

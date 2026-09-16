@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -38,12 +39,15 @@ export default class extends ModalView {
     `
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             emailAddress: this.options.emailAddress,
         };
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.buttonList = [
             {
                 name: 'send',
@@ -51,6 +55,8 @@ export default class extends ModalView {
                 style: 'primary',
                 onClick: () => {
                     const emailAddress = this.$el.find('input').val();
+					logger.debug(`setup(): emailAddress → ${emailAddress}`);
+					logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
 
                     if (emailAddress === '') {
                         return;
@@ -64,6 +70,7 @@ export default class extends ModalView {
                 label: 'Cancel',
                 onClick: dialog =>{
                     dialog.close();
+					logger.info('<<< Exiting setup()');
                 },
             }
         ];

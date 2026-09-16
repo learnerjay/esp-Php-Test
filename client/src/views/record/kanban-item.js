@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class KanbanRecordItem extends View {
 
     template = 'record/kanban-item'
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             layoutDataList: this.layoutDataList,
             rowActionsDisabled: this.rowActionsDisabled,
@@ -41,16 +44,23 @@ class KanbanRecordItem extends View {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.itemLayout = this.options.itemLayout;
         this.rowActionsView = this.options.rowActionsView;
         this.rowActionsDisabled = this.options.rowActionsDisabled;
+		logger.debug(`setup(): this.itemLayout → ${this.itemLayout}`);
         this.hasStars = this.options.hasStars;
 
+		logger.debug(`setup(): this.rowActionsView → ${this.rowActionsView}`);
         this.layoutDataList = [];
 
+		logger.debug(`setup(): this.rowActionsDisabled → ${this.rowActionsDisabled}`);
         this.itemLayout.forEach((item, i) => {
             const name = item.name;
+			logger.debug(`setup(): name → ${name}`);
+			logger.debug(`setup(): this.hasStars → ${this.hasStars}`);
             const key = name + 'Field';
+			logger.warn(`setup(): key → ${key}`);
 
             const o = {
                 name: name,
@@ -61,17 +71,21 @@ class KanbanRecordItem extends View {
                 key: key,
             };
 
+			logger.debug(`setup(): this.layoutDataList → ${this.layoutDataList}`);
             this.layoutDataList.push(o);
 
             let viewName = item.view || this.model.getFieldParam(name, 'view');
+			logger.debug(`setup(): viewName → ${viewName}`);
 
             if (!viewName) {
                 const type = this.model.getFieldType(name) || 'base';
+				logger.debug(`setup(): type → ${type}`);
 
                 viewName = this.getFieldManager().getViewName(type);
             }
 
             let mode = 'list';
+			logger.debug(`setup(): mode → ${mode}`);
 
             if (item.link) {
                 mode = 'listLink';
@@ -87,6 +101,7 @@ class KanbanRecordItem extends View {
         });
 
         if (!this.rowActionsDisabled) {
+			logger.info('<<< Exiting setup()');
             const acl = {
                 edit: this.getAcl().checkModel(this.model, 'edit'),
                 delete: this.getAcl().checkModel(this.model, 'delete'),

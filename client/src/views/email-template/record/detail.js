@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import DetailRecordView from 'views/record/detail';
+const logger = console;
 
 export default class extends DetailRecordView {
 
@@ -34,6 +35,7 @@ export default class extends DetailRecordView {
     saveAndContinueEditingAction = true
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.listenToInsertField();
@@ -42,14 +44,17 @@ export default class extends DetailRecordView {
 
         this.on('before:set-edit-mode', () => this.showField('insertField'));
         this.on('before:set-detail-mode', () => this.hideField('insertField'));
+		logger.info('<<< Exiting setup()');
     }
 
     listenToInsertField() {
+		logger.info('>>> Entering listenToInsertField()');
         this.listenTo(this.model, 'insert-field', /** {entityType: string, field: string} */o => {
             const tag = `{${o.entityType}.${o.field}}`;
 
             const bodyView = /** @type {import('views/fields/wysiwyg').default} */
                 this.getFieldView('body');
+				logger.debug(`listenToInsertField(): bodyView → ${bodyView}`);
 
             if (!bodyView) {
                 return;
@@ -70,6 +75,7 @@ export default class extends DetailRecordView {
             const $body = $(bodyView.element.querySelector('textarea.main-element'));
 
             let text = $body.val();
+			logger.debug(`listenToInsertField(): text → ${text}`);
             text += tag;
             $body.val(text);
         });

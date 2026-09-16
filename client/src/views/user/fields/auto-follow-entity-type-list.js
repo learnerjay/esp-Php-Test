@@ -27,11 +27,13 @@
  ************************************************************************/
 
 import MultiEnumFieldView from 'views/fields/multi-enum';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends MultiEnumFieldView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.params.options = Object.keys(this.getMetadata().get('scopes'))
             .filter(scope => {
                 return this.getMetadata().get(`scopes.${scope}.entity`) &&
@@ -40,6 +42,7 @@ export default class extends MultiEnumFieldView {
             .sort((v1, v2) => {
                 return this.translate(v1, 'scopeNamesPlural')
                     .localeCompare(this.translate(v2, 'scopeNamesPlural'));
+		logger.info('<<< Exiting setup()');
             });
 
        super.setup();

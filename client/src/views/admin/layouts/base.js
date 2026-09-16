@@ -29,6 +29,7 @@
 /** @module module:views/admin/layouts/base */
 
 import View from 'view';
+const logger = console;
 
 class LayoutBaseView extends View {
 
@@ -80,22 +81,30 @@ class LayoutBaseView extends View {
     dataAttributesDynamicLogicDefs = null
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.buttonList = _.clone(this.buttonList);
         this.events = _.clone(this.events);
         this.scope = this.options.scope;
         this.type = this.options.type;
         this.realType = this.options.realType;
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.setId = this.options.setId;
         this.em = this.options.em;
+		logger.debug(`setup(): this.type → ${this.type}`);
 
         const defs = /** @type {Record} */this.getMetadata()
             .get(['clientDefs', this.scope, 'additionalLayouts', this.type]) ?? {};
 
+		logger.debug(`setup(): defs → ${defs}`);
+		logger.debug(`setup(): this.realType → ${this.realType}`);
+		logger.debug(`setup(): this.setId → ${this.setId}`);
+		logger.debug(`setup(): this.em → ${this.em}`);
         this.typeDefs = defs;
 
         this.dataAttributeList = Espo.Utils.clone(defs.dataAttributeList || this.dataAttributeList);
 
         this.isCustom = !!defs.isCustom;
+		logger.debug(`setup(): this.typeDefs → ${this.typeDefs}`);
 
         if (this.isCustom && this.em) {
             this.buttonList.push({
@@ -104,7 +113,9 @@ class LayoutBaseView extends View {
             })
         }
 
+		logger.debug(`setup(): this.isCustom → ${this.isCustom}`);
         if (!this.isCustom) {
+			logger.info('<<< Exiting setup()');
             this.buttonList.push({
                 name: 'resetToDefault',
                 label: 'Reset to Default',
@@ -113,40 +124,57 @@ class LayoutBaseView extends View {
     }
 
     actionSave() {
+		logger.info('>>> Entering actionSave()');
         this.disableButtons();
         Espo.Ui.notify(this.translate('saving', 'messages'));
 
         this.save(this.enableButtons.bind(this));
+		logger.info('<<< Exiting actionSave()');
     }
 
     disableButtons() {
+		logger.info('>>> Entering disableButtons()');
         this.$el.find('.button-container button').attr('disabled', 'disabled');
+		logger.info('<<< Exiting disableButtons()');
     }
 
     enableButtons() {
+		logger.info('>>> Entering enableButtons()');
         this.$el.find('.button-container button').removeAttr('disabled');
+		logger.info('<<< Exiting enableButtons()');
     }
 
     setConfirmLeaveOut(value) {
+		logger.info(`>>> Entering setConfirmLeaveOut(value=${value})`);
         this.getRouter().confirmLeaveOut = value;
+		logger.info(`<<< Exiting setConfirmLeaveOut(value=${value})`);
     }
 
     setIsChanged() {
+		logger.info('>>> Entering setIsChanged()');
         this.isChanged = true;
         this.setConfirmLeaveOut(true);
+		logger.debug(`setIsChanged(): this.isChanged → ${this.isChanged}`);
     }
 
     setIsNotChanged() {
+		logger.info('>>> Entering setIsNotChanged()');
         this.isChanged = false;
         this.setConfirmLeaveOut(false);
+		logger.debug(`setIsNotChanged(): this.isChanged → ${this.isChanged}`);
     }
 
     save(callback) {
+		logger.info(`>>> Entering save(callback=${callback})`);
         const layout = this.fetch();
 
+		const _start_save_144 = Date.now();
+		logger.debug(`save(callback=${callback}): layout → ${layout}`);
         if (!this.validate(layout)) {
             this.enableButtons();
 
+			logger.debug(`save(callback=${callback}): API call took ${Date.now() - _start_save_144} ms`);
+			logger.info(`<<< Exiting save(callback=${callback})`);
             return false;
         }
 
@@ -164,9 +192,11 @@ class LayoutBaseView extends View {
                 this.getHelper().broadcastChannel.postMessage('update:layout');
             }, this.setId)
             .catch(() => this.enableButtons());
+			logger.error(`Exception in save(callback=${callback}): (no error binding)`);
     }
 
     resetToDefault() {
+		logger.info('>>> Entering resetToDefault()');
         this.getHelper().layoutManager.resetToDefault(this.scope, this.type, () => {
             this.loadLayout(() => {
                 this.setIsNotChanged();
@@ -175,19 +205,25 @@ class LayoutBaseView extends View {
             });
 
         }, this.options.setId);
+		logger.info('<<< Exiting resetToDefault()');
     }
 
     prepareLayout() {
+		logger.info('>>> Entering prepareLayout()');
+		logger.info('<<< Exiting prepareLayout()');
         return Promise.resolve();
     }
 
     reset() {
+		logger.info('>>> Entering reset()');
         this.render();
+		logger.info('<<< Exiting reset()');
     }
 
     fetch() {}
 
     unescape(string) {
+		logger.info(`>>> Entering unescape(string=${string})`);
         if (string === null) {
             return '';
         }
@@ -201,13 +237,17 @@ class LayoutBaseView extends View {
         };
 
         const reg = new RegExp('(' + _.keys(map).join('|') + ')', 'g');
+		logger.debug(`unescape(string=${string}): reg → ${reg}`);
 
         return ('' + string).replace(reg, match => {
+		logger.info(`<<< Exiting unescape(string=${string})`);
             return map[match];
         });
     }
 
     getEditAttributesModalViewOptions(attributes) {
+		logger.info(`>>> Entering getEditAttributesModalViewOptions(attributes=${attributes})`);
+		logger.info(`<<< Exiting getEditAttributesModalViewOptions(attributes=${attributes})`);
         return {
             name: attributes.name,
             scope: this.scope,
@@ -221,9 +261,12 @@ class LayoutBaseView extends View {
     }
 
     openEditDialog(attributes) {
+		logger.info(`>>> Entering openEditDialog(attributes=${attributes})`);
         const name = attributes.name;
 
+		logger.debug(`openEditDialog(attributes=${attributes}): name → ${name}`);
         const viewOptions = this.getEditAttributesModalViewOptions(attributes);
+		logger.debug(`openEditDialog(attributes=${attributes}): viewOptions → ${viewOptions}`);
 
         this.createView('editModal', 'views/admin/layouts/modals/edit-attributes', viewOptions, view => {
             view.render();
@@ -247,6 +290,7 @@ class LayoutBaseView extends View {
     }
 
     cancel() {
+		logger.info('>>> Entering cancel()');
         this.loadLayout(() => {
             this.setIsNotChanged();
 
@@ -258,6 +302,7 @@ class LayoutBaseView extends View {
 
             this.prepareLayout().then(() => this.reRender());
         });
+		logger.info('<<< Exiting cancel()');
     }
 
     /**
@@ -273,6 +318,7 @@ class LayoutBaseView extends View {
     }
 
     actionDelete() {
+		logger.info('>>> Entering actionDelete()');
         this.confirm(this.translate('confirmation', 'messages'))
             .then(() => {
                 this.disableButtons();

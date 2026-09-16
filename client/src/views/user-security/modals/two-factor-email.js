@@ -28,6 +28,7 @@
 
 import ModalView from 'views/modal';
 import Model from 'model';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class TwoFactorEmailModalView extends ModalView {
@@ -41,6 +42,7 @@ export default class TwoFactorEmailModalView extends ModalView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.addActionHandler('sendCode', () => this.actionSendCode());
 
         this.buttonList = [
@@ -57,12 +59,17 @@ export default class TwoFactorEmailModalView extends ModalView {
             },
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.headerHtml = '&nbsp';
 
+		logger.debug(`setup(): this.headerHtml → ${this.headerHtml}`);
         const codeLength = this.getConfig().get('auth2FAEmailCodeLength') || 7;
+		logger.debug(`setup(): codeLength → ${codeLength}`);
 
         const model = new Model();
+		logger.debug(`setup(): model → ${model}`);
         model.entityType = model.name = 'UserSecurity';
+		logger.debug(`setup(): model.entityType → ${model.entityType}`);
 
         model.set('emailAddress', null);
 
@@ -118,6 +125,7 @@ export default class TwoFactorEmailModalView extends ModalView {
                             }
                         ],
                     }, view => {
+						logger.debug(`setup(): this.emailAddressList → ${this.emailAddressList}`);
                         view.setFieldOptionList('emailAddress', this.emailAddressList);
 
                         if (this.emailAddressList.length) {
@@ -128,17 +136,21 @@ export default class TwoFactorEmailModalView extends ModalView {
                     });
                 })
         );
+		logger.info('<<< Exiting setup()');
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.$sendCode = this.$el.find('[data-action="sendCode"]');
 
         this.$pInfo = this.$el.find('p.p-info');
         this.$pButton = this.$el.find('p.p-button');
         this.$pInfoAfter = this.$el.find('p.p-info-after');
+		logger.info('<<< Exiting afterRender()');
     }
 
     actionSendCode() {
+		logger.info('>>> Entering actionSendCode()');
         this.$sendCode.attr('disabled', 'disabled').addClass('disabled');
 
         Espo.Ajax
@@ -159,18 +171,23 @@ export default class TwoFactorEmailModalView extends ModalView {
             .catch(() => {
                 this.$sendCode.removeAttr('disabled').removeClass('disabled');
             });
+			logger.info('<<< Exiting actionSendCode()');
     }
 
     /**
      * @return {import('views/record/edit').default}
      */
     getRecordView() {
+		logger.info('>>> Entering getRecordView()');
+		logger.info('<<< Exiting getRecordView()');
         return this.getView('record');
     }
 
     actionApply() {
+		logger.info('>>> Entering actionApply()');
         const data = this.getRecordView().processFetch();
 
+		logger.debug(`actionApply(): data → ${data}`);
         if (!data) {
             return;
         }
@@ -191,7 +208,9 @@ export default class TwoFactorEmailModalView extends ModalView {
             })
             .catch(() => {
                 this.showActionItem('apply');
+				logger.error('Exception in actionApply()');
                 this.showActionItem('cancel');
             });
+			logger.info('<<< Exiting actionApply()');
     }
 }

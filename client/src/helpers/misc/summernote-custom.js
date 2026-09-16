@@ -29,6 +29,7 @@
 import $ from 'jquery';
 import EditTableModalView from 'views/wysiwyg/modals/edit-table';
 import EditCellModalView from 'views/wysiwyg/modals/edit-cell';
+const logger = console;
 
 /**
  * @type {{
@@ -39,6 +40,7 @@ import EditCellModalView from 'views/wysiwyg/modals/edit-cell';
 let ace;
 
 function init(langSets) {
+	logger.info(`>>> Entering init(langSets=${langSets})`);
     $.extend($.summernote.options, {
         espoImage: {
             icon: '<i class="note-icon-picture"/>',
@@ -63,10 +65,12 @@ function init(langSets) {
 
     $.extend($.summernote.plugins, {
         'cellParams': function (/** Record */context) {
+			logger.info('>>> Entering cellParams()');
             const ui = $.summernote.ui;
 
             const options = context.options;
             const view = /** @type {import('view').default} */options.espoView;
+			logger.debug(`cellParams(): view → ${view}`);
 
             if (!view) {
                 return;
@@ -79,13 +83,16 @@ function init(langSets) {
                     tooltip: view.translate('cell', 'wysiwygLabels'),
                     click: () => {
                         context.invoke('cellParams.show');
+						logger.info('<<< Exiting click()');
                     },
                 }).render();
             });
 
             this.show = function () {
+				logger.info('>>> Entering show()');
                 const range = context.invoke('editor.getLastRange');
                 const $td = $(range.ec).closest('td,th');
+				logger.debug(`show(): range → ${range}`);
                 const td = /** @type {HTMLTableCellElement} */$td[0];
 
                 const width = td.style.width;
@@ -108,6 +115,7 @@ function init(langSets) {
                     onApply: params => applyParams(params),
                 });
 
+				logger.debug(`show(): modalView → ${modalView}`);
                 view.assignView('dialog', modalView)
                     .then(() => {
                         modalView.render();
@@ -133,19 +141,25 @@ function init(langSets) {
                     td.style.height = params.height;
                     td.style.verticalAlign = params.verticalAlign;
                 };
+				logger.info('<<< Exiting show()');
             };
 
+			logger.info('<<< Exiting cellParams()');
             this.destroy = function () {
+				logger.info('>>> Entering destroy()');
                 if (view) {
                     view.clearView('dialog');
+					logger.info('<<< Exiting destroy()');
                 }
             };
         },
         'tableParams': function (/** Record */context) {
+			logger.info('>>> Entering tableParams()');
             const ui = $.summernote.ui;
 
             const options = context.options;
             const view = /** @type {import('view').default} */options.espoView;
+			logger.debug(`tableParams(): view → ${view}`);
 
             if (!view) {
                 // Prevents an issue with a collapsed modal.
@@ -160,6 +174,7 @@ function init(langSets) {
                     tooltip: langSets.table.table,
                     click: () => {
                         context.invoke('tableParams.show');
+						logger.info('>>> Entering click()');
                     },
                 }).render();
             });
@@ -212,6 +227,7 @@ function init(langSets) {
                 }
 
                 let align = null;
+				logger.debug(`show(): align → ${align}`);
 
                 if (table.style.marginLeft === 'auto' && table.style.marginRight === '0px') {
                     align = 'right';
@@ -303,6 +319,7 @@ function init(langSets) {
                 };
             };
 
+			logger.info('<<< Exiting tableParams()');
             this.destroy = function () {
                 if (view) {
                     view.clearView('dialog');
@@ -311,6 +328,7 @@ function init(langSets) {
         },
 
         'aceCodeview': function (/** Record */context) {
+			logger.info('>>> Entering aceCodeview()');
             const ui = $.summernote.ui;
             const options = context.options;
 
@@ -321,6 +339,7 @@ function init(langSets) {
             const $editable = context.layoutInfo.editable;
 
             const view = /** @type {import('view').default} */options.espoView;
+			logger.debug(`aceCodeview(): view → ${view}`);
 
             if (!view) {
                 return;
@@ -334,10 +353,13 @@ function init(langSets) {
             let isReplaced = false;
             let isBeingActivated = false;
             const EMPTY = '<p>&nbsp;</p>';
+			logger.debug(`aceCodeview(): EMPTY → ${EMPTY}`);
 
             context.destroyAceCodeview = function () {
+				logger.info('>>> Entering destroyAceCodeview()');
                 if (isActivated) {
                     deactivate();
+					logger.info('<<< Exiting destroyAceCodeview()');
                 }
             };
 
@@ -362,27 +384,36 @@ function init(langSets) {
 
                 this.$note.val(html);
                 context.triggerEvent('change', html, $editable);
+				logger.info(`<<< Exiting code(html=${html})`);
             };
 
             const id = 'editor-' + Math.random().toString(36).substring(2, 17);
+			logger.debug(`aceCodeview(): id → ${id}`);
 
             const prepareValue = (input) => {
+				logger.info(`>>> Entering prepareValue(input=${input})`);
+				logger.info(`<<< Exiting prepareValue(input=${input})`);
                 return input;
             };
 
             const prepareHtml = (/** string */input) => {
+				logger.info('>>> Entering prepareHtml()');
                 return prepareValue(input);
             };
 
             const toggle = () => {
+				logger.info('>>> Entering toggle()');
                 isActivated ?
                     deactivate() :
                     activate();
 
                 context.triggerEvent('codeview.toggled');
+				logger.info('<<< Exiting toggle()');
+				logger.debug(`toggle(): this._isFullscreen → ${this._isFullscreen}`);
             };
 
             const deactivate = () => {
+				logger.info('>>> Entering deactivate()');
                 if (!isActivated) {
                     return;
                 }
@@ -391,8 +422,10 @@ function init(langSets) {
 
                 let value = prepareValue(aceEditor.getValue()) || EMPTY;
                 value = context.invoke('codeview.purify', value);
+				logger.debug(`deactivate(): value → ${value}`);
 
                 const isChange = $editable.html() !== value;
+				logger.debug(`deactivate(): isChange → ${isChange}`);
 
                 $editable.html(value);
 
@@ -417,6 +450,7 @@ function init(langSets) {
             };
 
             const activate = () => {
+				logger.info('>>> Entering activate()');
                 if (isBeingActivated) {
                     return;
                 }
@@ -446,6 +480,7 @@ function init(langSets) {
 
                 requireAce().then(() => {
                     const html = prepareHtml($editable.html());
+					logger.debug(`activate(): html → ${html}`);
 
                     aceEditor = ace.edit(id);
 
@@ -478,8 +513,11 @@ function init(langSets) {
                         aceEditor.gotoLine(0, 0, false);
                     }
                     catch (e) {}
+					logger.error(`Exception in init(langSets=${langSets}): ${e.message}`, e);
 
+					logger.error('Exception in aceCodeview():', e.message, e);
                     aceEditor.on('blur', e => {
+						logger.error('Exception in activate():', e.message, e);
                         context.triggerEvent('blur.codeview', aceEditor.getValue(), e);
                     });
                     aceEditor.on('change', () => {
@@ -498,14 +536,19 @@ function init(langSets) {
 
                         aceEditor.completers.push({
                             getCompletions(editor, session, pos, prefix, callback) {
+								logger.info(`>>> Entering getCompletions(editor=${editor},session=${session},pos=${pos},prefix=${prefix},callback=${callback})`);
                                 const before = session.getLine(pos.row).substring(0, pos.column);
 
+								logger.debug(`getCompletions(editor=${editor},session=${session},pos=${pos},prefix=${prefix},callback=${callback}): before → ${before}`);
                                 const lastOpen = before.lastIndexOf('<');
+								logger.debug(`getCompletions(editor=${editor},session=${session},pos=${pos},prefix=${prefix},callback=${callback}): lastOpen → ${lastOpen}`);
                                 const lastClose = before.lastIndexOf('>');
+								logger.debug(`getCompletions(editor=${editor},session=${session},pos=${pos},prefix=${prefix},callback=${callback}): lastClose → ${lastClose}`);
 
                                 const insideTag = lastOpen > lastClose;
 
                                 if (!insideTag) {
+									logger.info(`<<< Exiting getCompletions(editor=${editor},session=${session},pos=${pos},prefix=${prefix},callback=${callback})`);
                                     return callback(null, []);
                                 }
 
@@ -533,6 +576,7 @@ function init(langSets) {
                     isActivated = true;
                     isBeingActivated = false;
                 });
+				logger.info('<<< Exiting activate()');
             };
 
             context.memo('button.aceCodeview', () => {
@@ -548,6 +592,7 @@ function init(langSets) {
              * @return Promise
              */
             const requireAce = function () {
+				logger.info('>>> Entering requireAce()');
                 return Espo.loader.requirePromise('lib!ace')
                     .then(lib => {
                         ace = /** window.ace */lib;
@@ -566,12 +611,14 @@ function init(langSets) {
                             list.push(Espo.loader.requirePromise('lib!ace-theme-tomorrow_night'));
                         }
 
+					logger.info('<<< Exiting requireAce()');
                         return Promise.all(list);
                     });
             }
         },
 
         'espoTable': function (context) {
+			logger.info(`>>> Entering espoTable(context=${context})`);
             const ui = $.summernote.ui;
             const options = context.options;
             const self = options.espoView;
@@ -608,6 +655,7 @@ function init(langSets) {
                         const $catcher = $node.find('.note-dimension-picker-mousecatcher');
 
                         const createTable = (colCount, rowCount, options) => {
+							logger.info(`>>> Entering createTable(colCount=${colCount},rowCount=${rowCount},options=${options})`);
                             const tds = [];
                             let tdHTML;
 
@@ -618,6 +666,7 @@ function init(langSets) {
                             tdHTML = tds.join('\n');
                             const trs = [];
                             let trHTML;
+							logger.debug(`createTable(colCount=${colCount},rowCount=${rowCount},options=${options}): tdHTML → ${tdHTML}`);
 
                             for (let idxRow = 0; idxRow < rowCount; idxRow++) {
                                 trs.push('<tr>' + tdHTML + '</tr>');
@@ -626,6 +675,7 @@ function init(langSets) {
                             trHTML = trs.join('\n');
                             const $table = $('<table>\n' + trHTML + '</table>');
 
+							logger.debug(`createTable(colCount=${colCount},rowCount=${rowCount},options=${options}): trHTML → ${trHTML}`);
                             /*if (options.tableBorderWidth !== undefined) {
                                 $table.attr('border', options.tableBorderWidth);
                             }
@@ -644,6 +694,7 @@ function init(langSets) {
                                 $table.addClass(options.tableClassName);
                             }
 
+							logger.info(`<<< Exiting createTable(colCount=${colCount},rowCount=${rowCount},options=${options})`);
                             return $table[0];
                         };
 
@@ -715,8 +766,10 @@ function init(langSets) {
                     },
                 }).render();
             });
+			logger.info(`<<< Exiting espoTable(context=${context})`);
         },
         'espoImage': function (context) {
+			logger.info(`>>> Entering espoImage(context=${context})`);
             const ui = $.summernote.ui;
             const options = context.options;
             const self = options.espoView;
@@ -727,6 +780,7 @@ function init(langSets) {
             }
 
             context.memo('button.espoImage', () => {
+				logger.info(`<<< Exiting espoImage(context=${context})`);
                 const button = ui.button({
                     contents: options.espoImage.icon,
                     tooltip: options.espoImage.tooltip,
@@ -776,6 +830,7 @@ function init(langSets) {
 
         // Not used?
         'linkDialog': function (context) {
+			logger.info(`>>> Entering linkDialog(context=${context})`);
             const options = context.options;
             const self = options.espoView;
             const lang = options.langInfo;
@@ -784,6 +839,7 @@ function init(langSets) {
                 return;
             }
 
+			logger.info(`<<< Exiting linkDialog(context=${context})`);
             this.show = function () {
                 const linkInfo = context.invoke('editor.getLinkInfo');
 
@@ -797,6 +853,7 @@ function init(langSets) {
                     linkInfo: linkInfo,
                 }, view => {
                     view.render();
+					logger.debug(`show(): linkInfo → ${linkInfo}`);
 
                     self.listenToOnce(view, 'insert', (data) => {
                         self.$summernote.summernote('createLink', data);
@@ -811,6 +868,7 @@ function init(langSets) {
         },
 
         'espoLink': function (context) {
+			logger.info(`>>> Entering espoLink(context=${context})`);
             const ui = $.summernote.ui;
             const options = context.options;
             const self = options.espoView;
@@ -821,8 +879,10 @@ function init(langSets) {
             }
 
             const isMacLike = /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform);
+			logger.debug(`espoLink(context=${context}): isMacLike → ${isMacLike}`);
 
             context.memo('button.espoLink', function () {
+				logger.info(`<<< Exiting espoLink(context=${context})`);
                 const button = ui.button({
                     contents: options.espoLink.icon,
                     tooltip: options.espoLink.tooltip + ' (' + (isMacLike ? 'CMD+K': 'CTRL+K') +')',
@@ -835,9 +895,11 @@ function init(langSets) {
             });
 
             this.initialize = function () {
+				logger.info('>>> Entering initialize()');
                 this.$modalBody = self.$el.closest('.modal-body');
 
                 this.isInModal = this.$modalBody.length > 0;
+				logger.debug(`initialize(): this.isInModal → ${this.isInModal}`);
             };
 
             this.destroy = function () {
@@ -863,6 +925,7 @@ function init(langSets) {
                     linkInfo: linkInfo,
                 }, (view) => {
                     view.render();
+					logger.debug(`show(): container → ${container}`);
 
                     self.listenToOnce(view, 'insert', (data) => {
                         const scrollY = ('scrollY' in container) ?
@@ -883,6 +946,7 @@ function init(langSets) {
         },
 
         'fullscreen': function (context) {
+			logger.info(`>>> Entering fullscreen(context=${context})`);
             const options = context.options;
             const self = options.espoView;
 
@@ -902,21 +966,28 @@ function init(langSets) {
                 this.isInModal = this.$modal.length > 0;
             };
 
+			logger.debug(`fullscreen(context=${context}): this.isInModal → ${this.isInModal}`);
             this.resizeTo = function (size) {
+				logger.info(`>>> Entering resizeTo(size=${size})`);
                 this.$editable.css('height', size.h);
 
                 if (context.$aceCodable) {
                     context.$aceCodable.css('height', size.h);
+					logger.info(`<<< Exiting resizeTo(size=${size})`);
                 }
             };
 
             this.onResize = function () {
+				logger.info('>>> Entering onResize()');
                 this.resizeTo({
                     h: this.$window.height() - this.$toolbar.outerHeight(),
                 });
+				logger.info('<<< Exiting onResize()');
             };
 
             this.isFullscreen = function () {
+				logger.info('>>> Entering isFullscreen()');
+				logger.info('<<< Exiting isFullscreen()');
                 return this.$editor.hasClass('fullscreen');
             };
 
@@ -933,10 +1004,12 @@ function init(langSets) {
 
             let maxLines;
 
+			logger.info(`<<< Exiting fullscreen(context=${context})`);
             this.toggle = function () {
                 this.$editor.toggleClass('fullscreen');
 
                 const aceEditor = /** @type {import('ace-builds').Ace.Editor} */context.aceEditor;
+				logger.debug(`toggle(): aceEditor → ${aceEditor}`);
 
                 if (this.isFullscreen()) {
                     this.$editable.data('orgHeight', this.$editable.css('height'));
@@ -957,8 +1030,10 @@ function init(langSets) {
                     // noinspection JSUnusedGlobalSymbols
                     this._isFullscreen = true;
 
+					logger.debug(`fullscreen(context=${context}): this._isFullscreen → ${this._isFullscreen}`);
                     if (aceEditor) {
                         maxLines = aceEditor.getOption('maxLines');
+						logger.debug(`fullscreen(context=${context}): maxLines → ${maxLines}`);
 
                         aceEditor.setOptions({maxLines: null});
                         aceEditor.resize();

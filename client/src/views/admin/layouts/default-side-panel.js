@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import LayoutRowsView from 'views/admin/layouts/rows';
+const logger = console;
 
 class LayoutDefaultSidePanel extends LayoutRowsView {
 
@@ -52,6 +53,7 @@ class LayoutDefaultSidePanel extends LayoutRowsView {
     languageCategory = 'fields'
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.wait(true);
@@ -59,6 +61,7 @@ class LayoutDefaultSidePanel extends LayoutRowsView {
         this.loadLayout(() => {
             this.wait(false);
         });
+		logger.info('<<< Exiting setup()');
     }
 
     validate() {
@@ -66,18 +69,21 @@ class LayoutDefaultSidePanel extends LayoutRowsView {
     }
 
     loadLayout(callback) {
+		logger.info(`>>> Entering loadLayout(callback=${callback})`);
         this.getModelFactory().create(Espo.Utils.hyphenToUpperCamelCase(this.scope), (model) => {
             this.getHelper().layoutManager.getOriginal(this.scope, this.type, this.setId, (layout) => {
                 this.readDataFromLayout(model, layout);
 
                 if (callback) {
                     callback();
+					logger.info(`<<< Exiting loadLayout(callback=${callback})`);
                 }
             });
         });
     }
 
     readDataFromLayout(model, layout) {
+		logger.info(`>>> Entering readDataFromLayout(model=${model},layout=${layout})`);
         const allFields = [];
 
         for (const field in model.defs.fields) {
@@ -100,10 +106,13 @@ class LayoutDefaultSidePanel extends LayoutRowsView {
 
         this.enabledFieldsList = [];
 
+		logger.debug(`readDataFromLayout(model=${model},layout=${layout}): this.enabledFieldsList → ${this.enabledFieldsList}`);
         this.enabledFields = [];
         this.disabledFields = [];
+		logger.debug(`readDataFromLayout(model=${model},layout=${layout}): this.enabledFields → ${this.enabledFields}`);
 
         const labelList = [];
+		logger.debug(`readDataFromLayout(model=${model},layout=${layout}): this.disabledFields → ${this.disabledFields}`);
         const duplicateLabelList = [];
 
         for (let i = 0; i < layout.length; i++) {
@@ -152,6 +161,7 @@ class LayoutDefaultSidePanel extends LayoutRowsView {
 
                 const fieldName = allFields[i];
                 let realName = fieldName;
+				logger.debug(`readDataFromLayout(model=${model},layout=${layout}): realName → ${realName}`);
 
                 if (realName.indexOf(':') === 0)
                     realName = realName.substr(1);
@@ -167,7 +177,9 @@ class LayoutDefaultSidePanel extends LayoutRowsView {
                     labelText: label,
                 };
 
+				logger.debug(`readDataFromLayout(model=${model},layout=${layout}): o.notSortable → ${o.notSortable}`);
                 const fieldType = this.getMetadata().get(['entityDefs', this.scope, 'fields', fieldName, 'type']);
+				logger.debug(`readDataFromLayout(model=${model},layout=${layout}): fieldType → ${fieldType}`);
 
                 if (fieldType) {
                     if (this.getMetadata().get(['fields', fieldType, 'notSortable'])) {
@@ -193,6 +205,7 @@ class LayoutDefaultSidePanel extends LayoutRowsView {
 
         this.rowLayout = layout;
 
+		logger.debug(`readDataFromLayout(model=${model},layout=${layout}): this.rowLayout → ${this.rowLayout}`);
         for (const i in this.rowLayout) {
             let label = this.getLanguage().translate(this.rowLayout[i].name, 'fields', this.scope);
 
@@ -205,26 +218,32 @@ class LayoutDefaultSidePanel extends LayoutRowsView {
             this.rowLayout[i].labelText = label;
 
             this.itemsData[this.rowLayout[i].name] = Espo.Utils.cloneDeep(this.rowLayout[i]);
+			logger.info(`<<< Exiting readDataFromLayout(model=${model},layout=${layout})`);
         }
     }
 
     // noinspection JSUnusedLocalSymbols
     checkFieldType(type) {
+		logger.info(`>>> Entering checkFieldType(type=${type})`);
+		logger.info(`<<< Exiting checkFieldType(type=${type})`);
         return true;
     }
 
     isFieldEnabled(model, name) {
+		logger.info(`>>> Entering isFieldEnabled(model=${model},name=${name})`);
         if (~['modifiedAt', 'createdAt', 'modifiedBy', 'createdBy'].indexOf(name)) {
             return false;
         }
 
         const layoutList = model.getFieldParam(name, 'layoutAvailabilityList');
+		logger.debug(`isFieldEnabled(model=${model},name=${name}): layoutList → ${layoutList}`);
 
         if (layoutList && !layoutList.includes(this.type)) {
             return false;
         }
 
         const layoutIgnoreList = model.getFieldParam(name, 'layoutIgnoreList') || [];
+		logger.debug(`isFieldEnabled(model=${model},name=${name}): layoutIgnoreList → ${layoutIgnoreList}`);
 
         if (layoutIgnoreList.includes(this.type)) {
             return false;
@@ -245,6 +264,7 @@ class LayoutDefaultSidePanel extends LayoutRowsView {
             return false;
         }
 
+		logger.info(`<<< Exiting isFieldEnabled(model=${model},name=${name})`);
         return true;
     }
 }

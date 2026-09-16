@@ -27,12 +27,16 @@
  ************************************************************************/
 
 import DetailView from 'views/detail';
+const logger = console;
 
 class ImportDetailView extends DetailView {
 
     getHeader() {
+		logger.info('>>> Entering getHeader()');
         let name = this.getDateTime().toDisplay(this.model.get('createdAt'));
 
+		logger.debug(`getHeader(): name → ${name}`);
+		logger.info('<<< Exiting getHeader()');
         return this.buildHeaderHtml([
             $('<a>')
                 .attr('href', '#' + this.model.entityType + '/list')
@@ -43,6 +47,7 @@ class ImportDetailView extends DetailView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.setupMenu();
@@ -58,9 +63,11 @@ class ImportDetailView extends DetailView {
         this.listenTo(this.model, 'sync', (m) => {
             this.controlButtons(m);
         });
+		logger.info('<<< Exiting setup()');
     }
 
     setupMenu() {
+		logger.info('>>> Entering setupMenu()');
         this.addMenuItem('buttons', {
             label: "Remove Import Log",
             action: "removeImportLog",
@@ -95,9 +102,11 @@ class ImportDetailView extends DetailView {
             name: 'createWithSameParams',
             action: 'createWithSameParams',
         });
+		logger.info('<<< Exiting setupMenu()');
     }
 
     controlButtons(model) {
+		logger.info(`>>> Entering controlButtons(model=${model})`);
         if (!model || model.hasChanged('importedCount')) {
             if (this.model.get('importedCount')) {
                 this.showHeaderActionItem('revert');
@@ -111,12 +120,14 @@ class ImportDetailView extends DetailView {
                 this.showHeaderActionItem('removeDuplicates');
             } else {
                 this.hideHeaderActionItem('removeDuplicates');
+				logger.info(`<<< Exiting controlButtons(model=${model})`);
             }
         }
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionRemoveImportLog() {
+		logger.info('>>> Entering actionRemoveImportLog()');
         this.confirm(this.translate('confirmRemoveImportLog', 'messages', 'Import'), () => {
             this.disableMenuItem('removeImportLog');
 
@@ -144,6 +155,7 @@ class ImportDetailView extends DetailView {
 
     // noinspection JSUnusedGlobalSymbols
     actionRevert() {
+		logger.info('>>> Entering actionRevert()');
         this.confirm(this.translate('confirmRevert', 'messages', 'Import'), () => {
             this.disableMenuItem('revert');
 
@@ -159,6 +171,7 @@ class ImportDetailView extends DetailView {
 
     // noinspection JSUnusedGlobalSymbols
     actionRemoveDuplicates() {
+		logger.info('>>> Entering actionRemoveDuplicates()');
         this.confirm(this.translate('confirmRemoveDuplicates', 'messages', 'Import'), () => {
             this.disableMenuItem('removeDuplicates');
 
@@ -170,6 +183,8 @@ class ImportDetailView extends DetailView {
                     this.removeMenuItem('removeDuplicates', true);
 
                     this.model.fetch();
+					const _start_actionRemoveDuplicates_161 = Date.now();
+					logger.debug(`actionRemoveDuplicates(): API call took ${Date.now() - _start_actionRemoveDuplicates_161} ms`);
                     this.model.trigger('update-all');
 
                     Espo.Ui.success(this.translate('duplicatesRemoved', 'messages', 'Import'));
@@ -179,6 +194,7 @@ class ImportDetailView extends DetailView {
 
     // noinspection JSUnusedGlobalSymbols
     actionCreateWithSameParams() {
+		logger.info('>>> Entering actionCreateWithSameParams()');
         let formData = this.model.get('params') || {};
 
         formData.entityType = this.model.get('entityType');
@@ -186,7 +202,9 @@ class ImportDetailView extends DetailView {
 
         formData = Espo.Utils.cloneDeep(formData);
 
+		logger.debug(`actionCreateWithSameParams(): formData → ${formData}`);
         this.getRouter().navigate('#Import', {trigger: false});
+		logger.info('<<< Exiting actionCreateWithSameParams()');
 
         this.getRouter().dispatch('Import', 'index', {
             formData: formData,

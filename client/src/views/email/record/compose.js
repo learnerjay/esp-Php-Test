@@ -30,6 +30,7 @@
 
 import EditRecordView from 'views/record/edit';
 import EmailDetailRecordView from 'views/email/record/detail';
+const logger = console;
 
 class EmailComposeRecordView extends EditRecordView {
 
@@ -49,6 +50,7 @@ class EmailComposeRecordView extends EditRecordView {
     initialIsHtml
 
     setupBeforeFinal() {
+		logger.info('>>> Entering setupBeforeFinal()');
         super.setupBeforeFinal();
 
         this.initialBody = this.model.attributes.body;
@@ -58,11 +60,14 @@ class EmailComposeRecordView extends EditRecordView {
             !this.model.attributes.isHtml &&
             this.getPreferences().get('emailReplyForceHtml')
         ) {
+			logger.debug(`setupBeforeFinal(): this.initialIsHtml → ${this.initialIsHtml}`);
             this.initialBody = (this.initialBody || '').replace(/\n/g, '<br>') || null;
+			logger.debug(`setupBeforeFinal(): this.initialBody → ${this.initialBody}`);
             this.initialIsHtml = true;
         }
 
         let body = this.initialBody;
+		logger.debug(`setupBeforeFinal(): body → ${body}`);
 
         if (!this.options.signatureDisabled && this.hasSignature()) {
             let addSignatureMethod = 'prependSignature';
@@ -76,13 +81,16 @@ class EmailComposeRecordView extends EditRecordView {
 
         this.model.set('body', body, {silent: true});
         this.model.set('isHtml', this.initialIsHtml, {silent: true});
+		logger.info('<<< Exiting setupBeforeFinal()');
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.isBodyChanged = false;
 
+		logger.debug(`setup(): this.isBodyChanged → ${this.isBodyChanged}`);
         this.listenTo(this.model, 'change:body', () => {
             this.isBodyChanged = true;
         });
@@ -96,18 +104,22 @@ class EmailComposeRecordView extends EditRecordView {
 
         if (this.options.selectTemplateDisabled) {
             this.hideField('selectTemplate');
+			logger.info('<<< Exiting setup()');
         }
     }
 
     initInsertTemplate() {
+		logger.info('>>> Entering initInsertTemplate()');
         this.listenTo(this.model, 'insert-template', data => {
             const body = this.model.get('body') || '';
+			logger.debug(`initInsertTemplate(): body → ${body}`);
 
             let bodyPlain = body.replace(/<br\s*\/?>/mg, '');
 
             bodyPlain = bodyPlain.replace(/<\/p\s*\/?>/mg, '');
             bodyPlain = bodyPlain.replace(/ /g, '');
             bodyPlain = bodyPlain.replace(/\n/g, '');
+			logger.debug(`initInsertTemplate(): bodyPlain → ${bodyPlain}`);
 
             const $div = $('<div>').html(bodyPlain);
 
@@ -125,6 +137,7 @@ class EmailComposeRecordView extends EditRecordView {
 
             this.insertTemplate(data);
         });
+		logger.info('<<< Exiting initInsertTemplate()');
     }
 
     /**
@@ -137,14 +150,17 @@ class EmailComposeRecordView extends EditRecordView {
      * }} data
      */
     insertTemplate(data) {
+		logger.info(`>>> Entering insertTemplate(data=${data})`);
         let body = data.body;
 
+		logger.debug(`insertTemplate(data=${data}): body → ${body}`);
         if (this.hasSignature()) {
             body = this.appendSignature(body || '', data.isHtml);
         }
 
         if (this.initialBody && !this.isBodyChanged) {
             let initialBody = this.initialBody;
+			logger.debug(`insertTemplate(data=${data}): initialBody → ${initialBody}`);
 
             if (data.isHtml !== this.initialIsHtml) {
                 if (data.isHtml) {
@@ -165,6 +181,9 @@ class EmailComposeRecordView extends EditRecordView {
             body: body,
         };
 
+		logger.debug(`insertTemplate(data=${data}): attributes.name → ${attributes.name}`);
+		logger.debug(`insertTemplate(data=${data}): attributes.attachmentsIds → ${attributes.attachmentsIds}`);
+		logger.debug(`insertTemplate(data=${data}): attributes.attachmentsNames → ${attributes.attachmentsNames}`);
         if (data.subject) {
             attributes.name = data.subject;
         }
@@ -192,9 +211,11 @@ class EmailComposeRecordView extends EditRecordView {
         this.model.setMultiple(attributes, {highlight: true});
 
         this.isBodyChanged = false;
+		logger.debug(`insertTemplate(data=${data}): this.isBodyChanged → ${this.isBodyChanged}`);
     }
 
     prependSignature(body, isHtml) {
+		logger.info(`>>> Entering prependSignature(body=${body},isHtml=${isHtml})`);
         if (isHtml) {
             let signature = this.getSignature();
 
@@ -211,10 +232,12 @@ class EmailComposeRecordView extends EditRecordView {
             signature += '\n';
         }
 
+		logger.info(`<<< Exiting prependSignature(body=${body},isHtml=${isHtml})`);
         return '\n\n' + signature + body;
     }
 
     appendSignature(body, isHtml) {
+		logger.info(`>>> Entering appendSignature(body=${body},isHtml=${isHtml})`);
         if (isHtml) {
             const signature = this.getSignature();
 
@@ -223,35 +246,47 @@ class EmailComposeRecordView extends EditRecordView {
 
         const signature = this.getPlainTextSignature();
 
+		logger.info(`<<< Exiting appendSignature(body=${body},isHtml=${isHtml})`);
         return body + '\n\n' + signature;
     }
 
     hasSignature() {
+		logger.info('>>> Entering hasSignature()');
+		logger.info('<<< Exiting hasSignature()');
         return !!this.getPreferences().get('signature');
     }
 
     getSignature() {
+		logger.info('>>> Entering getSignature()');
+		logger.info('<<< Exiting getSignature()');
         return this.getPreferences().get('signature') || '';
     }
 
     getPlainTextSignature() {
+		logger.info('>>> Entering getPlainTextSignature()');
         let value = this.getSignature().replace(/<br\s*\/?>/mg, '\n');
 
         value = $('<div>').html(value).text();
+		logger.debug(`getPlainTextSignature(): value → ${value}`);
 
+		logger.info('<<< Exiting getPlainTextSignature()');
         return value;
     }
 
     afterSave() {
+		logger.info('>>> Entering afterSave()');
         super.afterSave();
 
         if (this.isSending && this.model.get('status') === 'Sent') {
             Espo.Ui.success(this.translate('emailSent', 'messages', 'Email'));
+			logger.info('<<< Exiting afterSave()');
         }
     }
 
     send() {
+		logger.info('>>> Entering send()');
         EmailDetailRecordView.prototype.send.call(this);
+		logger.info('<<< Exiting send()');
     }
 
     /**
@@ -259,11 +294,13 @@ class EmailComposeRecordView extends EditRecordView {
      * @return {Promise}
      */
     saveDraft(options) {
+		logger.info(`>>> Entering saveDraft(options=${options})`);
         const model = this.model;
 
         model.set('status', 'Draft');
 
         const subjectView = this.getFieldView('subject');
+		logger.debug(`saveDraft(options=${options}): subjectView → ${subjectView}`);
 
         if (subjectView) {
             subjectView.fetchToModel();
@@ -273,15 +310,19 @@ class EmailComposeRecordView extends EditRecordView {
             }
         }
 
+		logger.info(`<<< Exiting saveDraft(options=${options})`);
         return this.save(options);
     }
 
     htmlToPlain(text) {
+		logger.info(`>>> Entering htmlToPlain(text=${text})`);
         text = text || '';
 
+		logger.debug(`htmlToPlain(text=${text}): text → ${text}`);
         let value = text.replace(/<br\s*\/?>/mg, '\n');
 
         value = value.replace(/<\/p\s*\/?>/mg, '\n\n');
+		logger.debug(`htmlToPlain(text=${text}): value → ${value}`);
 
         const $div = $('<div>').html(value);
 
@@ -290,21 +331,28 @@ class EmailComposeRecordView extends EditRecordView {
 
         value =  $div.text();
 
+		logger.info(`<<< Exiting htmlToPlain(text=${text})`);
         return value;
     }
 
     plainToHtml(html) {
+		logger.info(`>>> Entering plainToHtml(html=${html})`);
         html = html || '';
 
+		logger.debug(`plainToHtml(html=${html}): html → ${html}`);
+		logger.info(`<<< Exiting plainToHtml(html=${html})`);
         return html.replace(/\n/g, '<br>');
     }
 
     // noinspection JSUnusedGlobalSymbols
     errorHandlerSendingFail(data) {
+		logger.info(`>>> Entering errorHandlerSendingFail(data=${data})`);
         EmailDetailRecordView.prototype.errorHandlerSendingFail.call(this, data);
+		logger.info(`<<< Exiting errorHandlerSendingFail(data=${data})`);
     }
 
     focusForCreate() {
+		logger.info('>>> Entering focusForCreate()');
         if (!this.model.get('to')) {
             this.$el
                 .find('.field[data-name="to"] input')
@@ -337,6 +385,7 @@ class EmailComposeRecordView extends EditRecordView {
             .find('.field[data-name="body"] textarea')
             .prop('selectionEnd', 0)
             .focus();
+			logger.info('<<< Exiting focusForCreate()');
     }
 }
 

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import SelectRecordsModal from 'views/modals/select-records';
+const logger = console;
 
 class SelectRecordsWithCategoriesModalView extends SelectRecordsModal {
 
@@ -63,6 +64,8 @@ class SelectRecordsWithCategoriesModalView extends SelectRecordsModal {
     isCategoryMultiple
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             ...super.data(),
             categoriesDisabled: this.categoriesDisabled,
@@ -70,11 +73,14 @@ class SelectRecordsWithCategoriesModalView extends SelectRecordsModal {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         // noinspection JSUnresolvedReference
         this.scope = this.entityType = this.options.scope || this.scope || this.options.entityType;
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
         this.categoryScope = this.categoryScope || this.scope + 'Category';
         this.categoryField = this.getMetadata().get(`scopes.${this.categoryScope}.categoryField`) || this.categoryField;
+		logger.debug(`setup(): this.categoryScope → ${this.categoryScope}`);
 
         this.isCategoryMultiple = this.getMetadata()
             .get(`entityDefs.${this.scope}.fields.${this.categoryField}.type`) === 'linkMultiple';
@@ -83,29 +89,37 @@ class SelectRecordsWithCategoriesModalView extends SelectRecordsModal {
            this.getMetadata().get(['scopes',  this.categoryScope, 'disabled']) ||
            !this.getAcl().checkScope(this.categoryScope);
 
+		logger.debug(`setup(): this.categoriesDisabled → ${this.categoriesDisabled}`);
         super.setup();
 
         this.addActionHandler('toggleExpandedFromNavigation', () => this.actionToggleExpandedFromNavigation());
+		logger.info('<<< Exiting setup()');
     }
 
     setupList() {
+		logger.info('>>> Entering setupList()');
         if (!this.categoriesDisabled) {
             this.setupCategories();
         }
 
         super.setupList();
+		logger.info('<<< Exiting setupList()');
     }
 
     setupCategories() {
+		logger.info('>>> Entering setupCategories()');
         this.getCollectionFactory().create(this.categoryScope, collection => {
             this.treeCollection = collection;
 
+			logger.debug(`setupCategories(): this.treeCollection → ${this.treeCollection}`);
             collection.url = collection.entityType + '/action/listTree';
             collection.data.onlyNotEmpty = true;
 
+			logger.info('<<< Exiting setupCategories()');
             collection.fetch()
                 .then(() => this.createCategoriesView());
         });
+		const _start_setupCategories_99 = Date.now();
     }
 
     /**
@@ -113,10 +127,13 @@ class SelectRecordsWithCategoriesModalView extends SelectRecordsModal {
      * @return {import('views/record/list-tree').default}
      */
     getCategoriesView() {
+		logger.info('>>> Entering getCategoriesView()');
+		logger.info('<<< Exiting getCategoriesView()');
         return this.getView('categories');
     }
 
     createCategoriesView() {
+		logger.info('>>> Entering createCategoriesView()');
         this.createView('categories', 'views/record/list-tree', {
             collection: this.treeCollection,
             selector: '.categories-container',
@@ -136,8 +153,10 @@ class SelectRecordsWithCategoriesModalView extends SelectRecordsModal {
             this.listenTo(view, 'select', model => {
                 this.currentCategoryId = null;
                 this.currentCategoryName = '';
+				logger.debug(`createCategoriesView(): this.currentCategoryId → ${this.currentCategoryId}`);
 
                 if (model && model.id) {
+					logger.debug(`createCategoriesView(): this.currentCategoryName → ${this.currentCategoryName}`);
                     this.currentCategoryId = model.id;
                     this.currentCategoryName = model.get('name');
                 }
@@ -146,20 +165,26 @@ class SelectRecordsWithCategoriesModalView extends SelectRecordsModal {
 
                 Espo.Ui.notifyWait();
 
+				logger.info('<<< Exiting createCategoriesView()');
                 this.collection.fetch()
                     .then(() => Espo.Ui.notify(false));
             });
         });
+		const _start_createCategoriesView_119 = Date.now();
     }
 
     /**
      * @private
      */
     async actionToggleExpandedFromNavigation() {
+		logger.info('>>> Entering actionToggleExpandedFromNavigation()');
         this.isExpanded = !this.isExpanded;
 
+		const _start_actionToggleExpandedFromNavigation_158 = Date.now();
         /** @type {HTMLAnchorElement} */
         const a = this.element.querySelector('a[data-role="expandButtonContainer"]');
+		logger.debug(`actionToggleExpandedFromNavigation(): a → ${a}`);
+		logger.debug(`actionToggleExpandedFromNavigation(): this.isExpanded → ${this.isExpanded}`);
 
         if (a) {
             a.classList.add('disabled');
@@ -172,9 +197,11 @@ class SelectRecordsWithCategoriesModalView extends SelectRecordsModal {
 
         await this.collection.fetch();
 
+		logger.debug(`actionToggleExpandedFromNavigation(): API call took ${Date.now() - _start_actionToggleExpandedFromNavigation_158} ms`);
         this.getCategoriesView().reRender().then(() => {});
 
         Espo.Ui.notify();
+		logger.info('<<< Exiting actionToggleExpandedFromNavigation()');
     }
 
     /**
@@ -182,6 +209,7 @@ class SelectRecordsWithCategoriesModalView extends SelectRecordsModal {
      * @todo Move to helper. Together with list view.
      */
     applyCategoryToCollection() {
+		logger.info('>>> Entering applyCategoryToCollection()');
         this.collection.whereFunction = () => {
             let filter;
             const isExpanded = this.isExpanded;
@@ -229,6 +257,7 @@ class SelectRecordsWithCategoriesModalView extends SelectRecordsModal {
             }
 
             if (filter) {
+				logger.info('<<< Exiting applyCategoryToCollection()');
                 return [filter];
             }
         };
@@ -239,6 +268,8 @@ class SelectRecordsWithCategoriesModalView extends SelectRecordsModal {
      * @return {boolean}
      */
     hasTextFilter() {
+		logger.info('>>> Entering hasTextFilter()');
+		logger.info('<<< Exiting hasTextFilter()');
         return !!this.collection.data.textFilter ||
             (
                 this.collection.where &&

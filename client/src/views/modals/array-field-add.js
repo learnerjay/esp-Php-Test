@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 class ArrayFieldAddModalView extends ModalView {
 
@@ -36,6 +37,8 @@ class ArrayFieldAddModalView extends ModalView {
     backdrop = true
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             optionDataList: this.getOptionDataList(),
         };
@@ -73,15 +76,18 @@ class ArrayFieldAddModalView extends ModalView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.headerText = this.translate('Add Item');
         this.checkedList = [];
 
         /** @type {Object.<string, string>} */
         this.translations = Espo.Utils.clone(this.options.translatedOptions || {});
+		logger.debug(`setup(): this.checkedList → ${this.checkedList}`);
 
         /** @type {string[]} */
         this.optionList = this.options.options || [];
 
+		logger.debug(`setup(): this.optionList → ${this.optionList}`);
         this.optionList.forEach(item => {
             if (item in this.translations) {
                 return;
@@ -98,6 +104,7 @@ class ArrayFieldAddModalView extends ModalView {
                 disabled: true,
                 onClick: () => {
                     this.trigger('add-mass', this.checkedList);
+					logger.info('<<< Exiting setup()');
                 },
             },
             {
@@ -105,14 +112,17 @@ class ArrayFieldAddModalView extends ModalView {
                 label: 'Cancel',
             },
         ];
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.$noData = this.$el.find('.no-data');
 
         setTimeout(() => {
             this.$el.find('input[data-name="quick-search"]').focus();
         }, 100);
+		logger.info('<<< Exiting afterRender()');
     }
 
     /**
@@ -120,6 +130,8 @@ class ArrayFieldAddModalView extends ModalView {
      * @return {{value: string, label: string}[]}
      */
     getOptionDataList() {
+		logger.info('>>> Entering getOptionDataList()');
+		logger.info('<<< Exiting getOptionDataList()');
         return this.optionList.map(value => ({
             value: value,
             label: (value in this.translations) ? this.translations[value] : value,
@@ -127,8 +139,10 @@ class ArrayFieldAddModalView extends ModalView {
     }
 
     processQuickSearch(text) {
+		logger.info(`>>> Entering processQuickSearch(text=${text})`);
         text = text.trim();
 
+		logger.debug(`processQuickSearch(text=${text}): text → ${text}`);
         const $noData = this.$noData;
 
         $noData.addClass('hidden');
@@ -142,12 +156,15 @@ class ArrayFieldAddModalView extends ModalView {
         const matchedList = [];
 
         const lowerCaseText = text.toLowerCase();
+		logger.debug(`processQuickSearch(text=${text}): lowerCaseText → ${lowerCaseText}`);
 
         this.optionList.forEach(item => {
             const label = this.translations[item].toLowerCase();
+			logger.debug(`processQuickSearch(text=${text}): label → ${label}`);
 
             for (const word of label.split(' ')) {
                 const matched = word.indexOf(lowerCaseText) === 0;
+				logger.debug(`processQuickSearch(text=${text}): matched → ${matched}`);
 
                 if (matched) {
                     matchedList.push(item);
@@ -176,6 +193,7 @@ class ArrayFieldAddModalView extends ModalView {
 
             $row.removeClass('hidden');
         });
+		logger.info(`<<< Exiting processQuickSearch(text=${text})`);
     }
 }
 

@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import Controller from 'controller';
+const logger = console;
 
 class AddressMapController extends Controller {
 
@@ -34,7 +35,9 @@ class AddressMapController extends Controller {
 
     // noinspection JSUnusedGlobalSymbols
     actionIndex() {
+		logger.info('>>> Entering actionIndex()');
         this.error404();
+		logger.info('<<< Exiting actionIndex()');
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -42,11 +45,13 @@ class AddressMapController extends Controller {
      * @param {Object} o
      */
     actionView(o) {
+		logger.info(`>>> Entering actionView(o=${o})`);
         this.modelFactory
             .create(o.entityType)
             .then(model => {
                 model.id = o.id;
 
+				logger.info(`<<< Exiting actionView(o=${o})`);
                 model.fetch()
                     .then(() => {
                         const viewName = this.getMetadata().get(['AddressMap', 'view']) ||

@@ -27,15 +27,18 @@
  ************************************************************************/
 
 import Acl from 'acl';
+const logger = console;
 
 class UserAcl extends Acl {
 
     // noinspection JSUnusedGlobalSymbols
     checkModelRead(model, data, precise) {
+		logger.info(`>>> Entering checkModelRead(model=${model},data=${data},precise=${precise})`);
         if (
             model.isPortal() &&
             this.getPermissionLevel('portalPermission') === 'yes'
         ) {
+		logger.info(`<<< Exiting checkModelRead(model=${model},data=${data},precise=${precise})`);
             return true;
         }
 
@@ -43,6 +46,8 @@ class UserAcl extends Acl {
     }
 
     checkIsOwner(model) {
+		logger.info(`>>> Entering checkIsOwner(model=${model})`);
+		logger.info(`<<< Exiting checkIsOwner(model=${model})`);
         return this.getUser().id === model.id;
     }
 }

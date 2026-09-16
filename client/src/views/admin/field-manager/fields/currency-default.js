@@ -27,16 +27,19 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     fetchEmptyValueAsNull = true
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         this.params.options = [''];
 
         (this.getConfig().get('currencyList') || []).forEach(item => {
             this.params.options.push(item);
         });
+		logger.info('<<< Exiting setupOptions()');
     }
 }

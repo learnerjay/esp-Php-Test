@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -31,9 +32,11 @@ define('crm:views/contact/fields/title', ['views/fields/varchar'], function (Dep
     return Dep.extend({
 
         setupOptions: function () {
+			logger.info('>>> Entering setupOptions()');
             this.params.options = Espo.Utils.clone(
                 this.getMetadata().get('entityDefs.Account.fields.contactRole.options') || []
             );
+			logger.info('<<< Exiting setupOptions()');
         },
     });
 });

@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -34,11 +35,15 @@ import {Events} from 'bullbone';
 class WorkingTimeRangeHandler {
 
     constructor(view) {
+		logger.info(`>>> Entering constructor(view=${view})`);
+		logger.debug(`constructor(view=${view}): this.view → ${this.view}`);
+		logger.debug(`constructor(view=${view}): view → ${view}`);
         /** @type {module:views/record/edit} */
         this.view = view;
     }
 
     process() {
+		logger.info('>>> Entering process()');
         this.listenTo(this.view.model, 'change:dateStart', (model, value, o) => {
             if (!o.ui || model.get('dateEnd')) {
                 return;
@@ -46,6 +51,7 @@ class WorkingTimeRangeHandler {
 
             setTimeout(() => model.set('dateEnd', value), 50);
         });
+		logger.info('<<< Exiting process()');
     }
 }
 

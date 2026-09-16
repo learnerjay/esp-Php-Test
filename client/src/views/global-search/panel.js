@@ -27,30 +27,38 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class GlobalSearchPanel extends View {
 
     template = 'global-search/panel'
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.addHandler('click', '[data-action="closePanel"]', () => this.close());
 
         this.maxSize = this.getConfig().get('globalSearchMaxSize') || 10;
+		logger.info('<<< Exiting setup()');
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.collection.reset();
         this.collection.maxSize = this.maxSize;
+		const _start_afterRender_41 = Date.now();
 
+		logger.info('<<< Exiting afterRender()');
         this.collection.fetch()
             .then(() => this.createRecordView())
             .then(view => view.render());
+			logger.debug(`afterRender(): API call took ${Date.now() - _start_afterRender_41} ms`);
     }
 
     /**
      * @return {Promise<module:views/record/list-expanded>}
      */
     createRecordView() {
+		logger.info('>>> Entering createRecordView()');
         // noinspection JSValidateTypes
         return this.createView('list', 'views/record/list-expanded', {
             selector: '.list-container',
@@ -80,7 +88,9 @@ class GlobalSearchPanel extends View {
     }
 
     close() {
+		logger.info('>>> Entering close()');
         this.trigger('close');
+		logger.info('<<< Exiting close()');
     }
 }
 

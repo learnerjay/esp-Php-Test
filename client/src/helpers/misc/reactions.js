@@ -29,6 +29,7 @@
 import {inject, register} from 'di';
 import Settings from 'models/settings';
 import Metadata from 'metadata';
+const logger = console;
 
 @register()
 class ReactionsHelper {
@@ -61,10 +62,12 @@ class ReactionsHelper {
      * }[]}
      */
     getDefinitionList() {
+		logger.info('>>> Entering getDefinitionList()');
         if (!this.list) {
             this.list = this.metadata.get('app.reactions.list') || [];
         }
 
+		logger.info('<<< Exiting getDefinitionList()');
         return this.list;
     }
 
@@ -72,6 +75,8 @@ class ReactionsHelper {
      * @return {string[]}
      */
     getAvailableReactions() {
+		logger.info('>>> Entering getAvailableReactions()');
+		logger.info('<<< Exiting getAvailableReactions()');
         return this.config.get('availableReactions') || []
     }
 
@@ -80,12 +85,15 @@ class ReactionsHelper {
      * @return {string|null}
      */
     getIconClass(type) {
+		logger.info(`>>> Entering getIconClass(type=${type})`);
         const item = this.getDefinitionList().find(it => it.type === type);
 
+		logger.debug(`getIconClass(type=${type}): item → ${item}`);
         if (!item) {
             return null;
         }
 
+		logger.info(`<<< Exiting getIconClass(type=${type})`);
         return item.iconClass;
     }
 }

@@ -28,6 +28,7 @@
 
 import ListBaseRecordView, {ListBaseRecordViewOptions, ListBaseRecordViewSchema} from 'views/record/list-base';
 import type Model from 'model';
+const logger = console;
 
 type Cell = {
     name: string,
@@ -90,18 +91,23 @@ class ListExpandedRecordView<
     protected columnResize = false
 
     protected init() {
+		logger.info('>>> Entering init()');
         if (this.options.forcePagination) {
             this.paginationDisabled = false;
         }
 
+		logger.debug(`init(): this.paginationDisabled → ${this.paginationDisabled}`);
         super.init();
+		logger.info('<<< Exiting init()');
     }
 
     protected setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.on('after:save', model => {
             const view = this.getView(model.id);
+			logger.debug(`setup(): view → ${view}`);
 
             if (!view) {
                 return;
@@ -112,6 +118,7 @@ class ListExpandedRecordView<
 
         // Prevents displaying an empty buttons container.
         this.displayTotalCount = false;
+		logger.debug(`setup(): this.displayTotalCount → ${this.displayTotalCount}`);
     }
 
     /**
@@ -119,6 +126,7 @@ class ListExpandedRecordView<
      */
     protected _loadListLayout(callback: (layout: ListExpandedLayout) => void) {
         const type = this.type + 'Expanded';
+		logger.debug(`_loadListLayout(callback=${callback}): type → ${type}`);
 
         this.layoutLoadCallbackList.push(callback);
 
@@ -128,6 +136,7 @@ class ListExpandedRecordView<
 
         this.layoutIsBeingLoaded = true;
 
+		logger.debug(`_loadListLayout(callback=${callback}): this.layoutIsBeingLoaded → ${this.layoutIsBeingLoaded}`);
         this.getHelper().layoutManager.get(this.collection.entityType, type, (listLayout: any) => {
             this.layoutLoadCallbackList.forEach(callbackItem => {
                 callbackItem(listLayout);
@@ -142,8 +151,10 @@ class ListExpandedRecordView<
      * @internal
      */
     protected _convertLayout(listLayout: ListExpandedLayout, model?: Model) {
+		logger.info(`>>> Entering _convertLayout(listLayout=${listLayout},model=${model})`);
         model = model || this.collection.prepareModel();
 
+		logger.debug(`_convertLayout(listLayout=${listLayout},model=${model}): model → ${model}`);
         const layout = {
             rows: [],
             right: false,
@@ -151,11 +162,13 @@ class ListExpandedRecordView<
 
         for (const i in listLayout.rows) {
             const row = listLayout.rows[i];
+			logger.debug(`_convertLayout(listLayout=${listLayout},model=${model}): layout.right → ${layout.right}`);
             const layoutRow = [];
 
             for (const j in row) {
                 const rowItem = row[j];
                 const type = rowItem.type || model.getFieldType(rowItem.name) || 'base';
+				logger.debug(`_convertLayout(listLayout=${listLayout},model=${model}): type → ${type}`);
 
                 const item = {
                     name: rowItem.name + 'Field',
@@ -198,6 +211,7 @@ class ListExpandedRecordView<
         if ('right' in listLayout) {
             if (listLayout.right) {
                 const name = listLayout.right.name || 'right';
+				logger.debug(`_convertLayout(listLayout=${listLayout},model=${model}): name → ${name}`);
 
                 layout.right = {
                     field: name,
@@ -217,10 +231,13 @@ class ListExpandedRecordView<
             layout.right = this.getRowActionsDefs();
         }
 
+		logger.info(`<<< Exiting _convertLayout(listLayout=${listLayout},model=${model})`);
         return layout;
     }
 
     protected getRowSelector(id: string): string {
+		logger.info(`>>> Entering getRowSelector(id=${id})`);
+		logger.info(`<<< Exiting getRowSelector(id=${id})`);
         return `li[data-id="${id}"]`;
     }
 
@@ -235,18 +252,23 @@ class ListExpandedRecordView<
             console.warn(`No record ID.`);
         }
 
+		logger.info(`<<< Exiting getCellSelector(model=${model},item=${item})`);
         return `${this.getSelector()} ${this.getRowSelector(model.id!)} .cell[data-name="${name}"]`;
     }
 
     protected getRowContainerHtml(id: string): string {
+		logger.info(`>>> Entering getRowContainerHtml(id=${id})`);
         const li = document.createElement('li');
         li.dataset.id = id;
+		logger.debug(`getRowContainerHtml(id=${id}): li → ${li}`);
         li.className = 'list-group-item list-row';
+		logger.debug(`getRowContainerHtml(id=${id}): li.className → ${li.className}`);
 
         if (this.isRecordStared(id)) {
             li.classList.add('starred');
         }
 
+		logger.info(`<<< Exiting getRowContainerHtml(id=${id})`);
         return li.outerHTML;
     }
 
@@ -254,8 +276,10 @@ class ListExpandedRecordView<
      * @internal
      */
     protected prepareInternalLayout(internalLayout: any, model: Model) {
+		logger.info(`>>> Entering prepareInternalLayout(internalLayout=${internalLayout},model=${model})`);
         const rows = (internalLayout.rows ?? []) as any[][];
 
+		logger.debug(`prepareInternalLayout(internalLayout=${internalLayout},model=${model}): rows → ${rows}`);
         rows.forEach(row => {
             row.forEach(cell => {
                 cell.options ??= {};
@@ -266,10 +290,12 @@ class ListExpandedRecordView<
         if (internalLayout.right) {
             internalLayout.right.options ??= {};
             internalLayout.right.options.fullSelector = this.getCellSelector(model, internalLayout.right);
+			logger.info(`<<< Exiting prepareInternalLayout(internalLayout=${internalLayout},model=${model})`);
         }
     }
 
     protected fetchAttributeListFromLayout(): string[] {
+		logger.info('>>> Entering fetchAttributeListFromLayout()');
         const entityType = this.entityType;
 
         if (!this.listLayout?.rows || !entityType) {
@@ -298,6 +324,7 @@ class ListExpandedRecordView<
             });
         });
 
+		logger.info('<<< Exiting fetchAttributeListFromLayout()');
         return list;
     }
 }

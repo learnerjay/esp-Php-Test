@@ -27,12 +27,15 @@
  ************************************************************************/
 
 import DynamicLogicConditionsStringItemBaseView from 'views/admin/dynamic-logic/conditions-string/item-base';
+const logger = console;
 
 export default class extends DynamicLogicConditionsStringItemBaseView {
 
     template = 'admin/dynamic-logic/conditions-string/item-multiple-values-base'
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             valueViewDataList: this.valueViewDataList,
             scope: this.scope,
@@ -45,22 +48,30 @@ export default class extends DynamicLogicConditionsStringItemBaseView {
     populateValues() {}
 
     getValueViewKey(i) {
+		logger.info(`>>> Entering getValueViewKey(i=${i})`);
+		logger.info(`<<< Exiting getValueViewKey(i=${i})`);
         return `view-${this.level.toString()}-${this.number.toString()}-${i.toString()}`;
     }
 
     createValueFieldView() {
+		logger.info('>>> Entering createValueFieldView()');
         const valueList = this.itemData.value || [];
 
         const fieldType = this.getMetadata().get(['entityDefs', this.scope, 'fields', this.field, 'type']) || 'base';
         const viewName = this.getMetadata().get(['entityDefs', this.scope, 'fields', this.field, 'view']) ||
             this.getFieldManager().getViewName(fieldType);
+			logger.debug(`createValueFieldView(): fieldType → ${fieldType}`);
+			logger.debug(`createValueFieldView(): viewName → ${viewName}`);
 
         this.valueViewDataList = [];
 
+		logger.debug(`createValueFieldView(): this.valueViewDataList → ${this.valueViewDataList}`);
         valueList.forEach((value, i) => {
             const model = this.model.clone();
+			logger.debug(`createValueFieldView(): model → ${model}`);
             model.set(this.itemData.attribute, value);
 
+			logger.info('<<< Exiting createValueFieldView()');
             const key = this.getValueViewKey(i);
 
             this.valueViewDataList.push({

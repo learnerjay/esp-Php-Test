@@ -30,6 +30,7 @@ import ActionHandler from 'action-handler';
 import {inject} from 'di';
 import Metadata from 'metadata';
 import Ui from 'ui';
+const logger = console;
 
 class DetailActions extends ActionHandler {
 
@@ -50,19 +51,24 @@ class DetailActions extends ActionHandler {
 
     constructor(view) {
         super(view);
+		logger.info(`>>> Entering constructor(view=${view})`);
 
         /** @var string[]*/
         const completedStatusList = this.metadata.get(`scopes.Task.completedStatusList`, []);
+		logger.debug(`constructor(view=${view}): completedStatusList → ${completedStatusList}`);
 
         this.historyStatusList = [
             ...completedStatusList,
             ...this.metadata.get(`scopes.Task.canceledStatusList`, []),
         ];
 
+		logger.debug(`constructor(view=${view}): this.historyStatusList → ${this.historyStatusList}`);
         this.completedStatusValue = completedStatusList[0] ?? null;
+		logger.debug(`constructor(view=${view}): this.completedStatusValue → ${this.completedStatusValue}`);
     }
 
     async complete() {
+		logger.info('>>> Entering complete()');
         const model = this.view.model;
 
         Ui.notifyWait();
@@ -73,6 +79,7 @@ class DetailActions extends ActionHandler {
         this.view.trigger('after:save', model);
 
         Ui.success(this.view.getLanguage().translateOption('Completed', 'status', 'Task'));
+		logger.info('<<< Exiting complete()');
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -80,8 +87,11 @@ class DetailActions extends ActionHandler {
      * @return {boolean}
      */
     isCompleteAvailable() {
+		logger.info('>>> Entering isCompleteAvailable()');
         const status = this.view.model.attributes.status;
 
+		logger.debug(`isCompleteAvailable(): status → ${status}`);
+		logger.info('<<< Exiting isCompleteAvailable()');
         return !this.historyStatusList.includes(status);
     }
 }

@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import DefaultRowActionsView from 'views/record/row-actions/default';
+const logger = console;
 
 class RelationshipRowActionsView extends DefaultRowActionsView {
 
     getActionList() {
+		logger.info('>>> Entering getActionList()');
         const list = [{
             action: 'quickView',
             label: 'View',
@@ -80,6 +82,7 @@ class RelationshipRowActionsView extends DefaultRowActionsView {
             });
         }
 
+		logger.info('<<< Exiting getActionList()');
         return list;
     }
 }

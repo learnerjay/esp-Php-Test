@@ -33,6 +33,7 @@ import ShortcutManager from 'helpers/site/shortcut-manager';
 import DebounceHelper from 'helpers/util/debounce';
 import WebSocketManager from 'web-socket-manager';
 import Utils from 'utils';
+const logger = console;
 
 class CalendarPage extends View {
 
@@ -101,26 +102,35 @@ class CalendarPage extends View {
     shortcutKeys = {
         /** @this CalendarPage */
         'Home': function (e) {
+			logger.info(`>>> Entering Home(e=${e})`);
             this.handleShortcutKeyHome(e);
         },
         /** @this CalendarPage */
         'Numpad7': function (e) {
+			logger.info(`>>> Entering Numpad7(e=${e})`);
             this.handleShortcutKeyHome(e);
+			logger.info(`<<< Exiting Numpad7(e=${e})`);
         },
         /** @this CalendarPage */
         'Numpad4': function (e) {
+			logger.info(`>>> Entering Numpad4(e=${e})`);
             this.handleShortcutKeyArrowLeft(e);
+			logger.info(`<<< Exiting Numpad4(e=${e})`);
         },
         /** @this CalendarPage */
         'Numpad6': function (e) {
+			logger.info(`>>> Entering Numpad6(e=${e})`);
             this.handleShortcutKeyArrowRight(e);
+			logger.info(`<<< Exiting Numpad6(e=${e})`);
         },
         /** @this CalendarPage */
         'ArrowLeft': function (e) {
+			logger.info(`>>> Entering ArrowLeft(e=${e})`);
             this.handleShortcutKeyArrowLeft(e);
         },
         /** @this CalendarPage */
         'ArrowRight': function (e) {
+			logger.info(`>>> Entering ArrowRight(e=${e})`);
             this.handleShortcutKeyArrowRight(e);
         },
         /** @this CalendarPage */
@@ -133,43 +143,62 @@ class CalendarPage extends View {
         },
         /** @this CalendarPage */
         'Minus': function (e) {
+			logger.info(`>>> Entering Minus(e=${e})`);
             this.handleShortcutKeyMinus(e);
         },
         /** @this CalendarPage */
         'Equal': function (e) {
+			logger.info(`>>> Entering Equal(e=${e})`);
             this.handleShortcutKeyPlus(e);
+			logger.info(`<<< Exiting Equal(e=${e})`);
         },
         /** @this CalendarPage */
         'NumpadSubtract': function (e) {
+			logger.info(`>>> Entering NumpadSubtract(e=${e})`);
             this.handleShortcutKeyMinus(e);
+			logger.info(`<<< Exiting NumpadSubtract(e=${e})`);
         },
         /** @this CalendarPage */
         'NumpadAdd': function (e) {
+			logger.info(`>>> Entering NumpadAdd(e=${e})`);
             this.handleShortcutKeyPlus(e);
+			logger.info(`<<< Exiting NumpadAdd(e=${e})`);
         },
         /** @this CalendarPage */
         'Digit1': function (e) {
+			logger.info(`>>> Entering Digit1(e=${e})`);
             this.handleShortcutKeyDigit(e, 1);
+			logger.info(`<<< Exiting Digit1(e=${e})`);
         },
         /** @this CalendarPage */
         'Digit2': function (e) {
+			logger.info(`>>> Entering Digit2(e=${e})`);
             this.handleShortcutKeyDigit(e, 2);
+			logger.info(`<<< Exiting Digit2(e=${e})`);
         },
         /** @this CalendarPage */
         'Digit3': function (e) {
+			logger.info(`>>> Entering Digit3(e=${e})`);
             this.handleShortcutKeyDigit(e, 3);
+			logger.info(`<<< Exiting Digit3(e=${e})`);
         },
         /** @this CalendarPage */
         'Digit4': function (e) {
+			logger.info(`>>> Entering Digit4(e=${e})`);
             this.handleShortcutKeyDigit(e, 4);
+			logger.info(`<<< Exiting Digit4(e=${e})`);
         },
         /** @this CalendarPage */
         'Digit5': function (e) {
+			logger.info(`>>> Entering Digit5(e=${e})`);
             this.handleShortcutKeyDigit(e, 5);
+			logger.info(`<<< Exiting Digit5(e=${e})`);
         },
         /** @this CalendarPage */
         'Digit6': function (e) {
+			logger.info(`>>> Entering Digit6(e=${e})`);
             this.handleShortcutKeyDigit(e, 6);
+			logger.info(`<<< Exiting Digit6(e=${e})`);
         },
         /** @this CalendarPage */
         'Control+Space': function (e) {
@@ -187,20 +216,27 @@ class CalendarPage extends View {
      */
     constructor(options) {
         super(options);
+		logger.info(`>>> Entering constructor(options=${options})`);
 
         this.options = options;
+		logger.debug(`constructor(options=${options}): this.options → ${this.options}`);
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.mode = this.mode || this.options.mode || null;
         this.date = this.date || this.options.date || null;
 
+		logger.debug(`setup(): this.mode → ${this.mode}`);
         if (!this.mode) {
             this.mode = this.getStorage().get('state', 'calendarMode') || null;
+			logger.debug(`setup(): this.date → ${this.date}`);
 
             if (this.mode && this.mode.indexOf('view-') === 0) {
                 const viewId = this.mode.slice(5);
+				logger.debug(`setup(): viewId → ${viewId}`);
                 const calendarViewDataList = this.getPreferences().get('calendarViewDataList') || [];
+				logger.debug(`setup(): calendarViewDataList → ${calendarViewDataList}`);
                 let isFound = false;
 
                 calendarViewDataList.forEach(item => {
@@ -231,12 +267,14 @@ class CalendarPage extends View {
             this.setupTimeline();
         }
         this.initWebSocket();
+		logger.info('<<< Exiting setup()');
     }
 
     /**
      * @private
      */
     initWebSocket() {
+		logger.info('>>> Entering initWebSocket()');
         if (this.options.userId && this.getUser().id !== this.options.userId) {
             return;
         }
@@ -261,19 +299,23 @@ class CalendarPage extends View {
         this.webSocketManager.subscribe('calendarUpdate', () => this.webSocketDebounceHelper.process());
 
         this.on('remove', () => this.webSocketManager.unsubscribe('calendarUpdate'));
+		logger.info('<<< Exiting initWebSocket()');
     }
 
     /**
      * @private
      */
     handleWebSocketUpdate() {
+		logger.info('>>> Entering handleWebSocketUpdate()');
         this.getCalendarView()?.actionRefresh({suppressLoadingAlert: true});
+		logger.info('<<< Exiting handleWebSocketUpdate()');
     }
 
     /**
      * @private
      */
     onSave() {
+		logger.info('>>> Entering onSave()');
         if (!this.webSocketDebounceHelper) {
             return;
         }
@@ -282,12 +324,16 @@ class CalendarPage extends View {
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.$el.focus();
+		logger.info('<<< Exiting afterRender()');
     }
 
     updateUrl(trigger) {
+		logger.info(`>>> Entering updateUrl(trigger=${trigger})`);
         let url = '#Calendar/show';
 
+		logger.debug(`updateUrl(trigger=${trigger}): url → ${url}`);
         if (this.mode || this.date) {
             url += '/';
         }
@@ -309,12 +355,14 @@ class CalendarPage extends View {
         }
 
         this.getRouter().navigate(url, {trigger: trigger});
+		logger.info(`<<< Exiting updateUrl(trigger=${trigger})`);
     }
 
     /**
      * @private
      */
     setupCalendar() {
+		logger.info('>>> Entering setupCalendar()');
         const viewName = this.getMetadata().get(['clientDefs', 'Calendar', 'calendarView']) ||
             'crm:views/calendar/calendar';
 
@@ -327,12 +375,15 @@ class CalendarPage extends View {
             onSave: () => this.onSave(),
         }, view => {
             let initial = true;
+			logger.debug(`setupCalendar(): viewName → ${viewName}`);
 
             this.listenTo(view, 'view', (date, mode) => {
                 this.date = date;
                 this.mode = mode;
+				logger.debug(`setupCalendar(): this.date → ${this.date}`);
 
                 if (!initial) {
+					logger.debug(`setupCalendar(): this.mode → ${this.mode}`);
                     this.updateUrl();
                 }
 
@@ -365,6 +416,7 @@ class CalendarPage extends View {
      * @private
      */
     setupTimeline() {
+		logger.info('>>> Entering setupTimeline()');
         const viewName = this.getMetadata().get(['clientDefs', 'Calendar', 'timelineView']) ||
             'crm:views/calendar/timeline';
 
@@ -376,12 +428,15 @@ class CalendarPage extends View {
             onSave: () => this.onSave(),
         }, view => {
             let initial = true;
+			logger.debug(`setupTimeline(): viewName → ${viewName}`);
 
             this.listenTo(view, 'view', (date, mode) => {
                 this.date = date;
                 this.mode = mode;
+				logger.debug(`setupTimeline(): this.date → ${this.date}`);
 
                 if (!initial) {
+					logger.debug(`setupTimeline(): this.mode → ${this.mode}`);
                     this.updateUrl();
                 }
 
@@ -401,27 +456,36 @@ class CalendarPage extends View {
     }
 
     updatePageTitle() {
+		logger.info('>>> Entering updatePageTitle()');
         this.setPageTitle(this.translate('Calendar', 'scopeNames'));
+		logger.info('<<< Exiting updatePageTitle()');
     }
 
     async createCustomView() {
+		logger.info('>>> Entering createCustomView()');
         const view = new CalendarEditViewModal({
             afterSave: data => {
                 this.mode = `view-${data.id}`;
                 this.date = null;
+				logger.debug(`createCustomView(): this.mode → ${this.mode}`);
 
                 this.updateUrl(true);
+				logger.debug(`createCustomView(): this.date → ${this.date}`);
             },
         });
 
+		logger.debug(`createCustomView(): view → ${view}`);
         await this.assignView('modal', view);
 
         await view.render();
+		logger.info('<<< Exiting createCustomView()');
     }
 
     async editCustomView() {
+		logger.info('>>> Entering editCustomView()');
         const viewId = this.getCalendarView().viewId;
 
+		logger.debug(`editCustomView(): viewId → ${viewId}`);
         if (!viewId) {
             return;
         }
@@ -434,14 +498,18 @@ class CalendarPage extends View {
             afterRemove: () => {
                 this.mode = null;
                 this.date = null;
+				logger.debug(`editCustomView(): this.mode → ${this.mode}`);
 
                 this.updateUrl(true);
+				logger.debug(`editCustomView(): this.date → ${this.date}`);
             },
         });
 
+		logger.debug(`editCustomView(): view → ${view}`);
         await this.assignView('modal', view);
 
         await view.render();
+		logger.info('<<< Exiting editCustomView()');
     }
 
     /**
@@ -449,6 +517,8 @@ class CalendarPage extends View {
      * @return {import('./calendar').default|import('./timeline').default}
      */
     getCalendarView() {
+		logger.info('>>> Entering getCalendarView()');
+		logger.info('<<< Exiting getCalendarView()');
         return this.getView('calendar');
     }
 
@@ -457,6 +527,7 @@ class CalendarPage extends View {
      * @param {KeyboardEvent} e
      */
     handleShortcutKeyHome(e) {
+		logger.info(`>>> Entering handleShortcutKeyHome(e=${e})`);
         if (Utils.isKeyEventInTextInput(e)) {
             return;
         }
@@ -464,6 +535,7 @@ class CalendarPage extends View {
         e.preventDefault();
 
         this.getCalendarView().actionToday();
+		logger.info(`<<< Exiting handleShortcutKeyHome(e=${e})`);
     }
 
     /**
@@ -471,6 +543,7 @@ class CalendarPage extends View {
      * @param {KeyboardEvent} e
      */
     handleShortcutKeyArrowLeft(e) {
+		logger.info(`>>> Entering handleShortcutKeyArrowLeft(e=${e})`);
         if (Utils.isKeyEventInTextInput(e)) {
             return;
         }
@@ -485,6 +558,7 @@ class CalendarPage extends View {
         e.preventDefault();
 
         this.getCalendarView().actionPrevious();
+		logger.info(`<<< Exiting handleShortcutKeyArrowLeft(e=${e})`);
     }
 
     /**
@@ -492,6 +566,7 @@ class CalendarPage extends View {
      * @param {KeyboardEvent} e
      */
     handleShortcutKeyArrowRight(e) {
+		logger.info(`>>> Entering handleShortcutKeyArrowRight(e=${e})`);
         if (Utils.isKeyEventInTextInput(e)) {
             return;
         }
@@ -506,6 +581,7 @@ class CalendarPage extends View {
         e.preventDefault();
 
         this.getCalendarView().actionNext();
+		logger.info(`<<< Exiting handleShortcutKeyArrowRight(e=${e})`);
     }
 
     /**
@@ -513,6 +589,7 @@ class CalendarPage extends View {
      * @param {KeyboardEvent} e
      */
     handleShortcutKeyMinus(e) {
+		logger.info(`>>> Entering handleShortcutKeyMinus(e=${e})`);
         if (Utils.isKeyEventInTextInput(e)) {
             return;
         }
@@ -524,6 +601,7 @@ class CalendarPage extends View {
         e.preventDefault();
 
         this.getCalendarView().actionZoomOut();
+		logger.info(`<<< Exiting handleShortcutKeyMinus(e=${e})`);
     }
 
     /**
@@ -531,6 +609,7 @@ class CalendarPage extends View {
      * @param {KeyboardEvent} e
      */
     handleShortcutKeyPlus(e) {
+		logger.info(`>>> Entering handleShortcutKeyPlus(e=${e})`);
         if (Utils.isKeyEventInTextInput(e)) {
             return;
         }
@@ -542,6 +621,7 @@ class CalendarPage extends View {
         e.preventDefault();
 
         this.getCalendarView().actionZoomIn();
+		logger.info(`<<< Exiting handleShortcutKeyPlus(e=${e})`);
     }
 
     /**
@@ -550,6 +630,7 @@ class CalendarPage extends View {
      * @param {Number} digit
      */
     handleShortcutKeyDigit(e, digit) {
+		logger.info(`>>> Entering handleShortcutKeyDigit(e=${e},digit=${digit})`);
         if (Utils.isKeyEventInTextInput(e)) {
             return;
         }
@@ -559,6 +640,7 @@ class CalendarPage extends View {
                 .getModeButtonsView()
                 .getModeDataList(true)
                 .map(item => item.mode) :
+				logger.debug(`handleShortcutKeyDigit(e=${e},digit=${digit}): modeList → ${modeList}`);
             this.getCalendarView().modeList;
 
         const mode = modeList[digit - 1];
@@ -576,6 +658,7 @@ class CalendarPage extends View {
         }
 
         this.getCalendarView().selectMode(mode);
+		logger.info(`<<< Exiting handleShortcutKeyDigit(e=${e},digit=${digit})`);
     }
 
     /**
@@ -583,6 +666,7 @@ class CalendarPage extends View {
      * @param {KeyboardEvent} e
      */
     handleShortcutKeyControlSpace(e) {
+		logger.info(`>>> Entering handleShortcutKeyControlSpace(e=${e})`);
         if (Utils.isKeyEventInTextInput(e)) {
             return;
         }
@@ -594,6 +678,7 @@ class CalendarPage extends View {
         e.preventDefault();
 
         this.getCalendarView().createEvent();
+		logger.info(`<<< Exiting handleShortcutKeyControlSpace(e=${e})`);
     }
 }
 

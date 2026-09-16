@@ -27,16 +27,20 @@
  ************************************************************************/
 
 import ArrayFieldView from 'views/fields/array';
+const logger = console;
 
 class ArrayIntFieldView extends ArrayFieldView {
 
     type = 'arrayInt'
 
     fetchFromDom() {
+		logger.info('>>> Entering fetchFromDom()');
         let selected = [];
 
+		logger.debug(`fetchFromDom(): selected → ${selected}`);
         this.$el.find('.list-group .list-group-item').each((i, el) => {
             let value = $(el).data('value');
+			logger.debug(`fetchFromDom(): value → ${value}`);
 
             if (typeof value === 'string' || value instanceof String) {
                 value = parseInt($(el).data('value'));
@@ -46,19 +50,24 @@ class ArrayIntFieldView extends ArrayFieldView {
         });
 
         this.selected = selected;
+		logger.debug(`fetchFromDom(): this.selected → ${this.selected}`);
     }
 
     addValue(value) {
+		logger.info(`>>> Entering addValue(value=${value})`);
         value = parseInt(value);
 
+		logger.debug(`addValue(value=${value}): value → ${value}`);
         if (isNaN(value)) {
             return;
         }
 
         super.addValue(value);
+		logger.info(`<<< Exiting addValue(value=${value})`);
     }
 
     removeValue(value) {
+		logger.info(`>>> Entering removeValue(value=${value})`);
         value = parseInt(value);
 
         if (isNaN(value)) {
@@ -66,13 +75,16 @@ class ArrayIntFieldView extends ArrayFieldView {
         }
 
         const valueInternal = CSS.escape(value.toString());
+		logger.debug(`removeValue(value=${value}): valueInternal → ${valueInternal}`);
 
         this.$list.children('[data-value="' + valueInternal + '"]').remove();
 
+		logger.debug(`removeValue(value=${value}): value → ${value}`);
         const index = this.selected.indexOf(value);
 
         this.selected.splice(index, 1);
         this.trigger('change');
+		logger.info(`<<< Exiting removeValue(value=${value})`);
     }
 }
 

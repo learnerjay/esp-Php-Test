@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import BaseFieldView from 'views/fields/base';
+const logger = console;
 
 export default class extends BaseFieldView {
 
@@ -78,6 +79,7 @@ export default class extends BaseFieldView {
 
     // noinspection JSCheckFunctionSignatures
     data() {
+		logger.info('>>> Entering data()');
         const data = super.data();
 
         data.itemDataList = this.itemKeyList.map((key, i) => {
@@ -89,10 +91,12 @@ export default class extends BaseFieldView {
         });
 
         // noinspection JSValidateTypes
+		logger.info('<<< Exiting data()');
         return data;
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.validations = [
@@ -100,33 +104,42 @@ export default class extends BaseFieldView {
             () => this.validateValid(),
         ];
 
+		logger.debug(`setup(): this.validations → ${this.validations}`);
         this.addHandler('click', '.add-item', () => this.addItem());
 
         this.addHandler('click', '.remove-item', (e, target) => {
             this.removeItem(parseInt(target.dataset.key));
         });
+		logger.info('<<< Exiting setup()');
     }
 
     prepare() {
+		logger.info('>>> Entering prepare()');
         this.initItems();
 
+		logger.info('<<< Exiting prepare()');
         return this.createItemViews();
     }
 
     initItems() {
+		logger.info('>>> Entering initItems()');
         this.itemKeyList = [];
 
         this.getItemListFromModel().forEach((item, i) => {
+			logger.debug(`initItems(): this.itemKeyList → ${this.itemKeyList}`);
             this.itemKeyList.push(i);
         });
+		logger.info('<<< Exiting initItems()');
     }
 
     /**
      * @returns {Promise}
      */
     createItemView(item, key) {
+		logger.info(`>>> Entering createItemView(item=${item},key=${key})`);
         const viewName = this.isEditMode() ?
             'views/working-time-calendar/fields/time-ranges/item-edit' :
+			logger.debug(`createItemView(item=${item},key=${key}): viewName → ${viewName}`);
             'views/working-time-calendar/fields/time-ranges/item-detail';
 
         return this.createView(
@@ -151,6 +164,7 @@ export default class extends BaseFieldView {
      * @returns {Promise}
      */
     createItemViews() {
+		logger.info('>>> Entering createItemViews()');
         this.itemKeyList.forEach(key => {
             this.clearView(this.composeViewKey(key));
         });
@@ -160,6 +174,7 @@ export default class extends BaseFieldView {
         }
 
         const itemList = this.getItemListFromModel();
+		logger.debug(`createItemViews(): itemList → ${itemList}`);
 
         const promiseList = [];
 
@@ -167,10 +182,12 @@ export default class extends BaseFieldView {
             const item = itemList[i];
 
             const promise = this.createItemView(item, key);
+			logger.debug(`createItemViews(): promise → ${promise}`);
 
             promiseList.push(promise);
         });
 
+		logger.info('<<< Exiting createItemViews()');
         return Promise.all(promiseList);
     }
 
@@ -179,11 +196,15 @@ export default class extends BaseFieldView {
      * @return {import('./time-ranges/item-edit').default}
      */
     getItemView(key) {
+		logger.info(`>>> Entering getItemView(key=${key})`);
         // noinspection JSValidateTypes
+		logger.info(`<<< Exiting getItemView(key=${key})`);
         return this.getView(this.composeViewKey(key));
     }
 
     composeViewKey(key) {
+		logger.info(`>>> Entering composeViewKey(key=${key})`);
+		logger.info(`<<< Exiting composeViewKey(key=${key})`);
         return `item-${key}`;
     }
 
@@ -191,12 +212,16 @@ export default class extends BaseFieldView {
      * @return {[string|null, string|null][]}
      */
     getItemListFromModel() {
+		logger.info('>>> Entering getItemListFromModel()');
+		logger.info('<<< Exiting getItemListFromModel()');
         return Espo.Utils.cloneDeep(this.model.get(this.name) || []);
     }
 
     addItem() {
+		logger.info('>>> Entering addItem()');
         const itemList = this.getItemListFromModel();
 
+		logger.debug(`addItem(): itemList → ${itemList}`);
         let value = null;
 
         if (itemList.length) {
@@ -208,6 +233,7 @@ export default class extends BaseFieldView {
         itemList.push(item);
 
         let key = this.itemKeyList[this.itemKeyList.length - 1];
+		logger.warn(`addItem(): key → ${key}`);
 
         if (typeof key === 'undefined') {
             key = 0;
@@ -228,9 +254,11 @@ export default class extends BaseFieldView {
             .then(() => {
                 this.trigger('change');
             });
+			logger.info('<<< Exiting addItem()');
     }
 
     removeItem(key) {
+		logger.info(`>>> Entering removeItem(key=${key})`);
         const index = this.itemKeyList.indexOf(key);
 
         if (key === -1) {
@@ -238,6 +266,7 @@ export default class extends BaseFieldView {
         }
 
         const itemList = this.getItemListFromModel();
+		logger.debug(`removeItem(key=${key}): itemList → ${itemList}`);
 
         this.itemKeyList.splice(index, 1);
         itemList.splice(index, 1);
@@ -249,9 +278,13 @@ export default class extends BaseFieldView {
         this.$el.find(`.item[data-key="${key}"`).remove();
 
         this.trigger('change');
+		logger.info(`<<< Exiting removeItem(key=${key})`);
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_254 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_254} ms`);
         const itemList = [];
 
         this.itemKeyList.forEach(key => {
@@ -268,10 +301,12 @@ export default class extends BaseFieldView {
             data[this.name] = null;
         }
 
+		logger.info('<<< Exiting fetch()');
         return data;
     }
 
     validateRequired() {
+		logger.info('>>> Entering validateRequired()');
         if (!this.isRequired()) {
             return false;
         }
@@ -283,12 +318,15 @@ export default class extends BaseFieldView {
         const msg = this.translate('fieldIsRequired', 'messages')
             .replace('{field}', this.getLabelText());
 
+		logger.debug(`validateRequired(): msg → ${msg}`);
         this.showValidationMessage(msg, '.add-item-container');
 
+		logger.info('<<< Exiting validateRequired()');
         return true;
     }
 
     validateValid() {
+		logger.info('>>> Entering validateValid()');
         if (!this.isRangesInvalid()) {
             return false;
         }
@@ -296,14 +334,18 @@ export default class extends BaseFieldView {
         const msg = this.translate('fieldInvalid', 'messages')
             .replace('{field}', this.getLabelText());
 
+		logger.debug(`validateValid(): msg → ${msg}`);
         this.showValidationMessage(msg, '.add-item-container');
 
+		logger.info('<<< Exiting validateValid()');
         return true;
     }
 
     isRangesInvalid() {
+		logger.info('>>> Entering isRangesInvalid()');
         const itemList = this.getItemListFromModel();
 
+		logger.debug(`isRangesInvalid(): itemList → ${itemList}`);
         for (let i = 0; i < itemList.length; i++) {
             const item = itemList[i];
 
@@ -326,6 +368,7 @@ export default class extends BaseFieldView {
             }
         }
 
+		logger.info('<<< Exiting isRangesInvalid()');
         return false;
     }
 
@@ -335,12 +378,15 @@ export default class extends BaseFieldView {
      * @param {boolean} [isRange]
      */
     isRangeInvalid(from, to, isRange = false) {
+		logger.info(`>>> Entering isRangeInvalid(from=${from},to=${to},isRange=${isRange})`);
         if (from === null || to === null) {
             return true;
         }
 
         const fromNumber = parseFloat(from.replace(':', '.'));
+		logger.debug(`isRangeInvalid(from=${from},to=${to},isRange=${isRange}): fromNumber → ${fromNumber}`);
         const toNumber = parseFloat(to.replace(':', '.'));
+		logger.debug(`isRangeInvalid(from=${from},to=${to},isRange=${isRange}): toNumber → ${toNumber}`);
 
         if (isRange && fromNumber === toNumber && to !== '00:00') {
             return true;
@@ -350,6 +396,7 @@ export default class extends BaseFieldView {
             return false;
         }
 
+		logger.info(`<<< Exiting isRangeInvalid(from=${from},to=${to},isRange=${isRange})`);
         return fromNumber > toNumber;
     }
 }

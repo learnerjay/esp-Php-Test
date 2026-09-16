@@ -27,13 +27,16 @@
  ************************************************************************/
 
 import AclPortal from 'acl-portal';
+const logger = console;
 
 class DocumentAclPortal extends AclPortal {
 
     // noinspection JSUnusedGlobalSymbols
     checkModelEdit(model, data, precise) {
+		logger.info(`>>> Entering checkModelEdit(model=${model},data=${data},precise=${precise})`);
         let result = this.checkModel(model, data, 'delete', precise);
 
+		logger.debug(`checkModelEdit(model=${model},data=${data},precise=${precise}): result → ${result}`);
         if (result) {
             return true;
         }
@@ -42,6 +45,7 @@ class DocumentAclPortal extends AclPortal {
             return true;
         }
 
+		logger.info(`<<< Exiting checkModelEdit(model=${model},data=${data},precise=${precise})`);
         return false;
     }
 }

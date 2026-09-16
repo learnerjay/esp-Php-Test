@@ -31,6 +31,7 @@ import Language from 'language';
 import Settings from 'models/settings';
 import {inject} from 'di';
 import moment from 'moment';
+const logger = console;
 
 /**
  * A datepicker.
@@ -72,6 +73,7 @@ class Datepicker {
      * }} options
      */
     constructor(element, options) {
+		logger.info(`>>> Entering constructor(element=${element},options=${options})`);
         /**
          * @private
          */
@@ -83,9 +85,11 @@ class Datepicker {
          */
         this.format = options.format;
 
+		logger.debug(`constructor(element=${element},options=${options}): this.format → ${this.format}`);
         if (element instanceof HTMLInputElement) {
             if (options.date) {
                 element.value = options.date;
+				logger.debug(`constructor(element=${element},options=${options}): element.value → ${element.value}`);
             }
 
             let wait = false;
@@ -113,10 +117,13 @@ class Datepicker {
         }
 
         const modalBodyElement = element.closest('.modal-body');
+		logger.debug(`constructor(element=${element},options=${options}): modalBodyElement → ${modalBodyElement}`);
 
         const language = this.config.get('language');
+		logger.debug(`constructor(element=${element},options=${options}): language → ${language}`);
 
         const format = options.format;
+		logger.debug(`constructor(element=${element},options=${options}): format → ${format}`);
 
         const datepickerOptions = {
             autoclose: true,
@@ -192,6 +199,7 @@ class Datepicker {
             .on('changeMonth', (/** {date: Date} */event) => {
                 if (options.onChangeMonth) {
                     const dateString = moment(event.date).startOf('month').format(options.format);
+					logger.debug(`constructor(element=${element},options=${options}): dateString → ${dateString}`);
 
                     options.onChangeMonth(dateString);
                 }
@@ -201,6 +209,7 @@ class Datepicker {
             element.querySelectorAll('input').forEach(input => {
                 $(input).on('click', () => $(input).datepicker('show'));
             });
+			logger.info(`<<< Exiting constructor(element=${element},options=${options})`);
         }
     }
 
@@ -210,14 +219,18 @@ class Datepicker {
      * @param {string|undefined} startDate
      */
     setStartDate(startDate) {
+		logger.info(`>>> Entering setStartDate(startDate=${startDate})`);
         this.$element.datepicker('setStartDate', startDate);
+		logger.info(`<<< Exiting setStartDate(startDate=${startDate})`);
     }
 
     /**
      * Show.
      */
     show() {
+		logger.info('>>> Entering show()');
         this.$element.datepicker('show');
+		logger.info('<<< Exiting show()');
     }
 
     // noinspection JSUnusedGlobalSymbols
@@ -227,12 +240,15 @@ class Datepicker {
      * @return {string|null}
      */
     getDate() {
+		logger.info('>>> Entering getDate()');
         const date = this.$element.datepicker('getDate');
 
+		logger.debug(`getDate(): date → ${date}`);
         if (!date) {
             return null;
         }
 
+		logger.info('<<< Exiting getDate()');
         return moment(date).format(this.format);
     }
 
@@ -240,13 +256,16 @@ class Datepicker {
      * Refresh.
      */
     refresh() {
+		logger.info('>>> Entering refresh()');
         const picker = this.$element.data('datepicker');
 
+		logger.debug(`refresh(): picker → ${picker}`);
         if (!picker) {
             return;
         }
 
         picker.fill();
+		logger.info('<<< Exiting refresh()');
     }
 }
 

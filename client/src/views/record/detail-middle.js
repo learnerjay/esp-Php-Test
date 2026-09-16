@@ -29,6 +29,7 @@
 /** @module views/record/detail-middle */
 
 import View from 'view';
+const logger = console;
 
 /**
  * A detail-middle record view.
@@ -36,11 +37,15 @@ import View from 'view';
 class DetailMiddleRecordView extends View {
 
     init() {
+		logger.info('>>> Entering init()');
         this.recordHelper = this.options.recordHelper;
         this.scope = this.model.entityType;
+		logger.debug(`init(): this.scope → ${this.scope}`);
     }
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             hiddenPanels: this.recordHelper.getHiddenPanels(),
             hiddenFields: this.recordHelper.getHiddenFields(),
@@ -53,6 +58,7 @@ class DetailMiddleRecordView extends View {
      * @param {string} name
      */
     showPanel(name) {
+		logger.info(`>>> Entering showPanel(name=${name})`);
         if (this.recordHelper.getPanelStateParam(name, 'hiddenLocked')) {
             return;
         }
@@ -60,12 +66,14 @@ class DetailMiddleRecordView extends View {
         this.showPanelInternal(name);
 
         this.recordHelper.setPanelStateParam(name, 'hidden', false);
+		logger.info(`<<< Exiting showPanel(name=${name})`);
     }
 
     /**
      * @param {string} name
      */
     showPanelInternal(name) {
+		logger.info(`>>> Entering showPanelInternal(name=${name})`);
         if (this.isRendered()) {
             this.$el.find('.panel[data-name="'+name+'"]').removeClass('hidden');
         }
@@ -77,8 +85,10 @@ class DetailMiddleRecordView extends View {
             this.options.panelFieldListMap &&
             this.options.panelFieldListMap[name]
         ) {
+			logger.debug(`showPanelInternal(name=${name}): wasShown → ${wasShown}`);
             this.options.panelFieldListMap[name].forEach(field => {
                 const view = this.getFieldView(field);
+				logger.debug(`showPanelInternal(name=${name}): view → ${view}`);
 
                 if (!view) {
                     return;
@@ -86,6 +96,7 @@ class DetailMiddleRecordView extends View {
 
                 view.reRender();
             });
+			logger.info(`<<< Exiting showPanelInternal(name=${name})`);
         }
     }
 
@@ -95,9 +106,11 @@ class DetailMiddleRecordView extends View {
      * @param {string} name
      */
     hidePanel(name) {
+		logger.info(`>>> Entering hidePanel(name=${name})`);
         this.hidePanelInternal(name);
 
         this.recordHelper.setPanelStateParam(name, 'hidden', true);
+		logger.info(`<<< Exiting hidePanel(name=${name})`);
     }
 
     /**
@@ -105,8 +118,10 @@ class DetailMiddleRecordView extends View {
      * @param {string} name A name.
      */
     hidePanelInternal(name) {
+		logger.info(`>>> Entering hidePanelInternal(name=${name})`);
         if (this.isRendered()) {
             this.$el.find('.panel[data-name="'+name+'"]').addClass('hidden');
+			logger.info(`<<< Exiting hidePanelInternal(name=${name})`);
         }
     }
 
@@ -116,11 +131,14 @@ class DetailMiddleRecordView extends View {
      * @param {string} name A name.
      */
     hideField(name) {
+		logger.info(`>>> Entering hideField(name=${name})`);
         this.recordHelper.setFieldStateParam(name, 'hidden', true);
 
         const processHtml = () => {
+			logger.info('>>> Entering processHtml()');
             const fieldView = this.getFieldView(name);
 
+			logger.debug(`processHtml(): fieldView → ${fieldView}`);
             if (fieldView) {
                 const $field = fieldView.$el;
                 const $cell = $field.closest('.cell[data-name="' + name + '"]');
@@ -134,6 +152,7 @@ class DetailMiddleRecordView extends View {
                 this.$el.find('.cell[data-name="' + name + '"]').addClass('hidden-cell');
                 this.$el.find('.field[data-name="' + name + '"]').addClass('hidden');
                 this.$el.find('label.control-label[data-name="' + name + '"]').addClass('hidden');
+				logger.info('<<< Exiting processHtml()');
             }
         };
 
@@ -147,9 +166,11 @@ class DetailMiddleRecordView extends View {
         }
 
         const view = this.getFieldView(name);
+		logger.debug(`hideField(name=${name}): view → ${view}`);
 
         if (view) {
             view.setDisabled();
+			logger.info(`<<< Exiting hideField(name=${name})`);
         }
     }
 
@@ -159,6 +180,7 @@ class DetailMiddleRecordView extends View {
      * @param {string} name A name.
      */
     showField(name) {
+		logger.info(`>>> Entering showField(name=${name})`);
         if (this.recordHelper.getFieldStateParam(name, 'hiddenLocked')) {
             return;
         }
@@ -194,12 +216,14 @@ class DetailMiddleRecordView extends View {
         }
 
         const view = this.getFieldView(name);
+		logger.debug(`showField(name=${name}): view → ${view}`);
 
         if (view) {
             if (!view.disabledLocked) {
                 view.setNotDisabled();
             }
         }
+		logger.info(`<<< Exiting showField(name=${name})`);
     }
 
     /**
@@ -208,15 +232,18 @@ class DetailMiddleRecordView extends View {
      * @return {Object.<string, module:views/fields/base>}
      */
     getFieldViews() {
+		logger.info('>>> Entering getFieldViews()');
         const fieldViews = {};
 
         for (const viewKey in this.nestedViews) {
             // noinspection JSUnresolvedReference
             const name = this.nestedViews[viewKey].name;
+			logger.debug(`getFieldViews(): name → ${name}`);
 
             fieldViews[name] = this.nestedViews[viewKey];
         }
 
+		logger.info('<<< Exiting getFieldViews()');
         return fieldViews;
     }
 
@@ -227,6 +254,8 @@ class DetailMiddleRecordView extends View {
      * @return {module:views/fields/base}
      */
     getFieldView(name) {
+		logger.info(`>>> Entering getFieldView(name=${name})`);
+		logger.info(`<<< Exiting getFieldView(name=${name})`);
         return (this.getFieldViews() || {})[name];
     }
 
@@ -236,12 +265,15 @@ class DetailMiddleRecordView extends View {
      * @todo Remove.
      */
     getView(name) {
+		logger.info(`>>> Entering getView(name=${name})`);
         let view = super.getView(name);
 
+		logger.debug(`getView(name=${name}): view → ${view}`);
         if (!view) {
             view = this.getFieldView(name);
         }
 
+		logger.info(`<<< Exiting getView(name=${name})`);
         return view;
     }
 }

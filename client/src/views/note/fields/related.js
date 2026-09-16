@@ -27,13 +27,16 @@
  ************************************************************************/
 
 import LinkParentView from 'views/fields/link-parent';
+const logger = console;
 
 export default class extends LinkParentView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.foreignScopeList = Object.keys(this.getMetadata().get('scopes'))
             .filter(scope => {
                 const defs = /** @type {Record} */ this.getMetadata().get(`scopes.${scope}`) || {};
+				logger.debug(`setup(): defs → ${defs}`);
 
                 if (!defs.entity || !defs.object) {
                     return false;
@@ -43,5 +46,6 @@ export default class extends LinkParentView {
             });
 
         super.setup();
+		logger.info('<<< Exiting setup()');
     }
 }

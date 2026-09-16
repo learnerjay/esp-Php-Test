@@ -27,17 +27,20 @@
  ************************************************************************/
 
 import DetailRecordView from 'views/record/detail';
+const logger = console;
 
 export default class extends DetailRecordView {
 
     saveAndContinueEditingAction = true
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.hideField('variables');
 
         this.on('after:set-edit-mode', () => this.showField('variables'));
         this.on('after:set-detail-mode', () => this.hideField('variables'));
+		logger.info('<<< Exiting setup()');
     }
 }

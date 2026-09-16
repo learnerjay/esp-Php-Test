@@ -28,6 +28,7 @@
 
 import View from 'view';
 import Model from 'model';
+const logger = console;
 
 class FieldManagerEditView extends View {
 
@@ -94,6 +95,8 @@ class FieldManagerEditView extends View {
     isEntityTypeLockable
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             scope: this.scope,
             field: this.field,
@@ -135,11 +138,14 @@ class FieldManagerEditView extends View {
     }
 
     setupFieldData(callback) {
+		logger.info(`>>> Entering setupFieldData(callback=${callback})`);
         this.defs = {};
         this.fieldList = [];
 
+		logger.debug(`setupFieldData(callback=${callback}): this.defs → ${this.defs}`);
         this.model = new Model();
         this.model.name = 'Admin';
+		logger.debug(`setupFieldData(callback=${callback}): this.fieldList → ${this.fieldList}`);
         this.model.urlRoot = 'Admin/fieldManager/' + this.scope;
 
         this.model.defs = {
@@ -156,6 +162,7 @@ class FieldManagerEditView extends View {
 
         this.globalRestriction = {};
 
+		logger.debug(`setupFieldData(callback=${callback}): this.globalRestriction → ${this.globalRestriction}`);
         if (!this.isNew) {
             this.model.id = this.field;
             this.model.scope = this.scope;
@@ -176,6 +183,7 @@ class FieldManagerEditView extends View {
             this.globalRestriction = this.getMetadata().get(['entityAcl', this.scope, 'fields', this.field]) || {};
 
             const globalRestrictions = this.globalRestrictionTypeList.filter(item => this.globalRestriction[item]);
+			logger.debug(`setupFieldData(callback=${callback}): globalRestrictions → ${globalRestrictions}`);
 
             if (globalRestrictions.length) {
                 this.model.set('globalRestrictions', globalRestrictions);
@@ -183,6 +191,7 @@ class FieldManagerEditView extends View {
             }
         }
         else {
+			logger.debug(`setupFieldData(callback=${callback}): this.hasAnyGlobalRestriction → ${this.hasAnyGlobalRestriction}`);
             this.model.scope = this.scope;
             this.model.set('type', this.type);
         }
@@ -209,6 +218,7 @@ class FieldManagerEditView extends View {
                 !this.getMetadata()
                     .get(['entityDefs', this.scope, 'fields', this.field,
                         'customizationInlineEditDisabledDisabled']);
+					logger.debug(`setupFieldData(callback=${callback}): this.hasPersonalData → ${this.hasPersonalData}`);
 
             this.hasTooltipText = !this.getMetadata().get(['entityDefs', this.scope, 'fields', this.field,
                 'customizationTooltipTextDisabled']);
@@ -231,7 +241,9 @@ class FieldManagerEditView extends View {
                 const promiseList = [];
                 this.paramList = [];
 
+				logger.debug(`setupFieldData(callback=${callback}): this.paramList → ${this.paramList}`);
                 const paramList = Espo.Utils.cloneDeep(this.getFieldManager().getParamList(this.type));
+				logger.debug(`setupFieldData(callback=${callback}): paramList → ${paramList}`);
 
                 if (!this.isNew) {
                     const fieldManagerAdditionalParamList =
@@ -395,6 +407,7 @@ class FieldManagerEditView extends View {
                     this.setupDynamicLogicFields(hasRequired)
                 );
 
+				logger.debug(`setupFieldData(callback=${callback}): this.hasDynamicLogicPanel → ${this.hasDynamicLogicPanel}`);
                 this.model.fetchedAttributes = this.model.getClonedAttributes();
 
                 this.paramList.forEach(o => {
@@ -403,6 +416,8 @@ class FieldManagerEditView extends View {
                     }
 
                     const options = {};
+					logger.debug(`setupFieldData(callback=${callback}): options.tooltip → ${options.tooltip}`);
+					logger.debug(`setupFieldData(callback=${callback}): options.readOnly → ${options.readOnly}`);
 
                     if (o.tooltip || ~this.paramWithTooltipList.indexOf(o.name)) {
                         options.tooltip = true;
@@ -449,12 +464,15 @@ class FieldManagerEditView extends View {
 
             this.setIsChanged();
         });
+		logger.info(`<<< Exiting setupFieldData(callback=${callback})`);
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.scope = this.options.scope;
         this.field = this.options.field;
         this.type = this.options.type;
+		logger.debug(`setup(): this.scope → ${this.scope}`);
 
         this.isNew = !this.field;
 
@@ -466,6 +484,9 @@ class FieldManagerEditView extends View {
                 this.getMetadata().get(`entityDefs.${this.scope}.fields.${this.field}.customizationDisabled`)
             )
         ) {
+			logger.debug(`setup(): this.field → ${this.field}`);
+			logger.debug(`setup(): this.type → ${this.type}`);
+			logger.debug(`setup(): this.isNew → ${this.isNew}`);
             Espo.Ui.notify(false);
 
             throw new Espo.Exceptions.NotFound("Entity type is not customizable.");
@@ -476,9 +497,11 @@ class FieldManagerEditView extends View {
         this.setupFieldData(() => {
             this.wait(false);
         });
+		logger.info('<<< Exiting setup()');
     }
 
     setupDynamicLogicFields(hasRequired) {
+		logger.info(`>>> Entering setupDynamicLogicFields(hasRequired=${hasRequired})`);
         const defs = /** @type {Record}*/
             this.getMetadata().get(['entityDefs', this.scope, 'fields', this.field]) || {};
 
@@ -512,7 +535,9 @@ class FieldManagerEditView extends View {
             this.hasDynamicLogicPanel = true;
         }
 
+		logger.debug(`setupDynamicLogicFields(hasRequired=${hasRequired}): this.hasDynamicLogicPanel → ${this.hasDynamicLogicPanel}`);
         const readOnly = this.getMetadata().get(['fields', this.type, 'readOnly']);
+		logger.debug(`setupDynamicLogicFields(hasRequired=${hasRequired}): readOnly → ${readOnly}`);
 
         if (!defs.dynamicLogicRequiredDisabled && !readOnly && hasRequired) {
             const dynamicLogicRequired =
@@ -534,6 +559,7 @@ class FieldManagerEditView extends View {
             const dynamicLogicReadOnly = this.getMetadata()
                 .get(['logicDefs', this.scope, 'fields', this.field, 'readOnly']);
 
+			logger.debug(`setupDynamicLogicFields(hasRequired=${hasRequired}): dynamicLogicReadOnly → ${dynamicLogicReadOnly}`);
             this.model.set('dynamicLogicReadOnly', dynamicLogicReadOnly);
 
             promiseList.push(
@@ -547,6 +573,7 @@ class FieldManagerEditView extends View {
         }
 
         const typeDynamicLogicOptions = this.getMetadata().get(['fields', this.type, 'dynamicLogicOptions']);
+		logger.debug(`setupDynamicLogicFields(hasRequired=${hasRequired}): typeDynamicLogicOptions → ${typeDynamicLogicOptions}`);
 
         if (typeDynamicLogicOptions && !defs.dynamicLogicOptionsDisabled) {
             const dynamicLogicOptions =
@@ -584,6 +611,7 @@ class FieldManagerEditView extends View {
             const dynamicLogicReadOnlySaved = this.getMetadata()
                 .get(['logicDefs', this.scope, 'fields', this.field, 'readOnlySaved']);
 
+			logger.debug(`setupDynamicLogicFields(hasRequired=${hasRequired}): dynamicLogicReadOnlySaved → ${dynamicLogicReadOnlySaved}`);
             this.model.set('dynamicLogicReadOnlySaved', dynamicLogicReadOnlySaved);
 
             promiseList.push(
@@ -598,9 +626,11 @@ class FieldManagerEditView extends View {
 
         if (!defs.dynamicLogicCascadingDisabled && ['link', 'linkOne', 'linkMultiple'].includes(this.type)) {
             const foreignScope = this.getMetadata().get(`entityDefs.${this.scope}.links.${this.field}.entity`);
+			logger.debug(`setupDynamicLogicFields(hasRequired=${hasRequired}): foreignScope → ${foreignScope}`);
 
             if (foreignScope) {
                 const value = this.getMetadata().get(['logicDefs', this.scope, 'cascadingFields', this.field]);
+				logger.debug(`setupDynamicLogicFields(hasRequired=${hasRequired}): value → ${value}`);
 
                 this.model.set('dynamicLogicCascading', value);
 
@@ -615,14 +645,18 @@ class FieldManagerEditView extends View {
             }
         }
 
+		logger.info(`<<< Exiting setupDynamicLogicFields(hasRequired=${hasRequired})`);
         return Promise.all(promiseList);
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.getView('name').on('change', () => {
             let name = this.model.get('name');
+			logger.debug(`afterRender(): name → ${name}`);
 
             let label = name;
+			logger.debug(`afterRender(): label → ${label}`);
 
             if (label.length) {
                  label = label.charAt(0).toUpperCase() + label.slice(1);
@@ -647,9 +681,11 @@ class FieldManagerEditView extends View {
 
             this.model.set('name', name);
         });
+		logger.info('<<< Exiting afterRender()');
     }
 
     readOnlyControl() {
+		logger.info('>>> Entering readOnlyControl()');
         if (this.model.get('readOnly')) {
             this.hideField('dynamicLogicReadOnly');
             this.hideField('dynamicLogicRequired');
@@ -663,19 +699,25 @@ class FieldManagerEditView extends View {
             this.showField('dynamicLogicOptions');
             this.showField('dynamicLogicInvalid');
             this.showField('dynamicLogicPreSave');
+			logger.info('<<< Exiting readOnlyControl()');
         }
     }
 
     hideField(name) {
+		logger.info(`>>> Entering hideField(name=${name})`);
         const f = () => {
+			logger.info('>>> Entering f()');
             const view = /** @type {import('views/fields/base').default} */
                 this.getView(name);
+				logger.info(`<<< Exiting hideField(name=${name})`);
 
+			logger.debug(`f(): view → ${view}`);
             if (view) {
                 this.$el.find('.cell[data-name="' + name + '"]').addClass('hidden');
 
                 view.setDisabled();
             }
+			logger.info('<<< Exiting f()');
         };
 
         if (this.isRendered()) {
@@ -687,7 +729,9 @@ class FieldManagerEditView extends View {
     }
 
     showField(name) {
+		logger.info(`>>> Entering showField(name=${name})`);
         const f = () => {
+			logger.info(`<<< Exiting showField(name=${name})`);
             const view = /** @type {import('views/fields/base').default} */
                 this.getView(name);
 
@@ -717,9 +761,12 @@ class FieldManagerEditView extends View {
      * @return {Promise<Bull.View>}
      */
     createFieldView(type, name, readOnly, params, options, callback) {
+		logger.info(`>>> Entering createFieldView(type=${type},name=${name},readOnly=${readOnly},params=${params},options=${options},callback=${callback})`);
         const viewName = (params || {}).view || this.getFieldManager().getViewName(type);
 
+		logger.debug(`createFieldView(type=${type},name=${name},readOnly=${readOnly},params=${params},options=${options},callback=${callback}): viewName → ${viewName}`);
         let labelText = undefined;
+		logger.debug(`createFieldView(type=${type},name=${name},readOnly=${readOnly},params=${params},options=${options},callback=${callback}): labelText → ${labelText}`);
 
         if (params && params.labelTranslation) {
             labelText = this.getLanguage().translatePath(params.labelTranslation);
@@ -739,23 +786,30 @@ class FieldManagerEditView extends View {
         };
 
         const promise = this.createView(name, viewName, o, callback);
+		logger.debug(`createFieldView(type=${type},name=${name},readOnly=${readOnly},params=${params},options=${options},callback=${callback}): promise → ${promise}`);
 
         this.fieldList.push(name);
 
+		logger.info(`<<< Exiting createFieldView(type=${type},name=${name},readOnly=${readOnly},params=${params},options=${options},callback=${callback})`);
         return promise;
     }
 
     disableButtons() {
+		logger.info('>>> Entering disableButtons()');
         this.$el.find('[data-action="save"]').attr('disabled', 'disabled').addClass('disabled');
         this.$el.find('[data-action="resetToDefault"]').attr('disabled', 'disabled').addClass('disabled');
+		logger.info('<<< Exiting disableButtons()');
     }
 
     enableButtons() {
+		logger.info('>>> Entering enableButtons()');
         this.$el.find('[data-action="save"]').removeAttr('disabled').removeClass('disabled');
         this.$el.find('[data-action="resetToDefault"]').removeAttr('disabled').removeClass('disabled');
+		logger.info('<<< Exiting enableButtons()');
     }
 
     save() {
+		logger.info('>>> Entering save()');
         this.disableButtons();
 
         this.fieldList.forEach(field => {
@@ -768,6 +822,7 @@ class FieldManagerEditView extends View {
         });
 
         let notValid = false;
+		logger.debug(`save(): notValid → ${notValid}`);
 
         this.fieldList.forEach(field => {
             const view = /** @type {import('views/fields/base').default} */
@@ -792,6 +847,7 @@ class FieldManagerEditView extends View {
         }
 
         const onSave = () => {
+			logger.info('>>> Entering onSave()');
             Espo.Ui.notify(false);
 
             this.setIsNotChanged();
@@ -805,6 +861,7 @@ class FieldManagerEditView extends View {
             this.model.fetchedAttributes = this.model.getClonedAttributes();
 
             this.broadcastUpdate();
+			logger.info('<<< Exiting onSave()');
         };
 
         Espo.Ui.notifyWait();
@@ -819,6 +876,7 @@ class FieldManagerEditView extends View {
         }
 
         const attributes = this.model.getClonedAttributes();
+		logger.debug(`save(): attributes → ${attributes}`);
 
         if (this.model.fetchedAttributes.label === attributes.label) {
             delete attributes.label;
@@ -844,6 +902,7 @@ class FieldManagerEditView extends View {
     }
 
     resetToDefault() {
+		logger.info('>>> Entering resetToDefault()');
         this.confirm(this.translate('confirmation', 'messages'), () => {
             Espo.Ui.notify(this.translate('pleaseWait', 'messages'));
 
@@ -871,29 +930,39 @@ class FieldManagerEditView extends View {
     }
 
     broadcastUpdate() {
+		logger.info('>>> Entering broadcastUpdate()');
         this.getHelper().broadcastChannel.postMessage('update:metadata');
         this.getHelper().broadcastChannel.postMessage('update:language');
         this.getHelper().broadcastChannel.postMessage('update:settings');
+		logger.info('<<< Exiting broadcastUpdate()');
     }
 
     actionClose() {
+		logger.info('>>> Entering actionClose()');
         this.setIsNotChanged();
 
         this.getRouter().navigate('#Admin/fieldManager/scope=' + this.scope, {trigger: true});
+		logger.info('<<< Exiting actionClose()');
     }
 
     setConfirmLeaveOut(value) {
+		logger.info(`>>> Entering setConfirmLeaveOut(value=${value})`);
         this.getRouter().confirmLeaveOut = value;
+		logger.info(`<<< Exiting setConfirmLeaveOut(value=${value})`);
     }
 
     setIsChanged() {
+		logger.info('>>> Entering setIsChanged()');
         this.isChanged = true;
         this.setConfirmLeaveOut(true);
+		logger.debug(`setIsChanged(): this.isChanged → ${this.isChanged}`);
     }
 
     setIsNotChanged() {
+		logger.info('>>> Entering setIsNotChanged()');
         this.isChanged = false;
         this.setConfirmLeaveOut(false);
+		logger.info('<<< Exiting setIsNotChanged()');
     }
 }
 

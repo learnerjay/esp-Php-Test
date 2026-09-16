@@ -27,18 +27,22 @@
  ************************************************************************/
 
 import VarcharFieldView from 'views/fields/varchar';
+const logger = console;
 
 export default class extends VarcharFieldView {
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         super.afterRender();
 
         if (this.mode === this.MODE_LIST_LINK) {
             if (this.model.attributes.isSystem) {
                 const a = this.element.querySelector('a.link');
+				logger.debug(`afterRender(): a → ${a}`);
 
                 if (a) {
                     a.classList.add('text-warning');
+					logger.info('<<< Exiting afterRender()');
                 }
             }
         }

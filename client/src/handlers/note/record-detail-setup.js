@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -32,16 +33,21 @@ export default class {
      * @param {import('views/record/detail').default} view
      */
     constructor(view) {
+		logger.info(`>>> Entering constructor(view=${view})`);
         this.view = view;
+		logger.debug(`constructor(view=${view}): view → ${view}`);
     }
 
     process() {
+		logger.info('>>> Entering process()');
         this.controlFields();
 
         this.view.listenTo(this.view.model, 'sync', () => this.controlFields());
+		logger.info('<<< Exiting process()');
     }
 
     controlFields() {
+		logger.info('>>> Entering controlFields()');
         const attachmentsIds = this.view.model.attributes.attachmentsIds;
 
         if (!attachmentsIds || !attachmentsIds.length) {
@@ -51,5 +57,6 @@ export default class {
         }
 
         this.view.showField('attachments');
+		logger.info('<<< Exiting controlFields()');
     }
 }

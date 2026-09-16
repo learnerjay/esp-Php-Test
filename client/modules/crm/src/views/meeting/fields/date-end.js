@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -36,6 +37,7 @@ define('crm:views/meeting/fields/date-end', ['views/fields/datetime-optional'], 
         isEnd: true,
 
         setup: function () {
+			logger.info('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
             this.isAllDayValue = this.model.get('isAllDay');
@@ -52,6 +54,7 @@ define('crm:views/meeting/fields/date-end', ['views/fields/datetime-optional'], 
                 if (this.isAllDayValue === undefined && !value) {
                     this.isAllDayValue = value;
 
+					logger.debug(`setup(): this.isAllDayValue → ${this.isAllDayValue}`);
                     return;
                 }
 
@@ -80,17 +83,21 @@ define('crm:views/meeting/fields/date-end', ['views/fields/datetime-optional'], 
                 this.trigger('change');
                 this.controlTimePartVisibility();
             });
+			logger.info('<<< Exiting setup()');
         },
 
         afterRender: function () {
+			logger.info('>>> Entering afterRender()');
             Dep.prototype.afterRender.call(this);
 
             if (this.isEditMode()) {
                 this.controlTimePartVisibility();
+				logger.info('<<< Exiting afterRender()');
             }
         },
 
         controlTimePartVisibility: function () {
+			logger.info('>>> Entering controlTimePartVisibility()');
             if (!this.isEditMode()) {
                 return;
             }
@@ -104,6 +111,7 @@ define('crm:views/meeting/fields/date-end', ['views/fields/datetime-optional'], 
 
             this.$time.removeClass('hidden');
             this.$el.find('.time-picker-btn').removeClass('hidden');
+			logger.info('<<< Exiting controlTimePartVisibility()');
         },
     });
 });

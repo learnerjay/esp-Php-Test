@@ -28,6 +28,7 @@
 
 import BaseFieldView from 'views/fields/base';
 import RecordModal from 'helpers/record-modal';
+const logger = console;
 
 export default class extends BaseFieldView {
 
@@ -36,6 +37,8 @@ export default class extends BaseFieldView {
     eventEntityType = 'Meeting'
 
     getAttributeList() {
+		logger.info('>>> Entering getAttributeList()');
+		logger.info('<<< Exiting getAttributeList()');
         return [
             'icsEventData',
             'createdEventId',
@@ -43,15 +46,20 @@ export default class extends BaseFieldView {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.addActionHandler('createEvent', () => this.createEvent());
+		logger.info('<<< Exiting setup()');
     }
 
     createEvent() {
+		logger.info('>>> Entering createEvent()');
         const eventData = this.model.get('icsEventData') || {};
 
+		logger.debug(`createEvent(): eventData → ${eventData}`);
         const attributes = Espo.Utils.cloneDeep(eventData.valueMap || {});
+		logger.debug(`createEvent(): attributes → ${attributes}`);
 
         attributes.parentId = this.model.get('parentId');
         attributes.parentType = this.model.get('parentType');
@@ -66,10 +74,13 @@ export default class extends BaseFieldView {
             attributes: attributes,
             afterSave: async () => {
                 await this.model.fetch();
+				const _start_createEvent_51 = Date.now();
+				logger.debug(`createEvent(): API call took ${Date.now() - _start_createEvent_51} ms`);
 
                 Espo.Ui.success(this.translate('Done'))
             },
         });
+				logger.info('<<< Exiting createEvent()');
     }
 
     /**
@@ -77,8 +88,10 @@ export default class extends BaseFieldView {
      * @param {Record} attributes
      */
     addFromAddressToAttributes(attributes) {
+		logger.info(`>>> Entering addFromAddressToAttributes(attributes=${attributes})`);
         const fromAddress = this.model.get('from');
         const idHash = this.model.get('idHash') || {};
+		logger.debug(`addFromAddressToAttributes(attributes=${attributes}): fromAddress → ${fromAddress}`);
         const typeHash = this.model.get('typeHash') || {};
         const nameHash = this.model.get('nameHash') || {};
 
@@ -95,6 +108,7 @@ export default class extends BaseFieldView {
         fromName = nameHash[fromAddress] || null;
 
         const attendeeLink = this.getAttendeeLink(fromType);
+		logger.debug(`addFromAddressToAttributes(attributes=${attributes}): attendeeLink → ${attendeeLink}`);
 
         if (!attendeeLink) {
             return;
@@ -109,6 +123,7 @@ export default class extends BaseFieldView {
 
         attributes[attendeeLink + 'Ids'].push(fromId);
         attributes[attendeeLink + 'Names'][fromId] = fromName;
+		logger.info(`<<< Exiting addFromAddressToAttributes(attributes=${attributes})`);
     }
 
     /**
@@ -117,6 +132,7 @@ export default class extends BaseFieldView {
      * @return {null|string}
      */
     getAttendeeLink(entityType) {
+		logger.info(`>>> Entering getAttendeeLink(entityType=${entityType})`);
         if (entityType === 'User') {
             return 'users';
         }
@@ -129,6 +145,7 @@ export default class extends BaseFieldView {
             return 'leads';
         }
 
+		logger.info(`<<< Exiting getAttendeeLink(entityType=${entityType})`);
         return null;
     }
 }

@@ -27,16 +27,20 @@
  ************************************************************************/
 
 import LinkFieldView from 'views/fields/link';
+const logger = console;
 
 class UserDefaultTeamFieldView extends LinkFieldView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.validations.push('isUsers');
+		logger.info('<<< Exiting setup()');
     }
 
     getOnEmptyAutocomplete() {
+		logger.info('>>> Entering getOnEmptyAutocomplete()');
         const names = this.model.get('teamsNames') || {};
 
         const list = this.model.getTeamIdList().map(id => ({
@@ -44,13 +48,17 @@ class UserDefaultTeamFieldView extends LinkFieldView {
             name: names[id] || id,
         }));
 
+		logger.debug(`getOnEmptyAutocomplete(): names → ${names}`);
+		logger.info('<<< Exiting getOnEmptyAutocomplete()');
         return Promise.resolve(list);
     }
 
     // noinspection JSUnusedGlobalSymbols
     validateIsUsers() {
+		logger.info('>>> Entering validateIsUsers()');
         const id = this.model.get('defaultTeamId');
 
+		logger.debug(`validateIsUsers(): id → ${id}`);
         if (!id) {
             return false;
         }
@@ -66,8 +74,10 @@ class UserDefaultTeamFieldView extends LinkFieldView {
 
         const msg = this.translate('defaultTeamIsNotUsers', 'messages', 'User')
 
+		logger.debug(`validateIsUsers(): msg → ${msg}`);
         this.showValidationMessage(msg);
 
+		logger.info('<<< Exiting validateIsUsers()');
         return true;
     }
 }

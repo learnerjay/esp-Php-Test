@@ -28,20 +28,25 @@
 
 import VarcharFieldView from 'views/fields/varchar';
 import Helper from 'helpers/misc/foreign-field';
+const logger = console;
 
 class ForeignVarcharFieldView extends VarcharFieldView {
 
     type = 'foreign'
 
     setup() {
+		logger.info('>>> Entering setup()');
         const helper = new Helper(this);
         const foreignParams = helper.getForeignParams();
+		logger.debug(`setup(): helper → ${helper}`);
+		logger.debug(`setup(): foreignParams → ${foreignParams}`);
 
         for (const param in foreignParams) {
             this.params[param] = foreignParams[param];
         }
 
         super.setup();
+		logger.info('<<< Exiting setup()');
     }
 }
 

@@ -27,13 +27,16 @@
  ************************************************************************/
 
 import LinkFieldView from 'views/fields/link';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends LinkFieldView {
 
     async select(model) {
+		logger.info(`>>> Entering select(model=${model})`);
         await this.confirm(this.translate('confirmBaselineRoleChange', 'messages', 'Settings'))
 
         super.select(model);
+		logger.info(`<<< Exiting select(model=${model})`);
     }
 }

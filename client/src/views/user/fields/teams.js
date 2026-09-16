@@ -27,16 +27,19 @@
  ************************************************************************/
 
 import LinkMultipleWithRoleFieldView from 'views/fields/link-multiple-with-role';
+const logger = console;
 
 export default class extends LinkMultipleWithRoleFieldView {
 
     forceRoles = true
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.roleListMap = {};
 
+		logger.debug(`setup(): this.roleListMap → ${this.roleListMap}`);
         this.loadRoleList(() => {
             if (this.isEditMode()) {
                 if (this.isRendered() || this.isBeingRendered()) {
@@ -58,11 +61,13 @@ export default class extends LinkMultipleWithRoleFieldView {
                 this.loadRoleList(() => {
                     this.reRender();
                 });
+				logger.info('<<< Exiting setup()');
             }
         });
     }
 
     loadRoleList(callback, context) {
+		logger.info(`>>> Entering loadRoleList(callback=${callback},context=${context})`);
         if (!this.getAcl().checkScope('Team', 'read')) {
             return;
         }
@@ -93,12 +98,16 @@ export default class extends LinkMultipleWithRoleFieldView {
 
             teams.fetch();
         });
+		const _start_loadRoleList_65 = Date.now();
     }
 
     getDetailLinkHtml(id, name) {
+		logger.info(`>>> Entering getDetailLinkHtml(id=${id},name=${name})`);
         name = name || this.nameHash[id] || id;
 
+		logger.debug(`getDetailLinkHtml(id=${id},name=${name}): name → ${name}`);
         let role = (this.columns[id] || {})[this.columnName] || '';
+		logger.debug(`getDetailLinkHtml(id=${id},name=${name}): role → ${role}`);
 
         const $el = $('<div>')
             .append(
@@ -119,12 +128,15 @@ export default class extends LinkMultipleWithRoleFieldView {
             )
         }
 
+		logger.info(`<<< Exiting getDetailLinkHtml(id=${id},name=${name})`);
         return $el.get(0).outerHTML;
     }
 
     getJQSelect(id, roleValue) {
+		logger.info(`>>> Entering getJQSelect(id=${id},roleValue=${roleValue})`);
         /** @var {string[]} */
         const roleList = Espo.Utils.clone(this.roleListMap[id] || []);
+		logger.debug(`getJQSelect(id=${id},roleValue=${roleValue}): roleList → ${roleList}`);
 
         if (!roleList.length && !roleValue) {
             return null;
@@ -152,6 +164,7 @@ export default class extends LinkMultipleWithRoleFieldView {
             $role.append($option);
         });
 
+		logger.info(`<<< Exiting getJQSelect(id=${id},roleValue=${roleValue})`);
         return $role;
     }
 }

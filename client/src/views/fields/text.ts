@@ -30,6 +30,7 @@ import BaseFieldView, {BaseOptions, BaseParams, BaseViewSchema} from 'views/fiel
 import MailtoHelper from 'helpers/misc/mailto';
 import TextPreviewModalView from 'views/modals/text-preview';
 import Ui from 'ui';
+const logger = console;
 
 /**
  * Parameters.
@@ -167,6 +168,7 @@ class TextFieldView<
     private $textContainer: JQuery
 
     protected setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.addActionHandler('seeMoreText', () => this.seeMore());
@@ -174,16 +176,22 @@ class TextFieldView<
 
         this.maxRows = this.params.rows || this.rowsDefault;
         this.noResize = this.options.noResize || this.params.noResize || this.noResize;
+		logger.debug(`setup(): this.maxRows → ${this.maxRows}`);
         this.seeMoreDisabled = this.seeMoreDisabled || this.params.seeMoreDisabled || false;
         this.autoHeightDisabled = this.options.autoHeightDisabled || this.params.autoHeightDisabled ||
             this.autoHeightDisabled;
 
+		logger.debug(`setup(): this.noResize → ${this.noResize}`);
+		logger.debug(`setup(): this.seeMoreDisabled → ${this.seeMoreDisabled}`);
+		logger.debug(`setup(): this.autoHeightDisabled → ${this.autoHeightDisabled}`);
         if (this.params.cutHeight) {
             this.cutHeight = this.params.cutHeight;
         }
 
+		logger.debug(`setup(): this.cutHeight → ${this.cutHeight}`);
         this.rowsMin = this.options.rowsMin || this.params.rowsMin || this.rowsMin;
 
+		logger.debug(`setup(): this.rowsMin → ${this.rowsMin}`);
         if (this.maxRows < this.rowsMin) {
             this.rowsMin = this.maxRows;
         }
@@ -198,9 +206,11 @@ class TextFieldView<
             }
         });
 
+		logger.debug(`setup(): this.textAreaElement → ${this.textAreaElement}`);
         if (this.params.preview) {
             this.addHandler('input', 'textarea', (_, target) => {
                 const text = (target as HTMLInputElement).value;
+				logger.debug(`setup(): text → ${text}`);
 
                 if (!this.previewButtonElement) {
                     return;
@@ -224,18 +234,23 @@ class TextFieldView<
             }
         })
 
+		logger.debug(`setup(): this.seeMoreText → ${this.seeMoreText}`);
         this.controlSeeMoreBind = this.controlSeeMore.bind(this);
         this.onPasteBind = this.onPaste.bind(this);
         this.onKeyDownMarkdownBind = this.onKeyDownMarkdown.bind(this);
+		logger.info('<<< Exiting setup()');
     }
 
     protected setupSearch() {
+		logger.info('>>> Entering setupSearch()');
         this.addHandler('change', 'select.search-type', (_, target) => {
             this.handleSearchType((target as HTMLSelectElement).type);
         });
+		logger.info('<<< Exiting setupSearch()');
     }
 
     protected data() {
+		logger.info('>>> Entering data()');
         const data = super.data();
 
         if (
@@ -274,20 +289,26 @@ class TextFieldView<
         data.noResize = this.noResize || (!this.autoHeightDisabled && !this.params.rows);
         data.preview = this.params.preview && !this.params.displayRawText;
 
+		logger.info('<<< Exiting data()');
         return data;
     }
 
     protected handleSearchType(type: string) {
+		logger.info(`>>> Entering handleSearchType(type=${type})`);
         if (['isEmpty', 'isNotEmpty'].includes(type)) {
             this.$el.find('input.main-element').addClass('hidden');
         } else {
             this.$el.find('input.main-element').removeClass('hidden');
+			logger.info(`<<< Exiting handleSearchType(type=${type})`);
         }
     }
 
     protected getValueForDisplay(): string {
+		logger.info('>>> Entering getValueForDisplay()');
         const text = this.model.get(this.name);
 
+		logger.debug(`getValueForDisplay(): text → ${text}`);
+		logger.info('<<< Exiting getValueForDisplay()');
         return text || '';
     }
 
@@ -295,8 +316,11 @@ class TextFieldView<
      * @internal
      */
     controlTextareaHeight(lastHeight?: number) {
+		logger.info(`>>> Entering controlTextareaHeight(lastHeight=${lastHeight})`);
         const scrollHeight = this.$element?.prop('scrollHeight');
         const clientHeight = this.$element?.prop('clientHeight');
+		logger.debug(`controlTextareaHeight(lastHeight=${lastHeight}): scrollHeight → ${scrollHeight}`);
+		logger.debug(`controlTextareaHeight(lastHeight=${lastHeight}): clientHeight → ${clientHeight}`);
 
         if (typeof lastHeight === 'undefined' && clientHeight === 0) {
             setTimeout(this.controlTextareaHeight.bind(this), 10);
@@ -305,6 +329,8 @@ class TextFieldView<
         }
 
         const element = this.$element?.get(0) as HTMLTextAreaElement;
+		logger.debug(`controlTextareaHeight(lastHeight=${lastHeight}): element → ${element}`);
+		logger.debug(`controlTextareaHeight(lastHeight=${lastHeight}): element.rows → ${element.rows}`);
 
         if (!element || element.value === undefined) {
             return;
@@ -316,6 +342,7 @@ class TextFieldView<
             this._lastLength = length;
         }
 
+		logger.debug(`controlTextareaHeight(lastHeight=${lastHeight}): this._lastLength → ${this._lastLength}`);
         if (length > this._lastLength) {
             this._lastLength = length;
         }
@@ -346,6 +373,7 @@ class TextFieldView<
         }
 
         const tryShrink = () => {
+			logger.info('>>> Entering tryShrink()');
             const rows = element.rows;
 
             if (this.rowsMin && rows - 1 <= this.rowsMin) {
@@ -361,6 +389,7 @@ class TextFieldView<
             }
 
             tryShrink();
+			logger.info('<<< Exiting tryShrink()');
         };
 
         if (length < this._lastLength - this.shrinkThreshold) {
@@ -368,13 +397,17 @@ class TextFieldView<
 
             tryShrink();
         }
+		logger.info(`<<< Exiting controlTextareaHeight(lastHeight=${lastHeight})`);
     }
 
     protected isCut(): boolean {
+		logger.info('>>> Entering isCut()');
+		logger.info('<<< Exiting isCut()');
         return !this.seeMoreText && !this.seeMoreDisabled;
     }
 
     private controlSeeMore() {
+		logger.info('>>> Entering controlSeeMore()');
         if (!this.isCut()) {
             return;
         }
@@ -386,13 +419,16 @@ class TextFieldView<
             this.$seeMoreContainer.addClass('hidden');
             this.$textContainer.removeClass('cut');
         }
+		logger.info('<<< Exiting controlSeeMore()');
     }
 
     protected afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.textAreaElement = null;
 
         if (this.mode === this.MODE_EDIT) {
             this.textAreaElement = this.element ? this.element.querySelector('textarea') : null;
+			logger.debug(`afterRender(): this.textAreaElement → ${this.textAreaElement}`);
         }
 
         super.afterRender();
@@ -433,6 +469,7 @@ class TextFieldView<
 
         if (this.mode === this.MODE_EDIT) {
             const text = this.getValueForDisplay();
+			logger.debug(`afterRender(): text → ${text}`);
 
             if (text) {
                 this.$element?.val(text);
@@ -440,8 +477,10 @@ class TextFieldView<
 
             this.previewButtonElement = this.element ?
                 this.element.querySelector('a[data-action="previewText"]') : null;
+				logger.debug(`afterRender(): this.previewButtonElement → ${this.previewButtonElement}`);
 
             const textAreaElement = this.textAreaElement
+			logger.debug(`afterRender(): textAreaElement → ${textAreaElement}`);
 
             if (this.params.attachmentField && textAreaElement) {
                 textAreaElement.removeEventListener('paste', this.onPasteBind);
@@ -455,6 +494,7 @@ class TextFieldView<
 
         if (this.mode === this.MODE_SEARCH) {
             const type = this.$el.find('select.search-type').val();
+			logger.debug(`afterRender(): type → ${type}`);
 
             this.handleSearchType(type);
 
@@ -475,21 +515,27 @@ class TextFieldView<
             }
 
             let lastChangeKeydown = Date.now();
+			logger.debug(`afterRender(): lastChangeKeydown → ${lastChangeKeydown}`);
             const changeKeydownInterval = this.changeInterval * 1000;
 
             this.$element?.on('keydown', () => {
                 if (Date.now() - lastChangeKeydown > changeKeydownInterval) {
                     this.trigger('change');
                     lastChangeKeydown = Date.now();
+					logger.info('<<< Exiting afterRender()');
                 }
             });
         }
     }
 
     fetch(): Record<string, unknown> {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_489 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_489} ms`);
         const data: Record<string, unknown> = {};
 
         let value = (this.$element?.val() || null) as string | null;
+		logger.debug(`fetch(): value → ${value}`);
 
         if (value && value.trim() === '') {
             value = '';
@@ -497,12 +543,15 @@ class TextFieldView<
 
         data[this.name] = value
 
+		logger.info('<<< Exiting fetch()');
         return data;
     }
 
     fetchSearch(): Record<string, unknown> | null {
+		logger.info('>>> Entering fetchSearch()');
         const type = this.fetchSearchType() || 'startsWith';
 
+		logger.debug(`fetchSearch(): type → ${type}`);
         if (type === 'isEmpty') {
             return  {
                 type: 'or',
@@ -545,6 +594,7 @@ class TextFieldView<
         }
 
         const value = this.$element?.val()?.toString()?.trim();
+		logger.debug(`fetchSearch(): value → ${value}`);
 
         if (value) {
             return {
@@ -553,10 +603,13 @@ class TextFieldView<
             };
         }
 
+		logger.info('<<< Exiting fetchSearch()');
         return null;
     }
 
     protected getSearchType(): string | null {
+		logger.info('>>> Entering getSearchType()');
+		logger.info('<<< Exiting getSearchType()');
         return this.getSearchParamsData().type ??
             this.searchParams?.typeFront ??
             this.searchParams?.type ??
@@ -564,12 +617,14 @@ class TextFieldView<
     }
 
     protected async mailTo(emailAddress: string) {
+		logger.info(`>>> Entering mailTo(emailAddress=${emailAddress})`);
         const attributes = {
             status: 'Draft',
             to: emailAddress,
         };
 
         const helper = new MailtoHelper();
+		logger.debug(`mailTo(emailAddress=${emailAddress}): helper → ${helper}`);
 
         if (helper.toUse()) {
             document.location.href = helper.composeLink(attributes);
@@ -578,15 +633,18 @@ class TextFieldView<
         }
 
         const viewName =  'views/modals/compose-email';
+		logger.debug(`mailTo(emailAddress=${emailAddress}): viewName → ${viewName}`);
 
 
         Ui.notifyWait();
 
         const view = await this.createView('quickCreate', viewName, {attributes: attributes});
+		logger.debug(`mailTo(emailAddress=${emailAddress}): view → ${view}`);
 
         await view.render();
 
         Ui.notify();
+		logger.info(`<<< Exiting mailTo(emailAddress=${emailAddress})`);
     }
 
     /**
@@ -595,15 +653,20 @@ class TextFieldView<
      * @since 9.0.0
      */
     async preview(): Promise<void> {
+		logger.info('>>> Entering preview()');
         const text = this.model.attributes[this.name] || '';
 
+		logger.debug(`preview(): text → ${text}`);
         const view = new TextPreviewModalView({text: text});
+		logger.debug(`preview(): view → ${view}`);
 
         await this.assignView('modal', view);
         await view.render();
+		logger.info('<<< Exiting preview()');
     }
 
     protected onPaste(event: ClipboardEvent) {
+		logger.info(`>>> Entering onPaste(event=${event})`);
         const items = event.clipboardData?.items;
 
         if (!items) {
@@ -616,36 +679,45 @@ class TextFieldView<
             }
 
             const blob = items[i].getAsFile();
+			logger.debug(`onPaste(event=${event}): blob → ${blob}`);
 
             this.recordHelper?.trigger('upload-files:' + this.params.attachmentField, [blob]);
         }
+		logger.info(`<<< Exiting onPaste(event=${event})`);
     }
 
     /**
      * @since 9.0.0
      */
     async seeMore(): Promise<void> {
+		logger.info('>>> Entering seeMore()');
         this.seeMoreText = true;
 
         await this.reRender();
+		logger.debug(`seeMore(): this.seeMoreText → ${this.seeMoreText}`);
     }
 
     private initTextareaMarkdownHelper() {
+		logger.info('>>> Entering initTextareaMarkdownHelper()');
         if (!this.textAreaElement) {
             return;
         }
 
         this.textAreaElement.addEventListener('keydown', this.onKeyDownMarkdownBind);
+		logger.info('<<< Exiting initTextareaMarkdownHelper()');
     }
 
     private _lastEnteredKeyIsEnter: boolean = false
 
     private onKeyDownMarkdown(event: KeyboardEvent) {
+		logger.info(`>>> Entering onKeyDownMarkdown(event=${event})`);
         const key = Espo.Utils.getKeyFromKeyEvent(event);
 
+		logger.warn(`onKeyDownMarkdown(event=${event}): key → ${key}`);
         if (key !== 'Enter') {
             this._lastEnteredKeyIsEnter = false;
 
+			logger.debug(`onKeyDownMarkdown(event=${event}): this._lastEnteredKeyIsEnter → ${this._lastEnteredKeyIsEnter}`);
             this.handleKeyDownMarkdown(event, key);
 
             return;
@@ -656,6 +728,8 @@ class TextFieldView<
         this._lastEnteredKeyIsEnter = true;
 
         const target = event.target;
+		logger.debug(`onKeyDownMarkdown(event=${event}): target.selectionStart → ${target.selectionStart}`);
+		logger.debug(`onKeyDownMarkdown(event=${event}): target.value → ${target.value}`);
 
         if (!(target instanceof HTMLTextAreaElement)) {
             return;
@@ -664,10 +738,13 @@ class TextFieldView<
         const {selectionStart, selectionEnd, value} = target;
 
         const before = value.substring(0, selectionStart);
+		logger.debug(`onKeyDownMarkdown(event=${event}): before → ${before}`);
         const after = value.substring(selectionEnd);
+		logger.debug(`onKeyDownMarkdown(event=${event}): after → ${after}`);
 
         // Last line, a list item syntax.
         const match = before.match(/(^|\n)( *[-*]|\d+\.) ([^\n]*)$/);
+		logger.debug(`onKeyDownMarkdown(event=${event}): match → ${match}`);
 
         if (!match) {
             // Prevent unwanted scroll applied by the browser on enter.
@@ -691,11 +768,14 @@ class TextFieldView<
         }
 
         let itemPart = match[2];
+		logger.debug(`onKeyDownMarkdown(event=${event}): itemPart → ${itemPart}`);
 
         const matchPart = itemPart.match(/( *)(\d+)/);
+		logger.debug(`onKeyDownMarkdown(event=${event}): matchPart → ${matchPart}`);
 
         if (matchPart) {
             const number = parseInt(matchPart[2]);
+			logger.debug(`onKeyDownMarkdown(event=${event}): number → ${number}`);
 
             if (!isNaN(number)) {
                 itemPart = matchPart[1] + (number + 1).toString() + '.';
@@ -703,40 +783,49 @@ class TextFieldView<
         }
 
         const newLine = "\n" + itemPart + " ";
+		logger.debug(`onKeyDownMarkdown(event=${event}): newLine → ${newLine}`);
 
         target.value = before + newLine + after;
         target.selectionStart = target.selectionEnd = target.value.length - after.length;
 
         this.controlTextareaHeight();
+		logger.info(`<<< Exiting onKeyDownMarkdown(event=${event})`);
     }
 
     private handleKeyDownMarkdown(event: KeyboardEvent, key: string) {
+		logger.info(`>>> Entering handleKeyDownMarkdown(event=${event},key=${key})`);
         const target = event.target;
 
+		logger.debug(`handleKeyDownMarkdown(event=${event},key=${key}): target → ${target}`);
         if (!(target instanceof HTMLTextAreaElement)) {
             return;
         }
 
         const toggleWrap = (wrapper: string) => {
+			logger.info(`>>> Entering toggleWrap(wrapper=${wrapper})`);
             const {selectionStart, selectionEnd} = target;
 
             let text = target.value.substring(selectionStart, selectionEnd);
+			logger.debug(`toggleWrap(wrapper=${wrapper}): text → ${text}`);
 
             if (text === '') {
                 return;
             }
 
             let textPrevious = text;
+			logger.debug(`toggleWrap(wrapper=${wrapper}): textPrevious → ${textPrevious}`);
 
             text = text.trimStart();
 
             const startPart = textPrevious.substring(0, textPrevious.length - text.length);
+			logger.debug(`toggleWrap(wrapper=${wrapper}): startPart → ${startPart}`);
 
             textPrevious = text;
 
             text = text.trimEnd();
 
             const endPart = textPrevious.substring(text.length);
+			logger.debug(`toggleWrap(wrapper=${wrapper}): endPart → ${endPart}`);
 
             if (text.startsWith(wrapper) && text.endsWith(wrapper)) {
                 text = text.slice(wrapper.length, - wrapper.length);
@@ -755,6 +844,7 @@ class TextFieldView<
 
             event.preventDefault();
             event.stopPropagation();
+			logger.info(`<<< Exiting toggleWrap(wrapper=${wrapper})`);
         };
 
         if (key === 'Control+KeyB') {
@@ -764,6 +854,7 @@ class TextFieldView<
         if (key === 'Control+KeyI') {
             toggleWrap('_');
         }
+		logger.info(`<<< Exiting handleKeyDownMarkdown(event=${event},key=${key})`);
     }
 }
 

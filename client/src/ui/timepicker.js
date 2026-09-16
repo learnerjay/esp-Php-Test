@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import $ from 'jquery';
+const logger = console;
 
 /**
  * A timepicker.
@@ -42,11 +43,13 @@ class Timepicker {
      * }} options
      */
     constructor(element, options) {
+		logger.info(`>>> Entering constructor(element=${element},options=${options})`);
         /**
          * @private
          */
         this.$element = $(element);
 
+		logger.info(`<<< Exiting constructor(element=${element},options=${options})`);
         const modalBodyElement = element.closest('.modal-body');
 
         this.$element.timepicker({
@@ -63,7 +66,9 @@ class Timepicker {
      * @param {string|null} minTime
      */
     setMinTime(minTime) {
+		logger.info(`>>> Entering setMinTime(minTime=${minTime})`);
         this.$element.timepicker('option', 'minTime', minTime);
+		logger.info(`<<< Exiting setMinTime(minTime=${minTime})`);
     }
 
     /**
@@ -72,7 +77,9 @@ class Timepicker {
      * @param {string|null} maxTime
      */
     setMaxTime(maxTime) {
+		logger.info(`>>> Entering setMaxTime(maxTime=${maxTime})`);
         this.$element.timepicker('option', 'maxTime', maxTime);
+		logger.info(`<<< Exiting setMaxTime(maxTime=${maxTime})`);
     }
 
     /**
@@ -81,25 +88,31 @@ class Timepicker {
      * @param {function} callback
      */
     addChangeEventListener(callback) {
+		logger.info(`>>> Entering addChangeEventListener(callback=${callback})`);
         this.$element.on('change', callback);
+		logger.info(`<<< Exiting addChangeEventListener(callback=${callback})`);
     }
 
     /**
      * Show.
      */
     show() {
+		logger.info('>>> Entering show()');
         this.$element.timepicker('show');
+		logger.info('<<< Exiting show()');
     }
 
     /**
      * Destroy.
      */
     destroy() {
+		logger.info('>>> Entering destroy()');
         if (!this.$element[0]) {
             return;
         }
 
         this.$element.timepicker('remove');
+		logger.info('<<< Exiting destroy()');
     }
 }
 

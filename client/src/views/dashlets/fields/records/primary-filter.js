@@ -27,21 +27,26 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.listenTo(this.model, 'change:entityType', () => {
             this.setupOptions();
             this.reRender();
         });
+		logger.info('<<< Exiting setup()');
     }
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         const entityType = this.model.get('entityType');
 
+		logger.debug(`setupOptions(): entityType → ${entityType}`);
         if (!entityType) {
             this.params.options = [];
 
@@ -49,6 +54,7 @@ export default class extends EnumFieldView {
         }
 
         const filterList = this.getMetadata().get(['clientDefs', entityType, 'filterList']) || [];
+		logger.debug(`setupOptions(): filterList → ${filterList}`);
 
         this.params.options = [];
 
@@ -77,8 +83,10 @@ export default class extends EnumFieldView {
 
         this.translatedOptions = {};
 
+		logger.debug(`setupOptions(): this.translatedOptions → ${this.translatedOptions}`);
         this.params.options.forEach(item => {
             this.translatedOptions[item] = this.translate(item, 'presetFilters', entityType);
         });
+		logger.info('<<< Exiting setupOptions()');
     }
 }

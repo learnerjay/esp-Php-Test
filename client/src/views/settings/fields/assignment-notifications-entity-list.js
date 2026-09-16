@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import MultiEnumFieldView from 'views/fields/multi-enum';
+const logger = console;
 
 export default class extends MultiEnumFieldView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.params.options = Object.keys(this.getMetadata().get('scopes'))
             .filter(scope => {
                 if (this.getMetadata().get(`scopes.${scope}.disabled`)) {
@@ -53,5 +55,6 @@ export default class extends MultiEnumFieldView {
             });
 
         super.setup();
+		logger.info('<<< Exiting setup()');
     }
 }

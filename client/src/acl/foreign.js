@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import Acl from 'acl';
+const logger = console;
 
 /**
  * To be used for entities for which access is determined by access to a foreign record.
@@ -34,10 +35,14 @@ import Acl from 'acl';
 class ForeignAcl extends Acl {
 
     checkIsOwner(model) {
+		logger.info(`>>> Entering checkIsOwner(model=${model})`);
+		logger.info(`<<< Exiting checkIsOwner(model=${model})`);
         return true;
     }
 
     checkInTeam(model) {
+		logger.info(`>>> Entering checkInTeam(model=${model})`);
+		logger.info(`<<< Exiting checkInTeam(model=${model})`);
         return true;
     }
 }

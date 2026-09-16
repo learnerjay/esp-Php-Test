@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import ModalView from 'views/modal';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -49,6 +50,8 @@ export default class extends ModalView {
     }
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             valuePermissionDataList: this.getValuePermissionList(),
             levelListTranslation: this.getLanguage().get('Role', 'options', 'levelList') || {},
@@ -57,21 +60,28 @@ export default class extends ModalView {
     }
 
     getValuePermissionList() {
+		logger.info('>>> Entering getValuePermissionList()');
         const list = this.getMetadata().get(['app', 'acl', 'valuePermissionList'], []);
         const dataList = [];
+		logger.debug(`getValuePermissionList(): list → ${list}`);
+		logger.debug(`getValuePermissionList(): dataList → ${dataList}`);
 
         list.forEach(item => {
             const o = {};
+			logger.debug(`getValuePermissionList(): o.value → ${o.value}`);
             o.name = item;
+			logger.debug(`getValuePermissionList(): o.name → ${o.name}`);
             o.value = this.options.aclData[item];
 
             dataList.push(o);
         });
 
+		logger.info('<<< Exiting getValuePermissionList()');
         return dataList;
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.buttonList = [
             {
                 name: 'cancel',
@@ -79,7 +89,9 @@ export default class extends ModalView {
             }
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         const fieldTable = Espo.Utils.cloneDeep(this.options.aclData.fieldTable || {});
+		logger.debug(`setup(): fieldTable → ${fieldTable}`);
 
         for (const scope in fieldTable) {
             const scopeData = fieldTable[scope] || {};
@@ -113,5 +125,6 @@ export default class extends ModalView {
         });
 
         this.headerText = this.translate('Access');
+		logger.info('<<< Exiting setup()');
     }
 }

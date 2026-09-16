@@ -27,30 +27,40 @@
  ************************************************************************/
 
 import ThemeSettingsFieldView from 'views/settings/fields/theme';
+const logger = console;
 
 export default class extends ThemeSettingsFieldView {
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         this.params.options = Object.keys(this.getMetadata().get('themes') || {})
             .sort((v1, v2) => this.translate(v1, 'themes').localeCompare(this.translate(v2, 'themes')));
 
         this.params.options.unshift('');
+		logger.info('<<< Exiting setupOptions()');
     }
 
     setupTranslation() {
+		logger.info('>>> Entering setupTranslation()');
         super.setupTranslation();
 
         this.translatedOptions = this.translatedOptions || {};
 
+		logger.debug(`setupTranslation(): this.translatedOptions → ${this.translatedOptions}`);
         const defaultTheme = this.getConfig().get('theme');
+		logger.debug(`setupTranslation(): defaultTheme → ${defaultTheme}`);
         const defaultTranslated = this.translatedOptions[defaultTheme] || defaultTheme;
 
         this.translatedOptions[''] = `${this.translate('Default')} · ${defaultTranslated}`;
+		logger.info('<<< Exiting setupTranslation()');
     }
 
     afterRenderDetail() {
+		logger.info('>>> Entering afterRenderDetail()');
         const navbar = this.getNavbarValue() || this.getDefaultNavbar();
         const direction = this.getDirectionValue() || this.getDefaultDirection();
+		logger.debug(`afterRenderDetail(): navbar → ${navbar}`);
+		logger.debug(`afterRenderDetail(): direction → ${direction}`);
 
         [
             [navbar, 'themeNavbars'],
@@ -60,6 +70,7 @@ export default class extends ThemeSettingsFieldView {
                 return;
             }
 
+			logger.info('<<< Exiting afterRenderDetail()');
             this.$el
                 .append(' ')
                 .append(

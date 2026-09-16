@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.validations.push(() => this.validateListed());
@@ -47,45 +49,57 @@ export default class extends EnumFieldView {
 
             this.updateAvailableOptions();
         });
+		logger.info('<<< Exiting setup()');
     }
 
     updateAvailableOptions() {
+		logger.info('>>> Entering updateAvailableOptions()');
         this.setOptionList(this.getAvailableOptions());
+		logger.info('<<< Exiting updateAvailableOptions()');
     }
 
     getAvailableOptions() {
+		logger.info('>>> Entering getAvailableOptions()');
         const optionsReference = this.model.get('optionsReference');
 
+		logger.debug(`getAvailableOptions(): optionsReference → ${optionsReference}`);
         if (optionsReference) {
             const [entityType, field] = optionsReference.split('.');
 
             const options = this.getMetadata()
                 .get(`entityDefs.${entityType}.fields.${field}.options`) || [''];
 
+			logger.debug(`getAvailableOptions(): options → ${options}`);
             return Espo.Utils.clone(options);
         }
 
+		logger.info('<<< Exiting getAvailableOptions()');
         return this.model.get('options') || [''];
     }
 
     validateListed() {
+		logger.info('>>> Entering validateListed()');
         const value = this.model.get(this.name) ?? '';
 
+		logger.debug(`validateListed(): value → ${value}`);
         if (!this.params.options) {
             return false;
         }
 
         const options = this.getAvailableOptions();
+		logger.debug(`validateListed(): options → ${options}`);
 
         if (options.indexOf(value) === -1) {
             const msg = this.translate('fieldInvalid', 'messages')
                 .replace('{field}', this.getLabelText());
 
+			logger.debug(`validateListed(): msg → ${msg}`);
             this.showValidationMessage(msg);
 
             return true;
         }
 
+		logger.info('<<< Exiting validateListed()');
         return false;
     }
 }

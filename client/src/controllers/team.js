@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import RecordController from 'controllers/record';
+const logger = console;
 
 class TeamController extends RecordController {
 
     checkAccess(action) {
+		logger.info(`>>> Entering checkAccess(action=${action})`);
         if (action === 'read') {
             return true;
         }
@@ -39,6 +41,7 @@ class TeamController extends RecordController {
             return true;
         }
 
+		logger.info(`<<< Exiting checkAccess(action=${action})`);
         return false;
     }
 }

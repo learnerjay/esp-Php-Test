@@ -29,6 +29,7 @@
 import View from 'view';
 import {inject} from 'di';
 import ThemeManager from 'theme-manager';
+const logger = console;
 
 export default class KanbanPipelineDropdownView extends View {
 
@@ -105,17 +106,23 @@ export default class KanbanPipelineDropdownView extends View {
      */
     constructor(options) {
         super(options);
+		logger.info(`>>> Entering constructor(options=${options})`);
 
         this.options = options;
 
+		logger.debug(`constructor(options=${options}): options → ${options}`);
         /** @private */
         this.state = options.state;
+		logger.debug(`constructor(options=${options}): this.state → ${this.state}`);
     }
 
     data() {
+		logger.info('>>> Entering data()');
         const id = this.state.pipelineId;
 
+		logger.debug(`data(): id → ${id}`);
         const name = this.state.pipelines.find(it => it.id === id)?.name;
+		logger.debug(`data(): name → ${name}`);
         const color = id ? this.colorMap[id] : null;
 
         const pipelines = this.state.pipelines.map(it => ({
@@ -124,6 +131,7 @@ export default class KanbanPipelineDropdownView extends View {
             color: this.colorMap[it.id] ?? null,
         }));
 
+		logger.info('<<< Exiting data()');
         return {
             name: name ?? id,
             pipelines: pipelines,
@@ -132,10 +140,12 @@ export default class KanbanPipelineDropdownView extends View {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.addActionHandler('selectPipeline', (e, target) => this.selectPipeline(target.dataset.id));
 
         /** @type {string[]} */
         const colors = this.themeManager.getParam('chartColorList') || [];
+		logger.debug(`setup(): colors → ${colors}`);
 
         this.colorMap = this.state.pipelines.reduce((o, it) => {
             let color = null;
@@ -146,6 +156,7 @@ export default class KanbanPipelineDropdownView extends View {
 
             o[it.id] = color;
 
+		logger.info('<<< Exiting setup()');
             return o;
         }, {});
     }
@@ -155,10 +166,12 @@ export default class KanbanPipelineDropdownView extends View {
      * @param {string} id
      */
     selectPipeline(id) {
+		logger.info(`>>> Entering selectPipeline(id=${id})`);
         if (this.state.pipelineId === id) {
             return;
         }
 
         this.options.onChange(id);
+		logger.info(`<<< Exiting selectPipeline(id=${id})`);
     }
 }

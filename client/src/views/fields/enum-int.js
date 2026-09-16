@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 class EnumIntFieldView extends EnumFieldView {
 
@@ -40,21 +41,25 @@ class EnumIntFieldView extends EnumFieldView {
     validations = []
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.setupNumericTranslatedOptionsFallback();
+		logger.info('<<< Exiting setup()');
     }
 
     /**
      * @private
      */
     setupNumericTranslatedOptionsFallback() {
+		logger.info('>>> Entering setupNumericTranslatedOptionsFallback()');
         if (this.translatedOptions !== null) {
             return;
         }
 
         this.translatedOptions = {};
 
+		logger.debug(`setupNumericTranslatedOptionsFallback(): this.translatedOptions → ${this.translatedOptions}`);
         (this.params.options || []).forEach(value => {
             if (
                 value == null ||
@@ -64,27 +69,38 @@ class EnumIntFieldView extends EnumFieldView {
             }
 
             const valueStr = String(value);
+			logger.debug(`setupNumericTranslatedOptionsFallback(): valueStr → ${valueStr}`);
 
             this.translatedOptions[valueStr] = valueStr;
         });
+		logger.info('<<< Exiting setupNumericTranslatedOptionsFallback()');
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_72 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_72} ms`);
         const raw = this.$element.val();
 
         if (raw === '') {
+			logger.debug(`fetch(): raw → ${raw}`);
             return {[this.name]: null};
         }
 
         const value = parseInt(raw);
+		logger.debug(`fetch(): value → ${value}`);
         const data = {};
+		logger.debug(`fetch(): data → ${data}`);
 
         data[this.name] = value;
 
+		logger.info('<<< Exiting fetch()');
         return data;
     }
 
     parseItemForSearch(item) {
+		logger.info(`>>> Entering parseItemForSearch(item=${item})`);
+		logger.info(`<<< Exiting parseItemForSearch(item=${item})`);
         return parseInt(item);
     }
 }

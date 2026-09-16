@@ -28,6 +28,7 @@
 
 import {inject} from 'di';
 import Metadata from 'metadata';
+const logger = console;
 
 /**
  * @internal
@@ -45,8 +46,10 @@ class SelectRelatedHelper {
      * @param {import('view').default} view
      */
     constructor(view) {
+		logger.info(`>>> Entering constructor(view=${view})`);
         /** @private */
         this.view = view;
+		logger.debug(`constructor(view=${view}): this.view → ${this.view}`);
     }
 
     /**
@@ -63,24 +66,30 @@ class SelectRelatedHelper {
      * }} options
      */
     process(model, link, options = {}) {
+		logger.info(`>>> Entering process(model=${model},link=${link},options=${options})`);
         if (!options.foreignEntityType && !model.defs['links'][link]) {
             throw new Error(`Link ${link} does not exist.`);
         }
 
         const scope = options.foreignEntityType || model.defs['links'][link].entity;
+		logger.debug(`process(model=${model},link=${link},options=${options}): scope → ${scope}`);
 
         /** @var {Object.<string, *>} */
         const panelDefs = this.metadata.get(['clientDefs', model.entityType, 'relationshipPanels', link]) || {};
+		logger.debug(`process(model=${model},link=${link},options=${options}): panelDefs → ${panelDefs}`);
 
         const massRelateEnabled = options.massSelect || panelDefs.massSelect;
 
         let advanced = {};
+		logger.debug(`process(model=${model},link=${link},options=${options}): advanced → ${advanced}`);
 
         const foreignLink = model.getLinkParam(link, 'foreign');
+		logger.debug(`process(model=${model},link=${link},options=${options}): foreignLink → ${foreignLink}`);
 
         if (foreignLink && scope) {
             // Select only records not related with any.
             const foreignLinkType = this.metadata.get(['entityDefs', scope, 'links', foreignLink, 'type']);
+			logger.debug(`process(model=${model},link=${link},options=${options}): foreignLinkType → ${foreignLinkType}`);
             const foreignLinkFieldType = this.metadata.get(['entityDefs', scope, 'fields', foreignLink, 'type']);
 
             if (
@@ -89,6 +98,7 @@ class SelectRelatedHelper {
                 !advanced[foreignLink] &&
                 ['link', 'linkParent'].includes(foreignLinkFieldType)
             ) {
+				logger.debug(`process(model=${model},link=${link},options=${options}): foreignLinkFieldType → ${foreignLinkFieldType}`);
                 advanced[foreignLink] = {
                     type: 'isNull',
                     attribute: foreignLink + 'Id',
@@ -106,12 +116,14 @@ class SelectRelatedHelper {
         }
 
         let dataBoolFilterList = options.boolFilterList;
+		logger.debug(`process(model=${model},link=${link},options=${options}): dataBoolFilterList → ${dataBoolFilterList}`);
 
         if (typeof options.boolFilterList === 'string') {
             dataBoolFilterList = options.boolFilterList.split(',');
         }
 
         let boolFilterList = dataBoolFilterList || panelDefs.selectBoolFilterList;
+		logger.debug(`process(model=${model},link=${link},options=${options}): boolFilterList → ${boolFilterList}`);
 
         if (typeof boolFilterList === 'function') {
             boolFilterList = boolFilterList.call(this);
@@ -122,6 +134,7 @@ class SelectRelatedHelper {
         primaryFilterName = primaryFilterName || panelDefs.selectPrimaryFilterName || null;
 
         const viewKey = options.viewKey || 'select';
+		logger.debug(`process(model=${model},link=${link},options=${options}): viewKey → ${viewKey}`);
 
         const viewName = panelDefs.selectModalView ||
             this.metadata.get(['clientDefs', scope, 'modalViews', viewKey]) ||
@@ -166,6 +179,7 @@ class SelectRelatedHelper {
             /** @type {import('views/modals/select-records').default} */
             let modalView;
 
+			logger.info(`<<< Exiting process(model=${model},link=${link},options=${options})`);
             this.view.createView('dialogSelectRelated', viewName, {
                 scope: scope,
                 multiple: true,
@@ -187,6 +201,7 @@ class SelectRelatedHelper {
                 },
             }, view => {
                 modalView = view;
+				logger.debug(`process(model=${model},link=${link},options=${options}): modalView → ${modalView}`);
 
                 view.render();
 

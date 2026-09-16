@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -33,6 +34,7 @@ define('crm:views/event-confirmation/confirmation', ['view'], function (Dep) {
         template: 'crm:event-confirmation/confirmation',
 
         data: function () {
+			logger.info('>>> Entering data()');
             let style = this.actionData.style || 'default';
 
             return {
@@ -46,13 +48,17 @@ define('crm:views/event-confirmation/confirmation', ['view'], function (Dep) {
                     this.actionData.dateStart !== this.actionData.sentDateStart,
                 actionDataList: this.getActionDataList(),
             };
+			logger.debug(`data(): style → ${style}`);
         },
 
         setup: function () {
+			logger.info('>>> Entering setup()');
             this.actionData = this.options.actionData;
+			logger.debug(`setup(): this.actionData → ${this.actionData}`);
         },
 
         getActionDataList: function () {
+			logger.info('>>> Entering getActionDataList()');
             let actionMap = {
                 'Accepted': 'accept',
                 'Declined': 'decline',
@@ -60,6 +66,7 @@ define('crm:views/event-confirmation/confirmation', ['view'], function (Dep) {
             };
 
             let statusList = ['Accepted', 'Tentative', 'Declined'];
+			logger.debug(`getActionDataList(): statusList → ${statusList}`);
 
             if (!statusList.includes(this.actionData.status)) {
                 return null;
@@ -67,6 +74,8 @@ define('crm:views/event-confirmation/confirmation', ['view'], function (Dep) {
 
             let url = window.location.href.replace('action=' + actionMap[this.actionData.status], 'action={action}');
 
+			logger.debug(`getActionDataList(): url → ${url}`);
+			logger.info('<<< Exiting getActionDataList()');
             return statusList.map(item => {
                 let active = item === this.actionData.status;
 
@@ -79,13 +88,17 @@ define('crm:views/event-confirmation/confirmation', ['view'], function (Dep) {
         },
 
         convertDateTime: function (value) {
+			logger.info(`>>> Entering convertDateTime(value=${value})`);
             let timezone = this.getConfig().get('timeZone');
 
+			logger.debug(`convertDateTime(value=${value}): timezone → ${timezone}`);
             let m = this.getDateTime().toMoment(value)
                 .tz(timezone);
 
+			logger.debug(`convertDateTime(value=${value}): m → ${m}`);
             return m.format(this.getDateTime().getDateTimeFormat()) + ' ' +
                 m.format('Z z');
+				logger.info(`<<< Exiting convertDateTime(value=${value})`);
         },
     });
 });

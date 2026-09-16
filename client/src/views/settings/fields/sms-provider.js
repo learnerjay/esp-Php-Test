@@ -27,16 +27,19 @@
  ************************************************************************/
 
 import EnumFieldView from 'views/fields/enum';
+const logger = console;
 
 export default class extends EnumFieldView {
 
     fetchEmptyValueAsNull = true
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         this.params.options = Object.keys(
             this.getMetadata().get(['app', 'smsProviders']) || {}
         );
 
         this.params.options.unshift('');
+		logger.info('<<< Exiting setupOptions()');
     }
 }

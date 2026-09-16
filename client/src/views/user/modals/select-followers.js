@@ -27,16 +27,20 @@
  ************************************************************************/
 
 import SelectRecordsModalView from 'views/modals/select-records';
+const logger = console;
 
 export default class extends SelectRecordsModalView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.filterList = ['active'];
 
         if (this.getAcl().getPermissionLevel('portalPermission')) {
+			logger.debug(`setup(): this.filterList → ${this.filterList}`);
             this.filterList.push('activePortal');
         }
 
         super.setup();
+		logger.info('<<< Exiting setup()');
     }
 }

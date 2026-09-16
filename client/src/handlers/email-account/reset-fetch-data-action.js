@@ -30,6 +30,7 @@ import ActionHandler from 'action-handler';
 import {inject} from 'di';
 import Language from 'language';
 import ResetFetchDataModalView from 'views/email-account/modals/reset-fetch-data';
+const logger = console;
 
 export default class ResetFetchDataActionHandler extends ActionHandler {
 
@@ -41,14 +42,17 @@ export default class ResetFetchDataActionHandler extends ActionHandler {
     language
 
     async process() {
+		logger.info('>>> Entering process()');
         const model = this.view.model;
 
         const view = new ResetFetchDataModalView({
             model: model,
         });
 
+		logger.debug(`process(): view → ${view}`);
         await this.view.assignView('dialog', view);
         await view.render();
+		logger.info('<<< Exiting process()');
     }
 }
 

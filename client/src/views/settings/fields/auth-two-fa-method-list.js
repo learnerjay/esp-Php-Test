@@ -27,18 +27,22 @@
  ************************************************************************/
 
 import MultiEnumFieldView from 'views/fields/multi-enum';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class extends MultiEnumFieldView {
 
     setupOptions() {
+		logger.info('>>> Entering setupOptions()');
         this.params.options = [];
 
         const defs = this.getMetadata().get(['app', 'authentication2FAMethods']) || {};
+		logger.debug(`setupOptions(): defs → ${defs}`);
 
         for (const method in defs) {
             if (defs[method].settings && defs[method].settings.isAvailable) {
                 this.params.options.push(method);
+				logger.info('<<< Exiting setupOptions()');
             }
         }
     }

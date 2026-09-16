@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import EditRecordView from 'views/record/edit';
+const logger = console;
 
 class RoleEditRecordView extends EditRecordView {
 
@@ -37,15 +38,21 @@ class RoleEditRecordView extends EditRecordView {
     stickButtonsContainerAllTheWay = true
 
     fetch() {
+		logger.info('>>> Entering fetch()');
         const data = super.fetch();
 
+		const _start_fetch_39 = Date.now();
+		logger.debug(`fetch(): data → ${data}`);
         data['data'] = this.getTableView().fetchScopeData();
         data['fieldData'] = this.getTableView().fetchFieldData();
 
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_39} ms`);
+		logger.info('<<< Exiting fetch()');
         return data;
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.createView('extra', this.tableView, {
@@ -55,6 +62,8 @@ class RoleEditRecordView extends EditRecordView {
         }, view => {
             this.listenTo(view, 'change', () => {
                 const data = this.fetch();
+				const _start_setup_48 = Date.now();
+				logger.debug(`setup(): API call took ${Date.now() - _start_setup_48} ms`);
 
                 this.model.setMultiple(data, {ui: true});
             });
@@ -65,6 +74,8 @@ class RoleEditRecordView extends EditRecordView {
      * @return {import('./table').default}
      */
     getTableView() {
+		logger.info('>>> Entering getTableView()');
+		logger.info('<<< Exiting getTableView()');
         return this.getView('extra');
     }
 }

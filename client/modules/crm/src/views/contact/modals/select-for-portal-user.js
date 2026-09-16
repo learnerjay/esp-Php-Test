@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import SelectRecordsModalView from 'views/modals/select-records';
+const logger = console;
 
 export default class SelectForPortalUserModalView extends SelectRecordsModalView {
 
@@ -38,11 +39,14 @@ export default class SelectForPortalUserModalView extends SelectRecordsModalView
      */
     constructor(options) {
         super(options);
+		logger.info(`>>> Entering constructor(options=${options})`);
 
         this.options = options;
+		logger.debug(`constructor(options=${options}): this.options → ${this.options}`);
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.buttonList.unshift({
@@ -50,11 +54,14 @@ export default class SelectForPortalUserModalView extends SelectRecordsModalView
             text: this.translate('Proceed w/o Contact', 'labels', 'User'),
             onClick: () => this.actionSkip(),
         });
+		logger.info('<<< Exiting setup()');
     }
 
     actionSkip() {
+		logger.info('>>> Entering actionSkip()');
         this.options.onSkip();
 
         this.close();
+		logger.info('<<< Exiting actionSkip()');
     }
 }

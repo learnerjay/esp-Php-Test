@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 export default class DynamicLogicConditionGroupBaseView extends View {
 
@@ -54,6 +55,8 @@ export default class DynamicLogicConditionGroupBaseView extends View {
     itemData
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             viewDataList: this.viewDataList,
             operator: this.operator,
@@ -96,34 +99,48 @@ export default class DynamicLogicConditionGroupBaseView extends View {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.level = this.options.level || 0;
         this.number = this.options.number || 0;
         this.scope = this.options.scope;
+		logger.debug(`setup(): this.level → ${this.level}`);
 
         this.itemData = this.options.itemData || {};
+		logger.debug(`setup(): this.number → ${this.number}`);
         this.viewList = [];
 
+		logger.debug(`setup(): this.scope → ${this.scope}`);
+		logger.debug(`setup(): this.itemData → ${this.itemData}`);
         const conditionList = this.conditionList = this.itemData.value || [];
+		logger.debug(`setup(): conditionList → ${conditionList}`);
 
         this.viewDataList = [];
 
+		logger.debug(`setup(): this.viewList → ${this.viewList}`);
         conditionList.forEach((item, i) => {
             const key = this.getKey(i);
+			logger.warn(`setup(): key → ${key}`);
 
             this.createItemView(i, key, item);
+			logger.debug(`setup(): this.viewDataList → ${this.viewDataList}`);
             this.addViewDataListItem(i, key);
         });
+		logger.info('<<< Exiting setup()');
     }
 
     getGroupOperator() {
+		logger.info('>>> Entering getGroupOperator()');
         if (this.operator === 'or') {
             return 'or';
         }
 
+		logger.info('<<< Exiting getGroupOperator()');
         return 'and';
     }
 
     getKey(i) {
+		logger.info(`>>> Entering getKey(i=${i})`);
+		logger.info(`<<< Exiting getKey(i=${i})`);
         return `view-${this.level.toString()}-${this.number.toString()}-${i.toString()}`;
     }
 
@@ -134,17 +151,20 @@ export default class DynamicLogicConditionGroupBaseView extends View {
      * @param {Record} item
      */
     createItemView(number, key, item) {
+		logger.info(`>>> Entering createItemView(number=${number},key=${key},item=${item})`);
         this.viewList.push(key);
 
         this.isCurrentUser = item.attribute && item.attribute.startsWith('$user.');
 
         const scope = this.isCurrentUser ? 'User' : this.scope;
+		logger.debug(`createItemView(number=${number},key=${key},item=${item}): scope → ${scope}`);
 
         item = item || {};
 
         const additionalData = item.data || {};
 
         const type = additionalData.type || item.type || 'equals';
+		logger.debug(`createItemView(number=${number},key=${key},item=${item}): type → ${type}`);
         const field = additionalData.field || item.attribute;
 
         let viewName;
@@ -168,6 +188,7 @@ export default class DynamicLogicConditionGroupBaseView extends View {
             }
 
             if (fieldType) {
+				logger.debug(`createItemView(number=${number},key=${key},item=${item}): fieldType → ${fieldType}`);
                 viewName = this.getMetadata().get(['clientDefs', 'DynamicLogic', 'fieldTypes', fieldType, 'view']);
             }
         }
@@ -190,6 +211,7 @@ export default class DynamicLogicConditionGroupBaseView extends View {
             if (this.isRendered()) {
                 view.render()
             }
+				logger.debug(`createItemView(number=${number},key=${key},item=${item}): viewName → ${viewName}`);
 
             this.controlAddItemVisibility();
 
@@ -200,11 +222,15 @@ export default class DynamicLogicConditionGroupBaseView extends View {
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_202 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_202} ms`);
         const list = [];
 
         this.viewDataList.forEach(item => {
             /** @type {import('./field-types/base').default} */
             const view = this.getView(item.key);
+			logger.debug(`fetch(): view → ${view}`);
 
             list.push(view.fetch());
         });
@@ -216,8 +242,10 @@ export default class DynamicLogicConditionGroupBaseView extends View {
     }
 
     removeItem(number) {
+		logger.info(`>>> Entering removeItem(number=${number})`);
         const key = this.getKey(number);
 
+		logger.warn(`removeItem(number=${number}): key → ${key}`);
         this.clearView(key);
 
         this.$el.find(`[data-view-key="${key}"]`).remove();
@@ -236,9 +264,11 @@ export default class DynamicLogicConditionGroupBaseView extends View {
         }
 
         this.controlAddItemVisibility();
+		logger.info(`<<< Exiting removeItem(number=${number})`);
     }
 
     actionAddField() {
+		logger.info('>>> Entering actionAddField()');
         this.createView('modal', 'views/admin/dynamic-logic/modals/add-field', {
             scope: this.scope,
         }, view => {
@@ -253,10 +283,13 @@ export default class DynamicLogicConditionGroupBaseView extends View {
     }
 
     addCurrentUser() {
+		logger.info('>>> Entering addCurrentUser()');
         const i = this.getIndexForNewItem();
         const key = this.getKey(i);
+		logger.warn(`addCurrentUser(): key → ${key}`);
 
         this.addItemContainer(i);
+		logger.info('<<< Exiting addCurrentUser()');
         this.addViewDataListItem(i, key);
 
         this.createItemView(i, key, {
@@ -268,10 +301,13 @@ export default class DynamicLogicConditionGroupBaseView extends View {
     }
 
     addCurrentUserTeams() {
+		logger.info('>>> Entering addCurrentUserTeams()');
         const i = this.getIndexForNewItem();
         const key = this.getKey(i);
+		logger.warn(`addCurrentUserTeams(): key → ${key}`);
 
         this.addItemContainer(i);
+		logger.info('<<< Exiting addCurrentUserTeams()');
         this.addViewDataListItem(i, key);
 
         this.createItemView(i, key, {
@@ -284,8 +320,10 @@ export default class DynamicLogicConditionGroupBaseView extends View {
     }
 
     addField(field) {
+		logger.info(`>>> Entering addField(field=${field})`);
         let fieldType = this.getMetadata().get(['entityDefs', this.scope, 'fields', field, 'type']);
 
+		logger.debug(`addField(field=${field}): fieldType → ${fieldType}`);
         if (!fieldType && field === 'id') {
             fieldType = 'id';
         }
@@ -303,8 +341,10 @@ export default class DynamicLogicConditionGroupBaseView extends View {
 
         const i = this.getIndexForNewItem();
         const key = this.getKey(i);
+		logger.warn(`addField(field=${field}): key → ${key}`);
 
         this.addItemContainer(i);
+		logger.info(`<<< Exiting addField(field=${field})`);
         this.addViewDataListItem(i, key);
 
         this.createItemView(i, key, {
@@ -316,10 +356,12 @@ export default class DynamicLogicConditionGroupBaseView extends View {
     }
 
     getIndexForNewItem() {
+		logger.info('>>> Entering getIndexForNewItem()');
         if (!this.viewDataList.length) {
             return 0;
         }
 
+		logger.info('<<< Exiting getIndexForNewItem()');
         return (this.viewDataList[this.viewDataList.length - 1]).index + 1;
     }
 
@@ -329,10 +371,12 @@ export default class DynamicLogicConditionGroupBaseView extends View {
      * @param {string} key
      */
     addViewDataListItem(i, key) {
+		logger.info(`>>> Entering addViewDataListItem(i=${i},key=${key})`);
         this.viewDataList.push({
             index: i,
             key: key,
         });
+		logger.info(`<<< Exiting addViewDataListItem(i=${i},key=${key})`);
     }
 
     /**
@@ -340,15 +384,18 @@ export default class DynamicLogicConditionGroupBaseView extends View {
      * @param {number} i
      */
     addItemContainer(i) {
+		logger.info(`>>> Entering addItemContainer(i=${i})`);
         const $item = $(`<div data-view-key="${this.getKey(i)}"></div>`);
         this.$el.find('> .item-list').append($item);
 
         const groupOperatorLabel = this.translate(this.getGroupOperator(), 'logicalOperators', 'Admin');
+		logger.debug(`addItemContainer(i=${i}): groupOperatorLabel → ${groupOperatorLabel}`);
 
         const $operatorItem =
             $(`<div class="group-operator" data-view-ref-key="${this.getKey(i)}">${groupOperatorLabel}</div>`);
 
         this.$el.find('> .item-list').append($operatorItem);
+		logger.info(`<<< Exiting addItemContainer(i=${i})`);
     }
 
     /**
@@ -356,12 +403,15 @@ export default class DynamicLogicConditionGroupBaseView extends View {
      * @param {'and'|'or'|'not'} operator
      */
     actionAddGroup(operator) {
+		logger.info(`>>> Entering actionAddGroup(operator=${operator})`);
         const i = this.getIndexForNewItem();
         const key = this.getKey(i);
+		logger.warn(`actionAddGroup(operator=${operator}): key → ${key}`);
 
         this.addItemContainer(i);
         this.addViewDataListItem(i, key);
 
+		logger.info(`<<< Exiting actionAddGroup(operator=${operator})`);
         const value = operator !== 'not' ? [] : undefined;
 
         this.createItemView(i, key, {
@@ -371,7 +421,9 @@ export default class DynamicLogicConditionGroupBaseView extends View {
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         this.controlAddItemVisibility();
+		logger.info('<<< Exiting afterRender()');
     }
 
     controlAddItemVisibility() {}

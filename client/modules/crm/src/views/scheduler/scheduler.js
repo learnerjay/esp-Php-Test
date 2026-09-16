@@ -31,6 +31,7 @@ import {DataSet} from 'vis-data';
 import {Timeline} from 'vis-timeline';
 import moment from 'moment';
 import $ from 'jquery';
+const logger = console;
 
 class SchedulerView extends View {
 
@@ -47,18 +48,25 @@ class SchedulerView extends View {
     rangeMultiplierRight = 3
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.startField = this.options.startField || 'dateStart';
         this.endField = this.options.endField || 'dateEnd';
         this.assignedUserField = this.options.assignedUserField || 'assignedUser';
+		logger.debug(`setup(): this.startField → ${this.startField}`);
 
         this.startDateField = this.startField + 'Date';
+		logger.debug(`setup(): this.endField → ${this.endField}`);
         this.endDateField = this.endField + 'Date';
 
+		logger.debug(`setup(): this.assignedUserField → ${this.assignedUserField}`);
         this.colors = Espo.Utils.clone(this.getMetadata().get('clientDefs.Calendar.colors') || {});
 
+		logger.debug(`setup(): this.startDateField → ${this.startDateField}`);
         this.colors = {...this.colors, ...this.getHelper().themeManager.getParam('calendarColors')};
 
+		logger.debug(`setup(): this.endDateField → ${this.endDateField}`);
         let usersFieldDefault = 'users';
+		logger.debug(`setup(): usersFieldDefault → ${usersFieldDefault}`);
 
         if (!this.model.hasLink('users') && this.model.hasLink('assignedUsers')) {
             usersFieldDefault = 'assignedUsers';
@@ -69,8 +77,10 @@ class SchedulerView extends View {
 
         this.usersField = this.options.usersField || usersFieldDefault;
         this.userIdList = [];
+		logger.debug(`setup(): this.usersField → ${this.usersField}`);
 
         this.listenTo(this.model, 'change', (m) => {
+			logger.debug(`setup(): this.userIdList → ${this.userIdList}`);
             let isChanged =
                 m.hasChanged('isAllDay') ||
                 m.hasChanged(this.startField) ||
@@ -126,20 +136,26 @@ class SchedulerView extends View {
         this.once('remove', () => {
             this.destroyTimeline();
         });
+		logger.info('<<< Exiting setup()');
     }
 
     destroyTimeline() {
+		logger.info('>>> Entering destroyTimeline()');
         if (this.timeline) {
             this.timeline.destroy();
             this.timeline = null;
+			logger.debug(`destroyTimeline(): this.timeline → ${this.timeline}`);
         }
     }
 
     showNoData() {
+		logger.info('>>> Entering showNoData()');
         this.noDataShown = true;
 
         this.destroyTimeline();
+		logger.debug(`showNoData(): this.noDataShown → ${this.noDataShown}`);
 
+		logger.info('<<< Exiting showNoData()');
         this.$timeline.empty();
         this.$timeline.append(
             $('<div>')
@@ -149,10 +165,12 @@ class SchedulerView extends View {
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         let $timeline = this.$timeline = this.$el.find('.timeline');
 
         this.noDataShown = false;
 
+		logger.debug(`afterRender(): this.noDataShown → ${this.noDataShown}`);
         this.$timeline.empty();
 
         this.initGroupsDataSet();
@@ -180,6 +198,7 @@ class SchedulerView extends View {
 
         this.fetch(this.start, this.end, eventList => {
             let itemsDataSet = new DataSet(eventList);
+			logger.debug(`afterRender(): itemsDataSet → ${itemsDataSet}`);
 
             // noinspection SpellCheckingInspection
             this.timeline = new Timeline($timeline.get(0), itemsDataSet, this.groupsDataSet, {
@@ -196,6 +215,7 @@ class SchedulerView extends View {
                         return m;
                     }
 
+					logger.info('<<< Exiting afterRender()');
                     return m.tz(this.getDateTime().getTimeZone());
                 },
                 xss: {
@@ -236,7 +256,10 @@ class SchedulerView extends View {
             this.timeline.on('rangechanged', (e) => {
                 e.skipClick = true;
 
+				const _startApi_afterRender_151 = Date.now();
+				logger.debug(`afterRender(): API call took ${Date.now() - _startApi_afterRender_151} ms`);
                 this.blockClick = true;
+				logger.debug(`afterRender(): this.blockClick → ${this.blockClick}`);
 
                 setTimeout(function () {this.blockClick = false}.bind(this), 100);
 
@@ -253,31 +276,43 @@ class SchedulerView extends View {
     }
 
     updateEvent() {
+		logger.info('>>> Entering updateEvent()');
         let eventList = Espo.Utils.cloneDeep(this.busyEventList);
 
+		logger.debug(`updateEvent(): eventList → ${eventList}`);
         let convertedEventList = this.convertEventList(eventList);
+		logger.debug(`updateEvent(): convertedEventList → ${convertedEventList}`);
         this.addEvent(convertedEventList);
 
         let itemsDataSet = new DataSet(convertedEventList);
+		logger.debug(`updateEvent(): itemsDataSet → ${itemsDataSet}`);
 
         this.timeline.setItems(itemsDataSet);
+		logger.info('<<< Exiting updateEvent()');
     }
 
     updateRange() {
+		logger.info('>>> Entering updateRange()');
         if (
             (this.start.unix() < this.fetchedStart.unix() + this.rangeMarginThreshold) ||
             (this.end.unix() > this.fetchedEnd.unix() - this.rangeMarginThreshold)
         ) {
             this.runFetch();
+			logger.info('<<< Exiting updateRange()');
         }
     }
 
     initDates(update) {
+		logger.info(`>>> Entering initDates(update=${update})`);
         this.start = null;
         this.end = null;
+		logger.debug(`initDates(update=${update}): this.start → ${this.start}`);
 
         let startS = this.model.get(this.startField);
+		logger.debug(`initDates(update=${update}): startS → ${startS}`);
+		logger.debug(`initDates(update=${update}): this.end → ${this.end}`);
         let endS = this.model.get(this.endField);
+		logger.debug(`initDates(update=${update}): endS → ${endS}`);
 
         if (this.model.get('isAllDay')) {
             startS = this.model.get(this.startDateField);
@@ -319,23 +354,36 @@ class SchedulerView extends View {
         if (!update) {
             this.fetchedStart = null;
             this.fetchedEnd = null;
+			logger.debug(`initDates(update=${update}): this.fetchedEnd → ${this.fetchedEnd}`);
+			logger.debug(`initDates(update=${update}): this.fetchedStart → ${this.fetchedStart}`);
         }
     }
 
     runFetch() {
+		logger.info('>>> Entering runFetch()');
         this.fetch(this.start, this.end, eventList => {
             let itemsDataSet = new DataSet(eventList);
+			const _start_runFetch_325 = Date.now();
+			logger.debug(`runFetch(): itemsDataSet → ${itemsDataSet}`);
 
             this.timeline.setItems(itemsDataSet);
         });
+		logger.debug(`runFetch(): API call took ${Date.now() - _start_runFetch_325} ms`);
     }
 
     fetch(from, to, callback) {
+		logger.info(`>>> Entering fetch(from=${from},to=${to},callback=${callback})`);
+		const _start_fetch_333 = Date.now();
+		logger.debug(`fetch(from=${from}, to=${to}, callback=${callback}): API call took ${Date.now() - _start_fetch_333} ms`);
         from = from.clone().add((-1) * this.leftMargin, 'seconds');
         to = to.clone().add(this.rightMargin, 'seconds');
 
+		logger.debug(`fetch(from=${from},to=${to},callback=${callback}): from → ${from}`);
+		logger.debug(`fetch(from=${from},to=${to},callback=${callback}): to → ${to}`);
         let fromString = from.utc().format(this.getDateTime().internalDateTimeFormat);
         let toString = to.utc().format(this.getDateTime().internalDateTimeFormat);
+		logger.debug(`fetch(from=${from},to=${to},callback=${callback}): fromString → ${fromString}`);
+		logger.debug(`fetch(from=${from},to=${to},callback=${callback}): toString → ${toString}`);
 
         let url =
             'Timeline/busyRanges?from=' + fromString + '&to=' + toString +
@@ -369,20 +417,25 @@ class SchedulerView extends View {
             this.busyEventList = Espo.Utils.cloneDeep(eventList);
 
             let convertedEventList = this.convertEventList(eventList);
+			logger.debug(`fetch(from=${from},to=${to},callback=${callback}): convertedEventList → ${convertedEventList}`);
 
             this.addEvent(convertedEventList);
 
             callback(convertedEventList);
         });
+		logger.info(`<<< Exiting fetch(from=${from},to=${to},callback=${callback})`);
     }
 
     addEvent(list) {
+		logger.info(`>>> Entering addEvent(list=${list})`);
         this.getCurrentItemList().forEach(item => {
             list.push(item);
         });
+		logger.info(`<<< Exiting addEvent(list=${list})`);
     }
 
     getCurrentItemList() {
+		logger.info('>>> Entering getCurrentItemList()');
         let list = [];
 
         let o = {
@@ -394,31 +447,40 @@ class SchedulerView extends View {
         };
 
         let color = this.getColorFromScopeName(this.model.entityType);
+		logger.debug(`getCurrentItemList(): color → ${color}`);
 
         if (color) {
             o.style += '; border-color: ' + color;
 
             let rgb = this.hexToRgb(color);
+			logger.debug(`getCurrentItemList(): rgb → ${rgb}`);
 
             o.style += '; background-color: rgba('+rgb.r+', '+rgb.g+', '+rgb.b+', 0.01)';
         }
 
         this.userIdList.forEach(id => {
             let c = Espo.Utils.clone(o);
+			logger.debug(`getCurrentItemList(): c → ${c}`);
+			logger.debug(`getCurrentItemList(): c.id → ${c.id}`);
             c.group = id;
+			logger.debug(`getCurrentItemList(): c.group → ${c.group}`);
             c.id = 'event-' + id;
 
             list.push(c);
         });
 
+		logger.info('<<< Exiting getCurrentItemList()');
         return list;
     }
 
     convertEventList(list) {
+		logger.info(`>>> Entering convertEventList(list=${list})`);
         let resultList = [];
 
+		logger.debug(`convertEventList(list=${list}): resultList → ${resultList}`);
         list.forEach(item => {
             let event = this.convertEvent(item);
+			logger.debug(`convertEventList(list=${list}): event → ${event}`);
 
             if (!event) {
                 return;
@@ -427,6 +489,7 @@ class SchedulerView extends View {
             resultList.push(event);
         });
 
+		logger.info(`<<< Exiting convertEventList(list=${list})`);
         return resultList;
     }
 
@@ -435,6 +498,7 @@ class SchedulerView extends View {
      * @return {Object}
      */
     convertEvent(o) {
+		logger.info(`>>> Entering convertEvent(o=${o})`);
         let event;
 
         if (o.isBusyRange) {
@@ -487,17 +551,22 @@ class SchedulerView extends View {
         }
 
         if (o.isBusyRange || o.isNonWorkingRange) {
+			logger.info(`<<< Exiting convertEvent(o=${o})`);
             return event;
         }
     }
 
     initGroupsDataSet() {
+		logger.info('>>> Entering initGroupsDataSet()');
         let list = [];
 
         let userIdList = Espo.Utils.clone(this.model.get(this.usersField + 'Ids') || []);
+		logger.debug(`initGroupsDataSet(): userIdList → ${userIdList}`);
         let assignedUserId = this.model.get(this.assignedUserField + 'Id');
+		logger.debug(`initGroupsDataSet(): assignedUserId → ${assignedUserId}`);
 
         let names = this.model.get(this.usersField + 'Names') || {};
+		logger.debug(`initGroupsDataSet(): names → ${names}`);
 
         if (!this.eventAssignedUserIsAttendeeDisabled && assignedUserId) {
             if (!~userIdList.indexOf(assignedUserId)) {
@@ -509,6 +578,7 @@ class SchedulerView extends View {
 
         this.userIdList = userIdList;
 
+		logger.debug(`initGroupsDataSet(): this.userIdList → ${this.userIdList}`);
         userIdList.forEach((id, i) => {
             list.push({
                 id: id,
@@ -518,9 +588,11 @@ class SchedulerView extends View {
         });
 
         this.groupsDataSet = new DataSet(list);
+		logger.info('<<< Exiting initGroupsDataSet()');
     }
 
     getGroupContent(id, name) {
+		logger.info(`>>> Entering getGroupContent(id=${id},name=${name})`);
         if (this.calendarType === 'single') {
             return $('<span>')
                 .text(name)
@@ -528,11 +600,13 @@ class SchedulerView extends View {
         }
 
         let avatarHtml = this.getAvatarHtml(id);
+		logger.debug(`getGroupContent(id=${id},name=${name}): avatarHtml → ${avatarHtml}`);
 
         if (avatarHtml) {
             avatarHtml += ' ';
         }
 
+		logger.info(`<<< Exiting getGroupContent(id=${id},name=${name})`);
         return $('<span>')
             .append(
                 $(avatarHtml),
@@ -545,12 +619,14 @@ class SchedulerView extends View {
     }
 
     getAvatarHtml(id) {
+		logger.info(`>>> Entering getAvatarHtml(id=${id})`);
         if (this.getConfig().get('avatarsDisabled')) {
             return '';
         }
 
         let t;
         let cache = this.getCache();
+		logger.debug(`getAvatarHtml(id=${id}): cache → ${cache}`);
 
         if (cache) {
             t = cache.get('app', 'timestamp');
@@ -558,7 +634,9 @@ class SchedulerView extends View {
             t = Date.now();
         }
 
+		logger.debug(`getAvatarHtml(id=${id}): t → ${t}`);
         // noinspection HtmlRequiredAltAttribute,RequiredAttributes
+		logger.info(`<<< Exiting getAvatarHtml(id=${id})`);
         return $('<img>')
             .addClass('avatar avatar-link')
             .attr('width', '16')
@@ -567,6 +645,8 @@ class SchedulerView extends View {
     }
 
     getFormatObject() {
+		logger.info('>>> Entering getFormatObject()');
+		logger.info('<<< Exiting getFormatObject()');
         return {
             minorLabels: {
                 millisecond: 'SSS',
@@ -592,13 +672,18 @@ class SchedulerView extends View {
     }
 
     getColorFromScopeName(scope) {
+		logger.info(`>>> Entering getColorFromScopeName(scope=${scope})`);
+		logger.info(`<<< Exiting getColorFromScopeName(scope=${scope})`);
         return this.getMetadata().get(['clientDefs', scope, 'color']) ||
             this.getMetadata().get(['clientDefs', 'Calendar', 'colors', scope]);
     }
 
     hexToRgb(hex) {
+		logger.info(`>>> Entering hexToRgb(hex=${hex})`);
         let result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
 
+		logger.debug(`hexToRgb(hex=${hex}): result → ${result}`);
+		logger.info(`<<< Exiting hexToRgb(hex=${hex})`);
         return result ? {
             r: parseInt(result[1], 16),
             g: parseInt(result[2], 16),

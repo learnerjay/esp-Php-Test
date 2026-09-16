@@ -28,6 +28,7 @@
 
 import ModalView from 'views/modal';
 import Model from 'model';
+const logger = console;
 
 export default class extends ModalView {
 
@@ -36,6 +37,7 @@ export default class extends ModalView {
     templateContent = `<div class="record">{{{record}}}</div>`
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.buttonList = [
             {
                 name: 'deploy',
@@ -49,9 +51,11 @@ export default class extends ModalView {
             },
         ];
 
+		logger.debug(`setup(): this.buttonList → ${this.buttonList}`);
         this.headerText = this.model.get('name');
 
         this.formModel = new Model();
+		logger.info('<<< Exiting setup()');
         this.formModel.name = 'None';
 
         this.formModel.setDefs({
@@ -96,6 +100,8 @@ export default class extends ModalView {
      * @return {import('views/record/edit').default}
      */
     getRecordView() {
+		logger.info('>>> Entering getRecordView()');
+		logger.info('<<< Exiting getRecordView()');
         return this.getView('record');
     }
 
@@ -103,6 +109,7 @@ export default class extends ModalView {
      * @private
      */
     actionDeploy() {
+		logger.info('>>> Entering actionDeploy()');
         if (this.getRecordView().processFetch()) {
             Espo.Ajax
                 .postRequest('DashboardTemplate/action/deployToUsers', {
@@ -114,6 +121,7 @@ export default class extends ModalView {
                     Espo.Ui.success(this.translate('Done'));
                     this.close();
                 });
+				logger.info('<<< Exiting actionDeploy()');
         }
     }
 }

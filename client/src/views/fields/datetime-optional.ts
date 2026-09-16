@@ -30,6 +30,7 @@
 
 import DatetimeFieldView from 'views/fields/datetime';
 import moment from 'moment';
+const logger = console;
 import {BaseOptions as BaseOptions, BaseViewSchema} from 'views/fields/base';
 
 export interface DatetimeOptionalParams {
@@ -87,53 +88,68 @@ class DatetimeOptionalFieldView<
     protected isEnd: boolean = false;
 
     protected setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
 
         this.noneOption = this.translate('None');
         this.nameDate = this.name + 'Date';
+		logger.debug(`setup(): this.nameDate → ${this.nameDate}`);
     }
 
     isDate(): boolean {
+		logger.info('>>> Entering isDate()');
         const dateValue = this.model.get(this.nameDate);
 
+		logger.debug(`isDate(): dateValue → ${dateValue}`);
         if (dateValue && dateValue !== '') {
             return true;
         }
 
+		logger.info('<<< Exiting isDate()');
         return false;
     }
 
     protected data() {
+		logger.info('>>> Entering data()');
         const data = super.data();
 
         if (this.isDate()) {
             const dateValue = this.model.get(this.nameDate);
+			logger.debug(`data(): dateValue → ${dateValue}`);
 
             data.date = this.getDateTime().toDisplayDate(dateValue);
             data.time = this.noneOption;
         }
 
+		logger.info('<<< Exiting data()');
         return data;
     }
 
     protected getDateStringValue(): string | -1 | null {
+		logger.info('>>> Entering getDateStringValue()');
         if (this.isDate()) {
             const dateValue = this.model.get(this.nameDate);
+			logger.debug(`getDateStringValue(): dateValue → ${dateValue}`);
 
             return this.stringifyDateValue(dateValue);
         }
 
+		logger.info('<<< Exiting getDateStringValue()');
         return super.getDateStringValue();
     }
 
     protected setDefaultTime() {
+		logger.info('>>> Entering setDefaultTime()');
         this.$time?.val(this.noneOption);
+		logger.info('<<< Exiting setDefaultTime()');
     }
 
     protected initTimepicker() {
+		logger.info('>>> Entering initTimepicker()');
         const $time = this.$time;
 
         const modalBodyElement = this.element.closest('.modal-body');
+		logger.debug(`initTimepicker(): modalBodyElement → ${modalBodyElement}`);
 
         const o = {
             step: this.params.minuteStep || 30,
@@ -157,14 +173,21 @@ class DatetimeOptionalFieldView<
             // @ts-ignore
             $time.timepicker('show');
         });
+		logger.info('<<< Exiting initTimepicker()');
     }
 
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_162 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_162} ms`);
         const data = {} as Record<string, any>;
 
         const date = this.$date?.val() as string;
+		logger.debug(`fetch(): date → ${date}`);
         const time = this.$time?.val();
+		logger.debug(`fetch(): time → ${time}`);
         let value = null;
+		logger.debug(`fetch(): value → ${value}`);
 
         if (time !== this.noneOption && time !== '') {
             if (date !== '' && time !== '') {
@@ -198,10 +221,12 @@ class DatetimeOptionalFieldView<
         data[this.nameDate] = null;
         data[this.name] = null;
 
+		logger.info('<<< Exiting fetch()');
         return data;
     }
 
     validateAfter() {
+		logger.info('>>> Entering validateAfter()');
         const field = this.params.after;
 
         if (!field) {
@@ -209,8 +234,11 @@ class DatetimeOptionalFieldView<
         }
 
         const fieldDate = field + 'Date';
+		logger.debug(`validateAfter(): fieldDate → ${fieldDate}`);
         const value = this.model.get(this.name) || this.model.get(this.nameDate);
+		logger.debug(`validateAfter(): value → ${value}`);
         const otherValue = this.model.get(field) || this.model.get(fieldDate);
+		logger.debug(`validateAfter(): otherValue → ${otherValue}`);
 
         if (!(value && otherValue)) {
             return false;
@@ -218,6 +246,7 @@ class DatetimeOptionalFieldView<
 
         const isNotValid = this.validateAfterAllowSameDay && this.model.get(this.nameDate) ?
             moment(value).unix() < moment(otherValue).unix() :
+			logger.debug(`validateAfter(): isNotValid → ${isNotValid}`);
             moment(value).unix() <= moment(otherValue).unix();
 
         if (isNotValid) {
@@ -228,15 +257,18 @@ class DatetimeOptionalFieldView<
                 .replace('{field}', this.getLabelText())
                 .replace('{otherField}', otherFieldLabelText);
 
+			logger.debug(`validateAfter(): msg → ${msg}`);
             this.showValidationMessage(msg);
 
             return true;
         }
 
+		logger.info('<<< Exiting validateAfter()');
         return false;
     }
 
     validateBefore() {
+		logger.info('>>> Entering validateBefore()');
         const field = this.params.before;
 
         if (!field) {
@@ -244,8 +276,11 @@ class DatetimeOptionalFieldView<
         }
 
         const fieldDate = field + 'Date';
+		logger.debug(`validateBefore(): fieldDate → ${fieldDate}`);
         const value = this.model.get(this.name) || this.model.get(this.nameDate);
+		logger.debug(`validateBefore(): value → ${value}`);
         const otherValue = this.model.get(field) || this.model.get(fieldDate);
+		logger.debug(`validateBefore(): otherValue → ${otherValue}`);
 
         if (!(value && otherValue)) {
             return;
@@ -256,13 +291,16 @@ class DatetimeOptionalFieldView<
                 .replace('{field}', this.getLabelText())
                 .replace('{otherField}', this.translate(field, 'fields', this.entityType));
 
+			logger.debug(`validateBefore(): msg → ${msg}`);
             this.showValidationMessage(msg);
 
+			logger.info('<<< Exiting validateBefore()');
             return true;
         }
     }
 
     validateRequired() {
+		logger.info('>>> Entering validateRequired()');
         if (!this.isRequired()) {
             return false;
         }
@@ -271,25 +309,30 @@ class DatetimeOptionalFieldView<
             const msg = this.translate('fieldIsRequired', 'messages')
                 .replace('{field}', this.getLabelText());
 
+			logger.debug(`validateRequired(): msg → ${msg}`);
             this.showValidationMessage(msg);
 
             return true;
         }
 
+		logger.info('<<< Exiting validateRequired()');
         return false;
     }
 
     protected getStartDateForDatePicker(): string | undefined {
+		logger.info('>>> Entering getStartDateForDatePicker()');
         if (!this.isEditMode() || !this.params.after) {
             return undefined;
         }
 
         const date = this.model.attributes[this.params.after + 'Date'] as string | undefined;
+		logger.debug(`getStartDateForDatePicker(): date → ${date}`);
 
         if (date) {
             return this.getDateTime().toDisplayDate(date);
         }
 
+		logger.info('<<< Exiting getStartDateForDatePicker()');
         return super.getStartDateForDatePicker();
     }
 }

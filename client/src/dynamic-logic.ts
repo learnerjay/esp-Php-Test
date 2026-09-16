@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import type BaseRecordView from 'views/record/base';
+const logger = console;
 
 /**
  * Definitions.
@@ -140,8 +141,11 @@ class DynamicLogic {
      * @param  recordView A record view.
      */
     constructor(defs: Defs, recordView: BaseRecordView) {
+		logger.info(`>>> Entering constructor(defs=${defs},recordView=${recordView})`);
         this.defs = defs ?? {};
         this.recordView = recordView;
+		logger.debug(`constructor(defs=${defs},recordView=${recordView}): defs → ${defs}`);
+		logger.debug(`constructor(defs=${defs},recordView=${recordView}): this.defs → ${this.defs}`);
 
         this.cascadingClearDefs = this.buildCascadingClearDefs();
     }
@@ -152,12 +156,14 @@ class DynamicLogic {
      * @param options Options.
      */
     process(options: {action?: string | 'ui'} = {}) {
+		logger.info(`>>> Entering process(options=${options})`);
         const fields = this.defs.fields ?? {};
 
         Object.keys(fields).forEach(field => {
             const item = fields[field] || {};
 
             let readOnlyIsProcessed = false;
+			logger.debug(`process(options=${options}): readOnlyIsProcessed → ${readOnlyIsProcessed}`);
 
             this.fieldTypeList.forEach(type => {
                 if (!(type in item) || !item[type]) {
@@ -230,6 +236,7 @@ class DynamicLogic {
             }
 
             let isMet = false;
+			logger.debug(`process(options=${options}): isMet → ${isMet}`);
 
             for (const item of itemList) {
                 if (this.checkConditionGroupInternal(item.conditionGroup)) {
@@ -248,10 +255,12 @@ class DynamicLogic {
 
         if (options.action === 'ui') {
             this.processCascadingClear();
+			logger.info(`<<< Exiting process(options=${options})`);
         }
     }
 
     private buildCascadingClearDefs(): Record<string, string[]> {
+		logger.info('>>> Entering buildCascadingClearDefs()');
         const fields = this.defs.cascadingFields ?? null;
 
         if (!fields || Object.keys(fields).length === 0) {
@@ -275,8 +284,10 @@ class DynamicLogic {
                 }
 
                 const type = model.getFieldType(item.localField);
+				logger.debug(`buildCascadingClearDefs(): type → ${type}`);
 
                 const idAttribute = type === 'linkMultiple' ? item.localField + 'Ids' : item.localField + 'Id';
+				logger.debug(`buildCascadingClearDefs(): idAttribute → ${idAttribute}`);
 
                 map[idAttribute] ??= [];
 
@@ -291,12 +302,16 @@ class DynamicLogic {
             map[attribute] = a.filter((it, i) => a.indexOf(it) === i);
         }
 
+		logger.info('<<< Exiting buildCascadingClearDefs()');
         return map;
     }
 
     private processCascadingClear() {
+		logger.info('>>> Entering processCascadingClear()');
         const attributeList = Object.keys(this.cascadingClearDefs);
         const model = this.recordView.model;
+		logger.debug(`processCascadingClear(): attributeList → ${attributeList}`);
+		logger.debug(`processCascadingClear(): model → ${model}`);
 
         const fieldsToUnset = [];
 
@@ -313,12 +328,14 @@ class DynamicLogic {
         const map = fieldsToUnset.reduce((p, it) => {
             p[it] = null;
 
+		logger.debug(`processCascadingClear(): map → ${map}`);
             return p;
         }, {} as any)
 
         setTimeout(() => {
             model.setMultiple(map)
         }, 0)
+		logger.info('<<< Exiting processCascadingClear()');
     }
 
     /**
@@ -326,20 +343,24 @@ class DynamicLogic {
      * @param type A type.
      */
     private processPanel(panel: string, type: 'visible' | 'styled') {
+		logger.info(`>>> Entering processPanel(panel=${panel},type=${type})`);
         const panels = this.defs.panels ?? {};
         const item = (panels[panel] || {});
+		logger.debug(`processPanel(panel=${panel},type=${type}): item → ${item}`);
 
         if (!(type in item)) {
             return;
         }
 
         const typeItem = (item[type] ?? {}) as {conditionGroup?: ConditionGroup};
+		logger.debug(`processPanel(panel=${panel},type=${type}): typeItem → ${typeItem}`);
 
         if (!typeItem.conditionGroup) {
             return;
         }
 
         const result = this.checkConditionGroupInternal(typeItem.conditionGroup);
+		logger.debug(`processPanel(panel=${panel},type=${type}): result → ${result}`);
 
         if (type === 'visible') {
             result ?
@@ -350,6 +371,7 @@ class DynamicLogic {
                 this.makePanelStyledTrue(panel) :
                 this.makePanelStyledFalse(panel);
         }
+		logger.info(`<<< Exiting processPanel(panel=${panel},type=${type})`);
     }
 
     /**
@@ -359,6 +381,8 @@ class DynamicLogic {
      * @returns {boolean}
      */
     checkConditionGroup(data: ConditionGroup): boolean {
+		logger.info(`>>> Entering checkConditionGroup(data=${data})`);
+		logger.info(`<<< Exiting checkConditionGroup(data=${data})`);
         return this.checkConditionGroupInternal(data);
     }
 
@@ -370,6 +394,7 @@ class DynamicLogic {
 
         type = type || 'and';
 
+		logger.debug(`checkConditionGroupInternal(data=${data},type=${type},preSave=${preSave}): type → ${type}`);
         let list: Defs[];
         let result = false;
 
@@ -401,10 +426,13 @@ class DynamicLogic {
             }
         }
 
+		logger.debug(`checkConditionGroupInternal(data=${data},type=${type},preSave=${preSave}): result → ${result}`);
+		logger.info(`<<< Exiting checkConditionGroupInternal(data=${data},type=${type},preSave=${preSave})`);
         return result;
     }
 
     private getAttributeValue(attribute: string, preSave: boolean): unknown | undefined {
+		logger.info(`>>> Entering getAttributeValue(attribute=${attribute},preSave=${preSave})`);
         if (attribute.startsWith('$')) {
             if (attribute === '$user.id') {
                 return this.recordView.getUser().id;
@@ -423,13 +451,16 @@ class DynamicLogic {
             return undefined;
         }
 
+		logger.info(`<<< Exiting getAttributeValue(attribute=${attribute},preSave=${preSave})`);
         return this.recordView.model.get(attribute);
     }
 
     private checkCondition(defs: Record<string, any>, preSave: boolean): boolean {
+		logger.info(`>>> Entering checkCondition(defs=${defs},preSave=${preSave})`);
         defs = defs || {};
 
         const type = defs.type || 'equals';
+		logger.debug(`checkCondition(defs=${defs},preSave=${preSave}): type → ${type}`);
 
         if (['or', 'and', 'not'].includes(type)) {
             return this.checkConditionGroupInternal(defs.value, type, preSave);
@@ -443,6 +474,7 @@ class DynamicLogic {
         }
 
         const setValue = this.getAttributeValue(attribute, preSave) as any;
+		logger.debug(`checkCondition(defs=${defs},preSave=${preSave}): setValue → ${setValue}`);
 
         if (type === 'equals') {
             return setValue === value;
@@ -514,6 +546,7 @@ class DynamicLogic {
             }
 
             const match = /^\/(.*)\/([a-z]*)$/.exec(value);
+			logger.debug(`checkCondition(defs=${defs},preSave=${preSave}): match → ${match}`);
 
             if (!match || match.length < 2) {
                 return false;
@@ -548,6 +581,7 @@ class DynamicLogic {
 
         if (type === 'isToday') {
             const dateTime = this.recordView.getDateTime();
+			logger.debug(`checkCondition(defs=${defs},preSave=${preSave}): dateTime → ${dateTime}`);
 
             if (!setValue || typeof setValue !== 'string') {
                 return false;
@@ -588,55 +622,80 @@ class DynamicLogic {
             return dateTime.toMomentDate(setValue).isBefore(dateTime.getNowMoment(), 'day');
         }
 
+		logger.info(`<<< Exiting checkCondition(defs=${defs},preSave=${preSave})`);
         return false;
     }
 
     private setOptionList(field: string, optionList: string[]) {
+		logger.info(`>>> Entering setOptionList(field=${field},optionList=${optionList})`);
         this.recordView.setFieldOptionList(field, optionList);
+		logger.info(`<<< Exiting setOptionList(field=${field},optionList=${optionList})`);
     }
 
     private resetOptionList(field: string) {
+		logger.info(`>>> Entering resetOptionList(field=${field})`);
         this.recordView.resetFieldOptionList(field);
+		logger.info(`<<< Exiting resetOptionList(field=${field})`);
     }
 
     private makeFieldVisibleTrue(field: string) {
+		logger.info(`>>> Entering makeFieldVisibleTrue(field=${field})`);
         this.recordView.showField(field);
+		logger.info(`<<< Exiting makeFieldVisibleTrue(field=${field})`);
     }
 
     private makeFieldVisibleFalse(field: string) {
+		logger.info(`>>> Entering makeFieldVisibleFalse(field=${field})`);
         this.recordView.hideField(field);
+		logger.info(`<<< Exiting makeFieldVisibleFalse(field=${field})`);
     }
 
     private makeFieldRequiredTrue(field: string) {
+		logger.info(`>>> Entering makeFieldRequiredTrue(field=${field})`);
         this.recordView.setFieldRequired(field);
+		logger.info(`<<< Exiting makeFieldRequiredTrue(field=${field})`);
     }
 
     private makeFieldRequiredFalse(field: string) {
+		logger.info(`>>> Entering makeFieldRequiredFalse(field=${field})`);
         this.recordView.setFieldNotRequired(field);
+		logger.info(`<<< Exiting makeFieldRequiredFalse(field=${field})`);
     }
 
     private makeFieldReadOnlyTrue(field: string) {
+		logger.info(`>>> Entering makeFieldReadOnlyTrue(field=${field})`);
         this.recordView.setFieldReadOnly(field);
+		logger.info(`<<< Exiting makeFieldReadOnlyTrue(field=${field})`);
     }
 
     private makeFieldReadOnlyFalse(field: string) {
+		logger.info(`>>> Entering makeFieldReadOnlyFalse(field=${field})`);
         this.recordView.setFieldNotReadOnly(field);
+		logger.info(`<<< Exiting makeFieldReadOnlyFalse(field=${field})`);
     }
 
     private makePanelVisibleTrue(panel: string) {
+		logger.info(`>>> Entering makePanelVisibleTrue(panel=${panel})`);
         this.recordView.showPanel(panel, 'dynamicLogic');
+		logger.info(`<<< Exiting makePanelVisibleTrue(panel=${panel})`);
     }
 
     private makePanelVisibleFalse(panel: string) {
+		logger.info(`>>> Entering makePanelVisibleFalse(panel=${panel})`);
         this.recordView.hidePanel(panel, false, 'dynamicLogic');
+		logger.info(`<<< Exiting makePanelVisibleFalse(panel=${panel})`);
     }
 
     private makePanelStyledTrue(panel: string) {
+		logger.info(`>>> Entering makePanelStyledTrue(panel=${panel})`);
         this.recordView.stylePanel(panel);
+		logger.info(`<<< Exiting makePanelStyledTrue(panel=${panel})`);
     }
 
     private makePanelStyledFalse(panel: string) {
+		logger.info(`>>> Entering makePanelStyledFalse(panel=${panel})`);
         this.recordView.unstylePanel(panel);
+		logger.info(`<<< Exiting makePanelStyledFalse(panel=${panel})`);
     }
 
     /**
@@ -646,12 +705,14 @@ class DynamicLogic {
      * @param item Condition definitions.
      */
     addPanelVisibleCondition(name: string, item: {conditionGroup: ConditionGroup}) {
+		logger.info(`>>> Entering addPanelVisibleCondition(name=${name},item=${item})`);
         this.defs.panels = this.defs.panels ?? {};
         this.defs.panels[name] = this.defs.panels[name] ?? {};
 
         this.defs.panels[name].visible = item;
 
         this.processPanel(name, 'visible');
+		logger.info(`<<< Exiting addPanelVisibleCondition(name=${name},item=${item})`);
     }
 
     /**
@@ -661,12 +722,14 @@ class DynamicLogic {
      * @param item Condition definitions.
      */
     addPanelStyledCondition(name: string, item: {conditionGroup: ConditionGroup}) {
+		logger.info(`>>> Entering addPanelStyledCondition(name=${name},item=${item})`);
         this.defs.panels = this.defs.panels ?? {};
         this.defs.panels[name] = this.defs.panels[name] ?? {};
 
         this.defs.panels[name].styled = item;
 
         this.processPanel(name, 'styled');
+		logger.info(`<<< Exiting addPanelStyledCondition(name=${name},item=${item})`);
     }
 }
 
@@ -677,6 +740,8 @@ type HasIncludes = {
 };
 
 function hasIncludes(item: any): item is HasIncludes {
+	logger.info(`>>> Entering hasIncludes(item=${item})`);
+	logger.info(`<<< Exiting hasIncludes(item=${item})`);
     return typeof item?.includes === 'function';
 }
 
@@ -685,5 +750,7 @@ type HasIndexOf = {
 };
 
 function hasIndexOf(item: any): item is HasIndexOf {
+	logger.info(`>>> Entering hasIndexOf(item=${item})`);
+	logger.info(`<<< Exiting hasIndexOf(item=${item})`);
     return typeof item?.indexOf === 'function';
 }

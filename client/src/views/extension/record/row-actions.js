@@ -27,10 +27,12 @@
  ************************************************************************/
 
 import DefaultRowActionsView from 'views/record/row-actions/default';
+const logger = console;
 
 export default class extends DefaultRowActionsView {
 
     getActionList() {
+		logger.info('>>> Entering getActionList()');
         if (!this.options.acl.edit) {
             return [];
         }
@@ -47,6 +49,7 @@ export default class extends DefaultRowActionsView {
             ];
         }
 
+		logger.info('<<< Exiting getActionList()');
         return [
             {
                 action: 'install',

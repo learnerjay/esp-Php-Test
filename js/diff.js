@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -42,49 +43,69 @@ const exec = cp.exec;
 class Diff
 {
     constructor(espoPath, params) {
+		logger.info(`>>> Entering constructor(espoPath=${espoPath},params=${params})`);
         this.espoPath = espoPath;
         this.params = params || {};
+		logger.debug(`constructor(espoPath=${espoPath},params=${params}): this.params → ${this.params}`);
     }
 
     _getTagList() {
+		logger.info('>>> Entering _getTagList()');
         const dirInitial = process.cwd();
 
+		logger.debug(`_getTagList(): dirInitial → ${dirInitial}`);
         process.chdir(this.espoPath);
 
         const tagsString = cp.execSync('git tag -l --sort=-v:refname').toString();
+		logger.debug(`_getTagList(): tagsString → ${tagsString}`);
         const tagList = tagsString.trim().split("\n");
+		logger.debug(`_getTagList(): tagList → ${tagList}`);
 
         process.chdir(dirInitial);
 
+		logger.info('<<< Exiting _getTagList()');
         return tagList;
     }
 
     buildClosestUpgradePackages() {
+		logger.info('>>> Entering buildClosestUpgradePackages()');
         const versionFromList = this._getPreviousVersionList(true);
 
+		logger.debug(`buildClosestUpgradePackages(): versionFromList → ${versionFromList}`);
         this.buildMultipleUpgradePackages(versionFromList);
+		logger.info('<<< Exiting buildClosestUpgradePackages()');
     }
 
     buildAllUpgradePackages() {
+		logger.info('>>> Entering buildAllUpgradePackages()');
         const versionFromList = this._getPreviousVersionList();
 
+		logger.debug(`buildAllUpgradePackages(): versionFromList → ${versionFromList}`);
         this.buildMultipleUpgradePackages(versionFromList);
+		logger.info('<<< Exiting buildAllUpgradePackages()');
     }
 
     _getPreviousVersionList(closest) {
+		logger.info(`>>> Entering _getPreviousVersionList(closest=${closest})`);
         const dirInitial = process.cwd();
 
+		logger.debug(`_getPreviousVersionList(closest=${closest}): dirInitial → ${dirInitial}`);
         const version = (require(this.espoPath + '/package.json') || {}).version;
+		logger.debug(`_getPreviousVersionList(closest=${closest}): version → ${version}`);
 
         process.chdir(this.espoPath);
 
         const tagList = this._getTagList();
+		logger.debug(`_getPreviousVersionList(closest=${closest}): tagList → ${tagList}`);
 
         const versionFromList = [];
 
         const minorVersionNumber = version.split('.')[1];
+		logger.debug(`_getPreviousVersionList(closest=${closest}): minorVersionNumber → ${minorVersionNumber}`);
         const hotfixVersionNumber = version.split('.')[2];
+		logger.debug(`_getPreviousVersionList(closest=${closest}): hotfixVersionNumber → ${hotfixVersionNumber}`);
         const majorVersionNumber = version.split('.')[0];
+		logger.debug(`_getPreviousVersionList(closest=${closest}): majorVersionNumber → ${majorVersionNumber}`);
 
         for (let i = 0; i < tagList.length; i++) {
             const tag = tagList[i];
@@ -113,7 +134,9 @@ class Diff
                 const tag = tagList[i];
 
                 const patchVersionNumberI = tag.split('.')[2];
+				logger.debug(`_getPreviousVersionList(closest=${closest}): patchVersionNumberI → ${patchVersionNumberI}`);
                 const minorVersionNumberI = tag.split('.')[1];
+				logger.debug(`_getPreviousVersionList(closest=${closest}): minorVersionNumberI → ${minorVersionNumberI}`);
                 const majorVersionNumberI = tag.split('.')[0];
 
                 if (
@@ -124,6 +147,7 @@ class Diff
                         parseInt(patchVersionNumberI) !== parseInt(hotfixVersionNumber) - 1
                     )
                 ) {
+					logger.debug(`_getPreviousVersionList(closest=${closest}): majorVersionNumberI → ${majorVersionNumberI}`);
                     continue;
                 }
 
@@ -143,18 +167,24 @@ class Diff
 
         process.chdir(dirInitial);
 
+		logger.info(`<<< Exiting _getPreviousVersionList(closest=${closest})`);
         return versionFromList;
     }
 
     buildMultipleUpgradePackages(versionFromList) {
+		logger.info(`>>> Entering buildMultipleUpgradePackages(versionFromList=${versionFromList})`);
         const params = this.params;
         const espoPath = this.espoPath;
+		logger.info(`<<< Exiting buildMultipleUpgradePackages(versionFromList=${versionFromList})`);
 
         async function buildMultiple() {
+			logger.info('>>> Entering buildMultiple()');
             for (const versionFrom of versionFromList) {
                 const diff = new Diff(espoPath, params);
+				logger.debug(`buildMultiple(): diff → ${diff}`);
 
                 await diff.buildUpgradePackage(versionFrom);
+				logger.info('<<< Exiting buildMultiple()');
             }
         }
 
@@ -162,10 +192,13 @@ class Diff
     }
 
     _versionExists(version) {
+		logger.info(`>>> Entering _versionExists(version=${version})`);
+		logger.info(`<<< Exiting _versionExists(version=${version})`);
         return ~this._getTagList().indexOf(version);
     }
 
     buildUpgradePackage(versionFrom) {
+		logger.info(`>>> Entering buildUpgradePackage(versionFrom=${versionFrom})`);
         const params = this.params;
         const espoPath = this.espoPath;
 
@@ -200,6 +233,8 @@ class Diff
                 versionFrom.split('.')[0] !== version.split('.')[0];
 
             if (isMinorVersion) {
+				logger.debug(`buildUpgradePackage(versionFrom=${versionFrom}): tempFolderPath → ${tempFolderPath}`);
+				logger.debug(`buildUpgradePackage(versionFrom=${versionFrom}): zipPath → ${zipPath}`);
                 upgradeDataFolder = version.split('.')[0] + '.' + version.split('.')[1];
             }
 
@@ -209,6 +244,8 @@ class Diff
             let upgradeData = {};
 
             if (upgradeFolderExists) {
+				logger.debug(`buildUpgradePackage(versionFrom=${versionFrom}): upgradeDataFolderPath → ${upgradeDataFolderPath}`);
+				logger.debug(`buildUpgradePackage(versionFrom=${versionFrom}): upgradeFolderExists → ${upgradeFolderExists}`);
                 upgradeData = require(upgradeDataFolderPath + '/data.json') || {};
             }
 
@@ -271,6 +308,10 @@ class Diff
             const stdout = cp.execSync('git diff --name-only ' + versionFrom).toString();
 
             (stdout || '').trim().split('\n').forEach(file => {
+				logger.debug(`buildUpgradePackage(versionFrom=${versionFrom}): fileList → ${fileList}`);
+				logger.debug(`buildUpgradePackage(versionFrom=${versionFrom}): tagList → ${tagList}`);
+				logger.debug(`buildUpgradePackage(versionFrom=${versionFrom}): stdout → ${stdout}`);
+				logger.debug(`buildUpgradePackage(versionFrom=${versionFrom}): deleteFileList → ${deleteFileList}`);
                 if (file === '') {
                     return;
                 }
@@ -396,6 +437,7 @@ class Diff
     }
 
     _notifyIfBadBranch() {
+		logger.info('>>> Entering _notifyIfBadBranch()');
         const currentBranch = cp.execSync('git rev-parse --abbrev-ref HEAD').toString().trim();
 
         if (
@@ -403,30 +445,42 @@ class Diff
             currentBranch !== 'stable' &&
             currentBranch !== 'fix'
         ) {
+			logger.debug(`_notifyIfBadBranch(): currentBranch → ${currentBranch}`);
             console.log('\x1b[33m%s\x1b[0m', "Warning! You are on " + currentBranch + " branch.");
+			logger.info('<<< Exiting _notifyIfBadBranch()');
         }
     }
 
     _getCurrentDate() {
+		logger.info('>>> Entering _getCurrentDate()');
         const d = new Date();
 
+		logger.debug(`_getCurrentDate(): d → ${d}`);
         let monthN = ((d.getMonth() + 1).toString());
         monthN = monthN.length === 1 ? '0' + monthN : monthN;
+		logger.debug(`_getCurrentDate(): monthN → ${monthN}`);
 
         let dateN = d.getDate().toString();
         dateN = dateN.length === 1 ? '0' + dateN : dateN;
+		logger.debug(`_getCurrentDate(): dateN → ${dateN}`);
 
+		logger.info('<<< Exiting _getCurrentDate()');
         return d.getFullYear().toString() + '-' + monthN + '-' + dateN.toString();
     }
 
     _getDeletedFileList(versionFrom) {
+		logger.info(`>>> Entering _getDeletedFileList(versionFrom=${versionFrom})`);
         const dirInitial = process.cwd();
 
+		logger.debug(`_getDeletedFileList(versionFrom=${versionFrom}): dirInitial → ${dirInitial}`);
         process.chdir(this.espoPath);
 
         let deletedFileList = this._getRepositoryDeletedFileList(versionFrom);
+		logger.debug(`_getDeletedFileList(versionFrom=${versionFrom}): deletedFileList → ${deletedFileList}`);
         const previousAllFileList = this._getPreviousAllFileList(versionFrom);
+		logger.debug(`_getDeletedFileList(versionFrom=${versionFrom}): previousAllFileList → ${previousAllFileList}`);
         const actualAllFileList = this._getActualAllFileList();
+		logger.debug(`_getDeletedFileList(versionFrom=${versionFrom}): actualAllFileList → ${actualAllFileList}`);
 
         previousAllFileList.forEach(file => {
             if (
@@ -452,13 +506,16 @@ class Diff
 
         process.chdir(dirInitial);
 
+		logger.info(`<<< Exiting _getDeletedFileList(versionFrom=${versionFrom})`);
         return deletedFileList;
     }
 
     _getRepositoryDeletedFileList(versionFrom) {
+		logger.info(`>>> Entering _getRepositoryDeletedFileList(versionFrom=${versionFrom})`);
         const deletedFileList = [];
 
         const stdout = cp.execSync('git diff --name-only --diff-filter=D ' + versionFrom).toString();
+		logger.debug(`_getRepositoryDeletedFileList(versionFrom=${versionFrom}): stdout → ${stdout}`);
 
         (stdout || '').trim().split('\n').forEach(file => {
             if (file === '') {
@@ -468,13 +525,16 @@ class Diff
             deletedFileList.push(file);
         });
 
+		logger.info(`<<< Exiting _getRepositoryDeletedFileList(versionFrom=${versionFrom})`);
         return deletedFileList;
     }
 
     _getActualAllFileList() {
+		logger.info('>>> Entering _getActualAllFileList()');
         const actualAllFileList = [];
 
         const stdout = cp.execSync('git ls-tree -r --name-only HEAD').toString();
+		logger.debug(`_getActualAllFileList(): stdout → ${stdout}`);
 
         (stdout || '').trim().split('\n').forEach(file => {
             if (file === '') {
@@ -484,13 +544,16 @@ class Diff
             actualAllFileList.push(file);
         });
 
+		logger.info('<<< Exiting _getActualAllFileList()');
         return actualAllFileList;
     }
 
     _getPreviousAllFileList(versionFrom) {
+		logger.info(`>>> Entering _getPreviousAllFileList(versionFrom=${versionFrom})`);
         const previousAllFileList = [];
 
         const stdout = cp.execSync('git ls-tree -r --name-only ' + versionFrom).toString();
+		logger.debug(`_getPreviousAllFileList(versionFrom=${versionFrom}): stdout → ${stdout}`);
 
         (stdout || '').trim().split('\n').forEach(file => {
             if (file === '') {
@@ -500,35 +563,44 @@ class Diff
             previousAllFileList.push(file);
         });
 
+		logger.info(`<<< Exiting _getPreviousAllFileList(versionFrom=${versionFrom})`);
         return previousAllFileList;
     }
 
     _deleteGitFolderInVendor(dir) {
+		logger.info(`>>> Entering _deleteGitFolderInVendor(dir=${dir})`);
         const folderList = fs.readdirSync(dir, {withFileTypes: true})
             .filter(dirent => dirent.isDirectory())
             .map(dirent => dirent.name);
 
+		logger.debug(`_deleteGitFolderInVendor(dir=${dir}): folderList → ${folderList}`);
         folderList.forEach(folder => {
             const path = dir + '/' + folder;
+			logger.debug(`_deleteGitFolderInVendor(dir=${dir}): path → ${path}`);
 
             const gitPath = path + '/.git';
+			logger.debug(`_deleteGitFolderInVendor(dir=${dir}): gitPath → ${gitPath}`);
 
             if (fs.existsSync(gitPath)) {
                 deleteDirRecursively(gitPath);
+				logger.info(`<<< Exiting _deleteGitFolderInVendor(dir=${dir})`);
             }
         });
     }
 
     _getLibData(dto) {
+		logger.info(`>>> Entering _getLibData(dto=${dto})`);
         const data = {
             filesToDelete: [],
             filesToCopy: [],
         };
 
+		logger.debug(`_getLibData(dto=${dto}): data → ${data}`);
         const versionFrom = dto.versionFrom;
         const currentPath = dto.currentPath;
 
         const output = cp.execSync("git show " + versionFrom + " --format=%H").toString();
+		logger.debug(`_getLibData(dto=${dto}): output → ${output}`);
         const commitHash = output.trim().split("\n")[3];
 
         if (!commitHash) {
@@ -536,10 +608,14 @@ class Diff
         }
 
         const packageLockOldContents = cp.execSync("git show " + commitHash + ":package-lock.json").toString();
+		logger.debug(`_getLibData(dto=${dto}): packageLockOldContents → ${packageLockOldContents}`);
         const packageLockNewContents = cp.execSync("cat " + currentPath + "/package-lock.json").toString();
+		logger.debug(`_getLibData(dto=${dto}): packageLockNewContents → ${packageLockNewContents}`);
 
         const depsOld = JSON.parse(packageLockOldContents).dependencies || {};
+		logger.debug(`_getLibData(dto=${dto}): depsOld → ${depsOld}`);
         const depsNew = JSON.parse(packageLockNewContents).dependencies || {};
+		logger.debug(`_getLibData(dto=${dto}): depsNew → ${depsNew}`);
 
         if (packageLockOldContents === packageLockNewContents) {
             return data;
@@ -566,12 +642,14 @@ class Diff
         const libNewDataList = require(this.espoPath + '/frontend/libs.json')
             .filter(item => !item.bundle);
 
+		logger.debug(`_getLibData(dto=${dto}): libNewDataList → ${libNewDataList}`);
         const bundledNewDataList = require(this.espoPath + '/frontend/libs.json')
             .filter(item => item.bundle)
             .filter(item => item.src || item.files);
 
         const resolveItemDest = item =>
             item.dest || 'client/lib/' + item.src.split('/').pop();
+			logger.debug(`_getLibData(dto=${dto}): bundledNewDataList → ${bundledNewDataList}`);
 
         /*const resolveBundledItemDest = item => {
             if (item.amdId) {
@@ -645,6 +723,7 @@ class Diff
             const versionOld = (depsOld[name] || {}).version || null;
 
             const wasMinified = (toMinifyOldMap || {})[name];
+			logger.debug(`_getLibData(dto=${dto}): wasMinified → ${wasMinified}`);
 
             const isDefsChanged = libOldDataMap[name] ?
                 JSON.stringify(item) !== JSON.stringify(libOldDataMap[name]) :
@@ -744,9 +823,11 @@ class Diff
             currentBundledList.push(name);
 
             const isAdded = !(name in depsOld);
+			logger.debug(`_getLibData(dto=${dto}): isAdded → ${isAdded}`);
 
             const versionNew = depsNew[name].version || null;
             const versionOld = (depsOld[name] || {}).version || null;
+			logger.debug(`_getLibData(dto=${dto}): versionOld → ${versionOld}`);
 
             const isDefsChanged = libOldDataMap[name] ?
                 JSON.stringify(item) !== JSON.stringify(libOldDataMap[name]) :
@@ -779,6 +860,7 @@ class Diff
 
         bundledOldDataList.forEach(item => {
             const name = resolveItemName(item);
+			logger.debug(`_getLibData(dto=${dto}): name → ${name}`);
 
             let toRemove = false;
 
@@ -809,12 +891,15 @@ class Diff
             data.filesToDelete.push(resolveBundledItemDest(item));*/
         });
 
+		logger.info(`<<< Exiting _getLibData(dto=${dto})`);
         return data;
     }
 
     _getVersionAllFileList(version) {
+		logger.info(`>>> Entering _getVersionAllFileList(version=${version})`);
         const output = cp.execSync("git show " + version + " --format=%H").toString();
         const commitHash = output.trim().split("\n")[3];
+		logger.debug(`_getVersionAllFileList(version=${version}): output → ${output}`);
 
         const list = [];
 
@@ -830,16 +915,19 @@ class Diff
                 list.push(file);
             });
 
+		logger.info(`<<< Exiting _getVersionAllFileList(version=${version})`);
         return list;
     }
 
     _processVendor(dto) {
+		logger.info(`>>> Entering _processVendor(dto=${dto})`);
         const versionFrom = dto.versionFrom;
         const currentPath = dto.currentPath;
         const tempFolderPath = dto.tempFolderPath;
         const upgradePath = dto.upgradePath;
 
         const output = cp.execSync("git show " + versionFrom + " --format=%H").toString();
+		logger.debug(`_processVendor(dto=${dto}): output → ${output}`);
         const commitHash = output.trim().split("\n")[3];
 
         if (!commitHash) {
@@ -847,11 +935,15 @@ class Diff
         }
 
         const composerLockOldContents = cp.execSync("git show " + commitHash + ":composer.lock").toString();
+		logger.debug(`_processVendor(dto=${dto}): composerLockOldContents → ${composerLockOldContents}`);
         const composerOldContents = cp.execSync("git show " + commitHash + ":composer.json").toString();
+		logger.debug(`_processVendor(dto=${dto}): composerOldContents → ${composerOldContents}`);
         let composerLockNewContents = cp.execSync("cat " + currentPath + "/composer.lock").toString();
+		logger.debug(`_processVendor(dto=${dto}): composerLockNewContents → ${composerLockNewContents}`);
         let composerNewContents = cp.execSync("cat " + currentPath + "/composer.json").toString();
 
         composerNewContents = composerNewContents.replace(/(\r\n)/g, '\n');
+		logger.debug(`_processVendor(dto=${dto}): composerNewContents → ${composerNewContents}`);
         composerLockNewContents = composerLockNewContents.replace(/(\r\n)/g, '\n');
 
         if (
@@ -862,12 +954,15 @@ class Diff
         }
 
         const newPackages = JSON.parse(composerLockNewContents).packages;
+		logger.debug(`_processVendor(dto=${dto}): newPackages → ${newPackages}`);
         const oldPackages = JSON.parse(composerLockOldContents).packages;
+		logger.debug(`_processVendor(dto=${dto}): oldPackages → ${oldPackages}`);
 
         fs.mkdirSync(tempFolderPath);
         fs.mkdirSync(tempFolderPath + '/new');
 
         const vendorPath = tempFolderPath + '/new/vendor/';
+		logger.debug(`_processVendor(dto=${dto}): vendorPath → ${vendorPath}`);
 
         cp.execSync(`cp -r ${currentPath}/dev ${tempFolderPath}/new/dev`);
 
@@ -892,6 +987,7 @@ class Diff
 
         for (const item of newPackages) {
             const name = item.name;
+			logger.debug(`_processVendor(dto=${dto}): name → ${name}`);
 
             if (name.indexOf('composer/') === 0) {
                 continue;
@@ -918,6 +1014,7 @@ class Diff
 
             if (toAdd) {
                 const folder = name.split('/')[0];
+				logger.debug(`_processVendor(dto=${dto}): folder → ${folder}`);
 
                 if (!~folderList.indexOf(folder)) {
                     folderList.push(folder);
@@ -936,9 +1033,11 @@ class Diff
         }
 
         deleteDirRecursively(tempFolderPath);
+		logger.info(`<<< Exiting _processVendor(dto=${dto})`);
     }
 
     _processArchive(dto) {
+		logger.info(`>>> Entering _processArchive(dto=${dto})`);
         const zipPath = dto.zipPath;
         const upgradePath = dto.upgradePath;
         const upgradeName = dto.upgradeName;
@@ -949,6 +1048,7 @@ class Diff
             const archive = archiver('zip');
 
             archive.on('error', err => {
+				logger.debug(`_processArchive(dto=${dto}): archive → ${archive}`);
                 throw err;
             });
 
@@ -967,6 +1067,7 @@ class Diff
 }
 
 function deleteDirRecursively(path) {
+	logger.info(`>>> Entering deleteDirRecursively(path=${path})`);
     if (fs.existsSync(path) && fs.lstatSync(path).isDirectory()) {
         fs.readdirSync(path).forEach(file => {
             const curPath = path + "/" + file;
@@ -987,10 +1088,13 @@ function deleteDirRecursively(path) {
     if (fs.existsSync(path) && fs.lstatSync(path).isFile()) {
         fs.unlinkSync(path);
     }
+	logger.info(`<<< Exiting deleteDirRecursively(path=${path})`);
 }
 
 function execute(command, callback) {
+	logger.info(`>>> Entering execute(command=${command},callback=${callback})`);
     exec(command, (error, stdout) => callback(stdout));
+	logger.info(`<<< Exiting execute(command=${command},callback=${callback})`);
 }
 
 module.exports = Diff;

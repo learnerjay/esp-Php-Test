@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import RecordListDashletView from 'views/dashlets/abstract/record-list';
+const logger = console;
 
 class RecordsDashletView extends RecordListDashletView {
 
@@ -36,16 +37,21 @@ class RecordsDashletView extends RecordListDashletView {
     listView = 'views/email/record/list-expanded'
 
     init() {
+		logger.info('>>> Entering init()');
         super.init();
 
         this.scope = this.getOption('entityType');
+		logger.info('<<< Exiting init()');
     }
 
     getSearchData() {
+		logger.info('>>> Entering getSearchData()');
         const data = {
             primary: /** @type string */this.getOption('primaryFilter'),
         };
 
+		logger.debug(`getSearchData(): data → ${data}`);
+		logger.debug(`getSearchData(): data.bool → ${data.bool}`);
         if (data.primary === 'all') {
             delete data.primary;
         }
@@ -58,13 +64,17 @@ class RecordsDashletView extends RecordListDashletView {
 
         data.bool = bool;
 
+		logger.info('<<< Exiting getSearchData()');
         return data;
     }
 
     setupActionList() {
+		logger.info('>>> Entering setupActionList()');
         const scope = this.getOption('entityType');
 
+		logger.debug(`setupActionList(): scope → ${scope}`);
         if (scope && this.getAcl().checkScope(scope, 'create')) {
+			logger.info('<<< Exiting setupActionList()');
             this.actionList.unshift({
                 name: 'create',
                 text: this.translate('Create ' + scope, 'labels', scope),

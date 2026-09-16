@@ -28,6 +28,7 @@
 
 import View from 'view';
 import Ajax from 'ajax';
+const logger = console;
 
 export default class extends View {
 
@@ -43,6 +44,8 @@ export default class extends View {
     noAccess = false
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             phpRequirementList: this.requirements.php,
             databaseRequirementList: this.requirements.database,
@@ -52,24 +55,30 @@ export default class extends View {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.requirements = {};
 
         this.wait(this.loadData());
+		logger.debug(`setup(): this.requirements → ${this.requirements}`);
     }
 
     async loadData() {
+		logger.info('>>> Entering loadData()');
         Espo.Ui.notifyWait();
 
         try {
             this.requirements = await Espo.Ajax.getRequest('Admin/action/systemRequirementList');
         } catch(e) {
+			logger.error('Exception in loadData():', e.message, e);
             this.noAccess = true;
 
+			logger.debug(`loadData(): this.noAccess → ${this.noAccess}`);
             if ('errorIsHandled' in e) {
                 e.errorIsHandled = true;
             }
         }
 
         Espo.Ui.notify();
+		logger.info('<<< Exiting loadData()');
     }
 }

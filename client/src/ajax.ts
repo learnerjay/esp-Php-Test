@@ -30,6 +30,7 @@
 
 import $ from 'jquery';
 import Utils from 'utils';
+const logger = console;
 import {AjaxPromise, Xhr} from 'util/ajax';
 
 let isConfigured: boolean = false;
@@ -137,6 +138,7 @@ const Ajax = {
 
         const promise = new AjaxPromise<any>((resolve, reject) => {
             const onErrorGeneral = (isTimeout: boolean = false) => {
+				logger.info(`>>> Entering onErrorGeneral(isTimeout=${isTimeout})`);
                 if (options.error) {
                     options.error(xhr, options);
                 }
@@ -161,6 +163,7 @@ const Ajax = {
                 if (onError) {
                     onError(xhr, options);
                 }
+				logger.info(`<<< Exiting onErrorGeneral(isTimeout=${isTimeout})`);
             };
 
             xhr.ontimeout = () => onErrorGeneral(true);

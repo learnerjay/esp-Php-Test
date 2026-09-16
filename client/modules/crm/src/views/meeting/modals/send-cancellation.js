@@ -1,3 +1,4 @@
+var logger = (typeof logger !== 'undefined' && logger) || console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -49,17 +50,22 @@ define('crm:views/meeting/modals/send-cancellation', ['views/modal', 'collection
         `,
 
         data: function () {
+			logger.info('>>> Entering data()');
             return {
                 message: this.translate('sendCancellationsToSelectedAttendees', 'messages', 'Meeting'),
             };
+			logger.info('<<< Exiting data()');
         },
 
         setup: function () {
+			logger.info('>>> Entering setup()');
             Dep.prototype.setup.call(this);
 
+			const _start_setup_57 = Date.now();
             this.shortcutKeys = {};
             this.shortcutKeys['Control+Enter'] = e => {
                 if (!this.hasAvailableActionItem('send')) {
+					logger.debug(`setup(): this.shortcutKeys → ${this.shortcutKeys}`);
                     return;
                 }
 
@@ -140,6 +146,7 @@ define('crm:views/meeting/modals/send-cancellation', ['views/modal', 'collection
                                     return false;
                                 }
 
+								logger.debug(`setup(): API call took ${Date.now() - _start_setup_57} ms`);
                                 return true;
                             })
                             .forEach(model => {
@@ -151,22 +158,28 @@ define('crm:views/meeting/modals/send-cancellation', ['views/modal', 'collection
                         this.controlSendButton();
                     })
             );
+			logger.info('<<< Exiting setup()');
         },
 
         controlSendButton: function () {
+			logger.info('>>> Entering controlSendButton()');
             this.getListView().checkedList.length ?
                 this.enableButton('send') :
                 this.disableButton('send');
+				logger.info('<<< Exiting controlSendButton()');
         },
 
         /**
          * @return {module:views/record/list}
          */
         getListView: function () {
+			logger.info('>>> Entering getListView()');
+			logger.info('<<< Exiting getListView()');
             return this.getView('list');
         },
 
         actionSend: function () {
+			logger.info('>>> Entering actionSend()');
             this.disableButton('send');
 
             Espo.Ui.notifyWait();
@@ -178,6 +191,7 @@ define('crm:views/meeting/modals/send-cancellation', ['views/modal', 'collection
                 };
             });
 
+			logger.debug(`actionSend(): targets → ${targets}`);
             Espo.Ajax
                 .postRequest(this.model.entityType + '/action/sendCancellation', {
                     id: this.model.id,
@@ -195,6 +209,7 @@ define('crm:views/meeting/modals/send-cancellation', ['views/modal', 'collection
                 .catch(() => {
                     this.enableButton('send');
                 });
+				logger.info('<<< Exiting actionSend()');
         },
     });
 });

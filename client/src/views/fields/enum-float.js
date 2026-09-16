@@ -27,27 +27,37 @@
  ************************************************************************/
 
 import EnumIntFieldView from 'views/fields/enum-int';
+const logger = console;
 
 class EnumFloatFieldView extends EnumIntFieldView {
 
     type = 'enumFloat'
 
     fetch() {
+		logger.info('>>> Entering fetch()');
+		const _start_fetch_35 = Date.now();
+		logger.debug(`fetch(): API call took ${Date.now() - _start_fetch_35} ms`);
         const raw = this.$element.val();
 
         if (raw === '') {
+			logger.debug(`fetch(): raw → ${raw}`);
             return {[this.name]: null};
         }
 
         const value = parseFloat(raw);
+		logger.debug(`fetch(): value → ${value}`);
 
         const data = {};
+		logger.debug(`fetch(): data → ${data}`);
         data[this.name] = value;
 
+		logger.info('<<< Exiting fetch()');
         return data;
     }
 
     parseItemForSearch(item) {
+		logger.info(`>>> Entering parseItemForSearch(item=${item})`);
+		logger.info(`<<< Exiting parseItemForSearch(item=${item})`);
         return parseFloat(item);
     }
 }

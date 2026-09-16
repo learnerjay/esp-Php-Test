@@ -28,6 +28,7 @@
 
 import View from 'view';
 import Model from 'model';
+const logger = console;
 
 export default class IntegrationsEditView extends View {
 
@@ -58,6 +59,8 @@ export default class IntegrationsEditView extends View {
     fieldList
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {
             integration: this.integration,
             fieldDataList: this.fieldDataList,
@@ -66,11 +69,13 @@ export default class IntegrationsEditView extends View {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.addActionHandler('save', () => this.save());
         this.addActionHandler('cancel', () => this.actionCancel());
 
         this.integration = this.options.integration;
 
+		logger.debug(`setup(): this.integration → ${this.integration}`);
         if (this.getLanguage().has(this.integration, 'help', 'Integration')) {
             this.helpText = this.translate(this.integration, 'help', 'Integration');
         }
@@ -83,6 +88,8 @@ export default class IntegrationsEditView extends View {
             urlRoot: 'Integration',
         });
 
+		logger.debug(`setup(): this.fieldList → ${this.fieldList}`);
+		logger.debug(`setup(): this.fieldDataList → ${this.fieldDataList}`);
         this.model.id = this.integration;
 
         const fieldDefs = {
@@ -101,6 +108,7 @@ export default class IntegrationsEditView extends View {
             fieldDefs[name] = defs;
 
             let label = this.translate(name, 'fields', 'Integration');
+			logger.debug(`setup(): label → ${label}`);
 
             if (defs.labelTranslation) {
                 label = this.getLanguage().translatePath(defs.labelTranslation);
@@ -118,12 +126,15 @@ export default class IntegrationsEditView extends View {
         this.wait(
             (async () => {
                 await this.model.fetch();
+				const _start_setup_68 = Date.now();
+				logger.debug(`setup(): API call took ${Date.now() - _start_setup_68} ms`);
 
                 this.createFieldView('bool', 'enabled');
 
                 Object.keys(fields).forEach(name => {
                     this.createFieldView(fields[name].type, name, undefined, fields[name]);
                 });
+				logger.info('<<< Exiting setup()');
             })()
         );
     }
@@ -132,7 +143,9 @@ export default class IntegrationsEditView extends View {
      * @private
      */
     actionCancel() {
+		logger.info('>>> Entering actionCancel()');
         this.getRouter().navigate('#Admin/integrations', {trigger: true});
+		logger.info('<<< Exiting actionCancel()');
     }
 
     /**
@@ -140,13 +153,16 @@ export default class IntegrationsEditView extends View {
      * @param {string} name
      */
     hideField(name) {
+		logger.info(`>>> Entering hideField(name=${name})`);
         this.$el.find('label[data-name="' + name + '"]').addClass('hide');
         this.$el.find('div.field[data-name="' + name + '"]').addClass('hide');
 
         const view = this.getView(name);
+		logger.debug(`hideField(name=${name}): view → ${view}`);
 
         if (view) {
             view.disabled = true;
+			logger.debug(`hideField(name=${name}): view.disabled → ${view.disabled}`);
         }
     }
 
@@ -155,13 +171,16 @@ export default class IntegrationsEditView extends View {
      * @param {string} name
      */
     showField(name) {
+		logger.info(`>>> Entering showField(name=${name})`);
         this.$el.find(`label[data-name="${name}"]`).removeClass('hide');
         this.$el.find(`div.field[data-name="${name}"]`).removeClass('hide');
 
         const view = this.getFieldView(name);
+		logger.debug(`showField(name=${name}): view → ${view}`);
 
         if (view) {
             view.disabled = false;
+			logger.debug(`showField(name=${name}): view.disabled → ${view.disabled}`);
         }
     }
 
@@ -171,10 +190,13 @@ export default class IntegrationsEditView extends View {
      * @return {import('views/fields/base').default}
      */
     getFieldView(name) {
+		logger.info(`>>> Entering getFieldView(name=${name})`);
+		logger.info(`<<< Exiting getFieldView(name=${name})`);
         return this.getView(name)
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         if (!this.model.attributes.enabled) {
             this.fieldDataList.forEach(it => this.hideField(it.name));
         }
@@ -184,6 +206,7 @@ export default class IntegrationsEditView extends View {
                 this.fieldDataList.forEach(it => this.showField(it.name));
             } else {
                 this.fieldDataList.forEach(it => this.hideField(it.name));
+				logger.info('<<< Exiting afterRender()');
             }
         });
     }
@@ -196,9 +219,12 @@ export default class IntegrationsEditView extends View {
      * @param {Record} [params]
      */
     createFieldView(type, name, readOnly, params) {
+		logger.info(`>>> Entering createFieldView(type=${type},name=${name},readOnly=${readOnly},params=${params})`);
         const viewName = this.model.getFieldParam(name, 'view') || this.getFieldManager().getViewName(type);
 
+		logger.debug(`createFieldView(type=${type},name=${name},readOnly=${readOnly},params=${params}): viewName → ${viewName}`);
         let labelText = undefined;
+		logger.debug(`createFieldView(type=${type},name=${name},readOnly=${readOnly},params=${params}): labelText → ${labelText}`);
 
         if (params && params.labelTranslation) {
             labelText = this.getLanguage().translatePath(params.labelTranslation);
@@ -215,14 +241,17 @@ export default class IntegrationsEditView extends View {
         });
 
         this.fieldList.push(name);
+		logger.info(`<<< Exiting createFieldView(type=${type},name=${name},readOnly=${readOnly},params=${params})`);
     }
 
     /**
      * @protected
      */
     save() {
+		logger.info('>>> Entering save()');
         this.fieldList.forEach(field => {
             const view = this.getFieldView(field);
+			logger.debug(`save(): view → ${view}`);
 
             if (!view.readOnly) {
                 view.fetchToModel();
@@ -230,9 +259,11 @@ export default class IntegrationsEditView extends View {
         });
 
         let notValid = false;
+		logger.debug(`save(): notValid → ${notValid}`);
 
         this.fieldList.forEach(field => {
             const fieldView = this.getFieldView(field);
+			logger.debug(`save(): fieldView → ${fieldView}`);
 
             if (fieldView && !fieldView.disabled) {
                 notValid = fieldView.validate() || notValid;
@@ -252,5 +283,6 @@ export default class IntegrationsEditView extends View {
         Espo.Ui.notify(this.translate('saving', 'messages'));
 
         this.model.save();
+		logger.info('<<< Exiting save()');
     }
 }

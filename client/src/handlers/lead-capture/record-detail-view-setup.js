@@ -28,6 +28,7 @@
 
 import {inject} from 'di';
 import Metadata from 'metadata';
+const logger = console;
 
 export default class LeadCaptureRecordDetailViewSetupHandler {
 
@@ -42,12 +43,16 @@ export default class LeadCaptureRecordDetailViewSetupHandler {
      * @param {import('views/record/detail').default} view
      */
     constructor(view) {
+		logger.info(`>>> Entering constructor(view=${view})`);
         this.view = view;
+		logger.debug(`constructor(view=${view}): view → ${view}`);
     }
 
     process() {
+		logger.info('>>> Entering process()');
         if (!this.metadata.get(`scopes.Lead.pipelines`)) {
             this.view.hideField('pipeline', true);
+			logger.info('<<< Exiting process()');
         }
     }
 }

@@ -31,6 +31,7 @@ import Model from 'model';
 import EditForModalRecordView from 'views/record/edit-for-modal';
 import DatetimeFieldView from 'views/fields/datetime';
 import moment from 'moment';
+const logger = console;
 
 // noinspection JSUnusedGlobalSymbols
 export default class EmailScheduleSendModalView extends ModalView {
@@ -56,11 +57,14 @@ export default class EmailScheduleSendModalView extends ModalView {
      */
     constructor(options) {
         super(options);
+		logger.info(`>>> Entering constructor(options=${options})`);
 
         this.onSave = options.onSave;
+		logger.debug(`constructor(options=${options}): this.onSave → ${this.onSave}`);
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.headerText = this.translate('Schedule Send', 'labels', 'Email');
 
         this.buttonList.push({
@@ -108,6 +112,7 @@ export default class EmailScheduleSendModalView extends ModalView {
         });
 
         this.assignView('record', this.recordView, '.record');
+		logger.info('<<< Exiting setup()');
     }
 
     /**
@@ -115,16 +120,20 @@ export default class EmailScheduleSendModalView extends ModalView {
      * @return {string}
      */
     getSendAt() {
+		logger.info('>>> Entering getSendAt()');
         const sendAtMoment = moment.utc(this.getDateTime().getNow(10));
 
+		logger.debug(`getSendAt(): sendAtMoment → ${sendAtMoment}`);
         if (sendAtMoment.isBefore(moment().add(1, 'minutes'))) {
             sendAtMoment.add(10, 'minutes');
         }
 
+		logger.info('<<< Exiting getSendAt()');
         return sendAtMoment.format(this.getDateTime().internalDateTimeFormat);
     }
 
     async actionSchedule() {
+		logger.info('>>> Entering actionSchedule()');
         if (this.recordView.validate()) {
             return;
         }
@@ -140,18 +149,22 @@ export default class EmailScheduleSendModalView extends ModalView {
         try {
             await this.model.save();
         } catch (e) {
+			logger.error('Exception in actionSchedule():', e.message, e);
             this.enableButton('schedule');
 
             return;
         }
 
         const name = this.model.attributes.subject;
+		logger.debug(`actionSchedule(): name → ${name}`);
         const url = `#Email/view/${this.model.id}`;
 
         const message = this.translate('Scheduled') + '\n' + `[${name}](${url})`;
+		logger.debug(`actionSchedule(): message → ${message}`);
 
         Espo.Ui.notify(message, 'success', 4000);
 
         this.onSave();
+		logger.info('<<< Exiting actionSchedule()');
     }
 }

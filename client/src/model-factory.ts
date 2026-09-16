@@ -30,6 +30,7 @@
 
 import Metadata from 'metadata';
 import Model from 'model';
+const logger = console;
 
 /**
  * A model factory.
@@ -47,6 +48,7 @@ export default class ModelFactory {
      * @returns A created model.
      */
     create(entityType: string, callback?: Function, context?: object): Promise<Model> {
+		logger.info(`>>> Entering create(entityType=${entityType},callback=${callback},context=${context})`);
         return new Promise(resolve => {
             context = context || this;
 
@@ -63,6 +65,7 @@ export default class ModelFactory {
                 resolve(model);
             });
         });
+		logger.info(`<<< Exiting create(entityType=${entityType},callback=${callback},context=${context})`);
     }
 
     /**

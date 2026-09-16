@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import View from 'view';
+const logger = console;
 
 class StreamView extends View {
 
@@ -48,14 +49,17 @@ class StreamView extends View {
     }
 
     data() {
+		logger.info('>>> Entering data()');
         let filter = this.filter;
 
+		logger.debug(`data(): filter → ${filter}`);
         if (filter === false) {
             filter = 'all';
         }
 
         const hasGlobalStreamAccess = this.getAcl().checkScope('GlobalStream');
 
+		logger.info('<<< Exiting data()');
         return {
             displayTitle: this.options.displayTitle,
             filterList: this.filterList,
@@ -66,29 +70,36 @@ class StreamView extends View {
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.filter = this.options.filter || this.filter;
 
         this.addActionHandler('createPost', () => this.actionCreatePost());
+		logger.debug(`setup(): this.filter → ${this.filter}`);
         this.addHandler('keydown.stream', '', /** KeyboardEvent */event => this.onKeyDown(event));
         this.addActionHandler('fullRefresh', () => this.actionFullRefresh());
+		logger.info('<<< Exiting setup()');
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         Espo.Ui.notifyWait();
 
         this.getCollectionFactory().create('Note', collection => {
             this.collection = collection;
             collection.url = 'Stream';
+			logger.debug(`afterRender(): this.collection → ${this.collection}`);
 
             this.setFilter(this.filter);
 
             collection.fetch().then(() => {
+				const _start_afterRender_76 = Date.now();
                 this.createView('list', 'views/stream/record/list', {
                     selector: '.list-container',
                     collection: collection,
                     isUserStream: true,
                 }, view => {
                     view.notify(false);
+					logger.debug(`afterRender(): API call took ${Date.now() - _start_afterRender_76} ms`);
 
                     view.render()
                         .then(view => {
@@ -99,18 +110,24 @@ class StreamView extends View {
         });
 
         this.element.querySelector('.button-container').focus({preventScroll: true});
+		logger.info('<<< Exiting afterRender()');
     }
 
     /**
      * @return {module:views/stream/record/list}
      */
     getRecordView() {
+		logger.info('>>> Entering getRecordView()');
+		logger.info('<<< Exiting getRecordView()');
         return this.getView('list');
     }
 
     async actionSelectFilter(data) {
+		logger.info(`>>> Entering actionSelectFilter(data=${data})`);
         const name = data.name;
         const filter = name;
+		logger.debug(`actionSelectFilter(data=${data}): name → ${name}`);
+		logger.debug(`actionSelectFilter(data=${data}): filter → ${filter}`);
 
         let internalFilter = name;
 
@@ -120,6 +137,7 @@ class StreamView extends View {
 
         this.filter = internalFilter;
         this.setFilter(this.filter);
+		logger.debug(`actionSelectFilter(data=${data}): this.filter → ${this.filter}`);
 
         this.filterList.forEach(item => {
             const $el = this.$el.find('.button-container button[data-action="selectFilter"][data-name="' + item + '"]');
@@ -132,6 +150,7 @@ class StreamView extends View {
         });
 
         let url = '#Stream';
+		logger.debug(`actionSelectFilter(data=${data}): url → ${url}`);
 
         if (this.filter) {
             url += '/' + filter;
@@ -149,14 +168,19 @@ class StreamView extends View {
         try {
             await this.collection.fetch()
         } catch (e) {
+			const _startApi_actionSelectFilter_111 = Date.now();
+			logger.debug(`actionSelectFilter(data=${data}): API call took ${Date.now() - _startApi_actionSelectFilter_111} ms`);
 
+			logger.error(`Exception in actionSelectFilter(data=${data}): ${e.message}`, e);
             return;
         }
 
         Espo.Ui.notify(false);
+		logger.info(`<<< Exiting actionSelectFilter(data=${data})`);
     }
 
     setFilter(filter) {
+		logger.info(`>>> Entering setFilter(filter=${filter})`);
         this.collection.data.filter = null;
 
         if (filter) {
@@ -165,9 +189,11 @@ class StreamView extends View {
 
         this.collection.offset = 0;
         this.collection.maxSize = this.getConfig().get('recordsPerPage') || this.collection.maxSize;
+		logger.info(`<<< Exiting setFilter(filter=${filter})`);
     }
 
     actionCreatePost() {
+		logger.info('>>> Entering actionCreatePost()');
         this.createView('dialog', 'views/stream/modals/create-post', {}, view => {
             view.render();
 
@@ -180,11 +206,13 @@ class StreamView extends View {
     }
 
     actionRefresh() {
+		logger.info('>>> Entering actionRefresh()');
         if (!this.getRecordView()) {
             return;
         }
 
         const iconEl = this.element.querySelector('button[data-action="refresh"] .icon');
+		logger.debug(`actionRefresh(): iconEl → ${iconEl}`);
 
         if (iconEl) {
             iconEl.classList.add('animation-spin-fast');
@@ -196,6 +224,7 @@ class StreamView extends View {
 
         this.getRecordView().showNewRecords()
             .then(() => Espo.Ui.notify(false));
+			logger.info('<<< Exiting actionRefresh()');
     }
 
     /**
@@ -217,11 +246,15 @@ class StreamView extends View {
      * @private
      */
     async actionFullRefresh() {
+		logger.info('>>> Entering actionFullRefresh()');
         Espo.Ui.notifyWait();
 
+		const _start_actionFullRefresh_219 = Date.now();
         await this.collection.fetch();
 
+		logger.debug(`actionFullRefresh(): API call took ${Date.now() - _start_actionFullRefresh_219} ms`);
         Espo.Ui.notify();
+		logger.info('<<< Exiting actionFullRefresh()');
     }
 }
 

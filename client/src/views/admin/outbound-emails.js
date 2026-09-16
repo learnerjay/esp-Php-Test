@@ -27,6 +27,7 @@
  ************************************************************************/
 
 import SettingsEditRecordView from 'views/settings/record/edit';
+const logger = console;
 
 export default class extends SettingsEditRecordView {
 
@@ -118,12 +119,17 @@ export default class extends SettingsEditRecordView {
     }
 
     afterRender() {
+		logger.info('>>> Entering afterRender()');
         super.afterRender();
 
         const smtpSecurityField = this.getFieldView('smtpSecurity');
+		logger.debug(`afterRender(): smtpSecurityField → ${smtpSecurityField}`);
 
         this.listenTo(smtpSecurityField, 'change', () => {
             const smtpSecurity = smtpSecurityField.fetch()['smtpSecurity'];
+			const _start_afterRender_120 = Date.now();
+			logger.debug(`afterRender(): API call took ${Date.now() - _start_afterRender_120} ms`);
+			logger.debug(`afterRender(): smtpSecurity → ${smtpSecurity}`);
 
             if (smtpSecurity === 'SSL') {
                 this.model.set('smtpPort', 465);
@@ -131,6 +137,7 @@ export default class extends SettingsEditRecordView {
                 this.model.set('smtpPort', 587);
             } else {
                 this.model.set('smtpPort', 25);
+				logger.info('<<< Exiting afterRender()');
             }
         });
     }

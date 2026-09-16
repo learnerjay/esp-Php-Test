@@ -29,6 +29,7 @@
 import ModalView from 'views/modal';
 import Model from 'model';
 import Helper from 'helpers/mass-action';
+const logger = console;
 
 class MassConvertCurrencyModalView extends ModalView {
 
@@ -44,10 +45,13 @@ class MassConvertCurrencyModalView extends ModalView {
     ]
 
     data() {
+		logger.info('>>> Entering data()');
+		logger.info('<<< Exiting data()');
         return {};
     }
 
     setup() {
+		logger.info('>>> Entering setup()');
         this.$header = $('<span>')
             .append(
                 $('<span>').text(this.translate(this.options.entityType, 'scopeNamesPlural')),
@@ -98,6 +102,7 @@ class MassConvertCurrencyModalView extends ModalView {
             mode: 'edit',
             labelText: this.translate('currencyRates', 'fields', 'Settings')
         });
+		logger.info('<<< Exiting setup()');
     }
 
     /**
@@ -105,22 +110,28 @@ class MassConvertCurrencyModalView extends ModalView {
      * @return {module:views/fields/base}
      */
     getFieldView(field) {
+		logger.info(`>>> Entering getFieldView(field=${field})`);
+		logger.info(`<<< Exiting getFieldView(field=${field})`);
         return this.getView(field);
     }
 
     // noinspection JSUnusedGlobalSymbols
     actionConvert() {
+		logger.info('>>> Entering actionConvert()');
         this.disableButton('convert');
 
         this.getFieldView('currency').fetchToModel();
         this.getFieldView('currencyRates').fetchToModel();
 
         const currency = this.model.get('currency');
+		logger.debug(`actionConvert(): currency → ${currency}`);
         const currencyRates = this.model.get('currencyRates');
+		logger.debug(`actionConvert(): currencyRates → ${currencyRates}`);
 
         const hasWhere = !this.options.ids || this.options.ids.length === 0;
 
         const helper = new Helper(this);
+		logger.debug(`actionConvert(): helper → ${helper}`);
 
         const idle = hasWhere && helper.checkIsIdle(this.options.totalCount);
 
@@ -142,6 +153,7 @@ class MassConvertCurrencyModalView extends ModalView {
             })
             .then(result => {
                 if (result.id) {
+					logger.debug(`actionConvert(): idle → ${idle}`);
                     helper
                         .process(result.id, 'convertCurrency')
                         .then(view => {
@@ -165,6 +177,7 @@ class MassConvertCurrencyModalView extends ModalView {
             .catch(() => {
                 this.enableButton('convert');
             });
+			logger.info('<<< Exiting actionConvert()');
     }
 }
 

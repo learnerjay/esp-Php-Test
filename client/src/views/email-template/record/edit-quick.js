@@ -28,11 +28,14 @@
 
 import EditRecordView from 'views/record/edit';
 import Detail from 'views/email-template/record/detail';
+const logger = console;
 
 export default class extends EditRecordView {
 
     setup() {
+		logger.info('>>> Entering setup()');
         super.setup();
         Detail.prototype.listenToInsertField.call(this);
+		logger.info('<<< Exiting setup()');
     }
 }

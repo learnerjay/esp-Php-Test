@@ -1,3 +1,4 @@
+const logger = console;
 /************************************************************************
  * This file is part of EspoCRM.
  *
@@ -37,15 +38,18 @@ class RowActionHandler {
      * @param {module:views/record/list} view
      */
     constructor(view) {
+		logger.info(`>>> Entering constructor(view=${view})`);
         // noinspection JSUnusedGlobalSymbols
         /** @protected */
         this.view = view;
 
+		logger.debug(`constructor(view=${view}): view → ${view}`);
         /**
          * @protected
          * @type {module:collection}
          */
         this.collection = this.view.collection;
+		logger.debug(`constructor(view=${view}): this.collection → ${this.collection}`);
     }
 
     /**
@@ -54,6 +58,8 @@ class RowActionHandler {
      * @return {boolean}
      */
     isAvailable(model, action) {
+		logger.info(`>>> Entering isAvailable(model=${model},action=${action})`);
+		logger.info(`<<< Exiting isAvailable(model=${model},action=${action})`);
         return true;
     }
 

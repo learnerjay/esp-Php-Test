@@ -27,10 +27,13 @@
  ************************************************************************/
 
 import ListView from 'views/list';
+const logger = console;
 
 export default class extends ListView {
 
     getHeader() {
+		logger.info('>>> Entering getHeader()');
+		logger.info('<<< Exiting getHeader()');
         return this.buildHeaderHtml([
             $('<a>')
                 .attr('href', '#Admin')
@@ -41,6 +44,8 @@ export default class extends ListView {
     }
 
     updatePageTitle() {
+		logger.info('>>> Entering updatePageTitle()');
         this.setPageTitle(this.getLanguage().translate('Auth Log', 'labels', 'Admin'));
+		logger.info('<<< Exiting updatePageTitle()');
     }
 }
